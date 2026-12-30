@@ -20,47 +20,46 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4567.
+public class ProjectionToDerivedTypeTests : LinqIntegrationTest<ProjectionToDerivedTypeTests.ClassFixture>
 {
-    // Regression test for CSHARP-4567.
-    public class ProjectionToDerivedTypeTests : LinqIntegrationTest<ProjectionToDerivedTypeTests.ClassFixture>
+    public ProjectionToDerivedTypeTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ProjectionToDerivedTypeTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Projection_to_derived_type_should_work()
-        {
-            var collection = Fixture.Collection;
-            Expression<Func<C, object>> projection = x => new R { X = x.Id };
+    [Fact]
+    public void Projection_to_derived_type_should_work()
+    {
+        var collection = Fixture.Collection;
+        Expression<Func<C, object>> projection = x => new R { X = x.Id };
 
-            var find = collection.Find("{}").Project(projection);
+        var find = collection.Find("{}").Project(projection);
 
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ X : '$_id', _id : 0 }");
+        var translatedProjection = TranslateFindProjection(collection, find);
+        translatedProjection.Should().Be("{ X : '$_id', _id : 0 }");
 
-            var result = (R)find.Single();
-            result.X.Should().Be(1);
-        }
+        var result = (R)find.Single();
+        result.X.Should().Be(1);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+    }
 
-        private class R
-        {
-            public int X { get; set; }
-        }
+    private class R
+    {
+        public int X { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1 }
+        ];
     }
 }

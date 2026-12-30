@@ -20,33 +20,32 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal sealed class AstSortFields : IEnumerable<AstSortField>
 {
-    internal sealed class AstSortFields : IEnumerable<AstSortField>
+    private readonly IReadOnlyList<AstSortField> _fields;
+
+    public AstSortFields(IEnumerable<AstSortField> fields)
     {
-        private readonly IReadOnlyList<AstSortField> _fields;
-
-        public AstSortFields(IEnumerable<AstSortField> fields)
-        {
-            _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
-        }
-
-        public IReadOnlyList<AstSortField> Fields => _fields;
-
-        public IEnumerator<AstSortField> GetEnumerator() => _fields.GetEnumerator();
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-        public AstSortFields AddSortField(AstSortField field)
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            return new AstSortFields(_fields.Concat(new[] { field }));
-        }
-
-        public BsonDocument Render()
-        {
-            return new BsonDocument(_fields.Select(f => f.RenderAsElement()));
-        }
-
-        public override string ToString() => Render().ToJson();
+        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
     }
+
+    public IReadOnlyList<AstSortField> Fields => _fields;
+
+    public IEnumerator<AstSortField> GetEnumerator() => _fields.GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public AstSortFields AddSortField(AstSortField field)
+    {
+        Ensure.IsNotNull(field, nameof(field));
+        return new AstSortFields(_fields.Concat(new[] { field }));
+    }
+
+    public BsonDocument Render()
+    {
+        return new BsonDocument(_fields.Select(f => f.RenderAsElement()));
+    }
+
+    public override string ToString() => Render().ToJson();
 }

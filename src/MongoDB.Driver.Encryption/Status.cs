@@ -16,78 +16,75 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// A LibMongoCrypt Status
+/// </summary>
+/// <seealso cref="System.IDisposable" />
+internal class Status : IDisposable
 {
-    /// <summary>
-    /// A LibMongoCrypt Status
-    /// </summary>
-    /// <seealso cref="System.IDisposable" />
-    internal class Status : IDisposable
+    public Status()
     {
-        private readonly StatusSafeHandle _handle;
+        Handle = Library.mongocrypt_status_new();
+    }
 
-        public Status()
+    public Status(StatusSafeHandle handle)
+    {
+        Handle = handle;
+    }
+
+    public void Check(IStatus status)
+    {
+        status.Check(this);
+        ThrowExceptionIfNeeded();
+    }
+
+    public void SetStatus(uint code, string msg)
+    {
+        var stringPointer = Marshal.StringToHGlobalAnsi(msg);
+        try
         {
-            _handle = Library.mongocrypt_status_new();
+            Library.mongocrypt_status_set(Handle, (int)Library.StatusType.MONGOCRYPT_STATUS_ERROR_CLIENT, code, stringPointer, -1);
         }
-
-        public Status(StatusSafeHandle handle)
+        finally
         {
-            _handle = handle;
+            Marshal.FreeHGlobal(stringPointer);
         }
+    }
 
-        public void Check(IStatus status)
+    #region IDisposable
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        // Adapted from: https://docs.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle?view=netcore-3.0
+        if (Handle != null && !Handle.IsInvalid)
         {
-            status.Check(this);
-            ThrowExceptionIfNeeded();
+            // Free the handle
+            Handle.Dispose();
         }
+    }
+    #endregion
 
-        public void SetStatus(uint code, string msg)
+    internal StatusSafeHandle Handle { get; }
+
+    internal void ThrowExceptionIfNeeded()
+    {
+        if (!Library.mongocrypt_status_ok(Handle))
         {
-            var stringPointer = Marshal.StringToHGlobalAnsi(msg);
-            try
-            {
-                Library.mongocrypt_status_set(_handle, (int)Library.StatusType.MONGOCRYPT_STATUS_ERROR_CLIENT, code, stringPointer, -1);
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(stringPointer);
-            }
-        }
+            var statusType = Library.mongocrypt_status_type(Handle);
+            var statusCode = Library.mongocrypt_status_code(Handle);
 
-        #region IDisposable
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
+            uint length;
+            IntPtr msgPtr = Library.mongocrypt_status_message(Handle, out length);
+            var message = Marshal.PtrToStringAnsi(msgPtr);
 
-        protected virtual void Dispose(bool disposing)
-        {
-            // Adapted from: https://docs.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle?view=netcore-3.0
-            if (_handle != null && !_handle.IsInvalid)
-            {
-                // Free the handle
-                _handle.Dispose();
-            }
-        }
-        #endregion
-
-        internal StatusSafeHandle Handle => _handle;
-
-        internal void ThrowExceptionIfNeeded()
-        {
-            if (!Library.mongocrypt_status_ok(_handle))
-            {
-                var statusType = Library.mongocrypt_status_type(_handle);
-                var statusCode = Library.mongocrypt_status_code(_handle);
-
-                uint length;
-                IntPtr msgPtr = Library.mongocrypt_status_message(_handle, out length);
-                var message = Marshal.PtrToStringAnsi(msgPtr);
-
-                throw new CryptException(statusType, statusCode, message);
-            }
+            throw new CryptException(statusType, statusCode, message);
         }
     }
 }

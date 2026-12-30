@@ -21,37 +21,36 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.ConnectionPools;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal interface IServer
 {
-    internal interface IServer
-    {
-        event EventHandler<ServerDescriptionChangedEventArgs> DescriptionChanged;
+    event EventHandler<ServerDescriptionChangedEventArgs> DescriptionChanged;
 
-        IClusterClock ClusterClock { get; }
-        ServerDescription Description { get; }
-        EndPoint EndPoint { get; }
-        ServerId ServerId { get; }
-        ServerApi ServerApi { get; }
+    IClusterClock ClusterClock { get; }
+    ServerDescription Description { get; }
+    EndPoint EndPoint { get; }
+    ServerId ServerId { get; }
+    ServerApi ServerApi { get; }
 
-        void DecrementOutstandingOperationsCount();
-        IChannelHandle GetChannel(OperationContext operationContext);
-        Task<IChannelHandle> GetChannelAsync(OperationContext operationContext);
-        void HandleChannelException(IConnectionHandle connection, Exception exception);
-    }
+    void DecrementOutstandingOperationsCount();
+    IChannelHandle GetChannel(OperationContext operationContext);
+    Task<IChannelHandle> GetChannelAsync(OperationContext operationContext);
+    void HandleChannelException(IConnectionHandle connection, Exception exception);
+}
 
-    internal interface IClusterableServer : IServer, IDisposable
-    {
-        IConnectionPool ConnectionPool { get; }
-        bool IsInitialized { get; }
-        int OutstandingOperationsCount { get; }
+internal interface IClusterableServer : IServer, IDisposable
+{
+    IConnectionPool ConnectionPool { get; }
+    bool IsInitialized { get; }
+    int OutstandingOperationsCount { get; }
 
-        void Initialize();
-        void Invalidate(string reasonInvalidated, TopologyVersion responseTopologyVersion);
-        void RequestHeartbeat();
-    }
+    void Initialize();
+    void Invalidate(string reasonInvalidated, TopologyVersion responseTopologyVersion);
+    void RequestHeartbeat();
+}
 
-    internal interface ISelectedServer : IServer
-    {
-        ServerDescription DescriptionWhenSelected { get; }
-    }
+internal interface ISelectedServer : IServer
+{
+    ServerDescription DescriptionWhenSelected { get; }
 }

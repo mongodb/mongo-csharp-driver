@@ -16,46 +16,40 @@
 using System;
 using System.IO;
 using System.Text;
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a UTF8 name decoder.
+/// </summary>
+public class Utf8NameDecoder : INameDecoder
 {
     /// <summary>
-    /// Represents a UTF8 name decoder.
+    /// Gets the instance.
     /// </summary>
-    public class Utf8NameDecoder : INameDecoder
+    /// <value>
+    /// The instance.
+    /// </value>
+    public static Utf8NameDecoder Instance { get; } = new Utf8NameDecoder();
+
+    /// <summary>
+    /// Decodes the name.
+    /// </summary>
+    /// <param name="stream">The stream.</param>
+    /// <param name="encoding">The encoding.</param>
+    /// <returns>
+    /// The name.
+    /// </returns>
+    public string Decode(BsonStream stream, UTF8Encoding encoding)
     {
-        private static readonly Utf8NameDecoder __instance = new Utf8NameDecoder();
+        var utf8 = stream.ReadCStringBytes();
+        return Utf8Helper.DecodeUtf8String(utf8.Array, utf8.Offset, utf8.Count, encoding);
+    }
 
-        /// <summary>
-        /// Gets the instance.
-        /// </summary>
-        /// <value>
-        /// The instance.
-        /// </value>
-        public static Utf8NameDecoder Instance
-        {
-            get { return __instance; }
-        }
-
-        /// <summary>
-        /// Decodes the name.
-        /// </summary>
-        /// <param name="stream">The stream.</param>
-        /// <param name="encoding">The encoding.</param>
-        /// <returns>
-        /// The name.
-        /// </returns>
-        public string Decode(BsonStream stream, UTF8Encoding encoding)
-        {
-            var utf8 = stream.ReadCStringBytes();
-            return Utf8Helper.DecodeUtf8String(utf8.Array, utf8.Offset, utf8.Count, encoding);
-        }
-
-        /// <summary>
-        /// Informs the decoder of an already decoded name (so the decoder can change state if necessary).
-        /// </summary>
-        /// <param name="name">The name.</param>
-        public void Inform(string name)
-        {
-        }
+    /// <summary>
+    /// Informs the decoder of an already decoded name (so the decoder can change state if necessary).
+    /// </summary>
+    /// <param name="name">The name.</param>
+    public void Inform(string name)
+    {
     }
 }

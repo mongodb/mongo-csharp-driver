@@ -17,27 +17,26 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a name decoder.
+/// </summary>
+public interface INameDecoder
 {
     /// <summary>
-    /// Represents a name decoder.
+    /// Decodes the name.
     /// </summary>
-    public interface INameDecoder
-    {
-        /// <summary>
-        /// Decodes the name.
-        /// </summary>
-        /// <param name="stream">The stream.</param>
-        /// <param name="encoding">The encoding.</param>
-        /// <returns>
-        /// The name.
-        /// </returns>
-        string Decode(BsonStream stream, UTF8Encoding encoding);
+    /// <param name="stream">The stream.</param>
+    /// <param name="encoding">The encoding.</param>
+    /// <returns>
+    /// The name.
+    /// </returns>
+    string Decode(BsonStream stream, UTF8Encoding encoding);
 
-        /// <summary>
-        /// Informs the decoder of an already decoded name (so the decoder can change state if necessary).
-        /// </summary>
-        /// <param name="name">The name.</param>
-        void Inform(string name);
-    }
+    /// <summary>
+    /// Informs the decoder of an already decoded name (so the decoder can change state if necessary).
+    /// </summary>
+    /// <param name="name">The name.</param>
+    void Inform(string name);
 }

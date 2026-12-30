@@ -19,50 +19,49 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+// Regression test for CSHARP-1754.
+public class AnyWithAllContainsToElemMatchAllFilterTests : LinqIntegrationTest<AnyWithAllContainsToElemMatchAllFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-1754.
-    public class AnyWithAllContainsToElemMatchAllFilterTests : LinqIntegrationTest<AnyWithAllContainsToElemMatchAllFilterTests.ClassFixture>
+    public AnyWithAllContainsToElemMatchAllFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AnyWithAllContainsToElemMatchAllFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Test()
-        {
-            var collection = Fixture.Collection;
-            var requiredMeta = new[] { "a", "b" };
+    [Fact]
+    public void Test()
+    {
+        var collection = Fixture.Collection;
+        var requiredMeta = new[] { "a", "b" };
 
-            var queryable = collection.AsQueryable()
-                .Where(x => x.Occurrences.Any(o => requiredMeta.All(i => o.Meta.Contains(i))));
+        var queryable = collection.AsQueryable()
+            .Where(x => x.Occurrences.Any(o => requiredMeta.All(i => o.Meta.Contains(i))));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { Occurrences : { $elemMatch : { Meta : { $all : ['a', 'b'] } } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { Occurrences : { $elemMatch : { Meta : { $all : ['a', 'b'] } } } } }");
 
-            var results = queryable.ToList();
-            results.Select(r => r.Id).Should().Equal(2);
-        }
+        var results = queryable.ToList();
+        results.Select(r => r.Id).Should().Equal(2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public Occurrence[] Occurrences { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public Occurrence[] Occurrences { get; set; }
+    }
 
-        public class Occurrence
-        {
-            public string[] Meta { get; set; }
-        }
+    public class Occurrence
+    {
+        public string[] Meta { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, Occurrences = new[] { new Occurrence { Meta = new[] { "a" } } } },
-                new C { Id = 2, Occurrences = new[] { new Occurrence { Meta = new[] { "a" } }, new Occurrence { Meta = new[] { "a", "b" } } } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, Occurrences = new[] { new Occurrence { Meta = new[] { "a" } } } },
+            new C { Id = 2, Occurrences = new[] { new Occurrence { Meta = new[] { "a" } }, new Occurrence { Meta = new[] { "a", "b" } } } }
+        ];
     }
 }

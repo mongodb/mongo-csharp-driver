@@ -21,35 +21,34 @@ using MongoDB.Driver.Compression;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Compression
+namespace MongoDB.Driver.Tests.Compression;
+
+public class ZlibCompressorTests : CompressorTestsBase
 {
-    public class ZlibCompressorTests : CompressorTestsBase
+    private protected override CompressorType ExpectedCompressorType => CompressorType.Zlib;
+
+    private protected override ICompressor CreateCompressor() => new ZlibCompressor();
+
+    private protected override IEnumerable<ICompressor> CreateRoundTripCompressors() =>
+        new[] { -1, 0, 1, 6, 9 }.Select(level => new ZlibCompressor(level));
+
+    // level 0 is excluded because it does not compress
+    private protected override IEnumerable<ICompressor> CreateShrinkingCompressors() =>
+        new[] { 1, 6, 9 }.Select(level => new ZlibCompressor(level));
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Constructor_should_throw_if_the_level_is_out_of_range([Values(-2, 10)] int compressionLevel)
     {
-        private protected override CompressorType ExpectedCompressorType => CompressorType.Zlib;
+        var exception = Record.Exception(() => new ZlibCompressor(compressionLevel));
 
-        private protected override ICompressor CreateCompressor() => new ZlibCompressor();
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("compressionLevel");
+    }
 
-        private protected override IEnumerable<ICompressor> CreateRoundTripCompressors() =>
-            new[] { -1, 0, 1, 6, 9 }.Select(level => new ZlibCompressor(level));
-
-        // level 0 is excluded because it does not compress
-        private protected override IEnumerable<ICompressor> CreateShrinkingCompressors() =>
-            new[] { 1, 6, 9 }.Select(level => new ZlibCompressor(level));
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Constructor_should_throw_if_the_level_is_out_of_range([Values(-2, 10)] int compressionLevel)
-        {
-            var exception = Record.Exception(() => new ZlibCompressor(compressionLevel));
-
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("compressionLevel");
-        }
-
-        [Fact]
-        public void Compress_with_higher_compression_should_produce_smaller_output()
-        {
-            AssertHigherCompressionLevelsProduceSmallerOutput(level => new ZlibCompressor(level), 0, 1, 6, 9);
-        }
+    [Fact]
+    public void Compress_with_higher_compression_should_produce_smaller_output()
+    {
+        AssertHigherCompressionLevelsProduceSmallerOutput(level => new ZlibCompressor(level), 0, 1, 6, 9);
     }
 }

@@ -18,24 +18,23 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class ElementAtMethodToFilterFieldTranslator
 {
-    internal static class ElementAtMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumerableMethod.ElementAt))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var indexExpression = arguments[1];
 
-            if (method.Is(EnumerableMethod.ElementAt))
-            {
-                var sourceExpression = arguments[0];
-                var indexExpression = arguments[1];
-
-                return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression: sourceExpression, indexExpression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression: sourceExpression, indexExpression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

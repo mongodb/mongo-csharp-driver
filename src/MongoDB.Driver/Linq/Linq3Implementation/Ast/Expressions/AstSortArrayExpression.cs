@@ -18,62 +18,61 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstSortArrayExpression : AstExpression
 {
-    internal sealed class AstSortArrayExpression : AstExpression
+    private readonly AstSortFields _fields;
+    private readonly AstExpression _input;
+    private readonly AstSortOrder _order;
+
+    public AstSortArrayExpression(AstExpression input, AstSortFields fields)
     {
-        private readonly AstSortFields _fields;
-        private readonly AstExpression _input;
-        private readonly AstSortOrder _order;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _fields = Ensure.IsNotNull(fields, nameof(fields));
+    }
 
-        public AstSortArrayExpression(AstExpression input, AstSortFields fields)
-        {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _fields = Ensure.IsNotNull(fields, nameof(fields));
-        }
+    public AstSortArrayExpression(AstExpression input, AstSortOrder order)
+    {
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _order = Ensure.IsNotNull(order, nameof(order));
+    }
 
-        public AstSortArrayExpression(AstExpression input, AstSortOrder order)
-        {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _order = Ensure.IsNotNull(order, nameof(order));
-        }
+    public AstSortFields Fields => _fields;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.SortArrayExpression;
+    public AstSortOrder Order => _order;
 
-        public AstSortFields Fields => _fields;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.SortArrayExpression;
-        public AstSortOrder Order => _order;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSortArrayExpression(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSortArrayExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(
-                "$sortArray",
-                new BsonDocument
-                {
-                    { "input", _input.Render() },
-                    { "sortBy", _fields?.Render(), _fields != null },
-                    { "sortBy", _order?.Render(), _order != null }
-                });
-        }
-
-        public AstSortArrayExpression Update(AstExpression input, AstSortFields fields, AstSortOrder order)
-        {
-            if (input == _input && fields == _fields && order == _order)
+    public override BsonValue Render()
+    {
+        return new BsonDocument(
+            "$sortArray",
+            new BsonDocument
             {
-                return this;
-            }
+                { "input", _input.Render() },
+                { "sortBy", _fields?.Render(), _fields != null },
+                { "sortBy", _order?.Render(), _order != null }
+            });
+    }
 
-            return (fields, order) switch
-            {
-                (null, null) => throw new ArgumentException("fields and order arguments cannot both be null."),
-                (_, null) => new AstSortArrayExpression(input, fields),
-                (null, _) => new AstSortArrayExpression(input, order),
-                (_, _) => throw new ArgumentException("fields and order arguments are mutually exclusive.")
-            };
+    public AstSortArrayExpression Update(AstExpression input, AstSortFields fields, AstSortOrder order)
+    {
+        if (input == _input && fields == _fields && order == _order)
+        {
+            return this;
         }
+
+        return (fields, order) switch
+        {
+            (null, null) => throw new ArgumentException("fields and order arguments cannot both be null."),
+            (_, null) => new AstSortArrayExpression(input, fields),
+            (null, _) => new AstSortArrayExpression(input, order),
+            (_, _) => throw new ArgumentException("fields and order arguments are mutually exclusive.")
+        };
     }
 }

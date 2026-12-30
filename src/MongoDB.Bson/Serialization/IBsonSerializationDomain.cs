@@ -19,314 +19,313 @@ using System.Threading;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.Conventions;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a BSON serialization domain.
+/// </summary>
+internal interface IBsonSerializationDomain
 {
+    string Name { get; } //FP This is used for debugging purposes, but we could decide to make it public if needed.
+
     /// <summary>
-    /// Represents a BSON serialization domain.
+    /// Returns whether the given type has any discriminators registered for any of its subclasses.
     /// </summary>
-    internal interface IBsonSerializationDomain
-    {
-        string Name { get; } //FP This is used for debugging purposes, but we could decide to make it public if needed.
+    /// <param name="type">A Type.</param>
+    /// <returns>True if the type is discriminated.</returns>
+    bool IsTypeDiscriminated(Type type);
 
-        /// <summary>
-        /// Returns whether the given type has any discriminators registered for any of its subclasses.
-        /// </summary>
-        /// <param name="type">A Type.</param>
-        /// <returns>True if the type is discriminated.</returns>
-        bool IsTypeDiscriminated(Type type);
+    /// <summary>
+    /// Looks up the actual type of an object to be deserialized.
+    /// </summary>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="discriminator">The discriminator.</param>
+    /// <returns>The actual type of the object.</returns>
+    Type LookupActualType(Type nominalType, BsonValue discriminator);
 
-        /// <summary>
-        /// Looks up the actual type of an object to be deserialized.
-        /// </summary>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="discriminator">The discriminator.</param>
-        /// <returns>The actual type of the object.</returns>
-        Type LookupActualType(Type nominalType, BsonValue discriminator);
+    /// <summary>
+    /// Looks up the discriminator convention for a type.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>A discriminator convention.</returns>
+    IDiscriminatorConvention LookupDiscriminatorConvention(Type type);
 
-        /// <summary>
-        /// Looks up the discriminator convention for a type.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>A discriminator convention.</returns>
-        IDiscriminatorConvention LookupDiscriminatorConvention(Type type);
+    /// <summary>
+    /// Looks up an IdGenerator.
+    /// </summary>
+    /// <param name="type">The Id type.</param>
+    /// <returns>An IdGenerator for the Id type.</returns>
+    IIdGenerator LookupIdGenerator(Type type);
 
-        /// <summary>
-        /// Looks up an IdGenerator.
-        /// </summary>
-        /// <param name="type">The Id type.</param>
-        /// <returns>An IdGenerator for the Id type.</returns>
-        IIdGenerator LookupIdGenerator(Type type);
+    /// <summary>
+    /// Looks up a serializer for a Type.
+    /// </summary>
+    /// <typeparam name="T">The type.</typeparam>
+    /// <returns>A serializer for type T.</returns>
+    IBsonSerializer<T> LookupSerializer<T>();
 
-        /// <summary>
-        /// Looks up a serializer for a Type.
-        /// </summary>
-        /// <typeparam name="T">The type.</typeparam>
-        /// <returns>A serializer for type T.</returns>
-        IBsonSerializer<T> LookupSerializer<T>();
+    /// <summary>
+    /// Looks up a serializer for a Type.
+    /// </summary>
+    /// <param name="type">The Type.</param>
+    /// <returns>A serializer for the Type.</returns>
+    IBsonSerializer LookupSerializer(Type type);
 
-        /// <summary>
-        /// Looks up a serializer for a Type.
-        /// </summary>
-        /// <param name="type">The Type.</param>
-        /// <returns>A serializer for the Type.</returns>
-        IBsonSerializer LookupSerializer(Type type);
+    /// <summary>
+    /// Gets the serializer registry.
+    /// </summary>
+    IBsonSerializerRegistry SerializerRegistry { get; }
 
-        /// <summary>
-        /// Gets the serializer registry.
-        /// </summary>
-        IBsonSerializerRegistry SerializerRegistry { get; }
+    /// <summary>
+    /// Registers the discriminator for a type.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="discriminator">The discriminator.</param>
+    void RegisterDiscriminator(Type type, BsonValue discriminator);
 
-        /// <summary>
-        /// Registers the discriminator for a type.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <param name="discriminator">The discriminator.</param>
-        void RegisterDiscriminator(Type type, BsonValue discriminator);
+    /// <summary>
+    /// Registers the discriminator convention for a type.
+    /// </summary>
+    /// <param name="type">Type type.</param>
+    /// <param name="convention">The discriminator convention.</param>
+    void RegisterDiscriminatorConvention(Type type, IDiscriminatorConvention convention);
 
-        /// <summary>
-        /// Registers the discriminator convention for a type.
-        /// </summary>
-        /// <param name="type">Type type.</param>
-        /// <param name="convention">The discriminator convention.</param>
-        void RegisterDiscriminatorConvention(Type type, IDiscriminatorConvention convention);
+    /// <summary>
+    /// Registers a generic serializer definition for a generic type.
+    /// </summary>
+    /// <param name="genericTypeDefinition">The generic type.</param>
+    /// <param name="genericSerializerDefinition">The generic serializer definition.</param>
+    void RegisterGenericSerializerDefinition(
+        Type genericTypeDefinition,
+        Type genericSerializerDefinition);
 
-        /// <summary>
-        /// Registers a generic serializer definition for a generic type.
-        /// </summary>
-        /// <param name="genericTypeDefinition">The generic type.</param>
-        /// <param name="genericSerializerDefinition">The generic serializer definition.</param>
-        void RegisterGenericSerializerDefinition(
-            Type genericTypeDefinition,
-            Type genericSerializerDefinition);
+    /// <summary>
+    /// Registers an IdGenerator for an Id Type.
+    /// </summary>
+    /// <param name="type">The Id Type.</param>
+    /// <param name="idGenerator">The IdGenerator for the Id Type.</param>
+    void RegisterIdGenerator(Type type, IIdGenerator idGenerator);
 
-        /// <summary>
-        /// Registers an IdGenerator for an Id Type.
-        /// </summary>
-        /// <param name="type">The Id Type.</param>
-        /// <param name="idGenerator">The IdGenerator for the Id Type.</param>
-        void RegisterIdGenerator(Type type, IIdGenerator idGenerator);
+    /// <summary>
+    /// Registers a serialization provider.
+    /// </summary>
+    /// <param name="provider">The serialization provider.</param>
+    void RegisterSerializationProvider(IBsonSerializationProvider provider);
 
-        /// <summary>
-        /// Registers a serialization provider.
-        /// </summary>
-        /// <param name="provider">The serialization provider.</param>
-        void RegisterSerializationProvider(IBsonSerializationProvider provider);
+    /// <summary>
+    /// Registers a serializer for a type.
+    /// </summary>
+    /// <typeparam name="T">The type.</typeparam>
+    /// <param name="serializer">The serializer.</param>
+    void RegisterSerializer<T>(IBsonSerializer<T> serializer);
 
-        /// <summary>
-        /// Registers a serializer for a type.
-        /// </summary>
-        /// <typeparam name="T">The type.</typeparam>
-        /// <param name="serializer">The serializer.</param>
-        void RegisterSerializer<T>(IBsonSerializer<T> serializer);
+    /// <summary>
+    /// Registers a serializer for a type.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="serializer">The serializer.</param>
+    void RegisterSerializer(Type type, IBsonSerializer serializer);
 
-        /// <summary>
-        /// Registers a serializer for a type.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <param name="serializer">The serializer.</param>
-        void RegisterSerializer(Type type, IBsonSerializer serializer);
+    /// <summary>
+    /// Tries to register a serializer for a type.
+    /// </summary>
+    /// <param name="serializer">The serializer.</param>
+    /// <param name="type">The type.</param>
+    /// <returns>True if the serializer was registered on this call, false if the same serializer was already registered on a previous call, throws an exception if a different serializer was already registered.</returns>
+    bool TryRegisterSerializer(Type type, IBsonSerializer serializer);
 
-        /// <summary>
-        /// Tries to register a serializer for a type.
-        /// </summary>
-        /// <param name="serializer">The serializer.</param>
-        /// <param name="type">The type.</param>
-        /// <returns>True if the serializer was registered on this call, false if the same serializer was already registered on a previous call, throws an exception if a different serializer was already registered.</returns>
-        bool TryRegisterSerializer(Type type, IBsonSerializer serializer);
+    /// <summary>
+    /// Tries to register a serializer for a type.
+    /// </summary>
+    /// <typeparam name="T">The type.</typeparam>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>True if the serializer was registered on this call, false if the same serializer was already registered on a previous call, throws an exception if a different serializer was already registered.</returns>
+    bool TryRegisterSerializer<T>(IBsonSerializer<T> serializer);
 
-        /// <summary>
-        /// Tries to register a serializer for a type.
-        /// </summary>
-        /// <typeparam name="T">The type.</typeparam>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>True if the serializer was registered on this call, false if the same serializer was already registered on a previous call, throws an exception if a different serializer was already registered.</returns>
-        bool TryRegisterSerializer<T>(IBsonSerializer<T> serializer);
+    /// <summary>
+    /// Gets or sets whether to use the NullIdChecker on reference Id types that don't have an IdGenerator registered.
+    /// </summary>
+    bool UseNullIdChecker { get; set; }
 
-        /// <summary>
-        /// Gets or sets whether to use the NullIdChecker on reference Id types that don't have an IdGenerator registered.
-        /// </summary>
-        bool UseNullIdChecker { get; set; }
+    /// <summary>
+    /// Gets or sets whether to use the ZeroIdChecker on value Id types that don't have an IdGenerator registered.
+    /// </summary>
+    bool UseZeroIdChecker { get; set; }
 
-        /// <summary>
-        /// Gets or sets whether to use the ZeroIdChecker on value Id types that don't have an IdGenerator registered.
-        /// </summary>
-        bool UseZeroIdChecker { get; set; }
+    /// <summary>
+    /// Deserializes an object from a BsonDocument.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="document">The BsonDocument.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    TNominalType Deserialize<TNominalType>(BsonDocument document,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a BsonDocument.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="document">The BsonDocument.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        TNominalType Deserialize<TNominalType>(BsonDocument document,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="bsonReader">The BsonReader.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    TNominalType Deserialize<TNominalType>(IBsonReader bsonReader,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="bsonReader">The BsonReader.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        TNominalType Deserialize<TNominalType>(IBsonReader bsonReader,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a BSON byte array.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="bytes">The BSON byte array.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    TNominalType Deserialize<TNominalType>(byte[] bytes,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a BSON byte array.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="bytes">The BSON byte array.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        TNominalType Deserialize<TNominalType>(byte[] bytes,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a BSON Stream.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="stream">The BSON Stream.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    TNominalType Deserialize<TNominalType>(Stream stream,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a BSON Stream.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="stream">The BSON Stream.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        TNominalType Deserialize<TNominalType>(Stream stream,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a JSON string.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="json">The JSON string.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    TNominalType Deserialize<TNominalType>(string json,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a JSON string.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="json">The JSON string.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        TNominalType Deserialize<TNominalType>(string json,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a JSON TextReader.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="textReader">The JSON TextReader.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    TNominalType Deserialize<TNominalType>(TextReader textReader,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a JSON TextReader.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="textReader">The JSON TextReader.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        TNominalType Deserialize<TNominalType>(TextReader textReader,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a BsonDocument.
+    /// </summary>
+    /// <param name="document">The BsonDocument.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(BsonDocument document, Type nominalType,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a BsonDocument.
-        /// </summary>
-        /// <param name="document">The BsonDocument.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(BsonDocument document, Type nominalType,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="bsonReader">The BsonReader.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(IBsonReader bsonReader, Type nominalType,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="bsonReader">The BsonReader.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(IBsonReader bsonReader, Type nominalType,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a BSON byte array.
+    /// </summary>
+    /// <param name="bytes">The BSON byte array.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(byte[] bytes, Type nominalType,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a BSON byte array.
-        /// </summary>
-        /// <param name="bytes">The BSON byte array.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(byte[] bytes, Type nominalType,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a BSON Stream.
+    /// </summary>
+    /// <param name="stream">The BSON Stream.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(Stream stream, Type nominalType,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a BSON Stream.
-        /// </summary>
-        /// <param name="stream">The BSON Stream.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(Stream stream, Type nominalType,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a JSON string.
+    /// </summary>
+    /// <param name="json">The JSON string.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(string json, Type nominalType,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a JSON string.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(string json, Type nominalType,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Deserializes an object from a JSON TextReader.
+    /// </summary>
+    /// <param name="textReader">The JSON TextReader.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(TextReader textReader, Type nominalType,
+        Action<BsonDeserializationContext.Builder> configurator = null);
 
-        /// <summary>
-        /// Deserializes an object from a JSON TextReader.
-        /// </summary>
-        /// <param name="textReader">The JSON TextReader.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(TextReader textReader, Type nominalType,
-            Action<BsonDeserializationContext.Builder> configurator = null);
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
+    /// <param name="bsonWriter">The BsonWriter.</param>
+    /// <param name="value">The object.</param>
+    /// <param name="configurator">The serialization context configurator.</param>
+    /// <param name="args">The serialization args.</param>
+    void Serialize<TNominalType>(
+        IBsonWriter bsonWriter,
+        TNominalType value,
+        Action<BsonSerializationContext.Builder> configurator = null,
+        BsonSerializationArgs args = default(BsonSerializationArgs));
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the object.</typeparam>
-        /// <param name="bsonWriter">The BsonWriter.</param>
-        /// <param name="value">The object.</param>
-        /// <param name="configurator">The serialization context configurator.</param>
-        /// <param name="args">The serialization args.</param>
-        void Serialize<TNominalType>(
-            IBsonWriter bsonWriter,
-            TNominalType value,
-            Action<BsonSerializationContext.Builder> configurator = null,
-            BsonSerializationArgs args = default(BsonSerializationArgs));
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="bsonWriter">The BsonWriter.</param>
+    /// <param name="nominalType">The nominal type of the object.</param>
+    /// <param name="value">The object.</param>
+    /// <param name="configurator">The serialization context configurator.</param>
+    /// <param name="args">The serialization args.</param>
+    void Serialize(
+        IBsonWriter bsonWriter,
+        Type nominalType,
+        object value,
+        Action<BsonSerializationContext.Builder> configurator = null,
+        BsonSerializationArgs args = default(BsonSerializationArgs));
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="bsonWriter">The BsonWriter.</param>
-        /// <param name="nominalType">The nominal type of the object.</param>
-        /// <param name="value">The object.</param>
-        /// <param name="configurator">The serialization context configurator.</param>
-        /// <param name="args">The serialization args.</param>
-        void Serialize(
-            IBsonWriter bsonWriter,
-            Type nominalType,
-            object value,
-            Action<BsonSerializationContext.Builder> configurator = null,
-            BsonSerializationArgs args = default(BsonSerializationArgs));
+    /// <summary>
+    /// Gets the class map registry.
+    /// </summary>
+    IBsonClassMapRegistry ClassMapRegistry { get; }
 
-        /// <summary>
-        /// Gets the class map registry.
-        /// </summary>
-        IBsonClassMapRegistry ClassMapRegistry { get; }
+    /// <summary>
+    /// Gets the convention registry.
+    /// </summary>
+    IConventionRegistry ConventionRegistry { get; }
 
-        /// <summary>
-        /// Gets the convention registry.
-        /// </summary>
-        IConventionRegistry ConventionRegistry { get; }
+    /// <summary>
+    /// Gets the BSON defaults.
+    /// </summary>
+    IBsonDefaults BsonDefaults { get; }
 
-        /// <summary>
-        /// Gets the BSON defaults.
-        /// </summary>
-        IBsonDefaults BsonDefaults { get; }
+    //DOMAIN-API The following methods and properties were not public on BsonSerializer
 
-        //DOMAIN-API The following methods and properties were not public on BsonSerializer
+    void EnsureKnownTypesAreRegistered(Type nominalType);
 
-        void EnsureKnownTypesAreRegistered(Type nominalType);
+    BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type);
 
-        BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type);
+    IDiscriminatorConvention GetOrRegisterDiscriminatorConvention(Type type,
+        IDiscriminatorConvention discriminatorConvention);
 
-        IDiscriminatorConvention GetOrRegisterDiscriminatorConvention(Type type,
-            IDiscriminatorConvention discriminatorConvention);
+    bool IsDiscriminatorConventionRegisteredAtThisLevel(Type type);
 
-        bool IsDiscriminatorConventionRegisteredAtThisLevel(Type type);
-
-        ReaderWriterLockSlim ConfigLock { get; }
-    }
+    ReaderWriterLockSlim ConfigLock { get; }
 }

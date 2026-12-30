@@ -16,75 +16,74 @@
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.ObjectModel
+namespace MongoDB.Bson.Tests.ObjectModel;
+
+public class MaterializedOnDemandBsonArraySerializerTests
 {
-    public class MaterializedOnDemandBsonArraySerializerTests
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
-            var y = new DerivedFromMaterializedOnDemandBsonArraySerializer();
+        var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+        var y = new DerivedFromMaterializedOnDemandBsonArraySerializer();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
-            var y = new object();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
 
-            var result = x.Equals(x);
+        var result = x.Equals(x);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
-            var y = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+        var y = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer();
 
-            var result = x.GetHashCode();
+        var result = x.GetHashCode();
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(0);
+    }
 
-        private class DerivedFromMaterializedOnDemandBsonArraySerializer : MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer
-        {
-        }
+    private class DerivedFromMaterializedOnDemandBsonArraySerializer : MaterializedOnDemandBsonArray.MaterializedOnDemandBsonArraySerializer
+    {
     }
 }

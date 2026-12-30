@@ -17,43 +17,42 @@ using System;
 using System.Runtime.ConstrainedExecution;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// SafeHandle to manage the lifetime of a mongocrypt_status_t.
+/// </summary>
+/// <seealso cref="System.Runtime.InteropServices.SafeHandle" />
+internal class StatusSafeHandle : SafeHandle
 {
-    /// <summary>
-    /// SafeHandle to manage the lifetime of a mongocrypt_status_t.
-    /// </summary>
-    /// <seealso cref="System.Runtime.InteropServices.SafeHandle" />
-    internal class StatusSafeHandle : SafeHandle
+    private StatusSafeHandle()
+        : base(IntPtr.Zero, true)
     {
-        private StatusSafeHandle()
-            : base(IntPtr.Zero, true)
-        {
-        }
+    }
 
-        private StatusSafeHandle(IntPtr ptr)
-            : base(ptr, false)
-        {
-        }
+    private StatusSafeHandle(IntPtr ptr)
+        : base(ptr, false)
+    {
+    }
 
-        public static StatusSafeHandle FromIntPtr(IntPtr ptr)
-        {
-            return new StatusSafeHandle(ptr);
-        }
+    public static StatusSafeHandle FromIntPtr(IntPtr ptr)
+    {
+        return new StatusSafeHandle(ptr);
+    }
 
-        public override bool IsInvalid
+    public override bool IsInvalid
+    {
+        get
         {
-            get
-            {
-                return handle == IntPtr.Zero;
-            }
+            return handle == IntPtr.Zero;
         }
+    }
 
-        [ReliabilityContract(Consistency.WillNotCorruptState, Cer.MayFail)]
-        protected override bool ReleaseHandle()
-        {
-            // Here, we must obey all rules for constrained execution regions.
-            Library.mongocrypt_status_destroy(handle);
-            return true;
-        }
+    [ReliabilityContract(Consistency.WillNotCorruptState, Cer.MayFail)]
+    protected override bool ReleaseHandle()
+    {
+        // Here, we must obey all rules for constrained execution regions.
+        Library.mongocrypt_status_destroy(handle);
+        return true;
     }
 }

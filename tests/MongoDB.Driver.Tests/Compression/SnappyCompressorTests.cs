@@ -18,40 +18,39 @@ using FluentAssertions;
 using MongoDB.Driver.Compression;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Compression
+namespace MongoDB.Driver.Tests.Compression;
+
+public class SnappyCompressorTests : CompressorTestsBase
 {
-    public class SnappyCompressorTests : CompressorTestsBase
+    private protected override CompressorType ExpectedCompressorType => CompressorType.Snappy;
+
+    private protected override ICompressor CreateCompressor() => new SnappyCompressor();
+
+    [Fact]
+    public void Compress_should_produce_non_empty_output_for_empty_input()
     {
-        private protected override CompressorType ExpectedCompressorType => CompressorType.Snappy;
+        var compressor = new SnappyCompressor();
 
-        private protected override ICompressor CreateCompressor() => new SnappyCompressor();
+        using var input = new MemoryStream();
+        using var compressed = new MemoryStream();
 
-        [Fact]
-        public void Compress_should_produce_non_empty_output_for_empty_input()
-        {
-            var compressor = new SnappyCompressor();
+        compressor.Compress(input, compressed);
 
-            using var input = new MemoryStream();
-            using var compressed = new MemoryStream();
+        // Snappy always writes at least the varint-encoded uncompressed length preamble
+        compressed.Length.Should().BeGreaterThan(0);
+    }
 
-            compressor.Compress(input, compressed);
+    [Fact]
+    public void Compress_should_not_fail_on_incompressible_data_that_expands()
+    {
+        var bytes = CreateRandomBytes(size: 4096, seed: 12345);
+        var compressor = new SnappyCompressor();
 
-            // Snappy always writes at least the varint-encoded uncompressed length preamble
-            compressed.Length.Should().BeGreaterThan(0);
-        }
+        using var input = new MemoryStream(bytes);
+        using var compressed = new MemoryStream();
 
-        [Fact]
-        public void Compress_should_not_fail_on_incompressible_data_that_expands()
-        {
-            var bytes = CreateRandomBytes(size: 4096, seed: 12345);
-            var compressor = new SnappyCompressor();
+        compressor.Compress(input, compressed);
 
-            using var input = new MemoryStream(bytes);
-            using var compressed = new MemoryStream();
-
-            compressor.Compress(input, compressed);
-
-            compressed.Length.Should().BeLessOrEqualTo(Snappier.Snappy.GetMaxCompressedLength(bytes.Length));
-        }
+        compressed.Length.Should().BeLessOrEqualTo(Snappier.Snappy.GetMaxCompressedLength(bytes.Length));
     }
 }

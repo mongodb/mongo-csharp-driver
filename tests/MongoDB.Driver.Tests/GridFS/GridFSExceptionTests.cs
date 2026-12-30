@@ -20,26 +20,25 @@ using FluentAssertions;
 using MongoDB.Driver.GridFS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Driver.Tests.GridFS;
+
+public class GridFSExceptionTests
 {
-    public class GridFSExceptionTests
+    [Fact]
+    public void constructor_with_message_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_with_message_should_initialize_instance()
-        {
-            var result = new GridFSException("message");
+        var result = new GridFSException("message");
 
-            result.Message.Should().Be("message");
-        }
+        result.Message.Should().Be("message");
+    }
 
-        [Fact]
-        public void constructor_with_message_and_innerException_should_initialize_instance()
-        {
-            var innerException = new Exception();
-            var result = new GridFSException("message", innerException);
+    [Fact]
+    public void constructor_with_message_and_innerException_should_initialize_instance()
+    {
+        var innerException = new Exception();
+        var result = new GridFSException("message", innerException);
 
-            result.Message.Should().Be("message");
-            result.InnerException.Should().BeSameAs(innerException);
-        }
+        result.Message.Should().Be("message");
+        result.InnerException.Should().BeSameAs(innerException);
     }
 }

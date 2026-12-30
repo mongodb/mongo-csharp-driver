@@ -13,36 +13,35 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Change stream FullDocument option.
+/// </summary>
+public enum ChangeStreamFullDocumentOption
 {
     /// <summary>
-    /// Change stream FullDocument option.
+    /// Do not send this option to the server.
+    /// Server's default is to not return the full document.
     /// </summary>
-    public enum ChangeStreamFullDocumentOption
-    {
-        /// <summary>
-        /// Do not send this option to the server.
-        /// Server's default is to not return the full document.
-        /// </summary>
-        Default = 0,
+    Default = 0,
 
-        /// <summary>
-        /// The change stream for partial updates will include both a delta describing the
-        /// changes to the document as well as a copy of the entire document that was
-        /// changed from some time after the change occurred.
-        /// </summary>
-        UpdateLookup,
+    /// <summary>
+    /// The change stream for partial updates will include both a delta describing the
+    /// changes to the document as well as a copy of the entire document that was
+    /// changed from some time after the change occurred.
+    /// </summary>
+    UpdateLookup,
 
-        /// <summary>
-        /// Returns the post-image of the modified document for replace and update change events
-        /// if the post-image for this event is available.
-        /// </summary>
-        WhenAvailable,
+    /// <summary>
+    /// Returns the post-image of the modified document for replace and update change events
+    /// if the post-image for this event is available.
+    /// </summary>
+    WhenAvailable,
 
-        /// <summary>
-        /// Same behavior as 'whenAvailable' except that
-        /// an error is raised if the post-image is not available.
-        /// </summary>
-        Required
-    }
+    /// <summary>
+    /// Same behavior as 'whenAvailable' except that
+    /// an error is raised if the post-image is not available.
+    /// </summary>
+    Required
 }

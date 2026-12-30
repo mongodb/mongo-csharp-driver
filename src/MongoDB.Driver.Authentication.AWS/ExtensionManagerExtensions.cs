@@ -13,22 +13,21 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Driver.Authentication.AWS;
+
+/// <summary>
+/// Auth Registry Extensions.
+/// </summary>
+public static class ExtensionManagerExtensions
 {
     /// <summary>
-    /// Auth Registry Extensions.
+    /// Registers both AWS SASL mechanism and AWS Kms Provider.
     /// </summary>
-    public static class ExtensionManagerExtensions
+    /// <param name="extensionManager"></param>
+    public static IExtensionManager AddAWSAuthentication(this IExtensionManager extensionManager)
     {
-        /// <summary>
-        /// Registers both AWS SASL mechanism and AWS Kms Provider.
-        /// </summary>
-        /// <param name="extensionManager"></param>
-        public static IExtensionManager AddAWSAuthentication(this IExtensionManager extensionManager)
-        {
-            extensionManager.SaslMechanisms.Register(AWSSaslMechanism.MechanismName, AWSSaslMechanism.Create);
-            extensionManager.KmsProviders.Register(AWSKmsProvider.ProviderName, () => AWSKmsProvider.Instance);
-            return extensionManager;
-        }
+        extensionManager.SaslMechanisms.Register(AWSSaslMechanism.MechanismName, AWSSaslMechanism.Create);
+        extensionManager.KmsProviders.Register(AWSKmsProvider.ProviderName, () => AWSKmsProvider.Instance);
+        return extensionManager;
     }
 }

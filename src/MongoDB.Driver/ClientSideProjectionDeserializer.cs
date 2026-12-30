@@ -19,54 +19,53 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
-{
-    internal interface IClientSideProjectionDeserializer
-    {
-    }
+namespace MongoDB.Driver;
 
-    internal static class ClientSideProjectionDeserializer
+internal interface IClientSideProjectionDeserializer
+{
+}
+
+internal static class ClientSideProjectionDeserializer
+{
+    public static IBsonSerializer Create(
+        IBsonSerializer inputSerializer,
+        LambdaExpression projector)
     {
-        public static IBsonSerializer Create(
-            IBsonSerializer inputSerializer,
-            LambdaExpression projector)
-        {
-            var inputType = inputSerializer.ValueType;
-            var projectionType = projector.ReturnType;
-            var serializerType = typeof(ClientSideProjectionDeserializer<,>).MakeGenericType(inputType, projectionType);
-            var projectorDelegate = projector.Compile();
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, inputSerializer, projectorDelegate);
-        }
+        var inputType = inputSerializer.ValueType;
+        var projectionType = projector.ReturnType;
+        var serializerType = typeof(ClientSideProjectionDeserializer<,>).MakeGenericType(inputType, projectionType);
+        var projectorDelegate = projector.Compile();
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, inputSerializer, projectorDelegate);
     }
+}
+
+/// <summary>
+/// A deserializer for doing client side projections.
+/// </summary>
+/// <typeparam name="TInput">The type of the input.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class ClientSideProjectionDeserializer<TInput, TProjection> : SerializerBase<TProjection>, IClientSideProjectionDeserializer
+{
+    private readonly Func<TInput, TProjection> _projector;
+    private readonly IBsonSerializer<TInput> _inputSerializer;
 
     /// <summary>
-    /// A deserializer for doing client side projections.
+    /// Initializes a new instance of the <see cref="ClientSideProjectionDeserializer{TInput, TProjection}"/> class.
     /// </summary>
-    /// <typeparam name="TInput">The type of the input.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class ClientSideProjectionDeserializer<TInput, TProjection> : SerializerBase<TProjection>, IClientSideProjectionDeserializer
+    /// <param name="inputSerializer">The input serializer.</param>
+    /// <param name="projector">The client side projector.</param>
+    public ClientSideProjectionDeserializer(
+        IBsonSerializer<TInput> inputSerializer,
+        Func<TInput, TProjection> projector)
     {
-        private readonly Func<TInput, TProjection> _projector;
-        private readonly IBsonSerializer<TInput> _inputSerializer;
+        _inputSerializer = Ensure.IsNotNull(inputSerializer, nameof(inputSerializer));
+        _projector = Ensure.IsNotNull(projector, nameof(projector));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClientSideProjectionDeserializer{TInput, TProjection}"/> class.
-        /// </summary>
-        /// <param name="inputSerializer">The input serializer.</param>
-        /// <param name="projector">The client side projector.</param>
-        public ClientSideProjectionDeserializer(
-            IBsonSerializer<TInput> inputSerializer,
-            Func<TInput, TProjection> projector)
-        {
-            _inputSerializer = Ensure.IsNotNull(inputSerializer, nameof(inputSerializer));
-            _projector = Ensure.IsNotNull(projector, nameof(projector));
-        }
-
-        /// <inheritdoc/>
-        public override TProjection Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var document = _inputSerializer.Deserialize(context);
-            return _projector(document);
-        }
+    /// <inheritdoc/>
+    public override TProjection Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var document = _inputSerializer.Deserialize(context);
+        return _projector(document);
     }
 }

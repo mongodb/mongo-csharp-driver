@@ -16,150 +16,149 @@
 using System;
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal enum CryptMode
 {
-    internal enum CryptMode
+    Encrypt,
+    Decrypt
+}
+
+internal static class CipherCallbacks
+{
+    public static bool EncryptCbc(
+        IntPtr ctx,
+        IntPtr key,
+        IntPtr iv,
+        IntPtr @in,
+        IntPtr @out,
+        ref uint bytesWritten,
+        IntPtr statusPtr)
     {
-        Encrypt,
-        Decrypt
+        using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+        {
+            try
+            {
+                var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
+                var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
+                var outputBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
+                var ivBinary = new Binary(BinarySafeHandle.FromIntPtr(iv));
+
+                byte[] keyBytes = keyBinary.ToArray();
+                byte[] ivBytes = ivBinary.ToArray();
+                byte[] inputBytes = inputBinary.ToArray();
+
+                var outputBytes = AesCrypt(keyBytes, ivBytes, inputBytes, CryptMode.Encrypt, CipherMode.CBC);
+                bytesWritten = (uint)outputBytes.Length;
+                outputBinary.WriteBytes(outputBytes);
+                return true;
+            }
+            catch (Exception e)
+            {
+                status.SetStatus(1, e.Message);
+                return false;
+            }
+        }
     }
 
-    internal static class CipherCallbacks
+    public static bool DecryptCbc(
+        IntPtr ctx,
+        IntPtr key,
+        IntPtr iv,
+        IntPtr @in,
+        IntPtr @out,
+        ref uint bytesWritten,
+        IntPtr statusPtr)
     {
-        public static bool EncryptCbc(
-            IntPtr ctx,
-            IntPtr key,
-            IntPtr iv,
-            IntPtr @in,
-            IntPtr @out,
-            ref uint bytesWritten,
-            IntPtr statusPtr)
+        using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
         {
-            using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+            try
             {
-                try
-                {
-                    var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
-                    var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
-                    var outputBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
-                    var ivBinary = new Binary(BinarySafeHandle.FromIntPtr(iv));
+                var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
+                var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
+                var outputBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
+                var ivBinary = new Binary(BinarySafeHandle.FromIntPtr(iv));
 
-                    byte[] keyBytes = keyBinary.ToArray();
-                    byte[] ivBytes = ivBinary.ToArray();
-                    byte[] inputBytes = inputBinary.ToArray();
+                byte[] keyBytes = keyBinary.ToArray();
+                byte[] ivBytes = ivBinary.ToArray();
+                byte[] inputBytes = inputBinary.ToArray();
 
-                    var outputBytes = AesCrypt(keyBytes, ivBytes, inputBytes, CryptMode.Encrypt, CipherMode.CBC);
-                    bytesWritten = (uint)outputBytes.Length;
-                    outputBinary.WriteBytes(outputBytes);
-                    return true;
-                }
-                catch (Exception e)
-                {
-                    status.SetStatus(1, e.Message);
-                    return false;
-                }
+                var outputBytes = AesCrypt(keyBytes, ivBytes, inputBytes, CryptMode.Decrypt, CipherMode.CBC);
+                bytesWritten = (uint)outputBytes.Length;
+                outputBinary.WriteBytes(outputBytes);
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                status.SetStatus(1, e.Message);
+                return false;
             }
         }
+    }
 
-        public static bool DecryptCbc(
-            IntPtr ctx,
-            IntPtr key,
-            IntPtr iv,
-            IntPtr @in,
-            IntPtr @out,
-            ref uint bytesWritten,
-            IntPtr statusPtr)
+    public static bool EncryptEcb(
+        IntPtr ctx,
+        IntPtr key,
+        IntPtr iv,
+        IntPtr @in,
+        IntPtr @out,
+        ref uint bytesWritten,
+        IntPtr statusPtr)
+    {
+        using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
         {
-            using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+            try
             {
-                try
-                {
-                    var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
-                    var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
-                    var outputBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
-                    var ivBinary = new Binary(BinarySafeHandle.FromIntPtr(iv));
+                var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
+                var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
+                var outputBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
+                var ivBinary = new Binary(BinarySafeHandle.FromIntPtr(iv));
 
-                    byte[] keyBytes = keyBinary.ToArray();
-                    byte[] ivBytes = ivBinary.ToArray();
-                    byte[] inputBytes = inputBinary.ToArray();
+                byte[] keyBytes = keyBinary.ToArray();
+                byte[] ivBytes = ivBinary.ToArray();
+                byte[] inputBytes = inputBinary.ToArray();
 
-                    var outputBytes = AesCrypt(keyBytes, ivBytes, inputBytes, CryptMode.Decrypt, CipherMode.CBC);
-                    bytesWritten = (uint)outputBytes.Length;
-                    outputBinary.WriteBytes(outputBytes);
-
-                    return true;
-                }
-                catch (Exception e)
-                {
-                    status.SetStatus(1, e.Message);
-                    return false;
-                }
+                var outputBytes = AesCrypt(keyBytes, ivBytes, inputBytes, CryptMode.Encrypt, CipherMode.ECB);
+                bytesWritten = (uint)outputBytes.Length;
+                outputBinary.WriteBytes(outputBytes);
+                return true;
+            }
+            catch (Exception e)
+            {
+                status.SetStatus(1, e.Message);
+                return false;
             }
         }
+    }
 
-        public static bool EncryptEcb(
-            IntPtr ctx,
-            IntPtr key,
-            IntPtr iv,
-            IntPtr @in,
-            IntPtr @out,
-            ref uint bytesWritten,
-            IntPtr statusPtr)
+    public static byte[] AesCrypt(byte[] keyBytes, byte[] ivBytes, byte[] inputBytes, CryptMode cryptMode, CipherMode cipherMode)
+    {
+        using (var aes = new RijndaelManaged())
         {
-            using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+            aes.Mode = cipherMode;
+
+            aes.Key = keyBytes;
+            if (ivBytes.Length > 0)
             {
-                try
-                {
-                    var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
-                    var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
-                    var outputBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
-                    var ivBinary = new Binary(BinarySafeHandle.FromIntPtr(iv));
-
-                    byte[] keyBytes = keyBinary.ToArray();
-                    byte[] ivBytes = ivBinary.ToArray();
-                    byte[] inputBytes = inputBinary.ToArray();
-
-                    var outputBytes = AesCrypt(keyBytes, ivBytes, inputBytes, CryptMode.Encrypt, CipherMode.ECB);
-                    bytesWritten = (uint)outputBytes.Length;
-                    outputBinary.WriteBytes(outputBytes);
-                    return true;
-                }
-                catch (Exception e)
-                {
-                    status.SetStatus(1, e.Message);
-                    return false;
-                }
+                aes.IV = ivBytes;
             }
-        }
 
-        public static byte[] AesCrypt(byte[] keyBytes, byte[] ivBytes, byte[] inputBytes, CryptMode cryptMode, CipherMode cipherMode)
-        {
-            using (var aes = new RijndaelManaged())
+            aes.Padding = PaddingMode.None; // mongocrypt level is responsible for padding
+
+            using (var encrypto = CreateCryptoTransform(aes))
             {
-                aes.Mode = cipherMode;
+                byte[] encryptedBytes = encrypto.TransformFinalBlock(inputBytes, 0, inputBytes.Length);
+                return encryptedBytes;
+            }
 
-                aes.Key = keyBytes;
-                if (ivBytes.Length > 0)
+            ICryptoTransform CreateCryptoTransform(RijndaelManaged rijndaelManaged)
+            {
+                switch (cryptMode)
                 {
-                    aes.IV = ivBytes;
-                }
-
-                aes.Padding = PaddingMode.None; // mongocrypt level is responsible for padding
-
-                using (var encrypto = CreateCryptoTransform(aes))
-                {
-                    byte[] encryptedBytes = encrypto.TransformFinalBlock(inputBytes, 0, inputBytes.Length);
-                    return encryptedBytes;
-                }
-
-                ICryptoTransform CreateCryptoTransform(RijndaelManaged rijndaelManaged)
-                {
-                    switch (cryptMode)
-                    {
-                        case CryptMode.Encrypt: return rijndaelManaged.CreateEncryptor();
-                        case CryptMode.Decrypt: return rijndaelManaged.CreateDecryptor();
-                        default: throw new InvalidOperationException($"Unsupported crypt mode {cryptMode}."); // should not be reached
-                    }
+                    case CryptMode.Encrypt: return rijndaelManaged.CreateEncryptor();
+                    case CryptMode.Decrypt: return rijndaelManaged.CreateDecryptor();
+                    default: throw new InvalidOperationException($"Unsupported crypt mode {cryptMode}."); // should not be reached
                 }
             }
         }

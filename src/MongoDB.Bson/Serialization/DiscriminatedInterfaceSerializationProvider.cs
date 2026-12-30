@@ -17,34 +17,33 @@ using System;
 using System.Reflection;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Provides a serializer for interfaces.
+/// </summary>
+public class DiscriminatedInterfaceSerializationProvider : BsonSerializationProviderBase
 {
-    /// <summary>
-    /// Provides a serializer for interfaces.
-    /// </summary>
-    public class DiscriminatedInterfaceSerializationProvider : BsonSerializationProviderBase
+    /// <inheritdoc/>
+    public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
     {
-        /// <inheritdoc/>
-        public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+        if (type == null)
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
-
-            if (typeInfo.IsInterface)
-            {
-                var serializerTypeDefinition = typeof(DiscriminatedInterfaceSerializer<>);
-                return CreateGenericSerializer(serializerTypeDefinition, new[] { type }, serializerRegistry);
-            }
-
-            return null;
+            throw new ArgumentNullException("type");
         }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
+        }
+
+        if (typeInfo.IsInterface)
+        {
+            var serializerTypeDefinition = typeof(DiscriminatedInterfaceSerializer<>);
+            return CreateGenericSerializer(serializerTypeDefinition, new[] { type }, serializerRegistry);
+        }
+
+        return null;
     }
 }

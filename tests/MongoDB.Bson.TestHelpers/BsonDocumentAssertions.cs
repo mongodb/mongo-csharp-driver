@@ -19,89 +19,88 @@ using FluentAssertions.Common;
 using FluentAssertions.Execution;
 using FluentAssertions.Primitives;
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+[DebuggerStepThrough]
+public class BsonDocumentAssertions : ReferenceTypeAssertions<BsonDocument, BsonDocumentAssertions>
 {
-    [DebuggerStepThrough]
-    public class BsonDocumentAssertions : ReferenceTypeAssertions<BsonDocument, BsonDocumentAssertions>
+    public BsonDocumentAssertions(BsonDocument value)
     {
-        public BsonDocumentAssertions(BsonDocument value)
-        {
-            Subject = value;
-        }
+        Subject = value;
+    }
 
-        public AndConstraint<BsonDocumentAssertions> Be(BsonDocument expected, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(Subject.IsSameOrEqualTo(expected))
-                .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
-                    Subject);
+    public AndConstraint<BsonDocumentAssertions> Be(BsonDocument expected, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(Subject.IsSameOrEqualTo(expected))
+            .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
+                Subject);
 
-            return new AndConstraint<BsonDocumentAssertions>(this);
-        }
+        return new AndConstraint<BsonDocumentAssertions>(this);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> BeEquivalentTo(BsonDocument expected, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(BsonValueEquivalencyComparer.Compare(Subject, expected))
-                .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
-                    Subject);
+    public AndConstraint<BsonDocumentAssertions> BeEquivalentTo(BsonDocument expected, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(BsonValueEquivalencyComparer.Compare(Subject, expected))
+            .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
+                Subject);
 
-            return new AndConstraint<BsonDocumentAssertions>(this);
-        }
+        return new AndConstraint<BsonDocumentAssertions>(this);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> Be(string json, string because = "", params object[] reasonArgs)
-        {
-            var expected = json == null ? null : BsonDocument.Parse(json);
-            return Be(expected, because, reasonArgs);
-        }
+    public AndConstraint<BsonDocumentAssertions> Be(string json, string because = "", params object[] reasonArgs)
+    {
+        var expected = json == null ? null : BsonDocument.Parse(json);
+        return Be(expected, because, reasonArgs);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> BeEquivalentTo(string json, string because = "", params object[] reasonArgs)
-        {
-            var expected = json == null ? null : BsonDocument.Parse(json);
-            return BeEquivalentTo(expected, because, reasonArgs);
-        }
+    public AndConstraint<BsonDocumentAssertions> BeEquivalentTo(string json, string because = "", params object[] reasonArgs)
+    {
+        var expected = json == null ? null : BsonDocument.Parse(json);
+        return BeEquivalentTo(expected, because, reasonArgs);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> Contain(string name, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(Subject.Contains(name))
-                .FailWith("Expected {context:object} to contain element {0}{reason}.", name);
+    public AndConstraint<BsonDocumentAssertions> Contain(string name, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(Subject.Contains(name))
+            .FailWith("Expected {context:object} to contain element {0}{reason}.", name);
 
-            return new AndConstraint<BsonDocumentAssertions>(this);
-        }
+        return new AndConstraint<BsonDocumentAssertions>(this);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> NotBe(BsonDocument unexpected, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(!Subject.IsSameOrEqualTo(unexpected))
-                .FailWith("Did not expect {context:object} to be equal to {0}{reason}.", unexpected);
+    public AndConstraint<BsonDocumentAssertions> NotBe(BsonDocument unexpected, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(!Subject.IsSameOrEqualTo(unexpected))
+            .FailWith("Did not expect {context:object} to be equal to {0}{reason}.", unexpected);
 
-            return new AndConstraint<BsonDocumentAssertions>(this);
-        }
+        return new AndConstraint<BsonDocumentAssertions>(this);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> NotBe(string json, string because = "", params object[] reasonArgs)
-        {
-            var expected = json == null ? null : BsonDocument.Parse(json);
-            return NotBe(expected, because, reasonArgs);
-        }
+    public AndConstraint<BsonDocumentAssertions> NotBe(string json, string because = "", params object[] reasonArgs)
+    {
+        var expected = json == null ? null : BsonDocument.Parse(json);
+        return NotBe(expected, because, reasonArgs);
+    }
 
-        public AndConstraint<BsonDocumentAssertions> NotContain(string name, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(!Subject.Contains(name))
-                .FailWith("Expected {context:object} to not contain element {0}{reason}.", name);
+    public AndConstraint<BsonDocumentAssertions> NotContain(string name, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(!Subject.Contains(name))
+            .FailWith("Expected {context:object} to not contain element {0}{reason}.", name);
 
-            return new AndConstraint<BsonDocumentAssertions>(this);
-        }
+        return new AndConstraint<BsonDocumentAssertions>(this);
+    }
 
-        protected override string Context
-        {
-            get { return "BsonDocument"; }
-        }
+    protected override string Context
+    {
+        get { return "BsonDocument"; }
     }
 }

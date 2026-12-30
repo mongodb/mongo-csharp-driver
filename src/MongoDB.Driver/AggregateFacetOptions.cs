@@ -15,23 +15,22 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
-{
-    /// <summary>
-    /// Options for the aggregate $facet stage.
-    /// </summary>
-    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    public sealed class AggregateFacetOptions<TOutput>
-    {
-        private IBsonSerializer<TOutput> _outputSerializer;
+namespace MongoDB.Driver;
 
-        /// <summary>
-        /// Gets or sets the output serializer.
-        /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer
-        {
-            get { return _outputSerializer; }
-            set { _outputSerializer = value; }
-        }
+/// <summary>
+/// Options for the aggregate $facet stage.
+/// </summary>
+/// <typeparam name="TOutput">The type of the output documents.</typeparam>
+public sealed class AggregateFacetOptions<TOutput>
+{
+    private IBsonSerializer<TOutput> _outputSerializer;
+
+    /// <summary>
+    /// Gets or sets the output serializer.
+    /// </summary>
+    public IBsonSerializer<TOutput> OutputSerializer
+    {
+        get { return _outputSerializer; }
+        set { _outputSerializer = value; }
     }
 }

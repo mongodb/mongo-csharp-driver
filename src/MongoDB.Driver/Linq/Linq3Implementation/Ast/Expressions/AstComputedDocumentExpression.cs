@@ -20,43 +20,42 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstComputedDocumentExpression : AstExpression
 {
-    internal sealed class AstComputedDocumentExpression : AstExpression
+    private readonly IReadOnlyList<AstComputedField> _fields;
+
+    public AstComputedDocumentExpression(IEnumerable<AstComputedField> fields)
     {
-        private readonly IReadOnlyList<AstComputedField> _fields;
+        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+    }
 
-        public AstComputedDocumentExpression(IEnumerable<AstComputedField> fields)
+    public IReadOnlyList<AstComputedField> Fields => _fields;
+    public override AstNodeType NodeType => AstNodeType.ComputedDocumentExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitComputedDocumentExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(_fields.Select(f => f.RenderAsElement()));
+    }
+
+    public AstComputedDocumentExpression Update(IEnumerable<AstComputedField> fields)
+    {
+        if (fields == _fields)
         {
-            _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+            return this;
         }
 
-        public IReadOnlyList<AstComputedField> Fields => _fields;
-        public override AstNodeType NodeType => AstNodeType.ComputedDocumentExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
+        if (fields.SequenceEqual(_fields, ReferenceEqualityComparer<AstComputedField>.Instance))
         {
-            return visitor.VisitComputedDocumentExpression(this);
+            return this;
         }
 
-        public override BsonValue Render()
-        {
-            return new BsonDocument(_fields.Select(f => f.RenderAsElement()));
-        }
-
-        public AstComputedDocumentExpression Update(IEnumerable<AstComputedField> fields)
-        {
-            if (fields == _fields)
-            {
-                return this;
-            }
-
-            if (fields.SequenceEqual(_fields, ReferenceEqualityComparer<AstComputedField>.Instance))
-            {
-                return this;
-            }
-
-            return new AstComputedDocumentExpression(fields);
-        }
+        return new AstComputedDocumentExpression(fields);
     }
 }

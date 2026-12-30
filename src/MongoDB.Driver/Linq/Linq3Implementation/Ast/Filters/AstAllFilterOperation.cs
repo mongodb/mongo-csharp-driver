@@ -20,28 +20,27 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstAllFilterOperation : AstFilterOperation
 {
-    internal sealed class AstAllFilterOperation : AstFilterOperation
+    private readonly IReadOnlyList<BsonValue> _values;
+
+    public AstAllFilterOperation(IEnumerable<BsonValue> values)
     {
-        private readonly IReadOnlyList<BsonValue> _values;
+        _values = Ensure.IsNotNull(values, nameof(values)).AsReadOnlyList();
+    }
 
-        public AstAllFilterOperation(IEnumerable<BsonValue> values)
-        {
-            _values = Ensure.IsNotNull(values, nameof(values)).AsReadOnlyList();
-        }
+    public override AstNodeType NodeType => AstNodeType.AllFilterOperation;
+    public IReadOnlyList<BsonValue> Values => _values;
 
-        public override AstNodeType NodeType => AstNodeType.AllFilterOperation;
-        public IReadOnlyList<BsonValue> Values => _values;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitAllFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitAllFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$all", new BsonArray(_values));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$all", new BsonArray(_values));
     }
 }

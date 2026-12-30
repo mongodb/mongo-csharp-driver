@@ -20,119 +20,118 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class ReadBindingHandleTests
 {
-    public class ReadBindingHandleTests
+    private readonly Mock<IReadBinding> _mockReadBinding;
+
+    public ReadBindingHandleTests()
     {
-        private readonly Mock<IReadBinding> _mockReadBinding;
+        _mockReadBinding = new Mock<IReadBinding>();
+    }
 
-        public ReadBindingHandleTests()
+    [Fact]
+    public void Constructor_should_throw_if_readWriteBinding_is_null()
+    {
+        Action act = () => new ReadBindingHandle(null);
+
+        act.ShouldThrow<ArgumentNullException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_throw_if_disposed(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ReadBindingHandle(_mockReadBinding.Object);
+        subject.Dispose();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetReadChannelSourceAsync(operationContext)) :
+            Record.Exception(() => subject.GetReadChannelSource(operationContext));
+
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_delegate_to_reference(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ReadBindingHandle(_mockReadBinding.Object);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            _mockReadBinding = new Mock<IReadBinding>();
-        }
+            await subject.GetReadChannelSourceAsync(operationContext);
 
-        [Fact]
-        public void Constructor_should_throw_if_readWriteBinding_is_null()
+            _mockReadBinding.Verify(b => b.GetReadChannelSourceAsync(It.IsAny<OperationContext>()), Times.Once);
+        }
+        else
         {
-            Action act = () => new ReadBindingHandle(null);
+            subject.GetReadChannelSource(operationContext);
 
-            act.ShouldThrow<ArgumentNullException>();
+            _mockReadBinding.Verify(b => b.GetReadChannelSource(It.IsAny<OperationContext>()), Times.Once);
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_throw_if_disposed(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ReadBindingHandle(_mockReadBinding.Object);
-            subject.Dispose();
+    [Fact]
+    public void Fork_should_throw_if_disposed()
+    {
+        var subject = new ReadBindingHandle(_mockReadBinding.Object);
+        subject.Dispose();
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetReadChannelSourceAsync(operationContext)) :
-                Record.Exception(() => subject.GetReadChannelSource(operationContext));
+        Action act = () => subject.Fork();
 
-            exception.Should().BeOfType<ObjectDisposedException>();
-        }
+        act.ShouldThrow<ObjectDisposedException>();
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_delegate_to_reference(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ReadBindingHandle(_mockReadBinding.Object);
+    [Fact]
+    public void Disposing_of_handle_after_fork_should_not_dispose_of_channelSource()
+    {
+        var subject = new ReadBindingHandle(_mockReadBinding.Object);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.GetReadChannelSourceAsync(operationContext);
+        var forked = subject.Fork();
 
-                _mockReadBinding.Verify(b => b.GetReadChannelSourceAsync(It.IsAny<OperationContext>()), Times.Once);
-            }
-            else
-            {
-                subject.GetReadChannelSource(operationContext);
+        subject.Dispose();
 
-                _mockReadBinding.Verify(b => b.GetReadChannelSource(It.IsAny<OperationContext>()), Times.Once);
-            }
-        }
+        _mockReadBinding.Verify(b => b.Dispose(), Times.Never);
 
-        [Fact]
-        public void Fork_should_throw_if_disposed()
-        {
-            var subject = new ReadBindingHandle(_mockReadBinding.Object);
-            subject.Dispose();
+        forked.Dispose();
 
-            Action act = () => subject.Fork();
+        _mockReadBinding.Verify(b => b.Dispose(), Times.Once);
+    }
 
-            act.ShouldThrow<ObjectDisposedException>();
-        }
+    [Fact]
+    public void Disposing_of_fork_before_disposing_of_subject_hould_not_dispose_of_channelSource()
+    {
+        var subject = new ReadBindingHandle(_mockReadBinding.Object);
 
-        [Fact]
-        public void Disposing_of_handle_after_fork_should_not_dispose_of_channelSource()
-        {
-            var subject = new ReadBindingHandle(_mockReadBinding.Object);
+        var forked = subject.Fork();
 
-            var forked = subject.Fork();
+        forked.Dispose();
 
-            subject.Dispose();
+        _mockReadBinding.Verify(b => b.Dispose(), Times.Never);
 
-            _mockReadBinding.Verify(b => b.Dispose(), Times.Never);
+        subject.Dispose();
 
-            forked.Dispose();
+        _mockReadBinding.Verify(b => b.Dispose(), Times.Once);
+    }
 
-            _mockReadBinding.Verify(b => b.Dispose(), Times.Once);
-        }
+    [Fact]
+    public void Disposing_of_last_handle_should_dispose_of_connectioSource()
+    {
+        var subject = new ReadBindingHandle(_mockReadBinding.Object);
 
-        [Fact]
-        public void Disposing_of_fork_before_disposing_of_subject_hould_not_dispose_of_channelSource()
-        {
-            var subject = new ReadBindingHandle(_mockReadBinding.Object);
+        var forked = subject.Fork();
 
-            var forked = subject.Fork();
+        subject.Dispose();
+        forked.Dispose();
 
-            forked.Dispose();
-
-            _mockReadBinding.Verify(b => b.Dispose(), Times.Never);
-
-            subject.Dispose();
-
-            _mockReadBinding.Verify(b => b.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void Disposing_of_last_handle_should_dispose_of_connectioSource()
-        {
-            var subject = new ReadBindingHandle(_mockReadBinding.Object);
-
-            var forked = subject.Fork();
-
-            subject.Dispose();
-            forked.Dispose();
-
-            _mockReadBinding.Verify(b => b.Dispose(), Times.Once);
-        }
+        _mockReadBinding.Verify(b => b.Dispose(), Times.Once);
     }
 }

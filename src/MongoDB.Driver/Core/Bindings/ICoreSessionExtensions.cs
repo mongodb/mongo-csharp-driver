@@ -16,52 +16,51 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+// TODO: CSOT: Make it public when CSOT will be ready for GA
+internal static class ICoreSessionExtensions
 {
-    // TODO: CSOT: Make it public when CSOT will be ready for GA
-    internal static class ICoreSessionExtensions
+    // TODO: Merge these extension methods in ICoreSession interface on major release
+    public static void AbortTransaction(this ICoreSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
     {
-        // TODO: Merge these extension methods in ICoreSession interface on major release
-        public static void AbortTransaction(this ICoreSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
+        if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
         {
-            if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                session.AbortTransaction(cancellationToken);
-                return;
-            }
-
-            ((ICoreSessionInternal)session).AbortTransaction(options, cancellationToken);
+            session.AbortTransaction(cancellationToken);
+            return;
         }
 
-        public static Task AbortTransactionAsync(this ICoreSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
-        {
-            if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                return session.AbortTransactionAsync(cancellationToken);
-            }
+        ((ICoreSessionInternal)session).AbortTransaction(options, cancellationToken);
+    }
 
-            return ((ICoreSessionInternal)session).AbortTransactionAsync(options, cancellationToken);
+    public static Task AbortTransactionAsync(this ICoreSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
+        {
+            return session.AbortTransactionAsync(cancellationToken);
         }
 
-        public static void CommitTransaction(this ICoreSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
-        {
-            if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                session.CommitTransaction(cancellationToken);
-                return;
-            }
+        return ((ICoreSessionInternal)session).AbortTransactionAsync(options, cancellationToken);
+    }
 
-            ((ICoreSessionInternal)session).CommitTransaction(options, cancellationToken);
+    public static void CommitTransaction(this ICoreSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
+        {
+            session.CommitTransaction(cancellationToken);
+            return;
         }
 
-        public static Task CommitTransactionAsync(this ICoreSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
-        {
-            if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                return session.CommitTransactionAsync(cancellationToken);
-            }
+        ((ICoreSessionInternal)session).CommitTransaction(options, cancellationToken);
+    }
 
-            return ((ICoreSessionInternal)session).CommitTransactionAsync(options, cancellationToken);
+    public static Task CommitTransactionAsync(this ICoreSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
+        {
+            return session.CommitTransactionAsync(cancellationToken);
         }
+
+        return ((ICoreSessionInternal)session).CommitTransactionAsync(options, cancellationToken);
     }
 }

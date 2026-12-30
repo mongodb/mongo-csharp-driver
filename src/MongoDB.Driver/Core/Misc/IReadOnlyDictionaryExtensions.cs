@@ -16,54 +16,53 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Driver.Core;
+
+internal static class IReadOnlyDictionaryExtensions
 {
-    internal static class IReadOnlyDictionaryExtensions
+    public static bool IsEquivalentTo<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> x, IReadOnlyDictionary<TKey, TValue> y, Func<TValue, TValue, bool> equals)
     {
-        public static bool IsEquivalentTo<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> x, IReadOnlyDictionary<TKey, TValue> y, Func<TValue, TValue, bool> equals)
+        if (object.ReferenceEquals(x, y))
         {
-            if (object.ReferenceEquals(x, y))
-            {
-                return true;
-            }
-
-            if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
-            {
-                return false;
-            }
-
-            if (x.Count != y.Count)
-            {
-                return false;
-            }
-
-            foreach (var keyValuePair in x)
-            {
-                var key = keyValuePair.Key;
-                var xValue = keyValuePair.Value;
-                if (!y.TryGetValue(key, out var yValue) || !equals(xValue, yValue))
-                {
-                    return false;
-                }
-            }
-
             return true;
         }
 
-        public static TValueResult GetValueOrDefault<TValueResult, TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> dictionary, TKey key)
-            where TValue : class
+        if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
         {
-            if (dictionary == null)
-            {
-                return default;
-            }
+            return false;
+        }
 
-            if (dictionary.TryGetValue(key, out TValue value) && value is TValueResult result)
-            {
-                return result;
-            }
+        if (x.Count != y.Count)
+        {
+            return false;
+        }
 
+        foreach (var keyValuePair in x)
+        {
+            var key = keyValuePair.Key;
+            var xValue = keyValuePair.Value;
+            if (!y.TryGetValue(key, out var yValue) || !equals(xValue, yValue))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static TValueResult GetValueOrDefault<TValueResult, TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> dictionary, TKey key)
+        where TValue : class
+    {
+        if (dictionary == null)
+        {
             return default;
         }
+
+        if (dictionary.TryGetValue(key, out TValue value) && value is TValueResult result)
+        {
+            return result;
+        }
+
+        return default;
     }
 }

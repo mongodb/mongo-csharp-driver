@@ -15,10 +15,9 @@
 
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal interface IDnsMonitorFactory
 {
-    internal interface IDnsMonitorFactory
-    {
-        IDnsMonitor CreateDnsMonitor(IDnsMonitoringCluster cluster, string srvServiceName, string lookupDomainName, string srvAllowedHostsSuffix, CancellationToken cancellationToken);
-    }
+    IDnsMonitor CreateDnsMonitor(IDnsMonitoringCluster cluster, string srvServiceName, string lookupDomainName, string srvAllowedHostsSuffix, CancellationToken cancellationToken);
 }

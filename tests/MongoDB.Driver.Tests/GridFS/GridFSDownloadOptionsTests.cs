@@ -22,36 +22,35 @@ using FluentAssertions;
 using MongoDB.Driver.GridFS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Driver.Tests.GridFS;
+
+public class GridFSDownloadOptionsTests
 {
-    public class GridFSDownloadOptionsTests
+    [Fact]
+    public void default_constructor_should_return_expected_result()
     {
-        [Fact]
-        public void default_constructor_should_return_expected_result()
-        {
-            var result = new GridFSDownloadOptions();
+        var result = new GridFSDownloadOptions();
 
-            result.Seekable.Should().NotHaveValue();
-        }
+        result.Seekable.Should().NotHaveValue();
+    }
 
-        [Fact]
-        public void Seekable_get_should_return_expected_result()
-        {
-            var subject = new GridFSDownloadOptions { Seekable = true };
+    [Fact]
+    public void Seekable_get_should_return_expected_result()
+    {
+        var subject = new GridFSDownloadOptions { Seekable = true };
 
-            var result = subject.Seekable;
+        var result = subject.Seekable;
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Seekable_set_should_have_expected_result()
-        {
-            var subject = new GridFSDownloadOptions();
+    [Fact]
+    public void Seekable_set_should_have_expected_result()
+    {
+        var subject = new GridFSDownloadOptions();
 
-            subject.Seekable = true;
+        subject.Seekable = true;
 
-            subject.Seekable.Should().Be(true);
-        }
+        subject.Seekable.Should().Be(true);
     }
 }

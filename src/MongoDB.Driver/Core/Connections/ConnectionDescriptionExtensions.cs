@@ -13,14 +13,13 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+/// <summary>
+/// Represents internal ConnectionDescription extension methods.
+/// </summary>
+internal static class ConnectionDescriptionExtensions
 {
-    /// <summary>
-    /// Represents internal ConnectionDescription extension methods.
-    /// </summary>
-    internal static class ConnectionDescriptionExtensions
-    {
-        public static bool IsInitialized(this ConnectionDescription description)
-            => description?.ConnectionId?.LongServerValue.HasValue ?? false;
-    }
+    public static bool IsInitialized(this ConnectionDescription description)
+        => description?.ConnectionId?.LongServerValue.HasValue ?? false;
 }

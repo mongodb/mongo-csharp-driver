@@ -17,83 +17,82 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for a count operation.
+/// </summary>
+public sealed class CountOptions
 {
+    private Collation _collation;
+    private BsonValue _comment;
+    private BsonValue _hint;
+    private long? _limit;
+    private TimeSpan? _maxTime;
+    private long? _skip;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for a count operation.
+    /// Gets or sets the collation.
     /// </summary>
-    public sealed class CountOptions
+    public Collation Collation
     {
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
-        private long? _limit;
-        private TimeSpan? _maxTime;
-        private long? _skip;
-        private TimeSpan? _timeout;
+        get { return _collation; }
+        set { _collation = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
+    /// <summary>
+    /// Gets or sets the hint.
+    /// </summary>
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the hint.
-        /// </summary>
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
+    /// <summary>
+    /// Gets or sets the limit.
+    /// </summary>
+    public long? Limit
+    {
+        get { return _limit; }
+        set { _limit = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the limit.
-        /// </summary>
-        public long? Limit
-        {
-            get { return _limit; }
-            set { _limit = value; }
-        }
+    /// <summary>
+    /// Gets or sets the maximum time.
+    /// </summary>
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
 
-        /// <summary>
-        /// Gets or sets the maximum time.
-        /// </summary>
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
+    /// <summary>
+    /// Gets or sets the skip.
+    /// </summary>
+    public long? Skip
+    {
+        get { return _skip; }
+        set { _skip = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the skip.
-        /// </summary>
-        public long? Skip
-        {
-            get { return _skip; }
-            set { _skip = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

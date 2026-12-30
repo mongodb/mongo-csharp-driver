@@ -24,68 +24,67 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class ByteBufferFactoryTests
 {
-    public class ByteBufferFactoryTests
+    [Theory]
+    [ParameterAttributeData]
+    public void Create_should_return_expected_result(
+        [Values(1, 63, 64, 65, 128)]
+        int minimumCapacity)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void Create_should_return_expected_result(
-            [Values(1, 63, 64, 65, 128)]
-            int minimumCapacity)
-        {
-            var chunkSource = new BsonChunkPool(1, 64);
+        var chunkSource = new BsonChunkPool(1, 64);
 
-            var result = ByteBufferFactory.Create(chunkSource, minimumCapacity);
+        var result = ByteBufferFactory.Create(chunkSource, minimumCapacity);
 
-            result.Capacity.Should().BeGreaterOrEqualTo(minimumCapacity);
-        }
+        result.Capacity.Should().BeGreaterOrEqualTo(minimumCapacity);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Create_should_return_SingleChunkBuffer_when_a_single_chunk_is_sufficient(
-            [Values(1, 63, 64)]
-            int minimumCapacity)
-        {
-            var chunkSource = new BsonChunkPool(1, 64);
+    [Theory]
+    [ParameterAttributeData]
+    public void Create_should_return_SingleChunkBuffer_when_a_single_chunk_is_sufficient(
+        [Values(1, 63, 64)]
+        int minimumCapacity)
+    {
+        var chunkSource = new BsonChunkPool(1, 64);
 
-            var result = ByteBufferFactory.Create(chunkSource, minimumCapacity);
+        var result = ByteBufferFactory.Create(chunkSource, minimumCapacity);
 
-            result.Should().BeOfType<SingleChunkBuffer>();
-        }
+        result.Should().BeOfType<SingleChunkBuffer>();
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Create_should_return_MultiChunkBuffer_when_multiple_chunks_are_required(
-            [Values(65, 128)]
-            int minimumCapacity)
-        {
-            var chunkSource = new BsonChunkPool(1, 64);
+    [Theory]
+    [ParameterAttributeData]
+    public void Create_should_return_MultiChunkBuffer_when_multiple_chunks_are_required(
+        [Values(65, 128)]
+        int minimumCapacity)
+    {
+        var chunkSource = new BsonChunkPool(1, 64);
 
-            var result = ByteBufferFactory.Create(chunkSource, minimumCapacity);
+        var result = ByteBufferFactory.Create(chunkSource, minimumCapacity);
 
-            result.Should().BeOfType<MultiChunkBuffer>();
-        }
+        result.Should().BeOfType<MultiChunkBuffer>();
+    }
 
-        [Fact]
-        public void Create_should_throw_when_chunkSource_is_null()
-        {
-            Action action = () => ByteBufferFactory.Create(null, 0);
+    [Fact]
+    public void Create_should_throw_when_chunkSource_is_null()
+    {
+        Action action = () => ByteBufferFactory.Create(null, 0);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("chunkSource");
-        }
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("chunkSource");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Create_should_throw_when_minimumCapacity_is_invalid(
-            [Values(-1, 0)]
-            int minimumCapacity)
-        {
-            var mockChunkSource = new Mock<IBsonChunkSource>();
+    [Theory]
+    [ParameterAttributeData]
+    public void Create_should_throw_when_minimumCapacity_is_invalid(
+        [Values(-1, 0)]
+        int minimumCapacity)
+    {
+        var mockChunkSource = new Mock<IBsonChunkSource>();
 
-            Action action = () => ByteBufferFactory.Create(mockChunkSource.Object, minimumCapacity);
+        Action action = () => ByteBufferFactory.Create(mockChunkSource.Object, minimumCapacity);
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("minimumCapacity");
-        }
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("minimumCapacity");
     }
 }

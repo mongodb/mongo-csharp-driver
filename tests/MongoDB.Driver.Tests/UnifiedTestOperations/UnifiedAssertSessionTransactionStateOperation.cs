@@ -18,58 +18,57 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Bindings;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertSessionTransactionStateOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertSessionTransactionStateOperation : IUnifiedSpecialTestOperation
+    private readonly CoreTransactionState _coreTransactionState;
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedAssertSessionTransactionStateOperation(
+        IClientSessionHandle session,
+        CoreTransactionState coreTransactionState)
     {
-        private readonly CoreTransactionState _coreTransactionState;
-        private readonly IClientSessionHandle _session;
-
-        public UnifiedAssertSessionTransactionStateOperation(
-            IClientSessionHandle session,
-            CoreTransactionState coreTransactionState)
-        {
-            _session = session;
-            _coreTransactionState = coreTransactionState;
-        }
-
-        public void Execute()
-        {
-            _session.WrappedCoreSession.CurrentTransaction.State.Should().Be(_coreTransactionState);
-        }
+        _session = session;
+        _coreTransactionState = coreTransactionState;
     }
 
-    public class UnifiedAssertSessionTransactionStateOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _session.WrappedCoreSession.CurrentTransaction.State.Should().Be(_coreTransactionState);
+    }
+}
 
-        public UnifiedAssertSessionTransactionStateOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedAssertSessionTransactionStateOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertSessionTransactionStateOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertSessionTransactionStateOperation Build(BsonDocument arguments)
+    {
+        CoreTransactionState? coreTransactionState = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertSessionTransactionStateOperation Build(BsonDocument arguments)
-        {
-            CoreTransactionState? coreTransactionState = null;
-            IClientSessionHandle session = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    case "state":
-                        var coreTransactionStateString = argument.Value.AsString.Replace("_", "");
-                        coreTransactionState = (CoreTransactionState)Enum.Parse(typeof(CoreTransactionState), coreTransactionStateString, ignoreCase: true);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertSessionTransactionStateOperation argument name: '{argument.Name}'.");
-                }
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                case "state":
+                    var coreTransactionStateString = argument.Value.AsString.Replace("_", "");
+                    coreTransactionState = (CoreTransactionState)Enum.Parse(typeof(CoreTransactionState), coreTransactionStateString, ignoreCase: true);
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertSessionTransactionStateOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertSessionTransactionStateOperation(session, coreTransactionState.Value);
         }
+
+        return new UnifiedAssertSessionTransactionStateOperation(session, coreTransactionState.Value);
     }
 }

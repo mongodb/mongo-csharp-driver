@@ -18,128 +18,127 @@ using FluentAssertions;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+public class ConvertExpressionToFilterTranslatorTests : Linq3IntegrationTest
 {
-    public class ConvertExpressionToFilterTranslatorTests : Linq3IntegrationTest
+    [Fact]
+    public void Filter_using_convert_underlying_type_to_enum_should_work()
     {
-        [Fact]
-        public void Filter_using_convert_underlying_type_to_enum_should_work()
-        {
-            var collection = GetCollection();
-            var queryable = collection.AsQueryable()
-                .Where(p => (Enum)p.EnumAsInt == Enum.One);
+        var collection = GetCollection();
+        var queryable = collection.AsQueryable()
+            .Where(p => (Enum)p.EnumAsInt == Enum.One);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $match : { EnumAsInt : 1 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $match : { EnumAsInt : 1 } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(1);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(1);
+    }
 
-        [Fact]
-        public void Filter_using_convert_nullable_underlying_type_to_enum_should_work()
-        {
-            var collection = GetCollection();
-            var queryable = collection.AsQueryable()
-                .Where(p => (Enum)p.EnumAsNullableInt == Enum.One);
+    [Fact]
+    public void Filter_using_convert_nullable_underlying_type_to_enum_should_work()
+    {
+        var collection = GetCollection();
+        var queryable = collection.AsQueryable()
+            .Where(p => (Enum)p.EnumAsNullableInt == Enum.One);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $match : { EnumAsNullableInt : 1 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $match : { EnumAsNullableInt : 1 } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(1);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(1);
+    }
 
-        [Fact]
-        public void Filter_using_convert_enum_to_underlying_type_should_work()
-        {
-            var collection = GetCollection();
-            var queryable = collection.AsQueryable()
-                .Where(p => (int)p.Enum == 2);
+    [Fact]
+    public void Filter_using_convert_enum_to_underlying_type_should_work()
+    {
+        var collection = GetCollection();
+        var queryable = collection.AsQueryable()
+            .Where(p => (int)p.Enum == 2);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $match : { Enum : 2 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $match : { Enum : 2 } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(2);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(2);
+    }
 
-        [Fact]
-        public void Filter_using_convert_nullable_enum_to_underlying_type_should_work()
-        {
-            var collection = GetCollection();
-            var queryable = collection.AsQueryable()
-                .Where(p => (int)p.NullableEnum == 2);
+    [Fact]
+    public void Filter_using_convert_nullable_enum_to_underlying_type_should_work()
+    {
+        var collection = GetCollection();
+        var queryable = collection.AsQueryable()
+            .Where(p => (int)p.NullableEnum == 2);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $match : { NullableEnum : 2 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $match : { NullableEnum : 2 } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(2);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(2);
+    }
 
-        [Fact]
-        public void Filter_using_field_from_implementing_type_should_work()
-        {
-            var collection = GetInterfaceCollection();
+    [Fact]
+    public void Filter_using_field_from_implementing_type_should_work()
+    {
+        var collection = GetInterfaceCollection();
 
-            var filter = Builders<IData>.Filter.Eq(x => ((Data)x).AdditionalValue, "value");
+        var filter = Builders<IData>.Filter.Eq(x => ((Data)x).AdditionalValue, "value");
 
-            var result = collection.Find(filter).Single();
-            result.Id.Should().Be(2);
-        }
+        var result = collection.Find(filter).Single();
+        result.Id.Should().Be(2);
+    }
 
-        private IMongoCollection<Data> GetCollection()
-        {
-            var collection = GetCollection<Data>("test");
-            CreateCollection(
-                collection,
-                new Data { Id = 1, Enum = Enum.One, NullableEnum = Enum.One, EnumAsInt = 1, EnumAsNullableInt = 1 },
-                new Data { Id = 2, Enum = Enum.Two, NullableEnum = Enum.Two, EnumAsInt = 2, EnumAsNullableInt = 2 });
-            return collection;
-        }
+    private IMongoCollection<Data> GetCollection()
+    {
+        var collection = GetCollection<Data>("test");
+        CreateCollection(
+            collection,
+            new Data { Id = 1, Enum = Enum.One, NullableEnum = Enum.One, EnumAsInt = 1, EnumAsNullableInt = 1 },
+            new Data { Id = 2, Enum = Enum.Two, NullableEnum = Enum.Two, EnumAsInt = 2, EnumAsNullableInt = 2 });
+        return collection;
+    }
 
-        private IMongoCollection<IData> GetInterfaceCollection()
-        {
-            var collection = GetCollection<IData>("test");
-            CreateCollection(
-                collection,
-                new Data { Id = 1, Enum = Enum.One, NullableEnum = Enum.One, EnumAsInt = 1, EnumAsNullableInt = 1 },
-                new Data { Id = 2, Enum = Enum.Two, NullableEnum = Enum.Two, EnumAsInt = 2, EnumAsNullableInt = 2, AdditionalValue = "value" });
-            return collection;
-        }
+    private IMongoCollection<IData> GetInterfaceCollection()
+    {
+        var collection = GetCollection<IData>("test");
+        CreateCollection(
+            collection,
+            new Data { Id = 1, Enum = Enum.One, NullableEnum = Enum.One, EnumAsInt = 1, EnumAsNullableInt = 1 },
+            new Data { Id = 2, Enum = Enum.Two, NullableEnum = Enum.Two, EnumAsInt = 2, EnumAsNullableInt = 2, AdditionalValue = "value" });
+        return collection;
+    }
 
-        private interface IData
-        {
-            int Id { get; set; }
-            Enum Enum { get; set; }
-            Enum? NullableEnum { get; set; }
-            int EnumAsInt { get; set; }
-            int? EnumAsNullableInt { get; set; }
-        }
+    private interface IData
+    {
+        int Id { get; set; }
+        Enum Enum { get; set; }
+        Enum? NullableEnum { get; set; }
+        int EnumAsInt { get; set; }
+        int? EnumAsNullableInt { get; set; }
+    }
 
-        private class Data : IData
-        {
-            public int Id { get; set; }
-            public Enum Enum { get; set; }
-            public Enum? NullableEnum { get; set; }
-            public int EnumAsInt { get; set; }
-            public int? EnumAsNullableInt { get; set; }
-            public string AdditionalValue { get; set; }
-        }
+    private class Data : IData
+    {
+        public int Id { get; set; }
+        public Enum Enum { get; set; }
+        public Enum? NullableEnum { get; set; }
+        public int EnumAsInt { get; set; }
+        public int? EnumAsNullableInt { get; set; }
+        public string AdditionalValue { get; set; }
+    }
 
-        private enum Enum
-        {
-            One = 1,
-            Two = 2
-        }
+    private enum Enum
+    {
+        One = 1,
+        Two = 2
     }
 }

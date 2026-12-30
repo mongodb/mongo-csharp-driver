@@ -16,18 +16,17 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class InsertRequest : WriteRequest
 {
-    internal sealed class InsertRequest : WriteRequest
+    public InsertRequest(BsonDocument document)
+        : base(WriteRequestType.Insert)
     {
-        public InsertRequest(BsonDocument document)
-            : base(WriteRequestType.Insert)
-        {
-            Document = Ensure.IsNotNull(document, nameof(document));
-        }
-
-        public BsonDocument Document { get; }
-
-        public override bool IsRetryable() => true;
+        Document = Ensure.IsNotNull(document, nameof(document));
     }
+
+    public BsonDocument Document { get; }
+
+    public override bool IsRetryable() => true;
 }

@@ -15,22 +15,21 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Indicates that this property or field will be used to hold any extra elements found during deserialization.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+[BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
+public class BsonExtraElementsAttribute : Attribute, IBsonMemberMapAttribute
 {
     /// <summary>
-    /// Indicates that this property or field will be used to hold any extra elements found during deserialization.
+    /// Applies a modification to the member map.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    [BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
-    public class BsonExtraElementsAttribute : Attribute, IBsonMemberMapAttribute
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
     {
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.ClassMap.SetExtraElementsMember(memberMap);
-        }
+        memberMap.ClassMap.SetExtraElementsMember(memberMap);
     }
 }

@@ -16,34 +16,33 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Result type for the aggregate $count stage.
+/// </summary>
+public sealed class AggregateCountResult
 {
+    private readonly long _count;
+
     /// <summary>
-    /// Result type for the aggregate $count stage.
+    /// Initializes a new instance of the <see cref="AggregateCountResult"/> class.
     /// </summary>
-    public sealed class AggregateCountResult
+    /// <param name="count">The count.</param>
+    public AggregateCountResult(long count)
     {
-        private readonly long _count;
+        _count = count;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateCountResult"/> class.
-        /// </summary>
-        /// <param name="count">The count.</param>
-        public AggregateCountResult(long count)
-        {
-            _count = count;
-        }
-
-        /// <summary>
-        /// Gets the count.
-        /// </summary>
-        /// <value>
-        /// The count.
-        /// </value>
-        [BsonElement("count")]
-        public long Count
-        {
-            get { return _count; }
-        }
+    /// <summary>
+    /// Gets the count.
+    /// </summary>
+    /// <value>
+    /// The count.
+    /// </value>
+    [BsonElement("count")]
+    public long Count
+    {
+        get { return _count; }
     }
 }

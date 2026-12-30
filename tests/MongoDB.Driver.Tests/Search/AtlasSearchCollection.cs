@@ -15,11 +15,10 @@
 
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+[CollectionDefinition(Name)]
+public sealed class AtlasSearchCollection : ICollectionFixture<AtlasSearchFixture>
 {
-    [CollectionDefinition(Name)]
-    public sealed class AtlasSearchCollection : ICollectionFixture<AtlasSearchFixture>
-    {
-        public const string Name = "AtlasSearch";
-    }
+    public const string Name = "AtlasSearch";
 }

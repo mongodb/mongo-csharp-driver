@@ -18,49 +18,48 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a serializer for GridFSFileInfo.
+/// </summary>
+/// <typeparam name="TFileId">The type of the file identifier.</typeparam>
+public class GridFSFileInfoSerializer<TFileId> : BsonDocumentBackedClassSerializer<GridFSFileInfo<TFileId>>, IGridFSFileInfoSerializer<TFileId>
 {
+    //DOMAIN-API Remove in 4.0: this parameterless ctor resolves TFileId through the global registry.
+    //Attribute-driven lookups under a custom domain are handled by the internal (IBsonSerializationDomain) ctor.
     /// <summary>
-    /// Represents a serializer for GridFSFileInfo.
+    /// Initializes a new instance of the <see cref="GridFSFileInfoSerializer" /> class.
     /// </summary>
-    /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
-    public class GridFSFileInfoSerializer<TFileId> : BsonDocumentBackedClassSerializer<GridFSFileInfo<TFileId>>, IGridFSFileInfoSerializer<TFileId>
+    public GridFSFileInfoSerializer()
+        : this(BsonSerializer.LookupSerializer<TFileId>())
     {
-        //DOMAIN-API Remove in 4.0: this parameterless ctor resolves TFileId through the global registry.
-        //Attribute-driven lookups under a custom domain are handled by the internal (IBsonSerializationDomain) ctor.
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSFileInfoSerializer" /> class.
-        /// </summary>
-        public GridFSFileInfoSerializer()
-            : this(BsonSerializer.LookupSerializer<TFileId>())
-        {
-        }
+    }
 
-        internal GridFSFileInfoSerializer(IBsonSerializationDomain domain)
-            : this(domain.LookupSerializer<TFileId>())
-        {
-        }
+    internal GridFSFileInfoSerializer(IBsonSerializationDomain domain)
+        : this(domain.LookupSerializer<TFileId>())
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSFileInfoSerializer" /> class.
-        /// </summary>
-        /// <param name="idSerializer">The id serializer.</param>
-        public GridFSFileInfoSerializer(IBsonSerializer<TFileId> idSerializer)
-        {
-            Ensure.IsNotNull(idSerializer, nameof(idSerializer));
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSFileInfoSerializer" /> class.
+    /// </summary>
+    /// <param name="idSerializer">The id serializer.</param>
+    public GridFSFileInfoSerializer(IBsonSerializer<TFileId> idSerializer)
+    {
+        Ensure.IsNotNull(idSerializer, nameof(idSerializer));
 
-            RegisterMember("ChunkSizeBytes", "chunkSize", new Int32Serializer());
-            RegisterMember("Filename", "filename", new StringSerializer());
-            RegisterMember("Id", "_id", idSerializer);
-            RegisterMember("Length", "length", new Int64Serializer());
-            RegisterMember("Metadata", "metadata", BsonDocumentSerializer.Instance);
-            RegisterMember("UploadDateTime", "uploadDate", new DateTimeSerializer());
-        }
+        RegisterMember("ChunkSizeBytes", "chunkSize", new Int32Serializer());
+        RegisterMember("Filename", "filename", new StringSerializer());
+        RegisterMember("Id", "_id", idSerializer);
+        RegisterMember("Length", "length", new Int64Serializer());
+        RegisterMember("Metadata", "metadata", BsonDocumentSerializer.Instance);
+        RegisterMember("UploadDateTime", "uploadDate", new DateTimeSerializer());
+    }
 
-        /// <inheritdoc/>
-        protected override GridFSFileInfo<TFileId> CreateInstance(BsonDocument backingDocument)
-        {
-            return new GridFSFileInfo<TFileId>(backingDocument, this);
-        }
+    /// <inheritdoc/>
+    protected override GridFSFileInfo<TFileId> CreateInstance(BsonDocument backingDocument)
+    {
+        return new GridFSFileInfo<TFileId>(backingDocument, this);
     }
 }

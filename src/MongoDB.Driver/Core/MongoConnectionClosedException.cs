@@ -15,23 +15,22 @@
 
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB connection failed exception.
+/// </summary>
+public class MongoConnectionClosedException : MongoConnectionException
 {
     /// <summary>
-    /// Represents a MongoDB connection failed exception.
+    /// Initializes a new instance of the <see cref="MongoConnectionClosedException"/> class.
     /// </summary>
-    public class MongoConnectionClosedException : MongoConnectionException
+    /// <param name="connectionId">The connection identifier.</param>
+    public MongoConnectionClosedException(ConnectionId connectionId)
+        : base(connectionId, "The connection was closed while we were waiting our turn to use it.")
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoConnectionClosedException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        public MongoConnectionClosedException(ConnectionId connectionId)
-            : base(connectionId, "The connection was closed while we were waiting our turn to use it.")
-        {
-        }
-
-        /// <inheritdoc/>
-        public override bool IsNetworkException => false;
     }
+
+    /// <inheritdoc/>
+    public override bool IsNetworkException => false;
 }

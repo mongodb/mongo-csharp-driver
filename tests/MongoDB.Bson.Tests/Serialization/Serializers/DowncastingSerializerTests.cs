@@ -18,71 +18,70 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class DowncastingSerializerTests
 {
-    public class DowncastingSerializerTests
+    [Fact]
+    public void Equals_null_should_return_false()
     {
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
+        var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
-            var y = new object();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
 
-            var result = x.Equals(x);
+        var result = x.Equals(x);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
-            var y = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
+        var y = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = new DowncastingSerializer<object, int>(new Int32Serializer(BsonType.Int32));
-            var y = new DowncastingSerializer<object, int>(new Int32Serializer(BsonType.String));
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = new DowncastingSerializer<object, int>(new Int32Serializer(BsonType.Int32));
+        var y = new DowncastingSerializer<object, int>(new Int32Serializer(BsonType.String));
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new DowncastingSerializer<object, int>(Int32Serializer.Instance);
 
-            var result = x.GetHashCode();
+        var result = x.GetHashCode();
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(0);
     }
 }

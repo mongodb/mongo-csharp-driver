@@ -16,27 +16,26 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Driver.Core.WireProtocol;
+
+/// <summary>
+/// Interface for decrypting fields in a binary document.
+/// </summary>
+public interface IBinaryDocumentFieldDecryptor
 {
     /// <summary>
-    /// Interface for decrypting fields in a binary document.
+    /// Decrypts the fields.
     /// </summary>
-    public interface IBinaryDocumentFieldDecryptor
-    {
-        /// <summary>
-        /// Decrypts the fields.
-        /// </summary>
-        /// <param name="encryptedDocumentBytes">The encrypted document bytes.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>An unencrypted document.</returns>
-        byte[] DecryptFields(byte[] encryptedDocumentBytes, CancellationToken cancellationToken);
+    /// <param name="encryptedDocumentBytes">The encrypted document bytes.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>An unencrypted document.</returns>
+    byte[] DecryptFields(byte[] encryptedDocumentBytes, CancellationToken cancellationToken);
 
-        /// <summary>
-        /// Decrypts the fields asynchronously.
-        /// </summary>
-        /// <param name="encryptedDocumentBytes">The encrypted document bytes.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>An unencrypted document.</returns>
-        Task<byte[]> DecryptFieldsAsync(byte[] encryptedDocumentBytes, CancellationToken cancellationToken);
-    }
+    /// <summary>
+    /// Decrypts the fields asynchronously.
+    /// </summary>
+    /// <param name="encryptedDocumentBytes">The encrypted document bytes.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>An unencrypted document.</returns>
+    Task<byte[]> DecryptFieldsAsync(byte[] encryptedDocumentBytes, CancellationToken cancellationToken);
 }

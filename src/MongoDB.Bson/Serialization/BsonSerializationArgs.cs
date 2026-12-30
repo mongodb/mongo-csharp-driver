@@ -15,73 +15,56 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents args common to all serializers.
+/// </summary>
+public struct BsonSerializationArgs
 {
     /// <summary>
-    /// Represents args common to all serializers.
+    /// Initializes a new instance of the <see cref="BsonSerializationArgs"/> struct.
     /// </summary>
-    public struct BsonSerializationArgs
+    /// <param name="nominalType">The nominal type.</param>
+    /// <param name="serializeAsNominalType">Whether to serialize as the nominal type.</param>
+    /// <param name="serializeIdFirst">Whether to serialize the id first.</param>
+    public BsonSerializationArgs(
+        Type nominalType,
+        bool serializeAsNominalType,
+        bool serializeIdFirst)
     {
-        private Type _nominalType;
-        private bool _serializeAsNominalType;
-        private bool _serializeIdFirst;
+        NominalType = nominalType;
+        SerializeAsNominalType = serializeAsNominalType;
+        SerializeIdFirst = serializeIdFirst;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonSerializationArgs"/> struct.
-        /// </summary>
-        /// <param name="nominalType">The nominal type.</param>
-        /// <param name="serializeAsNominalType">Whether to serialize as the nominal type.</param>
-        /// <param name="serializeIdFirst">Whether to serialize the id first.</param>
-        public BsonSerializationArgs(
-            Type nominalType,
-            bool serializeAsNominalType,
-            bool serializeIdFirst)
+    /// <summary>
+    /// Gets or sets the nominal type.
+    /// </summary>
+    /// <value>
+    /// The nominal type.
+    /// </value>
+    public Type NominalType { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to serialize the value as if it were an instance of the nominal type.
+    /// </summary>
+    public bool SerializeAsNominalType { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to serialize the id first.
+    /// </summary>
+    public bool SerializeIdFirst { get; set; }
+
+    internal void SetOrValidateNominalType(Type nominalType, string nominalTypeSource)
+    {
+        if (NominalType == null)
         {
-            _nominalType = nominalType;
-            _serializeAsNominalType = serializeAsNominalType;
-            _serializeIdFirst = serializeIdFirst;
+            NominalType = nominalType;
         }
-
-        /// <summary>
-        /// Gets or sets the nominal type.
-        /// </summary>
-        /// <value>
-        /// The nominal type.
-        /// </value>
-        public Type NominalType
+        else if (NominalType != nominalType)
         {
-            get { return _nominalType; }
-            set { _nominalType = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether to serialize the value as if it were an instance of the nominal type.
-        /// </summary>
-        public bool SerializeAsNominalType
-        {
-            get { return _serializeAsNominalType; }
-            set { _serializeAsNominalType = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether to serialize the id first.
-        /// </summary>
-        public bool SerializeIdFirst
-        {
-            get { return _serializeIdFirst; }
-            set { _serializeIdFirst = value; }
-        }
-
-        internal void SetOrValidateNominalType(Type nominalType, string nominalTypeSource)
-        {
-            if (_nominalType == null)
-            {
-                _nominalType = nominalType;
-            }
-            else if (_nominalType != nominalType)
-            {
-                throw new ArgumentException($"args.NominalType must be equal to {nominalTypeSource}.", "args");
-            }
+            throw new ArgumentException($"args.NominalType must be equal to {nominalTypeSource}.", "args");
         }
     }
 }

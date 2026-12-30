@@ -13,21 +13,20 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class TargetFramework
 {
-    internal static class TargetFramework
-    {
-        public static string Moniker =>
+    public static string Moniker =>
 #if NET472
-            "net472";
+        "net472";
 #elif NET6_0
-            "net60";
+        "net60";
 #elif NET8_0
-            "net80";
+        "net80";
 #elif NET10_0
-            "net100";
+        "net100";
 #else
-            throw new System.InvalidOperationException($"Unexpected target framework: {Moniker}.");
+        throw new System.InvalidOperationException($"Unexpected target framework: {Moniker}.");
 #endif
-    }
 }

@@ -25,74 +25,73 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class DateTimeSubtractWithDateTimeMethodToAggregationExpressionTranslator
 {
-    internal static class DateTimeSubtractWithDateTimeMethodToAggregationExpressionTranslator
+    public static bool CanTranslate(MethodCallExpression expression)
     {
-        public static bool CanTranslate(MethodCallExpression expression)
-        {
-            return expression.Method.IsOneOf(DateTimeMethod.SubtractWithDateTimeOverloads);
-        }
+        return expression.Method.IsOneOf(DateTimeMethod.SubtractWithDateTimeOverloads);
+    }
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-            if (method.IsOneOf(DateTimeMethod.SubtractWithDateTimeOverloads))
+        if (method.IsOneOf(DateTimeMethod.SubtractWithDateTimeOverloads))
+        {
+            Expression thisExpression, valueExpression;
+            if (method.IsStatic)
             {
-                Expression thisExpression, valueExpression;
-                if (method.IsStatic)
-                {
-                    thisExpression = arguments[0];
-                    valueExpression = arguments[1];
-                }
-                else
-                {
-                    thisExpression = expression.Object;
-                    valueExpression = arguments[0];
-                }
-
-                var thisTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, thisExpression);
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-
-                AstExpression unit, startOfWeek;
-                IBsonSerializer serializer;
-                if (method.IsOneOf(DateTimeMethod.SubtractWithUnitOverloads))
-                {
-                    var unitExpression = arguments[2];
-                    var unitConstant = unitExpression.GetConstantValue<DateTimeUnit>(containingExpression: expression);
-                    unit = unitConstant.Unit;
-                    if (unitConstant is WeekWithStartOfWeekDayTimeUnit unitConstantWithStartOfWeek)
-                    {
-                        startOfWeek = unitConstantWithStartOfWeek.StartOfWeek;
-                    }
-                    else
-                    {
-                        startOfWeek = null;
-                    }
-                    serializer = Int64Serializer.Instance;
-                }
-                else
-                {
-                    unit = "millisecond";
-                    startOfWeek = null;
-                    serializer = new TimeSpanSerializer(representation: BsonType.Int64, units: TimeSpanUnits.Milliseconds);
-                }
-
-                AstExpression timezone = null;
-                if (method.IsOneOf(DateTimeMethod.SubtractWithTimezoneOverloads))
-                {
-                    var timezoneExpression = arguments.Last();
-                    var timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
-                    timezone = timezoneTranslation.Ast;
-                }
-
-                var ast = AstExpression.DateDiff(valueTranslation.Ast, thisTranslation.Ast, unit, timezone, startOfWeek);
-                return new TranslatedExpression(expression, ast, serializer);
+                thisExpression = arguments[0];
+                valueExpression = arguments[1];
+            }
+            else
+            {
+                thisExpression = expression.Object;
+                valueExpression = arguments[0];
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var thisTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, thisExpression);
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+
+            AstExpression unit, startOfWeek;
+            IBsonSerializer serializer;
+            if (method.IsOneOf(DateTimeMethod.SubtractWithUnitOverloads))
+            {
+                var unitExpression = arguments[2];
+                var unitConstant = unitExpression.GetConstantValue<DateTimeUnit>(containingExpression: expression);
+                unit = unitConstant.Unit;
+                if (unitConstant is WeekWithStartOfWeekDayTimeUnit unitConstantWithStartOfWeek)
+                {
+                    startOfWeek = unitConstantWithStartOfWeek.StartOfWeek;
+                }
+                else
+                {
+                    startOfWeek = null;
+                }
+                serializer = Int64Serializer.Instance;
+            }
+            else
+            {
+                unit = "millisecond";
+                startOfWeek = null;
+                serializer = new TimeSpanSerializer(representation: BsonType.Int64, units: TimeSpanUnits.Milliseconds);
+            }
+
+            AstExpression timezone = null;
+            if (method.IsOneOf(DateTimeMethod.SubtractWithTimezoneOverloads))
+            {
+                var timezoneExpression = arguments.Last();
+                var timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
+                timezone = timezoneTranslation.Ast;
+            }
+
+            var ast = AstExpression.DateDiff(valueTranslation.Ast, thisTranslation.Ast, unit, timezone, startOfWeek);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

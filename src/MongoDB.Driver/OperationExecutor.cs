@@ -21,175 +21,174 @@ using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal sealed class OperationExecutor : IOperationExecutor
 {
-    internal sealed class OperationExecutor : IOperationExecutor
+    private readonly IMongoClient _client;
+    private bool _isDisposed;
+
+    public OperationExecutor(IMongoClient client)
     {
-        private readonly IMongoClient _client;
-        private bool _isDisposed;
+        _client = client;
+    }
 
-        public OperationExecutor(IMongoClient client)
+    public void Dispose()
+    {
+        _isDisposed = true;
+    }
+
+    public TResult ExecuteReadOperation<TResult>(
+        OperationContext operationContext,
+        IReadOperation<TResult> operation,
+        ReadPreference readPreference,
+        bool allowChannelPinning)
+    {
+        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(operation, nameof(operation));
+        Ensure.IsNotNull(readPreference, nameof(readPreference));
+        ThrowIfDisposed();
+
+        using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
+        using var activity = MongoTelemetry.StartOperationActivity(operationContext);
+
+        try
         {
-            _client = client;
+            using var binding = CreateReadBinding(operationContext.Session, readPreference, allowChannelPinning);
+            var result = operation.Execute(operationContext, binding);
+            activity?.SetStatus(ActivityStatusCode.Ok);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
+            throw;
+        }
+    }
+
+    public async Task<TResult> ExecuteReadOperationAsync<TResult>(
+        OperationContext operationContext,
+        IReadOperation<TResult> operation,
+        ReadPreference readPreference,
+        bool allowChannelPinning)
+    {
+        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(operation, nameof(operation));
+        Ensure.IsNotNull(readPreference, nameof(readPreference));
+        ThrowIfDisposed();
+
+        using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
+        using var activity = MongoTelemetry.StartOperationActivity(operationContext);
+
+        try
+        {
+            using var binding = CreateReadBinding(operationContext.Session, readPreference, allowChannelPinning);
+            var result = await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
+            activity?.SetStatus(ActivityStatusCode.Ok);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
+            throw;
+        }
+    }
+
+    public TResult ExecuteWriteOperation<TResult>(
+        OperationContext operationContext,
+        IWriteOperation<TResult> operation,
+        bool allowChannelPinning)
+    {
+        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(operation, nameof(operation));
+        ThrowIfDisposed();
+
+        using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
+        using var activity = MongoTelemetry.StartOperationActivity(operationContext);
+
+        try
+        {
+            using var binding = CreateReadWriteBinding(operationContext.Session, allowChannelPinning);
+            var result = operation.Execute(operationContext, binding);
+            activity?.SetStatus(ActivityStatusCode.Ok);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
+            throw;
+        }
+    }
+
+    public async Task<TResult> ExecuteWriteOperationAsync<TResult>(
+        OperationContext operationContext,
+        IWriteOperation<TResult> operation,
+        bool allowChannelPinning)
+    {
+        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(operation, nameof(operation));
+        ThrowIfDisposed();
+
+        using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
+        using var activity = MongoTelemetry.StartOperationActivity(operationContext);
+
+        try
+        {
+            using var binding = CreateReadWriteBinding(operationContext.Session, allowChannelPinning);
+            var result = await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
+            activity?.SetStatus(ActivityStatusCode.Ok);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
+            throw;
+        }
+    }
+
+    public IClientSessionHandle StartImplicitSession()
+    {
+        ThrowIfDisposed();
+        var options = new ClientSessionOptions { CausalConsistency = false, Snapshot = false };
+        var coreSession = _client.GetClusterInternal().StartSession(options.ToCore(
+            isImplicit: true,
+            maxAdaptiveRetries: _client.Settings.MaxAdaptiveRetries,
+            enableOverloadRetargeting: _client.Settings.EnableOverloadRetargeting));
+        return new ClientSessionHandle(_client, options, coreSession);
+    }
+
+    private IReadBindingHandle CreateReadBinding(ICoreSessionHandle session, ReadPreference readPreference, bool allowChannelPinning)
+    {
+        if (session.IsInTransaction && readPreference.ReadPreferenceMode != ReadPreferenceMode.Primary)
+        {
+            throw new InvalidOperationException("Read preference in a transaction must be primary.");
         }
 
-        public void Dispose()
+        if (allowChannelPinning)
         {
-            _isDisposed = true;
+            return ChannelPinningHelper.CreateReadBinding(_client.GetClusterInternal(), session, readPreference);
         }
 
-        public TResult ExecuteReadOperation<TResult>(
-            OperationContext operationContext,
-            IReadOperation<TResult> operation,
-            ReadPreference readPreference,
-            bool allowChannelPinning)
+        var binding = new ReadPreferenceBinding(_client.GetClusterInternal(), readPreference);
+        return new ReadBindingHandle(binding);
+    }
+
+    private IReadWriteBindingHandle CreateReadWriteBinding(ICoreSessionHandle session, bool allowChannelPinning)
+    {
+        if (allowChannelPinning)
         {
-            Ensure.IsNotNull(operationContext, nameof(operationContext));
-            Ensure.IsNotNull(operation, nameof(operation));
-            Ensure.IsNotNull(readPreference, nameof(readPreference));
-            ThrowIfDisposed();
-
-            using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
-            using var activity = MongoTelemetry.StartOperationActivity(operationContext);
-
-            try
-            {
-                using var binding = CreateReadBinding(operationContext.Session, readPreference, allowChannelPinning);
-                var result = operation.Execute(operationContext, binding);
-                activity?.SetStatus(ActivityStatusCode.Ok);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
-                throw;
-            }
+            return ChannelPinningHelper.CreateReadWriteBinding(_client.GetClusterInternal(), session);
         }
 
-        public async Task<TResult> ExecuteReadOperationAsync<TResult>(
-            OperationContext operationContext,
-            IReadOperation<TResult> operation,
-            ReadPreference readPreference,
-            bool allowChannelPinning)
+        var binding = new WritableServerBinding(_client.GetClusterInternal());
+        return new ReadWriteBindingHandle(binding);
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_isDisposed)
         {
-            Ensure.IsNotNull(operationContext, nameof(operationContext));
-            Ensure.IsNotNull(operation, nameof(operation));
-            Ensure.IsNotNull(readPreference, nameof(readPreference));
-            ThrowIfDisposed();
-
-            using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
-            using var activity = MongoTelemetry.StartOperationActivity(operationContext);
-
-            try
-            {
-                using var binding = CreateReadBinding(operationContext.Session, readPreference, allowChannelPinning);
-                var result = await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
-                activity?.SetStatus(ActivityStatusCode.Ok);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
-                throw;
-            }
-        }
-
-        public TResult ExecuteWriteOperation<TResult>(
-            OperationContext operationContext,
-            IWriteOperation<TResult> operation,
-            bool allowChannelPinning)
-        {
-            Ensure.IsNotNull(operationContext, nameof(operationContext));
-            Ensure.IsNotNull(operation, nameof(operation));
-            ThrowIfDisposed();
-
-            using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
-            using var activity = MongoTelemetry.StartOperationActivity(operationContext);
-
-            try
-            {
-                using var binding = CreateReadWriteBinding(operationContext.Session, allowChannelPinning);
-                var result = operation.Execute(operationContext, binding);
-                activity?.SetStatus(ActivityStatusCode.Ok);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
-                throw;
-            }
-        }
-
-        public async Task<TResult> ExecuteWriteOperationAsync<TResult>(
-            OperationContext operationContext,
-            IWriteOperation<TResult> operation,
-            bool allowChannelPinning)
-        {
-            Ensure.IsNotNull(operationContext, nameof(operationContext));
-            Ensure.IsNotNull(operation, nameof(operation));
-            ThrowIfDisposed();
-
-            using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
-            using var activity = MongoTelemetry.StartOperationActivity(operationContext);
-
-            try
-            {
-                using var binding = CreateReadWriteBinding(operationContext.Session, allowChannelPinning);
-                var result = await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
-                activity?.SetStatus(ActivityStatusCode.Ok);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                MongoTelemetry.RecordException(activity, ex, isOperationLevel: true);
-                throw;
-            }
-        }
-
-        public IClientSessionHandle StartImplicitSession()
-        {
-            ThrowIfDisposed();
-            var options = new ClientSessionOptions { CausalConsistency = false, Snapshot = false };
-            var coreSession = _client.GetClusterInternal().StartSession(options.ToCore(
-                isImplicit: true,
-                maxAdaptiveRetries: _client.Settings.MaxAdaptiveRetries,
-                enableOverloadRetargeting: _client.Settings.EnableOverloadRetargeting));
-            return new ClientSessionHandle(_client, options, coreSession);
-        }
-
-        private IReadBindingHandle CreateReadBinding(ICoreSessionHandle session, ReadPreference readPreference, bool allowChannelPinning)
-        {
-            if (session.IsInTransaction && readPreference.ReadPreferenceMode != ReadPreferenceMode.Primary)
-            {
-                throw new InvalidOperationException("Read preference in a transaction must be primary.");
-            }
-
-            if (allowChannelPinning)
-            {
-                return ChannelPinningHelper.CreateReadBinding(_client.GetClusterInternal(), session, readPreference);
-            }
-
-            var binding = new ReadPreferenceBinding(_client.GetClusterInternal(), readPreference);
-            return new ReadBindingHandle(binding);
-        }
-
-        private IReadWriteBindingHandle CreateReadWriteBinding(ICoreSessionHandle session, bool allowChannelPinning)
-        {
-            if (allowChannelPinning)
-            {
-                return ChannelPinningHelper.CreateReadWriteBinding(_client.GetClusterInternal(), session);
-            }
-
-            var binding = new WritableServerBinding(_client.GetClusterInternal());
-            return new ReadWriteBindingHandle(binding);
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_isDisposed)
-            {
-                throw new ObjectDisposedException(nameof(OperationExecutor));
-            }
+            throw new ObjectDisposedException(nameof(OperationExecutor));
         }
     }
 }

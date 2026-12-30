@@ -26,168 +26,167 @@ using MongoDB.Driver.TestHelpers;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-5286.
+public class OfTypeWithDiscriminatorPipelineTests : LinqIntegrationTest<OfTypeWithDiscriminatorPipelineTests.ClassFixture>
 {
-    // Regression test for CSHARP-5286.
-    public class OfTypeWithDiscriminatorPipelineTests : LinqIntegrationTest<OfTypeWithDiscriminatorPipelineTests.ClassFixture>
+    static OfTypeWithDiscriminatorPipelineTests()
     {
-        static OfTypeWithDiscriminatorPipelineTests()
-        {
-            var animalDiscriminatorConvention = new AnimalDiscriminatorConvention();
-            RegisterClassMap<Animal>(animalDiscriminatorConvention);
-            RegisterClassMap<Mammal>(animalDiscriminatorConvention);
-            RegisterClassMap<Cat>(animalDiscriminatorConvention);
-            RegisterClassMap<Dog>(animalDiscriminatorConvention);
-            RegisterClassMap<Reptile>(animalDiscriminatorConvention);
-            RegisterClassMap<Snake>(animalDiscriminatorConvention);
+        var animalDiscriminatorConvention = new AnimalDiscriminatorConvention();
+        RegisterClassMap<Animal>(animalDiscriminatorConvention);
+        RegisterClassMap<Mammal>(animalDiscriminatorConvention);
+        RegisterClassMap<Cat>(animalDiscriminatorConvention);
+        RegisterClassMap<Dog>(animalDiscriminatorConvention);
+        RegisterClassMap<Reptile>(animalDiscriminatorConvention);
+        RegisterClassMap<Snake>(animalDiscriminatorConvention);
 
-            static void RegisterClassMap<TClass>(IDiscriminatorConvention discriminatorConvention)
+        static void RegisterClassMap<TClass>(IDiscriminatorConvention discriminatorConvention)
+        {
+            BsonClassMap.RegisterClassMap<TClass>(cm =>
             {
-                BsonClassMap.RegisterClassMap<TClass>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetDiscriminatorConvention(discriminatorConvention);
-                });
-            }
+                cm.AutoMap();
+                cm.SetDiscriminatorConvention(discriminatorConvention);
+            });
         }
+    }
 
-        public OfTypeWithDiscriminatorPipelineTests(ClassFixture fixture)
-            : base(fixture)
+    public OfTypeWithDiscriminatorPipelineTests(ClassFixture fixture)
+        : base(fixture)
+    {
+    }
+
+    [Fact]
+    public void OfType_Mammal_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .OfType<Mammal>();
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { _t : { $in : ['Cat', 'Dog'] } } }");
+
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(1, 2);
+        results.Select(x => x.GetType().Name).Should().Equal("Cat", "Dog");
+    }
+
+    [Fact]
+    public void OfType_Dog_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .OfType<Dog>();
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { _t : 'Dog' } }");
+
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(2);
+        results.Select(x => x.GetType().Name).Should().Equal("Dog");
+    }
+
+    [Fact]
+    public void OfType_Reptile_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .OfType<Snake>();
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { _t : 'Snake' } }");
+
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(3);
+        results.Select(x => x.GetType().Name).Should().Equal("Snake");
+    }
+
+    public abstract class Animal
+    {
+        public int Id { get; set; }
+    }
+
+    public abstract class Mammal : Animal
+    {
+    }
+
+    public class Cat : Mammal
+    {
+    }
+
+    public class Dog : Mammal
+    {
+    }
+
+    public class Reptile : Animal
+    {
+    }
+
+    public class Snake : Reptile
+    {
+    }
+
+    public sealed class ClassFixture : MongoCollectionFixture<Animal>
+    {
+        protected override IEnumerable<Animal> InitialData =>
+        [
+            new Cat { Id = 1 },
+            new Dog { Id = 2 },
+            new Snake { Id = 3 }
+        ];
+    }
+
+    private class AnimalDiscriminatorConvention : IScalarDiscriminatorConvention
+    {
+        public string ElementName => "_t";
+
+        public Type GetActualType(IBsonReader bsonReader, Type nominalType)
         {
-        }
-
-        [Fact]
-        public void OfType_Mammal_should_work()
-        {
-            var collection = Fixture.Collection;
-
-            var queryable = collection.AsQueryable()
-                .OfType<Mammal>();
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { _t : { $in : ['Cat', 'Dog'] } } }");
-
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(1, 2);
-            results.Select(x => x.GetType().Name).Should().Equal("Cat", "Dog");
-        }
-
-        [Fact]
-        public void OfType_Dog_should_work()
-        {
-            var collection = Fixture.Collection;
-
-            var queryable = collection.AsQueryable()
-                .OfType<Dog>();
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { _t : 'Dog' } }");
-
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(2);
-            results.Select(x => x.GetType().Name).Should().Equal("Dog");
-        }
-
-        [Fact]
-        public void OfType_Reptile_should_work()
-        {
-            var collection = Fixture.Collection;
-
-            var queryable = collection.AsQueryable()
-                .OfType<Snake>();
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { _t : 'Snake' } }");
-
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(3);
-            results.Select(x => x.GetType().Name).Should().Equal("Snake");
-        }
-
-        public abstract class Animal
-        {
-            public int Id { get; set; }
-        }
-
-        public abstract class Mammal : Animal
-        {
-        }
-
-        public class Cat : Mammal
-        {
-        }
-
-        public class Dog : Mammal
-        {
-        }
-
-        public class Reptile : Animal
-        {
-        }
-
-        public class Snake : Reptile
-        {
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<Animal>
-        {
-            protected override IEnumerable<Animal> InitialData =>
-            [
-                new Cat { Id = 1 },
-                new Dog { Id = 2 },
-                new Snake { Id = 3 }
-            ];
-        }
-
-        private class AnimalDiscriminatorConvention : IScalarDiscriminatorConvention
-        {
-            public string ElementName => "_t";
-
-            public Type GetActualType(IBsonReader bsonReader, Type nominalType)
+            var discriminator = ReadDiscriminator(bsonReader);
+            return discriminator.AsString switch
             {
-                var discriminator = ReadDiscriminator(bsonReader);
-                return discriminator.AsString switch
-                {
-                    // abstract types can be omitted because the can't be any documents of that type
-                    "Cat" => typeof(Cat),
-                    "Dog" => typeof(Dog),
-                    "Snake" => typeof(Snake),
-                    _ => throw new InvalidOperationException($"Unknown discriminator: {discriminator}")
-                };
-            }
+                // abstract types can be omitted because the can't be any documents of that type
+                "Cat" => typeof(Cat),
+                "Dog" => typeof(Dog),
+                "Snake" => typeof(Snake),
+                _ => throw new InvalidOperationException($"Unknown discriminator: {discriminator}")
+            };
+        }
 
-            public BsonValue GetDiscriminator(Type nominalType, Type actualType) => actualType.Name;
+        public BsonValue GetDiscriminator(Type nominalType, Type actualType) => actualType.Name;
 
-            public BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type)
+        public BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type)
+        {
+            // note that we are omitting abstract classes from the results because they can't exist
+            return type.Name switch
             {
-                // note that we are omitting abstract classes from the results because they can't exist
-                return type.Name switch
-                {
-                    "Animal" => new BsonValue[] { "Cat", "Dog", "Snake" },
-                    "Mammal" => new BsonValue[] { "Cat", "Dog" },
-                    "Cat" => new BsonValue[] { "Cat" },
-                    "Dog" => new BsonValue[] { "Dog", },
-                    "Reptile" => new BsonValue[] { "Snake" },
-                    "Snake" => new BsonValue[] { "Snake" },
-                    _ => throw new InvalidOperationException($"Unknown type: {type}")
-                };
-            }
+                "Animal" => new BsonValue[] { "Cat", "Dog", "Snake" },
+                "Mammal" => new BsonValue[] { "Cat", "Dog" },
+                "Cat" => new BsonValue[] { "Cat" },
+                "Dog" => new BsonValue[] { "Dog", },
+                "Reptile" => new BsonValue[] { "Snake" },
+                "Snake" => new BsonValue[] { "Snake" },
+                _ => throw new InvalidOperationException($"Unknown type: {type}")
+            };
+        }
 
-            private BsonValue ReadDiscriminator(IBsonReader bsonReader)
+        private BsonValue ReadDiscriminator(IBsonReader bsonReader)
+        {
+            // this code peeks ahead to read the _t value
+            // the actual serializer needs to know to skip the _t value
+            var bookmark = bsonReader.GetBookmark();
+            bsonReader.ReadStartDocument();
+            BsonValue discriminator = null;
+            if (bsonReader.FindElement("_t"))
             {
-                // this code peeks ahead to read the _t value
-                // the actual serializer needs to know to skip the _t value
-                var bookmark = bsonReader.GetBookmark();
-                bsonReader.ReadStartDocument();
-                BsonValue discriminator = null;
-                if (bsonReader.FindElement("_t"))
-                {
-                    var context = BsonDeserializationContext.CreateRoot(bsonReader);
-                    discriminator = BsonValueSerializer.Instance.Deserialize(context);
-                }
-                bsonReader.ReturnToBookmark(bookmark);
-                return discriminator;
+                var context = BsonDeserializationContext.CreateRoot(bsonReader);
+                discriminator = BsonValueSerializer.Instance.Deserialize(context);
             }
+            bsonReader.ReturnToBookmark(bookmark);
+            return discriminator;
         }
     }
 }

@@ -18,97 +18,96 @@ using System.Security;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Evidence of a MongoIdentity via a shared secret.
+/// </summary>
+public sealed class PasswordEvidence : MongoIdentityEvidence
 {
+    private readonly SecureString _securePassword;
+
     /// <summary>
-    /// Evidence of a MongoIdentity via a shared secret.
+    /// Initializes a new instance of the <see cref="PasswordEvidence" /> class.
+    /// Less secure when used in conjunction with SCRAM-SHA-256, due to the need to store the password in a managed
+    /// string in order to SaslPrep it.
+    /// See <a href="https://github.com/mongodb/specifications/blob/master/source/auth/auth.md#scram-sha-256">Driver Authentication: SCRAM-SHA-256</a>
+    /// for additional details.
     /// </summary>
-    public sealed class PasswordEvidence : MongoIdentityEvidence
+    /// <param name="password">The password.</param>
+    public PasswordEvidence(SecureString password)
     {
-        private readonly SecureString _securePassword;
+        Ensure.IsNotNull(password, nameof(password));
+        _securePassword = password.Copy();
+        _securePassword.MakeReadOnly();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="PasswordEvidence" /> class.
-        /// Less secure when used in conjunction with SCRAM-SHA-256, due to the need to store the password in a managed
-        /// string in order to SaslPrep it.
-        /// See <a href="https://github.com/mongodb/specifications/blob/master/source/auth/auth.md#scram-sha-256">Driver Authentication: SCRAM-SHA-256</a>
-        /// for additional details.
-        /// </summary>
-        /// <param name="password">The password.</param>
-        public PasswordEvidence(SecureString password)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PasswordEvidence" /> class.
+    /// </summary>
+    /// <param name="password">The password.</param>
+    public PasswordEvidence(string password)
+    {
+        Ensure.IsNotNull(password, nameof(password));
+        _securePassword = CreateSecureString(password);
+    }
+
+    /// <summary>
+    /// Gets the password.
+    /// </summary>
+    public SecureString SecurePassword
+    {
+        get { return _securePassword; }
+    }
+
+    /// <summary>
+    /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
+    /// </summary>
+    /// <param name="rhs">The <see cref="System.Object" /> to compare with this instance.</param>
+    /// <returns>
+    ///   <c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.
+    /// </returns>
+    public override bool Equals(object rhs)
+    {
+        if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
+
+        using (var lhsDecryptedPassword = new DecryptedSecureString(_securePassword))
+        using (var rhsDecryptedPassword = new DecryptedSecureString(((PasswordEvidence)rhs)._securePassword))
         {
-            Ensure.IsNotNull(password, nameof(password));
-            _securePassword = password.Copy();
-            _securePassword.MakeReadOnly();
+            return lhsDecryptedPassword.GetChars().SequenceEqual(rhsDecryptedPassword.GetChars());
         }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="PasswordEvidence" /> class.
-        /// </summary>
-        /// <param name="password">The password.</param>
-        public PasswordEvidence(string password)
+    /// <summary>
+    /// Returns a hash code for this instance.
+    /// </summary>
+    /// <returns>
+    /// A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
+    /// </returns>
+    public override int GetHashCode()
+    {
+        using (var decryptedPassword = new DecryptedSecureString(_securePassword))
         {
-            Ensure.IsNotNull(password, nameof(password));
-            _securePassword = CreateSecureString(password);
+            return new Hasher().HashStructElements(decryptedPassword.GetChars()).GetHashCode();
         }
+    }
 
-        /// <summary>
-        /// Gets the password.
-        /// </summary>
-        public SecureString SecurePassword
+    /// <summary>
+    /// Returns password as decoded string
+    /// </summary>
+    public string ToInsecureString()
+    {
+        return SecureStringHelper.ToInsecureString(_securePassword);
+    }
+
+    private static SecureString CreateSecureString(string value)
+    {
+        var secureString = new SecureString();
+        foreach (var c in value)
         {
-            get { return _securePassword; }
+            secureString.AppendChar(c);
         }
-
-        /// <summary>
-        /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
-        /// </summary>
-        /// <param name="rhs">The <see cref="System.Object" /> to compare with this instance.</param>
-        /// <returns>
-        ///   <c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.
-        /// </returns>
-        public override bool Equals(object rhs)
-        {
-            if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-
-            using (var lhsDecryptedPassword = new DecryptedSecureString(_securePassword))
-            using (var rhsDecryptedPassword = new DecryptedSecureString(((PasswordEvidence)rhs)._securePassword))
-            {
-                return lhsDecryptedPassword.GetChars().SequenceEqual(rhsDecryptedPassword.GetChars());
-            }
-        }
-
-        /// <summary>
-        /// Returns a hash code for this instance.
-        /// </summary>
-        /// <returns>
-        /// A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
-        /// </returns>
-        public override int GetHashCode()
-        {
-            using (var decryptedPassword = new DecryptedSecureString(_securePassword))
-            {
-                return new Hasher().HashStructElements(decryptedPassword.GetChars()).GetHashCode();
-            }
-        }
-
-        /// <summary>
-        /// Returns password as decoded string
-        /// </summary>
-        public string ToInsecureString()
-        {
-            return SecureStringHelper.ToInsecureString(_securePassword);
-        }
-
-        private static SecureString CreateSecureString(string value)
-        {
-            var secureString = new SecureString();
-            foreach (var c in value)
-            {
-                secureString.AppendChar(c);
-            }
-            secureString.MakeReadOnly();
-            return secureString;
-        }
+        secureString.MakeReadOnly();
+        return secureString;
     }
 }

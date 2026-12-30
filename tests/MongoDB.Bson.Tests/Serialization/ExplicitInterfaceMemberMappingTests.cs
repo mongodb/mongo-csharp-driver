@@ -18,61 +18,60 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-637.
+public class ExplicitInterfaceMemberMappingTests
 {
-    // Regression test for CSHARP-637.
-    public class ExplicitInterfaceMemberMappingTests
+    public interface IMyInterface
     {
-        public interface IMyInterface
-        {
-            string SomeField1 { get; set; }
+        string SomeField1 { get; set; }
 
-            string SomeField2 { get; set; }
-        }
+        string SomeField2 { get; set; }
+    }
 
-        public class MyClass : IMyInterface
-        {
-            [BsonElement("foo")]
-            public string SomeField1 { get; set; }
+    public class MyClass : IMyInterface
+    {
+        [BsonElement("foo")]
+        public string SomeField1 { get; set; }
 
-            [BsonElement("bar")]
-            string IMyInterface.SomeField2 { get; set; }
-        }
+        [BsonElement("bar")]
+        string IMyInterface.SomeField2 { get; set; }
+    }
 
-        public static BsonMemberMap MapMyInterface1<T>()
-            where T : IMyInterface
-        {
-            var classMap = new BsonClassMap<T>();
-            classMap.AutoMap();
-            return classMap.MapMember(t => t.SomeField1);
-        }
+    public static BsonMemberMap MapMyInterface1<T>()
+        where T : IMyInterface
+    {
+        var classMap = new BsonClassMap<T>();
+        classMap.AutoMap();
+        return classMap.MapMember(t => t.SomeField1);
+    }
 
-        public static BsonMemberMap MapMyInterface2<T>()
-            where T : IMyInterface
-        {
-            var classMap = new BsonClassMap<T>();
-            classMap.AutoMap();
-            return classMap.MapMember(t => t.SomeField2);
-        }
+    public static BsonMemberMap MapMyInterface2<T>()
+        where T : IMyInterface
+    {
+        var classMap = new BsonClassMap<T>();
+        classMap.AutoMap();
+        return classMap.MapMember(t => t.SomeField2);
+    }
 
-        [Fact]
-        public void TestMapGenericMember()
-        {
-            var memberMap = MapMyInterface1<MyClass>();
-            Assert.NotNull(memberMap);
-            Assert.Equal(typeof(MyClass), memberMap.ClassMap.ClassType);
-            Assert.Equal("foo", memberMap.ElementName);
-            Assert.Equal("SomeField1", memberMap.MemberName);
-        }
+    [Fact]
+    public void TestMapGenericMember()
+    {
+        var memberMap = MapMyInterface1<MyClass>();
+        Assert.NotNull(memberMap);
+        Assert.Equal(typeof(MyClass), memberMap.ClassMap.ClassType);
+        Assert.Equal("foo", memberMap.ElementName);
+        Assert.Equal("SomeField1", memberMap.MemberName);
+    }
 
-        [Fact]
-        public void TestMapExplicitGenericMember()
-        {
-            var memberMap = MapMyInterface2<MyClass>();
-            Assert.NotNull(memberMap);
-            Assert.Equal(typeof(MyClass), memberMap.ClassMap.ClassType);
-            Assert.Equal("bar", memberMap.ElementName);
-            Assert.Equal("MongoDB.Bson.Tests.Serialization.ExplicitInterfaceMemberMappingTests.IMyInterface.SomeField2", memberMap.MemberName);
-        }
+    [Fact]
+    public void TestMapExplicitGenericMember()
+    {
+        var memberMap = MapMyInterface2<MyClass>();
+        Assert.NotNull(memberMap);
+        Assert.Equal(typeof(MyClass), memberMap.ClassMap.ClassType);
+        Assert.Equal("bar", memberMap.ElementName);
+        Assert.Equal("MongoDB.Bson.Tests.Serialization.ExplicitInterfaceMemberMappingTests.IMyInterface.SomeField2", memberMap.MemberName);
     }
 }

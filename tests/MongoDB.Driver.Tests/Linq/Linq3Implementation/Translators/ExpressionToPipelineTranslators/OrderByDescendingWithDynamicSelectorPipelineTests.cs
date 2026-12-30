@@ -20,51 +20,50 @@ using System.Linq.Expressions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4509.
+public class OrderByDescendingWithDynamicSelectorPipelineTests : LinqIntegrationTest<OrderByDescendingWithDynamicSelectorPipelineTests.ClassFixture>
 {
-    // Regression test for CSHARP-4509.
-    public class OrderByDescendingWithDynamicSelectorPipelineTests : LinqIntegrationTest<OrderByDescendingWithDynamicSelectorPipelineTests.ClassFixture>
+    public OrderByDescendingWithDynamicSelectorPipelineTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public OrderByDescendingWithDynamicSelectorPipelineTests(ClassFixture fixture)
-            : base(fixture)
+    }
+
+    [Theory]
+    [InlineData(JobSortColumn.DriverName, "DriverName")]
+    [InlineData(JobSortColumn.JobNumber, "JobNumber")]
+    public void OrderByDescending_should_work(
+        JobSortColumn sortOrder,
+        string expectedSortField)
+    {
+        var collection = Fixture.Collection;
+
+        Expression<Func<DbJob, object>> selector = sortOrder switch
         {
-        }
+            JobSortColumn.JobNumber => j => j.JobNumber,
+            JobSortColumn.DriverName => j => j.DriverName,
+            _ => throw new NotSupportedException()
+        };
 
-        [Theory]
-        [InlineData(JobSortColumn.DriverName, "DriverName")]
-        [InlineData(JobSortColumn.JobNumber, "JobNumber")]
-        public void OrderByDescending_should_work(
-            JobSortColumn sortOrder,
-            string expectedSortField)
-        {
-            var collection = Fixture.Collection;
+        var queryable =
+            collection.AsQueryable()
+            .OrderByDescending(selector);
 
-            Expression<Func<DbJob, object>> selector = sortOrder switch
-            {
-                JobSortColumn.JobNumber => j => j.JobNumber,
-                JobSortColumn.DriverName => j => j.DriverName,
-                _ => throw new NotSupportedException()
-            };
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, $"{{ $sort : {{ {expectedSortField} : -1 }} }}");
+    }
 
-            var queryable =
-                collection.AsQueryable()
-                .OrderByDescending(selector);
+    public class DbJob
+    {
+        public int JobNumber { get; set; }
+        public string DriverName { get; set; }
+    }
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, $"{{ $sort : {{ {expectedSortField} : -1 }} }}");
-        }
+    public enum JobSortColumn { JobNumber, DriverName }
 
-        public class DbJob
-        {
-            public int JobNumber { get; set; }
-            public string DriverName { get; set; }
-        }
-
-        public enum JobSortColumn { JobNumber, DriverName }
-
-        public sealed class ClassFixture : MongoCollectionFixture<DbJob>
-        {
-            protected override IEnumerable<DbJob> InitialData => null;
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<DbJob>
+    {
+        protected override IEnumerable<DbJob> InitialData => null;
     }
 }

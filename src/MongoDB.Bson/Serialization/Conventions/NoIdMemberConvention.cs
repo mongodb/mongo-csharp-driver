@@ -18,20 +18,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets a class's IdMember to null.
+/// </summary>
+public class NoIdMemberConvention : ConventionBase, IPostProcessingConvention
 {
     /// <summary>
-    /// A convention that sets a class's IdMember to null.
+    /// Applies a post processing modification to the class map.
     /// </summary>
-    public class NoIdMemberConvention : ConventionBase, IPostProcessingConvention
+    /// <param name="classMap">The class map.</param>
+    public void PostProcess(BsonClassMap classMap)
     {
-        /// <summary>
-        /// Applies a post processing modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void PostProcess(BsonClassMap classMap)
-        {
-            classMap.SetIdMember(null);
-        }
+        classMap.SetIdMember(null);
     }
 }

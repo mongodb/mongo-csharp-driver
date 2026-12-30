@@ -20,76 +20,75 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenFindOneAndDeleteTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenFindOneAndDeleteTest : JsonDrivenCollectionTest
+    private FilterDefinition<BsonDocument> _filter;
+    private readonly FindOneAndDeleteOptions<BsonDocument> _options = new FindOneAndDeleteOptions<BsonDocument>();
+    private BsonDocument _result;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenFindOneAndDeleteTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private FilterDefinition<BsonDocument> _filter;
-        private readonly FindOneAndDeleteOptions<BsonDocument> _options = new FindOneAndDeleteOptions<BsonDocument>();
-        private BsonDocument _result;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenFindOneAndDeleteTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        if (_expectedResult.IsBsonNull)
         {
+            _result.Should().BeNull();
+        }
+        else
+        {
+            _result.Should().Be(_expectedResult.AsBsonDocument);
+        }
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = _collection.FindOneAndDelete(_filter, _options, cancellationToken);
+        }
+        else
+        {
+            _result = _collection.FindOneAndDelete(_session, _filter, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = await _collection.FindOneAndDeleteAsync(_filter, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            _result = await _collection.FindOneAndDeleteAsync(_session, _filter, _options, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
-            base.Arrange(document);
-        }
-
-        protected override void AssertResult()
-        {
-            if (_expectedResult.IsBsonNull)
-            {
-                _result.Should().BeNull();
-            }
-            else
-            {
-                _result.Should().Be(_expectedResult.AsBsonDocument);
-            }
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = _collection.FindOneAndDelete(_filter, _options, cancellationToken);
-            }
-            else
-            {
-                _result = _collection.FindOneAndDelete(_session, _filter, _options, cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = await _collection.FindOneAndDeleteAsync(_filter, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                _result = await _collection.FindOneAndDeleteAsync(_session, _filter, _options, cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

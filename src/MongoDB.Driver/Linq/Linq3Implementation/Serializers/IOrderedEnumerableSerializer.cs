@@ -19,34 +19,33 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+
+internal class IOrderedEnumerableSerializer<TItem> : IEnumerableSerializerBase<IOrderedEnumerable<TItem>, TItem>
 {
-    internal class IOrderedEnumerableSerializer<TItem> : IEnumerableSerializerBase<IOrderedEnumerable<TItem>, TItem>
+    public IOrderedEnumerableSerializer(IBsonSerializer<TItem> itemSerializer)
+        : base(itemSerializer)
     {
-        public IOrderedEnumerableSerializer(IBsonSerializer<TItem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
-
-        protected override IOrderedEnumerable<TItem> CreateDeserializedValue(List<TItem> items) => new IOrderedEnumerableWrapper(items);
-
-        private class IOrderedEnumerableWrapper : IOrderedEnumerable<TItem>
-        {
-            private readonly IEnumerable<TItem> _items;
-            public IOrderedEnumerableWrapper(IEnumerable<TItem> items) => _items = items;
-            public IOrderedEnumerable<TItem> CreateOrderedEnumerable<TKey>(Func<TItem, TKey> keySelector, IComparer<TKey> comparer, bool descending) => throw new InvalidOperationException("ThenBy or ThenByDescending cannot be executed client-side and should be moved to the LINQ query.");
-            public IEnumerator<TItem> GetEnumerator() => _items.GetEnumerator();
-            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-        }
     }
 
-    internal static class IOrderedEnumerableSerializer
+    protected override IOrderedEnumerable<TItem> CreateDeserializedValue(List<TItem> items) => new IOrderedEnumerableWrapper(items);
+
+    private class IOrderedEnumerableWrapper : IOrderedEnumerable<TItem>
     {
-        public static IBsonSerializer Create(IBsonSerializer itemSerializer)
-        {
-            var itemType = itemSerializer.ValueType;
-            var serializerType = typeof(IOrderedEnumerableSerializer<>).MakeGenericType(itemType);
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
-        }
+        private readonly IEnumerable<TItem> _items;
+        public IOrderedEnumerableWrapper(IEnumerable<TItem> items) => _items = items;
+        public IOrderedEnumerable<TItem> CreateOrderedEnumerable<TKey>(Func<TItem, TKey> keySelector, IComparer<TKey> comparer, bool descending) => throw new InvalidOperationException("ThenBy or ThenByDescending cannot be executed client-side and should be moved to the LINQ query.");
+        public IEnumerator<TItem> GetEnumerator() => _items.GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+}
+
+internal static class IOrderedEnumerableSerializer
+{
+    public static IBsonSerializer Create(IBsonSerializer itemSerializer)
+    {
+        var itemType = itemSerializer.ValueType;
+        var serializerType = typeof(IOrderedEnumerableSerializer<>).MakeGenericType(itemType);
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
     }
 }

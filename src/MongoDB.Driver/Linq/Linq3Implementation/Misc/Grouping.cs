@@ -18,29 +18,28 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal class Grouping<TKey, TElement> : IGrouping<TKey, TElement>
 {
-    internal class Grouping<TKey, TElement> : IGrouping<TKey, TElement>
+    private readonly TKey _key;
+    private readonly List<TElement> _elements;
+
+    public Grouping(TKey key, List<TElement> elements)
     {
-        private readonly TKey _key;
-        private readonly List<TElement> _elements;
+        _key = key;
+        _elements = Ensure.IsNotNull(elements, nameof(elements));
+    }
 
-        public Grouping(TKey key, List<TElement> elements)
-        {
-            _key = key;
-            _elements = Ensure.IsNotNull(elements, nameof(elements));
-        }
+    public TKey Key => _key;
 
-        public TKey Key => _key;
+    public IEnumerator<TElement> GetEnumerator()
+    {
+        return _elements.GetEnumerator();
+    }
 
-        public IEnumerator<TElement> GetEnumerator()
-        {
-            return _elements.GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 }

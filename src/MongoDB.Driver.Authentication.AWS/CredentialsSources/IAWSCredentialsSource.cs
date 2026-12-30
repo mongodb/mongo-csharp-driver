@@ -16,12 +16,11 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.AWS.CredentialsSources
-{
-    internal interface IAWSCredentialsSource
-    {
-        AWSCredentials GetCredentials(CancellationToken cancellationToken);
+namespace MongoDB.Driver.Authentication.AWS.CredentialsSources;
 
-        Task<AWSCredentials> GetCredentialsAsync(CancellationToken cancellationToken);
-    }
+internal interface IAWSCredentialsSource
+{
+    AWSCredentials GetCredentials(CancellationToken cancellationToken);
+
+    Task<AWSCredentials> GetCredentialsAsync(CancellationToken cancellationToken);
 }

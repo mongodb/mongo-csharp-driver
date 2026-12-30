@@ -15,46 +15,45 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal enum AstComparisonFilterOperator
 {
-    internal enum AstComparisonFilterOperator
+    Eq,
+    Gt,
+    Gte,
+    Lt,
+    Lte,
+    Ne
+}
+
+internal static class AstComparisonFilterOperatorExtensions
+{
+    public static AstComparisonFilterOperator GetComparisonOperatorForSwappedLeftAndRight(this AstComparisonFilterOperator @operator)
     {
-        Eq,
-        Gt,
-        Gte,
-        Lt,
-        Lte,
-        Ne
+        return @operator switch
+        {
+            AstComparisonFilterOperator.Eq => AstComparisonFilterOperator.Eq,
+            AstComparisonFilterOperator.Gt => AstComparisonFilterOperator.Lt,
+            AstComparisonFilterOperator.Gte => AstComparisonFilterOperator.Lte,
+            AstComparisonFilterOperator.Lt => AstComparisonFilterOperator.Gt,
+            AstComparisonFilterOperator.Lte => AstComparisonFilterOperator.Gte,
+            AstComparisonFilterOperator.Ne => AstComparisonFilterOperator.Ne,
+            _ => throw new InvalidOperationException($"Unexpected comparison filter operator: {@operator}.")
+        };
     }
 
-    internal static class AstComparisonFilterOperatorExtensions
+    public static string Render(this AstComparisonFilterOperator @operator)
     {
-        public static AstComparisonFilterOperator GetComparisonOperatorForSwappedLeftAndRight(this AstComparisonFilterOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstComparisonFilterOperator.Eq => AstComparisonFilterOperator.Eq,
-                AstComparisonFilterOperator.Gt => AstComparisonFilterOperator.Lt,
-                AstComparisonFilterOperator.Gte => AstComparisonFilterOperator.Lte,
-                AstComparisonFilterOperator.Lt => AstComparisonFilterOperator.Gt,
-                AstComparisonFilterOperator.Lte => AstComparisonFilterOperator.Gte,
-                AstComparisonFilterOperator.Ne => AstComparisonFilterOperator.Ne,
-                _ => throw new InvalidOperationException($"Unexpected comparison filter operator: {@operator}.")
-            };
-        }
-
-        public static string Render(this AstComparisonFilterOperator @operator)
-        {
-            return @operator switch
-            {
-                AstComparisonFilterOperator.Eq => "$eq",
-                AstComparisonFilterOperator.Gt => "$gt",
-                AstComparisonFilterOperator.Gte => "$gte",
-                AstComparisonFilterOperator.Lt => "$lt",
-                AstComparisonFilterOperator.Lte => "$lte",
-                AstComparisonFilterOperator.Ne => "$ne",
-                _ => throw new InvalidOperationException($"Unexpected comparison filter operator: {@operator}.")
-            };
-        }
+            AstComparisonFilterOperator.Eq => "$eq",
+            AstComparisonFilterOperator.Gt => "$gt",
+            AstComparisonFilterOperator.Gte => "$gte",
+            AstComparisonFilterOperator.Lt => "$lt",
+            AstComparisonFilterOperator.Lte => "$lte",
+            AstComparisonFilterOperator.Ne => "$ne",
+            _ => throw new InvalidOperationException($"Unexpected comparison filter operator: {@operator}.")
+        };
     }
 }

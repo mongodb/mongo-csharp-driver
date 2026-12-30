@@ -15,36 +15,35 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+internal static class PowerOf2
 {
-    internal static class PowerOf2
+    public static bool IsPowerOf2(int n)
     {
-        public static bool IsPowerOf2(int n)
+        if (n < 0 || n > 0x40000000)
         {
-            if (n < 0 || n > 0x40000000)
-            {
-                throw new ArgumentOutOfRangeException(nameof(n));
-            }
-
-            var result = (n & (n - 1)) == 0;
-            return result;
+            throw new ArgumentOutOfRangeException(nameof(n));
         }
 
-        public static int RoundUpToPowerOf2(int n)
-        {
-            if (IsPowerOf2(n))
-            {
-                return n;
-            }
+        var result = (n & (n - 1)) == 0;
+        return result;
+    }
 
-            // see: Hacker's Delight, by Henry S. Warren
-            n = n - 1;
-            n = n | (n >> 1);
-            n = n | (n >> 2);
-            n = n | (n >> 4);
-            n = n | (n >> 8);
-            n = n | (n >> 16);
-            return n + 1;
+    public static int RoundUpToPowerOf2(int n)
+    {
+        if (IsPowerOf2(n))
+        {
+            return n;
         }
+
+        // see: Hacker's Delight, by Henry S. Warren
+        n = n - 1;
+        n = n | (n >> 1);
+        n = n | (n >> 2);
+        n = n | (n >> 4);
+        n = n | (n >> 8);
+        n = n | (n >> 16);
+        return n + 1;
     }
 }

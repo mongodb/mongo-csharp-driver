@@ -19,21 +19,20 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Logging;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Events
-{
-    public class StructuredLogTemplateProvidersTests
-    {
-        [Fact]
-        public void All_events_should_have_template()
-        {
-            foreach (var eventType in Enum.GetValues(typeof(EventType)).Cast<EventType>())
-            {
-                var template = StructuredLogTemplateProviders.GetTemplateProvider(eventType);
+namespace MongoDB.Driver.Core.Events;
 
-                template.Templates.Count().Should().BeGreaterThan(0);
-                template.Templates.First().Should().NotBeNull("Missing template for {0}", eventType);
-                template.ParametersExtractor.Should().NotBeNull("Missing template for {0}", eventType);
-            }
+public class StructuredLogTemplateProvidersTests
+{
+    [Fact]
+    public void All_events_should_have_template()
+    {
+        foreach (var eventType in Enum.GetValues(typeof(EventType)).Cast<EventType>())
+        {
+            var template = StructuredLogTemplateProviders.GetTemplateProvider(eventType);
+
+            template.Templates.Count().Should().BeGreaterThan(0);
+            template.Templates.First().Should().NotBeNull("Missing template for {0}", eventType);
+            template.ParametersExtractor.Should().NotBeNull("Missing template for {0}", eventType);
         }
     }
 }

@@ -20,55 +20,54 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class MaxOrMinMethodToAggregationExpressionTranslator
 {
-    internal static class MaxOrMinMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.MaxOrMinOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.MaxOrMinOverloads))
+            AstExpression ast;
+            IBsonSerializer serializer;
+            if (arguments.Count == 1)
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-
-                AstExpression ast;
-                IBsonSerializer serializer;
-                if (arguments.Count == 1)
-                {
-                    var array = sourceTranslation.Ast;
-                    ast = method.Name == "Max" ? AstExpression.Max(array) : AstExpression.Min(array);
-                    serializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                }
-                else
-                {
-                    var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                    var selectorParameter = selectorLambda.Parameters[0];
-                    var selectorParameterSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                    var selectorParameterSymbol = context.CreateSymbol(selectorParameter, selectorParameterSerializer);
-                    var selectorContext = context.WithSymbol(selectorParameterSymbol);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
-                    var mappedArray =
-                        AstExpression.Map(
-                            input: sourceTranslation.Ast,
-                            @as: selectorParameterSymbol.Var,
-                            @in: selectorTranslation.Ast);
-                    ast = method.Name == "Max" ? AstExpression.Max(mappedArray) : AstExpression.Min(mappedArray);
-                    serializer = selectorTranslation.Serializer;
-                }
-
-                return new TranslatedExpression(expression, ast, serializer);
+                var array = sourceTranslation.Ast;
+                ast = method.Name == "Max" ? AstExpression.Max(array) : AstExpression.Min(array);
+                serializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+            }
+            else
+            {
+                var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+                var selectorParameter = selectorLambda.Parameters[0];
+                var selectorParameterSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+                var selectorParameterSymbol = context.CreateSymbol(selectorParameter, selectorParameterSerializer);
+                var selectorContext = context.WithSymbol(selectorParameterSymbol);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
+                var mappedArray =
+                    AstExpression.Map(
+                        input: sourceTranslation.Ast,
+                        @as: selectorParameterSymbol.Var,
+                        @in: selectorTranslation.Ast);
+                ast = method.Name == "Max" ? AstExpression.Max(mappedArray) : AstExpression.Min(mappedArray);
+                serializer = selectorTranslation.Serializer;
             }
 
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

@@ -16,116 +16,115 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+public class BsonValueEquivalencyComparer : IEqualityComparer<BsonValue>
 {
-    public class BsonValueEquivalencyComparer : IEqualityComparer<BsonValue>
+    #region static
+    public static BsonValueEquivalencyComparer Instance { get; } = new BsonValueEquivalencyComparer();
+
+    public static bool Compare(BsonValue a, BsonValue b, Action<BsonValue, BsonValue> massageAction = null, bool allowTypesMismatching = true)
     {
-        #region static
-        public static BsonValueEquivalencyComparer Instance { get; } = new BsonValueEquivalencyComparer();
+        massageAction?.Invoke(a, b);
 
-        public static bool Compare(BsonValue a, BsonValue b, Action<BsonValue, BsonValue> massageAction = null, bool allowTypesMismatching = true)
+        if (a.BsonType == BsonType.Document && b.BsonType == BsonType.Document)
         {
-            massageAction?.Invoke(a, b);
-
-            if (a.BsonType == BsonType.Document && b.BsonType == BsonType.Document)
-            {
-                return CompareDocuments((BsonDocument)a, (BsonDocument)b, massageAction);
-            }
-            else if (a.BsonType == BsonType.Array && b.BsonType == BsonType.Array)
-            {
-                return CompareArrays((BsonArray)a, (BsonArray)b, massageAction);
-            }
-            else if (a.BsonType == b.BsonType)
-            {
-                return a.Equals(b);
-            }
-            else if (IsNumber(a) && IsNumber(b) && allowTypesMismatching)
-            {
-                return a.ToDouble() == b.ToDouble();
-            }
-            else if (CouldBeBoolean(a) && CouldBeBoolean(b) && allowTypesMismatching)
-            {
-                return a.ToBoolean() == b.ToBoolean();
-            }
-            else
-            {
-                return false;
-            }
+            return CompareDocuments((BsonDocument)a, (BsonDocument)b, massageAction);
         }
-
-        private static bool CompareArrays(BsonArray a, BsonArray b, Action<BsonValue, BsonValue> massageAction = null)
+        else if (a.BsonType == BsonType.Array && b.BsonType == BsonType.Array)
         {
-            if (a.Count != b.Count)
-            {
-                return false;
-            }
-
-            for (var i = 0; i < a.Count; i++)
-            {
-                if (!Compare(a[i], b[i], massageAction))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return CompareArrays((BsonArray)a, (BsonArray)b, massageAction);
         }
-
-        private static bool CompareDocuments(BsonDocument a, BsonDocument b, Action<BsonValue, BsonValue> massageAction = null)
+        else if (a.BsonType == b.BsonType)
         {
-            if (a.ElementCount != b.ElementCount)
-            {
-                return false;
-            }
-
-            foreach (var aElement in a)
-            {
-                BsonElement bElement;
-                if (!b.TryGetElement(aElement.Name, out bElement))
-                {
-                    return false;
-                }
-
-                if (!Compare(aElement.Value, bElement.Value, massageAction))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return a.Equals(b);
         }
-
-        private static bool CouldBeBoolean(BsonValue value)
+        else if (IsNumber(a) && IsNumber(b) && allowTypesMismatching)
         {
-            switch (value.BsonType)
-            {
-                case BsonType.Boolean:
-                    return true;
-                case BsonType.Double:
-                case BsonType.Int32:
-                case BsonType.Int64:
-                    var numericValue = value.ToDouble();
-                    return numericValue == 0.0 || numericValue == 1.0;
-                default:
-                    return false;
-            }
+            return a.ToDouble() == b.ToDouble();
         }
-
-        private static bool IsNumber(BsonValue value)
+        else if (CouldBeBoolean(a) && CouldBeBoolean(b) && allowTypesMismatching)
         {
-            switch (value.BsonType)
-            {
-                case BsonType.Double:
-                case BsonType.Int32:
-                case BsonType.Int64:
-                    return true;
-                default:
-                    return false;
-            }
+            return a.ToBoolean() == b.ToBoolean();
         }
-        #endregion
-
-        public bool Equals(BsonValue x, BsonValue y) => Compare(x, y);
-        public int GetHashCode(BsonValue obj) => obj.GetHashCode();
+        else
+        {
+            return false;
+        }
     }
+
+    private static bool CompareArrays(BsonArray a, BsonArray b, Action<BsonValue, BsonValue> massageAction = null)
+    {
+        if (a.Count != b.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < a.Count; i++)
+        {
+            if (!Compare(a[i], b[i], massageAction))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool CompareDocuments(BsonDocument a, BsonDocument b, Action<BsonValue, BsonValue> massageAction = null)
+    {
+        if (a.ElementCount != b.ElementCount)
+        {
+            return false;
+        }
+
+        foreach (var aElement in a)
+        {
+            BsonElement bElement;
+            if (!b.TryGetElement(aElement.Name, out bElement))
+            {
+                return false;
+            }
+
+            if (!Compare(aElement.Value, bElement.Value, massageAction))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool CouldBeBoolean(BsonValue value)
+    {
+        switch (value.BsonType)
+        {
+            case BsonType.Boolean:
+                return true;
+            case BsonType.Double:
+            case BsonType.Int32:
+            case BsonType.Int64:
+                var numericValue = value.ToDouble();
+                return numericValue == 0.0 || numericValue == 1.0;
+            default:
+                return false;
+        }
+    }
+
+    private static bool IsNumber(BsonValue value)
+    {
+        switch (value.BsonType)
+        {
+            case BsonType.Double:
+            case BsonType.Int32:
+            case BsonType.Int64:
+                return true;
+            default:
+                return false;
+        }
+    }
+    #endregion
+
+    public bool Equals(BsonValue x, BsonValue y) => Compare(x, y);
+    public int GetHashCode(BsonValue obj) => obj.GetHashCode();
 }

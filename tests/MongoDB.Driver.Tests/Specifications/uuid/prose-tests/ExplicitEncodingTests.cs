@@ -19,35 +19,34 @@ using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.uuid.prose_tests
+namespace MongoDB.Driver.Tests.Specifications.uuid.prose_tests;
+
+public class ExplicitEncodingTests
 {
-    public class ExplicitEncodingTests
+    [Theory]
+    [InlineData(GuidRepresentation.CSharpLegacy, BsonBinarySubType.UuidLegacy, "33221100554477668899aabbccddeeff")]
+    [InlineData(GuidRepresentation.JavaLegacy, BsonBinarySubType.UuidLegacy, "7766554433221100ffeeddccbbaa9988")]
+    [InlineData(GuidRepresentation.PythonLegacy, BsonBinarySubType.UuidLegacy, "00112233445566778899aabbccddeeff")]
+    [InlineData(GuidRepresentation.Standard, BsonBinarySubType.UuidStandard, "00112233445566778899aabbccddeeff")]
+    public void BsonBinaryData_constructor_with_a_Guid_and_a_representation_should_return_expected_result(GuidRepresentation guidRepresentation, BsonBinarySubType expectedSubType, string expectedBytes)
     {
-        [Theory]
-        [InlineData(GuidRepresentation.CSharpLegacy, BsonBinarySubType.UuidLegacy, "33221100554477668899aabbccddeeff")]
-        [InlineData(GuidRepresentation.JavaLegacy, BsonBinarySubType.UuidLegacy, "7766554433221100ffeeddccbbaa9988")]
-        [InlineData(GuidRepresentation.PythonLegacy, BsonBinarySubType.UuidLegacy, "00112233445566778899aabbccddeeff")]
-        [InlineData(GuidRepresentation.Standard, BsonBinarySubType.UuidStandard, "00112233445566778899aabbccddeeff")]
-        public void BsonBinaryData_constructor_with_a_Guid_and_a_representation_should_return_expected_result(GuidRepresentation guidRepresentation, BsonBinarySubType expectedSubType, string expectedBytes)
-        {
-            var guid = new Guid("00112233445566778899aabbccddeeff");
+        var guid = new Guid("00112233445566778899aabbccddeeff");
 
-            var result = new BsonBinaryData(guid, guidRepresentation);
+        var result = new BsonBinaryData(guid, guidRepresentation);
 
-            result.SubType.Should().Be(expectedSubType);
-            result.Bytes.Should().Equal(BsonUtils.ParseHexString(expectedBytes));
-        }
+        result.SubType.Should().Be(expectedSubType);
+        result.Bytes.Should().Equal(BsonUtils.ParseHexString(expectedBytes));
+    }
 
-        [Fact]
-        public void BsonBinaryData_constructor_with_a_Guid_and_representation_Unspecified_should_throw()
-        {
-            var guid = new Guid("00112233445566778899aabbccddeeff");
+    [Fact]
+    public void BsonBinaryData_constructor_with_a_Guid_and_representation_Unspecified_should_throw()
+    {
+        var guid = new Guid("00112233445566778899aabbccddeeff");
 
 #pragma warning disable 618
-            var exception = Record.Exception(() => new BsonBinaryData(guid, GuidRepresentation.Unspecified));
+        var exception = Record.Exception(() => new BsonBinaryData(guid, GuidRepresentation.Unspecified));
 #pragma warning disable 618
 
-            exception.Should().BeOfType<InvalidOperationException>();
-        }
+        exception.Should().BeOfType<InvalidOperationException>();
     }
 }

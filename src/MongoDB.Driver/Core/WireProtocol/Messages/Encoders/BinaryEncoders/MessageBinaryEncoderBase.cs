@@ -19,87 +19,86 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+internal abstract class MessageBinaryEncoderBase
 {
-    internal abstract class MessageBinaryEncoderBase
+    private readonly MessageEncoderSettings _encoderSettings;
+    private readonly Stream _stream;
+
+    protected MessageBinaryEncoderBase(Stream stream, MessageEncoderSettings encoderSettings)
     {
-        private readonly MessageEncoderSettings _encoderSettings;
-        private readonly Stream _stream;
+        _stream = Ensure.IsNotNull(stream, nameof(stream));
+        _encoderSettings = encoderSettings;
+    }
 
-        protected MessageBinaryEncoderBase(Stream stream, MessageEncoderSettings encoderSettings)
+    protected UTF8Encoding Encoding
+    {
+        get
         {
-            _stream = Ensure.IsNotNull(stream, nameof(stream));
-            _encoderSettings = encoderSettings;
-        }
-
-        protected UTF8Encoding Encoding
-        {
-            get
+            if (_encoderSettings == null)
             {
-                if (_encoderSettings == null)
-                {
-                    return Utf8Encodings.Strict;
-                }
-                else
-                {
-                    return _encoderSettings.GetOrDefault(MessageEncoderSettingsName.ReadEncoding, Utf8Encodings.Strict);
-                }
+                return Utf8Encodings.Strict;
+            }
+            else
+            {
+                return _encoderSettings.GetOrDefault(MessageEncoderSettingsName.ReadEncoding, Utf8Encodings.Strict);
             }
         }
+    }
 
-        protected bool IsEncryptionConfigured
+    protected bool IsEncryptionConfigured
+    {
+        get
         {
-            get
-            {
-                return _encoderSettings?.GetOrDefault<IBinaryCommandFieldEncryptor>(MessageEncoderSettingsName.BinaryDocumentFieldEncryptor, null) != null;
-            }
+            return _encoderSettings?.GetOrDefault<IBinaryCommandFieldEncryptor>(MessageEncoderSettingsName.BinaryDocumentFieldEncryptor, null) != null;
         }
+    }
 
-        protected int? MaxDocumentSize
+    protected int? MaxDocumentSize
+    {
+        get
         {
-            get
-            {
-                return _encoderSettings?.GetOrDefault<int?>(MessageEncoderSettingsName.MaxDocumentSize, null);
-            }
+            return _encoderSettings?.GetOrDefault<int?>(MessageEncoderSettingsName.MaxDocumentSize, null);
         }
+    }
 
-        protected int? MaxMessageSize
+    protected int? MaxMessageSize
+    {
+        get
         {
-            get
-            {
-                return _encoderSettings?.GetOrDefault<int?>(MessageEncoderSettingsName.MaxMessageSize, null);
-            }
+            return _encoderSettings?.GetOrDefault<int?>(MessageEncoderSettingsName.MaxMessageSize, null);
         }
+    }
 
-        protected int? MaxWireDocumentSize
+    protected int? MaxWireDocumentSize
+    {
+        get
         {
-            get
-            {
-                return _encoderSettings?.GetOrDefault<int?>(MessageEncoderSettingsName.MaxWireDocumentSize, null);
-            }
+            return _encoderSettings?.GetOrDefault<int?>(MessageEncoderSettingsName.MaxWireDocumentSize, null);
         }
+    }
 
-        public BsonBinaryReader CreateBinaryReader()
+    public BsonBinaryReader CreateBinaryReader()
+    {
+        var readerSettings = new BsonBinaryReaderSettings();
+        if (_encoderSettings != null)
         {
-            var readerSettings = new BsonBinaryReaderSettings();
-            if (_encoderSettings != null)
-            {
-                readerSettings.Encoding = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.ReadEncoding, readerSettings.Encoding);
-                readerSettings.MaxDocumentSize = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.MaxDocumentSize, readerSettings.MaxDocumentSize);
-            }
-            return new BsonBinaryReader(_stream, readerSettings);
+            readerSettings.Encoding = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.ReadEncoding, readerSettings.Encoding);
+            readerSettings.MaxDocumentSize = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.MaxDocumentSize, readerSettings.MaxDocumentSize);
         }
+        return new BsonBinaryReader(_stream, readerSettings);
+    }
 
-        public BsonBinaryWriter CreateBinaryWriter()
+    public BsonBinaryWriter CreateBinaryWriter()
+    {
+        var writerSettings = new BsonBinaryWriterSettings();
+        if (_encoderSettings != null)
         {
-            var writerSettings = new BsonBinaryWriterSettings();
-            if (_encoderSettings != null)
-            {
-                writerSettings.Encoding = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.WriteEncoding, writerSettings.Encoding);
-                writerSettings.MaxDocumentSize = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.MaxDocumentSize, writerSettings.MaxDocumentSize);
-                writerSettings.MaxSerializationDepth = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.MaxSerializationDepth, writerSettings.MaxSerializationDepth);
-            }
-            return new BsonBinaryWriter(_stream, writerSettings);
+            writerSettings.Encoding = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.WriteEncoding, writerSettings.Encoding);
+            writerSettings.MaxDocumentSize = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.MaxDocumentSize, writerSettings.MaxDocumentSize);
+            writerSettings.MaxSerializationDepth = _encoderSettings.GetOrDefault(MessageEncoderSettingsName.MaxSerializationDepth, writerSettings.MaxSerializationDepth);
         }
+        return new BsonBinaryWriter(_stream, writerSettings);
     }
 }

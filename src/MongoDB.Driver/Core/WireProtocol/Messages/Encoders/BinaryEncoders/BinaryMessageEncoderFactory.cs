@@ -17,32 +17,31 @@ using System.IO;
 using MongoDB.Driver.Compression;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+internal class BinaryMessageEncoderFactory : IMessageEncoderFactory
 {
-    internal class BinaryMessageEncoderFactory : IMessageEncoderFactory
+    private readonly ICompressorSource _compressorSource;
+    private readonly MessageEncoderSettings _encoderSettings;
+    private readonly Stream _stream;
+
+    public BinaryMessageEncoderFactory(
+        Stream stream,
+        MessageEncoderSettings encoderSettings,
+        ICompressorSource compressorSource = null)
     {
-        private readonly ICompressorSource _compressorSource;
-        private readonly MessageEncoderSettings _encoderSettings;
-        private readonly Stream _stream;
+        _compressorSource = compressorSource;
+        _stream = Ensure.IsNotNull(stream, nameof(stream));
+        _encoderSettings = encoderSettings; // can be null
+    }
 
-        public BinaryMessageEncoderFactory(
-            Stream stream,
-            MessageEncoderSettings encoderSettings,
-            ICompressorSource compressorSource = null)
-        {
-            _compressorSource = compressorSource;
-            _stream = Ensure.IsNotNull(stream, nameof(stream));
-            _encoderSettings = encoderSettings; // can be null
-        }
+    public IMessageEncoder GetCommandMessageEncoder()
+    {
+        return new CommandMessageBinaryEncoder(_stream, _encoderSettings);
+    }
 
-        public IMessageEncoder GetCommandMessageEncoder()
-        {
-            return new CommandMessageBinaryEncoder(_stream, _encoderSettings);
-        }
-
-        public IMessageEncoder GetCompressedMessageEncoder()
-        {
-            return new CompressedMessageBinaryEncoder(_stream, _compressorSource, _encoderSettings);
-        }
+    public IMessageEncoder GetCompressedMessageEncoder()
+    {
+        return new CompressedMessageBinaryEncoder(_stream, _compressorSource, _encoderSettings);
     }
 }

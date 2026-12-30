@@ -19,28 +19,27 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal class TranslatedExpression
 {
-    internal class TranslatedExpression
+    private readonly AstExpression _ast;
+    private readonly Expression _expression;
+    private readonly IBsonSerializer _serializer;
+
+    public TranslatedExpression(Expression expression, AstExpression ast, IBsonSerializer serializer)
     {
-        private readonly AstExpression _ast;
-        private readonly Expression _expression;
-        private readonly IBsonSerializer _serializer;
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _ast = Ensure.IsNotNull(ast, nameof(ast));
+        _serializer = serializer; // can be null
+    }
 
-        public TranslatedExpression(Expression expression, AstExpression ast, IBsonSerializer serializer)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-            _ast = Ensure.IsNotNull(ast, nameof(ast));
-            _serializer = serializer; // can be null
-        }
+    public AstExpression Ast => _ast;
+    public Expression Expression => _expression;
+    public IBsonSerializer Serializer => _serializer;
 
-        public AstExpression Ast => _ast;
-        public Expression Expression => _expression;
-        public IBsonSerializer Serializer => _serializer;
-
-        public override string ToString()
-        {
-            return _ast.Render().ToJson();
-        }
+    public override string ToString()
+    {
+        return _ast.Render().ToJson();
     }
 }

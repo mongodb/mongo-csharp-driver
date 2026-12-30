@@ -18,38 +18,37 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a Stream used by the application to read data from a GridFS file.
+/// </summary>
+public class GridFSDownloadStream : DelegatingStream
 {
+    private readonly GridFSDownloadStream<BsonValue> _wrappedStream;
+
     /// <summary>
-    /// Represents a Stream used by the application to read data from a GridFS file.
+    /// Initializes a new instance of the <see cref="GridFSDownloadStream"/> class.
     /// </summary>
-    public class GridFSDownloadStream : DelegatingStream
+    /// <param name="wrappedStream">The wrapped stream.</param>
+    public GridFSDownloadStream(GridFSDownloadStream<BsonValue> wrappedStream)
+        : base(wrappedStream)
     {
-        private readonly GridFSDownloadStream<BsonValue> _wrappedStream;
+        _wrappedStream = wrappedStream;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSDownloadStream"/> class.
-        /// </summary>
-        /// <param name="wrappedStream">The wrapped stream.</param>
-        public GridFSDownloadStream(GridFSDownloadStream<BsonValue> wrappedStream)
-            : base(wrappedStream)
+    /// <summary>
+    /// Gets the files collection document.
+    /// </summary>
+    /// <value>
+    /// The files collection document.
+    /// </value>
+    public GridFSFileInfo FileInfo
+    {
+        get
         {
-            _wrappedStream = wrappedStream;
-        }
-
-        /// <summary>
-        /// Gets the files collection document.
-        /// </summary>
-        /// <value>
-        /// The files collection document.
-        /// </value>
-        public GridFSFileInfo FileInfo
-        {
-            get
-            {
-                var wrappedFileInfo = _wrappedStream.FileInfo;
-                return new GridFSFileInfo(wrappedFileInfo.BackingDocument);
-            }
+            var wrappedFileInfo = _wrappedStream.FileInfo;
+            return new GridFSFileInfo(wrappedFileInfo.BackingDocument);
         }
     }
 }

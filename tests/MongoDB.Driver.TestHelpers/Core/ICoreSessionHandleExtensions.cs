@@ -21,27 +21,26 @@ using System.Text;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Bindings;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Driver.Core.TestHelpers;
+
+public static class ICoreSessionHandleExtensions
 {
-    public static class ICoreSessionHandleExtensions
+    public static int ReferenceCount(this ICoreSessionHandle session)
     {
-        public static int ReferenceCount(this ICoreSessionHandle session)
-        {
-            var handle = (CoreSessionHandle)session;
-            var referenceCounted = handle._wrapped();
-            return referenceCounted._referenceCount();
-        }
+        var handle = (CoreSessionHandle)session;
+        var referenceCounted = handle._wrapped();
+        return referenceCounted._referenceCount();
+    }
 
-        private static ReferenceCountedCoreSession _wrapped(this CoreSessionHandle obj)
-        {
-            var fieldInfo = typeof(CoreSessionHandle).GetField("_wrapped", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (ReferenceCountedCoreSession)fieldInfo.GetValue(obj);
-        }
+    private static ReferenceCountedCoreSession _wrapped(this CoreSessionHandle obj)
+    {
+        var fieldInfo = typeof(CoreSessionHandle).GetField("_wrapped", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (ReferenceCountedCoreSession)fieldInfo.GetValue(obj);
+    }
 
-        private static int _referenceCount(this ReferenceCountedCoreSession obj)
-        {
-            var fieldInfo = typeof(ReferenceCountedCoreSession).GetField("_referenceCount", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (int)fieldInfo.GetValue(obj);
-        }
+    private static int _referenceCount(this ReferenceCountedCoreSession obj)
+    {
+        var fieldInfo = typeof(ReferenceCountedCoreSession).GetField("_referenceCount", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (int)fieldInfo.GetValue(obj);
     }
 }

@@ -18,46 +18,45 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.GeoJsonObjectModel;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GeoJsonObjectModel
+namespace MongoDB.Driver.Tests.GeoJsonObjectModel;
+
+public class GeoJsonLinkedCoordinateReferenceSystemTests
 {
-    public class GeoJsonLinkedCoordinateReferenceSystemTests
+    [Fact]
+    public void TestExampleFromSpec()
     {
-        [Fact]
-        public void TestExampleFromSpec()
-        {
-            var crs = new GeoJsonLinkedCoordinateReferenceSystem("http://example.com/crs/42", "proj4");
-            var expected = "{ 'type' : 'link', 'properties' : { 'href' : 'http://example.com/crs/42', 'type' : 'proj4' } }".Replace("'", "\"");
+        var crs = new GeoJsonLinkedCoordinateReferenceSystem("http://example.com/crs/42", "proj4");
+        var expected = "{ 'type' : 'link', 'properties' : { 'href' : 'http://example.com/crs/42', 'type' : 'proj4' } }".Replace("'", "\"");
 
-            TestRoundTrip(expected, (GeoJsonCoordinateReferenceSystem)crs);
-            TestRoundTrip(expected, (GeoJsonLinkedCoordinateReferenceSystem)crs);
-        }
+        TestRoundTrip(expected, (GeoJsonCoordinateReferenceSystem)crs);
+        TestRoundTrip(expected, (GeoJsonLinkedCoordinateReferenceSystem)crs);
+    }
 
-        [Fact]
-        public void TestExampleFromSpecWithoutHRefType()
-        {
-            var crs = new GeoJsonLinkedCoordinateReferenceSystem("http://example.com/crs/42");
-            var expected = "{ 'type' : 'link', 'properties' : { 'href' : 'http://example.com/crs/42' } }".Replace("'", "\"");
+    [Fact]
+    public void TestExampleFromSpecWithoutHRefType()
+    {
+        var crs = new GeoJsonLinkedCoordinateReferenceSystem("http://example.com/crs/42");
+        var expected = "{ 'type' : 'link', 'properties' : { 'href' : 'http://example.com/crs/42' } }".Replace("'", "\"");
 
-            TestRoundTrip(expected, (GeoJsonCoordinateReferenceSystem)crs);
-            TestRoundTrip(expected, (GeoJsonLinkedCoordinateReferenceSystem)crs);
-        }
+        TestRoundTrip(expected, (GeoJsonCoordinateReferenceSystem)crs);
+        TestRoundTrip(expected, (GeoJsonLinkedCoordinateReferenceSystem)crs);
+    }
 
-        private void TestRoundTrip(string expected, GeoJsonCoordinateReferenceSystem crs)
-        {
-            var json = crs.ToJson();
-            Assert.Equal(expected, json);
+    private void TestRoundTrip(string expected, GeoJsonCoordinateReferenceSystem crs)
+    {
+        var json = crs.ToJson();
+        Assert.Equal(expected, json);
 
-            var rehydrated = BsonSerializer.Deserialize<GeoJsonCoordinateReferenceSystem>(json);
-            Assert.Equal(expected, rehydrated.ToJson());
-        }
+        var rehydrated = BsonSerializer.Deserialize<GeoJsonCoordinateReferenceSystem>(json);
+        Assert.Equal(expected, rehydrated.ToJson());
+    }
 
-        private void TestRoundTrip(string expected, GeoJsonLinkedCoordinateReferenceSystem crs)
-        {
-            var json = crs.ToJson();
-            Assert.Equal(expected, json);
+    private void TestRoundTrip(string expected, GeoJsonLinkedCoordinateReferenceSystem crs)
+    {
+        var json = crs.ToJson();
+        Assert.Equal(expected, json);
 
-            var rehydrated = BsonSerializer.Deserialize<GeoJsonLinkedCoordinateReferenceSystem>(json);
-            Assert.Equal(expected, rehydrated.ToJson());
-        }
+        var rehydrated = BsonSerializer.Deserialize<GeoJsonLinkedCoordinateReferenceSystem>(json);
+        Assert.Equal(expected, rehydrated.ToJson());
     }
 }

@@ -19,73 +19,72 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+public class SearchDefinitionTests
 {
-    public class SearchDefinitionTests
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ operator: 'parameter' }")]
+    public void BsonDocument_implicit_cast_should_create_BsonSearchDefinition(string searchDefinitionJson)
     {
-        [Theory]
-        [InlineData(null)]
-        [InlineData("{ operator: 'parameter' }")]
-        public void BsonDocument_implicit_cast_should_create_BsonSearchDefinition(string searchDefinitionJson)
-        {
-            var searchDefinitionDocument = searchDefinitionJson != null ? BsonDocument.Parse(searchDefinitionJson) : null;
-            var searchDefinition = (SearchDefinition<BsonDocument>)searchDefinitionDocument;
+        var searchDefinitionDocument = searchDefinitionJson != null ? BsonDocument.Parse(searchDefinitionJson) : null;
+        var searchDefinition = (SearchDefinition<BsonDocument>)searchDefinitionDocument;
 
-            if (searchDefinitionJson == null)
-            {
-                searchDefinition.Should().BeNull();
-            }
-            else
-            {
-                var subject = searchDefinition.Should().BeOfType<BsonDocumentSearchDefinition<BsonDocument>>().Subject;
-                subject.Document.Should().Be(searchDefinitionDocument);
-            }
+        if (searchDefinitionJson == null)
+        {
+            searchDefinition.Should().BeNull();
         }
-
-        [Fact]
-        public void Pipeline_with_BsonDocumentSearchDefinition_should_render_correctly_multiple_times()
+        else
         {
-            var searchOptions = new SearchOptions<BsonDocument>()
-            {
-                IndexName = "test",
-                ScoreDetails = true,
-            };
-
-            var document = new BsonDocument("operator", "parameter");
-            var searchDefinition = (BsonDocumentSearchDefinition<BsonDocument>)document;
-
-            var pipeline = (new EmptyPipelineDefinition<BsonDocument>()).Search(searchDefinition, searchOptions);
-
-            var renderedPipeline = pipeline.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<BsonDocument>(), BsonSerializer.SerializerRegistry));
-            AssertStages();
-
-            renderedPipeline = pipeline.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<BsonDocument>(), BsonSerializer.SerializerRegistry));
-            AssertStages();
-
-            void AssertStages()
-            {
-                var stages = renderedPipeline.Documents;
-                stages.Count.Should().Be(1);
-                stages[0].Should().Be("{ $search: { operator: 'parameter', index: 'test', scoreDetails: true} }");
-            }
+            var subject = searchDefinition.Should().BeOfType<BsonDocumentSearchDefinition<BsonDocument>>().Subject;
+            subject.Document.Should().Be(searchDefinitionDocument);
         }
+    }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("{ operator: 'parameter' }")]
-        public void String_implicit_cast_should_create_JsonSearchDefinition(string searchDefinitionJson)
+    [Fact]
+    public void Pipeline_with_BsonDocumentSearchDefinition_should_render_correctly_multiple_times()
+    {
+        var searchOptions = new SearchOptions<BsonDocument>()
         {
-            var searchDefinition = (SearchDefinition<BsonDocument>)searchDefinitionJson;
+            IndexName = "test",
+            ScoreDetails = true,
+        };
 
-            if (searchDefinitionJson == null)
-            {
-                searchDefinition.Should().BeNull();
-            }
-            else
-            {
-                var subject = searchDefinition.Should().BeOfType<JsonSearchDefinition<BsonDocument>>().Subject;
-                subject.Json.Should().Be(searchDefinitionJson);
-            }
+        var document = new BsonDocument("operator", "parameter");
+        var searchDefinition = (BsonDocumentSearchDefinition<BsonDocument>)document;
+
+        var pipeline = (new EmptyPipelineDefinition<BsonDocument>()).Search(searchDefinition, searchOptions);
+
+        var renderedPipeline = pipeline.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<BsonDocument>(), BsonSerializer.SerializerRegistry));
+        AssertStages();
+
+        renderedPipeline = pipeline.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<BsonDocument>(), BsonSerializer.SerializerRegistry));
+        AssertStages();
+
+        void AssertStages()
+        {
+            var stages = renderedPipeline.Documents;
+            stages.Count.Should().Be(1);
+            stages[0].Should().Be("{ $search: { operator: 'parameter', index: 'test', scoreDetails: true} }");
+        }
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ operator: 'parameter' }")]
+    public void String_implicit_cast_should_create_JsonSearchDefinition(string searchDefinitionJson)
+    {
+        var searchDefinition = (SearchDefinition<BsonDocument>)searchDefinitionJson;
+
+        if (searchDefinitionJson == null)
+        {
+            searchDefinition.Should().BeNull();
+        }
+        else
+        {
+            var subject = searchDefinition.Should().BeOfType<JsonSearchDefinition<BsonDocument>>().Subject;
+            subject.Json.Should().Be(searchDefinitionJson);
         }
     }
 }

@@ -29,90 +29,89 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Driver.Tests.Authentication;
+
+public class AuthenticationHelperTests
 {
-    public class AuthenticationHelperTests
+    [Theory]
+    [InlineData("user", "pencil", "1c33006ec1ffd90f9cadcbcc0e118200")]
+    public void MongoPasswordDigest_should_create_the_correct_hash(string username, string password, string expected)
     {
-        [Theory]
-        [InlineData("user", "pencil", "1c33006ec1ffd90f9cadcbcc0e118200")]
-        public void MongoPasswordDigest_should_create_the_correct_hash(string username, string password, string expected)
+        var securePassword = new SecureString();
+        foreach (var c in password)
         {
-            var securePassword = new SecureString();
-            foreach (var c in password)
-            {
-                securePassword.AppendChar(c);
-            }
-            securePassword.MakeReadOnly();
-
-            var passwordDigest = AuthenticationHelper.MongoPasswordDigest(username, securePassword);
-
-            passwordDigest.Should().BeEquivalentTo(expected);
+            securePassword.AppendChar(c);
         }
+        securePassword.MakeReadOnly();
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_invoke_authenticators_when_they_exist(
-            [Values(false, true)]
-            bool async)
+        var passwordDigest = AuthenticationHelper.MongoPasswordDigest(username, securePassword);
+
+        passwordDigest.Should().BeEquivalentTo(expected);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_invoke_authenticators_when_they_exist(
+        [Values(false, true)]
+        bool async)
+    {
+        var description = new ConnectionDescription(
+            new ConnectionId(new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017))),
+            new HelloResult(new BsonDocument("ok", 1).Add(new BsonElement("maxWireVersion", WireVersion.Server44))));
+
+        var mockAuthenticator = new Mock<IAuthenticator>();
+        var settings = new ConnectionSettings(authenticatorFactory: new AuthenticatorFactory(() => mockAuthenticator.Object));
+        var authenticator = settings.AuthenticatorFactory?.Create();
+
+        var mockConnection = new Mock<IConnection>();
+        mockConnection.SetupGet(c => c.Description).Returns(description);
+        mockConnection.SetupGet(c => c.Settings).Returns(settings);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var description = new ConnectionDescription(
-                new ConnectionId(new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017))),
-                new HelloResult(new BsonDocument("ok", 1).Add(new BsonElement("maxWireVersion", WireVersion.Server44))));
+            await AuthenticationHelper.AuthenticateAsync(operationContext, mockConnection.Object, description, authenticator);
 
-            var mockAuthenticator = new Mock<IAuthenticator>();
-            var settings = new ConnectionSettings(authenticatorFactory: new AuthenticatorFactory(() => mockAuthenticator.Object));
-            var authenticator = settings.AuthenticatorFactory?.Create();
-
-            var mockConnection = new Mock<IConnection>();
-            mockConnection.SetupGet(c => c.Description).Returns(description);
-            mockConnection.SetupGet(c => c.Settings).Returns(settings);
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await AuthenticationHelper.AuthenticateAsync(operationContext, mockConnection.Object, description, authenticator);
-
-                mockAuthenticator.Verify(a => a.AuthenticateAsync(It.IsAny<OperationContext>(), mockConnection.Object, description), Times.Once);
-            }
-            else
-            {
-                AuthenticationHelper.Authenticate(operationContext, mockConnection.Object, description, authenticator);
-
-                mockAuthenticator.Verify(a => a.Authenticate(It.IsAny<OperationContext>(), mockConnection.Object, description), Times.Once);
-            }
+            mockAuthenticator.Verify(a => a.AuthenticateAsync(It.IsAny<OperationContext>(), mockConnection.Object, description), Times.Once);
         }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_not_invoke_authenticator_when_connected_to_an_arbiter(
-            [Values(false, true)]
-            bool async)
+        else
         {
-            var description = new ConnectionDescription(
-                new ConnectionId(new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017))),
-                new HelloResult(new BsonDocument("ok", 1).Add("setName", "rs").Add("arbiterOnly", true).Add("maxWireVersion", WireVersion.Server44)));
+            AuthenticationHelper.Authenticate(operationContext, mockConnection.Object, description, authenticator);
 
-            var mockAuthenticator = new Mock<IAuthenticator>();
-            var settings = new ConnectionSettings(authenticatorFactory: new AuthenticatorFactory(() => mockAuthenticator.Object));
-            var authenticator = settings.AuthenticatorFactory?.Create();
+            mockAuthenticator.Verify(a => a.Authenticate(It.IsAny<OperationContext>(), mockConnection.Object, description), Times.Once);
+        }
+    }
 
-            var mockConnection = new Mock<IConnection>();
-            mockConnection.SetupGet(c => c.Description).Returns(description);
-            mockConnection.SetupGet(c => c.Settings).Returns(settings);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_not_invoke_authenticator_when_connected_to_an_arbiter(
+        [Values(false, true)]
+        bool async)
+    {
+        var description = new ConnectionDescription(
+            new ConnectionId(new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017))),
+            new HelloResult(new BsonDocument("ok", 1).Add("setName", "rs").Add("arbiterOnly", true).Add("maxWireVersion", WireVersion.Server44)));
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await AuthenticationHelper.AuthenticateAsync(operationContext, mockConnection.Object, description, authenticator);
+        var mockAuthenticator = new Mock<IAuthenticator>();
+        var settings = new ConnectionSettings(authenticatorFactory: new AuthenticatorFactory(() => mockAuthenticator.Object));
+        var authenticator = settings.AuthenticatorFactory?.Create();
 
-                mockAuthenticator.Verify(a => a.AuthenticateAsync(It.IsAny<OperationContext>(), It.IsAny<IConnection>(), It.IsAny<ConnectionDescription>()), Times.Never);
-            }
-            else
-            {
-                AuthenticationHelper.Authenticate(operationContext, mockConnection.Object, description, authenticator);
+        var mockConnection = new Mock<IConnection>();
+        mockConnection.SetupGet(c => c.Description).Returns(description);
+        mockConnection.SetupGet(c => c.Settings).Returns(settings);
 
-                mockAuthenticator.Verify(a => a.Authenticate(It.IsAny<OperationContext>(), It.IsAny<IConnection>(), It.IsAny<ConnectionDescription>()), Times.Never);
-            }
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
+        {
+            await AuthenticationHelper.AuthenticateAsync(operationContext, mockConnection.Object, description, authenticator);
+
+            mockAuthenticator.Verify(a => a.AuthenticateAsync(It.IsAny<OperationContext>(), It.IsAny<IConnection>(), It.IsAny<ConnectionDescription>()), Times.Never);
+        }
+        else
+        {
+            AuthenticationHelper.Authenticate(operationContext, mockConnection.Object, description, authenticator);
+
+            mockAuthenticator.Verify(a => a.Authenticate(It.IsAny<OperationContext>(), It.IsAny<IConnection>(), It.IsAny<ConnectionDescription>()), Times.Never);
         }
     }
 }

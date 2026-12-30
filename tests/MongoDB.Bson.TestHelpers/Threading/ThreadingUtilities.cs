@@ -19,91 +19,37 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+public static class ThreadingUtilities
 {
-    public static class ThreadingUtilities
+    public static void ExecuteOnNewThreads(int threadsCount, Action<int> action, int timeoutMilliseconds = 10000)
     {
-        public static void ExecuteOnNewThreads(int threadsCount, Action<int> action, int timeoutMilliseconds = 10000)
-        {
-            var exceptions = ExecuteOnNewThreadsCollectExceptions(threadsCount, action, timeoutMilliseconds);
+        var exceptions = ExecuteOnNewThreadsCollectExceptions(threadsCount, action, timeoutMilliseconds);
 
-            if (exceptions.Any())
-            {
-                throw new AggregateException(exceptions);
-            }
+        if (exceptions.Any())
+        {
+            throw new AggregateException(exceptions);
         }
+    }
 
-        public static Exception[] ExecuteOnNewThreadsCollectExceptions(int threadsCount, Action<int> action, int timeoutMilliseconds = 10000)
+    public static Exception[] ExecuteOnNewThreadsCollectExceptions(int threadsCount, Action<int> action, int timeoutMilliseconds = 10000)
+    {
+        var exceptions = new ConcurrentBag<Exception>();
+        var startEvent = new ManualResetEventSlim(false);
+
+        var threads = Enumerable.Range(0, threadsCount).Select(i =>
         {
-            var exceptions = new ConcurrentBag<Exception>();
-            var startEvent = new ManualResetEventSlim(false);
-
-            var threads = Enumerable.Range(0, threadsCount).Select(i =>
-            {
-                var thread = new Thread(_ =>
-                {
-                    try
-                    {
-                        if (!startEvent.Wait(timeoutMilliseconds))
-                        {
-                            throw new TimeoutException();
-                        }
-
-                        action(i);
-                    }
-                    catch (Exception ex)
-                    {
-                        exceptions.Add(ex);
-                    }
-                });
-
-                thread.IsBackground = true;
-                thread.Start();
-
-                return thread;
-            })
-            .ToArray();
-
-            startEvent.Set();
-
-            foreach (var thread in threads)
-            {
-                if (!thread.Join(timeoutMilliseconds))
-                {
-                    throw new TimeoutException();
-                }
-            }
-
-            return exceptions.ToArray();
-        }
-
-        public static async Task ExecuteTasksOnNewThreads(int threadsCount, Func<int, Task> action, int timeoutMilliseconds = 10000)
-        {
-            var exceptions = await ExecuteTasksOnNewThreadsCollectExceptions(threadsCount, action, timeoutMilliseconds);
-
-            if (exceptions.Any())
-            {
-                throw exceptions.First();
-            }
-        }
-
-        public static async Task<Exception[]> ExecuteTasksOnNewThreadsCollectExceptions(int threadsCount, Func<int, Task> action, int timeoutMilliseconds = 10000)
-        {
-            var exceptions = new ConcurrentBag<Exception>();
-            var tasksExecutingCountEvent = new CountdownEvent(threadsCount);
-
-            var allTasks = TasksUtils.RunTasksOnOwnThread(threadsCount, async i =>
+            var thread = new Thread(_ =>
             {
                 try
                 {
-                    tasksExecutingCountEvent.Signal();
-                    if (!tasksExecutingCountEvent.Wait(timeoutMilliseconds))
+                    if (!startEvent.Wait(timeoutMilliseconds))
                     {
                         throw new TimeoutException();
                     }
 
-                    await Task.Yield();
-                    await action(i);
+                    action(i);
                 }
                 catch (Exception ex)
                 {
@@ -111,13 +57,66 @@ namespace MongoDB.Bson.TestHelpers
                 }
             });
 
-            var taskAll = Task.WhenAll(allTasks);
-            if (await Task.WhenAny(taskAll, Task.Delay(timeoutMilliseconds)) != taskAll)
-            {
-                exceptions.Add(new TimeoutException());
-            }
+            thread.IsBackground = true;
+            thread.Start();
 
-            return exceptions.ToArray();
+            return thread;
+        })
+        .ToArray();
+
+        startEvent.Set();
+
+        foreach (var thread in threads)
+        {
+            if (!thread.Join(timeoutMilliseconds))
+            {
+                throw new TimeoutException();
+            }
         }
+
+        return exceptions.ToArray();
+    }
+
+    public static async Task ExecuteTasksOnNewThreads(int threadsCount, Func<int, Task> action, int timeoutMilliseconds = 10000)
+    {
+        var exceptions = await ExecuteTasksOnNewThreadsCollectExceptions(threadsCount, action, timeoutMilliseconds);
+
+        if (exceptions.Any())
+        {
+            throw exceptions.First();
+        }
+    }
+
+    public static async Task<Exception[]> ExecuteTasksOnNewThreadsCollectExceptions(int threadsCount, Func<int, Task> action, int timeoutMilliseconds = 10000)
+    {
+        var exceptions = new ConcurrentBag<Exception>();
+        var tasksExecutingCountEvent = new CountdownEvent(threadsCount);
+
+        var allTasks = TasksUtils.RunTasksOnOwnThread(threadsCount, async i =>
+        {
+            try
+            {
+                tasksExecutingCountEvent.Signal();
+                if (!tasksExecutingCountEvent.Wait(timeoutMilliseconds))
+                {
+                    throw new TimeoutException();
+                }
+
+                await Task.Yield();
+                await action(i);
+            }
+            catch (Exception ex)
+            {
+                exceptions.Add(ex);
+            }
+        });
+
+        var taskAll = Task.WhenAll(allTasks);
+        if (await Task.WhenAny(taskAll, Task.Delay(timeoutMilliseconds)) != taskAll)
+        {
+            exceptions.Add(new TimeoutException());
+        }
+
+        return exceptions.ToArray();
     }
 }

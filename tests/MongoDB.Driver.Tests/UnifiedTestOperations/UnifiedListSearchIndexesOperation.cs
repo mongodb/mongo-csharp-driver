@@ -19,112 +19,111 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedListSearchIndexesOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedListSearchIndexesOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly AggregateOptions _aggregateOptions;
+    private readonly string _indexName;
+
+    public UnifiedListSearchIndexesOperation(
+        IMongoCollection<BsonDocument> collection,
+        AggregateOptions aggregateOptions,
+        string indexName)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly AggregateOptions _aggregateOptions;
-        private readonly string _indexName;
+        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _aggregateOptions = aggregateOptions;
+        _indexName = indexName;
+    }
 
-        public UnifiedListSearchIndexesOperation(
-            IMongoCollection<BsonDocument> collection,
-            AggregateOptions aggregateOptions,
-            string indexName)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
-            _aggregateOptions = aggregateOptions;
-            _indexName = indexName;
+            using var cursor = _collection.SearchIndexes.List(_indexName, _aggregateOptions, cancellationToken);
+            var indexes = cursor.ToList(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(indexes));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception ex)
         {
-            try
-            {
-                using var cursor = _collection.SearchIndexes.List(_indexName, _aggregateOptions, cancellationToken);
-                var indexes = cursor.ToList(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(indexes));
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                using var cursor = await _collection.SearchIndexes.ListAsync(_indexName, _aggregateOptions, cancellationToken).ConfigureAwait(false);
-                var indexes = await cursor.ToListAsync(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(indexes));
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
+            return OperationResult.FromException(ex);
         }
     }
 
-    public class UnifiedListSearchIndexesOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedListSearchIndexesOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            using var cursor = await _collection.SearchIndexes.ListAsync(_indexName, _aggregateOptions, cancellationToken).ConfigureAwait(false);
+            var indexes = await cursor.ToListAsync(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(indexes));
         }
-
-        public UnifiedListSearchIndexesOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception ex)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
-            AggregateOptions options = null;
-            string indexName = null;
+            return OperationResult.FromException(ex);
+        }
+    }
+}
 
-            if (arguments != null)
+public class UnifiedListSearchIndexesOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedListSearchIndexesOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedListSearchIndexesOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+        AggregateOptions options = null;
+        string indexName = null;
+
+        if (arguments != null)
+        {
+            foreach (var argument in arguments)
             {
-                foreach (var argument in arguments)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "name":
-                            indexName = argument.Value.ToString();
-                            break;
-                        case "aggregationOptions":
-                            foreach (var option in argument.Value.AsBsonDocument)
+                    case "name":
+                        indexName = argument.Value.ToString();
+                        break;
+                    case "aggregationOptions":
+                        foreach (var option in argument.Value.AsBsonDocument)
+                        {
+                            switch (option.Name)
                             {
-                                switch (option.Name)
-                                {
-                                    case "allowDiskUse":
-                                        options ??= new AggregateOptions();
-                                        options.AllowDiskUse = option.Value.AsBoolean;
-                                        break;
-                                    case "batchSize":
-                                        options ??= new AggregateOptions();
-                                        options.BatchSize = option.Value.ToInt32();
-                                        break;
-                                    case "comment":
-                                        options ??= new AggregateOptions();
-                                        options.Comment = option.Value;
-                                        break;
-                                    case "let":
-                                        options ??= new AggregateOptions();
-                                        options.Let = option.Value.AsBsonDocument;
-                                        break;
-                                    default:
-                                        throw new FormatException($"Invalid AggregateOperation argument name: '{option.Name}'.");
-                                }
+                                case "allowDiskUse":
+                                    options ??= new AggregateOptions();
+                                    options.AllowDiskUse = option.Value.AsBoolean;
+                                    break;
+                                case "batchSize":
+                                    options ??= new AggregateOptions();
+                                    options.BatchSize = option.Value.ToInt32();
+                                    break;
+                                case "comment":
+                                    options ??= new AggregateOptions();
+                                    options.Comment = option.Value;
+                                    break;
+                                case "let":
+                                    options ??= new AggregateOptions();
+                                    options.Let = option.Value.AsBsonDocument;
+                                    break;
+                                default:
+                                    throw new FormatException($"Invalid AggregateOperation argument name: '{option.Name}'.");
                             }
-                            break;
-                        default:
-                            throw new FormatException($"Invalid {nameof(UnifiedListSearchIndexesOperation)} argument name: '{argument.Name}'.");
-                    }
+                        }
+                        break;
+                    default:
+                        throw new FormatException($"Invalid {nameof(UnifiedListSearchIndexesOperation)} argument name: '{argument.Name}'.");
                 }
             }
-
-            return new(collection, options, indexName);
         }
+
+        return new(collection, options, indexName);
     }
 }

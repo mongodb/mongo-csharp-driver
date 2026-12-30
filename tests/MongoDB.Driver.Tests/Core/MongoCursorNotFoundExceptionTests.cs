@@ -23,27 +23,26 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoCursorNotFoundExceptionTests
 {
-    public class MongoCursorNotFoundExceptionTests
+    private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 1).WithServerValue(2);
+    private readonly long _cursorId = 1;
+    private readonly BsonDocument _query = new BsonDocument("query", 1);
+
+    [Fact]
+    public void constructor_should_initalize_subject()
     {
-        private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 1).WithServerValue(2);
-        private readonly long _cursorId = 1;
-        private readonly BsonDocument _query = new BsonDocument("query", 1);
+        var subject = new MongoCursorNotFoundException(_connectionId, _cursorId, _query);
 
-        [Fact]
-        public void constructor_should_initalize_subject()
-        {
-            var subject = new MongoCursorNotFoundException(_connectionId, _cursorId, _query);
-
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.CursorId.Should().Be(_cursorId);
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().StartWith("Cursor 1 not found");
-            subject.Message.Should().Contain("server localhost:27017");
-            subject.Message.Should().Contain("connection 2");
-            subject.Query.Should().BeSameAs(_query);
-            subject.QueryResult.Should().BeNull();
-        }
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.CursorId.Should().Be(_cursorId);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().StartWith("Cursor 1 not found");
+        subject.Message.Should().Contain("server localhost:27017");
+        subject.Message.Should().Contain("connection 2");
+        subject.Query.Should().BeSameAs(_query);
+        subject.QueryResult.Should().BeNull();
     }
 }

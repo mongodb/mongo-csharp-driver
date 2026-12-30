@@ -16,65 +16,64 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal static class AstSort
 {
-    internal static class AstSort
+    public static AstSortField Field(string path, AstSortOrder order)
     {
-        public static AstSortField Field(string path, AstSortOrder order)
-        {
-            return new AstSortField(path, order);
-        }
+        return new AstSortField(path, order);
+    }
+}
+
+internal sealed class AstSortField
+{
+    private readonly string _path;
+    private readonly AstSortOrder _order;
+
+    public AstSortField(string path, AstSortOrder order)
+    {
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _order = Ensure.IsNotNull(order, nameof(order));
     }
 
-    internal sealed class AstSortField
+    public AstSortOrder Order => _order;
+    public string Path => _path;
+
+    public BsonElement RenderAsElement()
     {
-        private readonly string _path;
-        private readonly AstSortOrder _order;
-
-        public AstSortField(string path, AstSortOrder order)
-        {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _order = Ensure.IsNotNull(order, nameof(order));
-        }
-
-        public AstSortOrder Order => _order;
-        public string Path => _path;
-
-        public BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, _order.Render());
-        }
-
-        public override string ToString() => RenderAsElement().ToJson();
+        return new BsonElement(_path, _order.Render());
     }
 
-    internal abstract class AstSortOrder
-    {
-        private static readonly AstSortOrder __ascending = new AstAscendingSortOrder();
-        private static readonly AstSortOrder __descending = new AstDescendingSortOrder();
-        private static readonly AstSortOrder __metaTextScore = new AstMetaTextScoreSortOrder();
+    public override string ToString() => RenderAsElement().ToJson();
+}
 
-        public static AstSortOrder Ascending => __ascending;
-        public static AstSortOrder Descending => __descending;
-        public static AstSortOrder MetaTextScore => __metaTextScore;
+internal abstract class AstSortOrder
+{
+    private static readonly AstSortOrder s_ascending = new AstAscendingSortOrder();
+    private static readonly AstSortOrder s_descending = new AstDescendingSortOrder();
+    private static readonly AstSortOrder s_metaTextScore = new AstMetaTextScoreSortOrder();
 
-        public abstract BsonValue Render();
+    public static AstSortOrder Ascending => s_ascending;
+    public static AstSortOrder Descending => s_descending;
+    public static AstSortOrder MetaTextScore => s_metaTextScore;
 
-        public override string ToString() => Render().ToJson();
-    }
+    public abstract BsonValue Render();
 
-    internal sealed class AstAscendingSortOrder : AstSortOrder
-    {
-        public override BsonValue Render() => 1;
-    }
+    public override string ToString() => Render().ToJson();
+}
 
-    internal sealed class AstDescendingSortOrder : AstSortOrder
-    {
-        public override BsonValue Render() => -1;
-    }
+internal sealed class AstAscendingSortOrder : AstSortOrder
+{
+    public override BsonValue Render() => 1;
+}
 
-    internal sealed class AstMetaTextScoreSortOrder : AstSortOrder
-    {
-        public override BsonValue Render() => new BsonDocument("$meta", "textScore");
-    }
+internal sealed class AstDescendingSortOrder : AstSortOrder
+{
+    public override BsonValue Render() => -1;
+}
+
+internal sealed class AstMetaTextScoreSortOrder : AstSortOrder
+{
+    public override BsonValue Render() => new BsonDocument("$meta", "textScore");
 }

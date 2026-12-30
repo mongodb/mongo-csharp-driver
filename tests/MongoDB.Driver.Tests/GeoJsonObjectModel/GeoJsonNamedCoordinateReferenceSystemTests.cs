@@ -18,36 +18,35 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.GeoJsonObjectModel;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GeoJsonObjectModel
+namespace MongoDB.Driver.Tests.GeoJsonObjectModel;
+
+public class GeoJsonNamedCoordinateReferenceSystemTests
 {
-    public class GeoJsonNamedCoordinateReferenceSystemTests
+    [Fact]
+    public void TestExampleFromSpec()
     {
-        [Fact]
-        public void TestExampleFromSpec()
-        {
-            var crs = new GeoJsonNamedCoordinateReferenceSystem("urn:ogc:def:crs:OGC:1.3:CRS84");
-            var expected = "{ 'type' : 'name', 'properties' : { 'name' : 'urn:ogc:def:crs:OGC:1.3:CRS84' } }".Replace("'", "\"");
+        var crs = new GeoJsonNamedCoordinateReferenceSystem("urn:ogc:def:crs:OGC:1.3:CRS84");
+        var expected = "{ 'type' : 'name', 'properties' : { 'name' : 'urn:ogc:def:crs:OGC:1.3:CRS84' } }".Replace("'", "\"");
 
-            TestRoundTrip(expected, (GeoJsonCoordinateReferenceSystem)crs);
-            TestRoundTrip(expected, (GeoJsonNamedCoordinateReferenceSystem)crs);
-        }
+        TestRoundTrip(expected, (GeoJsonCoordinateReferenceSystem)crs);
+        TestRoundTrip(expected, (GeoJsonNamedCoordinateReferenceSystem)crs);
+    }
 
-        private void TestRoundTrip(string expected, GeoJsonCoordinateReferenceSystem crs)
-        {
-            var json = crs.ToJson();
-            Assert.Equal(expected, json);
+    private void TestRoundTrip(string expected, GeoJsonCoordinateReferenceSystem crs)
+    {
+        var json = crs.ToJson();
+        Assert.Equal(expected, json);
 
-            var rehydrated = BsonSerializer.Deserialize<GeoJsonCoordinateReferenceSystem>(json);
-            Assert.Equal(expected, rehydrated.ToJson());
-        }
+        var rehydrated = BsonSerializer.Deserialize<GeoJsonCoordinateReferenceSystem>(json);
+        Assert.Equal(expected, rehydrated.ToJson());
+    }
 
-        private void TestRoundTrip(string expected, GeoJsonNamedCoordinateReferenceSystem crs)
-        {
-            var json = crs.ToJson();
-            Assert.Equal(expected, json);
+    private void TestRoundTrip(string expected, GeoJsonNamedCoordinateReferenceSystem crs)
+    {
+        var json = crs.ToJson();
+        Assert.Equal(expected, json);
 
-            var rehydrated = BsonSerializer.Deserialize<GeoJsonNamedCoordinateReferenceSystem>(json);
-            Assert.Equal(expected, rehydrated.ToJson());
-        }
+        var rehydrated = BsonSerializer.Deserialize<GeoJsonNamedCoordinateReferenceSystem>(json);
+        Assert.Equal(expected, rehydrated.ToJson());
     }
 }

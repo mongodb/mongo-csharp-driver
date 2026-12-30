@@ -24,20 +24,20 @@ using MongoDB.Driver.Core.TestHelpers;
 using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests
+namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests;
+
+[Trait("Category", "Integration")]
+public class RetryWriteOnOtherMongos
 {
-    [Trait("Category", "Integration")]
-    public class RetryWriteOnOtherMongos
+    [Fact]
+    public void Sharded_cluster_retryable_writes_are_retried_on_different_mongos_if_available()
     {
-        [Fact]
-        public void Sharded_cluster_retryable_writes_are_retried_on_different_mongos_if_available()
-        {
-            RequireServer.Check()
-                .ClusterTypes(ClusterType.Sharded)
-                .MultipleMongoses(true);
+        RequireServer.Check()
+            .ClusterTypes(ClusterType.Sharded)
+            .MultipleMongoses(true);
 
-            var failPointCommand = BsonDocument.Parse(
-                @"{
+        var failPointCommand = BsonDocument.Parse(
+            @"{
                     configureFailPoint: ""failCommand"",
                     mode: { times: 1 },
                     data:
@@ -48,44 +48,44 @@ namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests
                     }
                 }");
 
-            var eventCapturer = new EventCapturer().CaptureCommandEvents("insert");
+        var eventCapturer = new EventCapturer().CaptureCommandEvents("insert");
 
-            using var client = DriverTestConfiguration.CreateMongoClient(
-                s =>
-                {
-                    s.RetryWrites = true;
-                    s.ClusterConfigurator = b => b.Subscribe(eventCapturer);
-                },
-                useMultipleShardRouters: true);
-
-            var failPointServerSelector1 = new EndPointServerSelector(client.Cluster.Description.Servers[0].EndPoint);
-            var failPointServerSelector2 = new EndPointServerSelector(client.Cluster.Description.Servers[1].EndPoint);
-
-            using var failPoint1 = FailPoint.Configure(failPointServerSelector1, failPointCommand, cluster: client.GetClusterInternal());
-            using var failPoint2 = FailPoint.Configure(failPointServerSelector2, failPointCommand, cluster: client.GetClusterInternal());
-
-            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-
-            Assert.Throws<MongoCommandException>(() =>
+        using var client = DriverTestConfiguration.CreateMongoClient(
+            s =>
             {
-                collection.InsertOne(new BsonDocument("x", 1));
-            });
+                s.RetryWrites = true;
+                s.ClusterConfigurator = b => b.Subscribe(eventCapturer);
+            },
+            useMultipleShardRouters: true);
 
-            var failedEvents = eventCapturer.Events.OfType<CommandFailedEvent>().ToArray();
-            failedEvents.Length.Should().Be(2);
+        var failPointServerSelector1 = new EndPointServerSelector(client.Cluster.Description.Servers[0].EndPoint);
+        var failPointServerSelector2 = new EndPointServerSelector(client.Cluster.Description.Servers[1].EndPoint);
 
-            failedEvents[0].CommandName.Should().Be(failedEvents[1].CommandName).And.Be("insert");
-            failedEvents[0].ConnectionId.ServerId.Should().NotBe(failedEvents[1].ConnectionId.ServerId);
-        }
+        using var failPoint1 = FailPoint.Configure(failPointServerSelector1, failPointCommand, cluster: client.GetClusterInternal());
+        using var failPoint2 = FailPoint.Configure(failPointServerSelector2, failPointCommand, cluster: client.GetClusterInternal());
 
-        [Fact]
-        public void Sharded_cluster_retryable_writes_are_retried_on_same_mongo_if_no_other_is_available()
+        var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+
+        Assert.Throws<MongoCommandException>(() =>
         {
-            RequireServer.Check().ClusterTypes(ClusterType.Sharded);
+            collection.InsertOne(new BsonDocument("x", 1));
+        });
 
-            var failPointCommand = BsonDocument.Parse(
-                @"{
+        var failedEvents = eventCapturer.Events.OfType<CommandFailedEvent>().ToArray();
+        failedEvents.Length.Should().Be(2);
+
+        failedEvents[0].CommandName.Should().Be(failedEvents[1].CommandName).And.Be("insert");
+        failedEvents[0].ConnectionId.ServerId.Should().NotBe(failedEvents[1].ConnectionId.ServerId);
+    }
+
+    [Fact]
+    public void Sharded_cluster_retryable_writes_are_retried_on_same_mongo_if_no_other_is_available()
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.Sharded);
+
+        var failPointCommand = BsonDocument.Parse(
+            @"{
                     configureFailPoint: ""failCommand"",
                     mode: { times: 1 },
                     data:
@@ -96,33 +96,32 @@ namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests
                     }
                 }");
 
-            var eventCapturer = new EventCapturer().CaptureCommandEvents("insert");
+        var eventCapturer = new EventCapturer().CaptureCommandEvents("insert");
 
-            using var client = DriverTestConfiguration.CreateMongoClient(
-                s =>
-                {
-                    s.RetryWrites = true;
-                    s.DirectConnection = false;
-                    s.ClusterConfigurator = b => b.Subscribe(eventCapturer);
-                },
-                useMultipleShardRouters: false);
+        using var client = DriverTestConfiguration.CreateMongoClient(
+            s =>
+            {
+                s.RetryWrites = true;
+                s.DirectConnection = false;
+                s.ClusterConfigurator = b => b.Subscribe(eventCapturer);
+            },
+            useMultipleShardRouters: false);
 
-            var failPointServerSelector = new EndPointServerSelector(client.Cluster.Description.Servers[0].EndPoint);
-            using var failPoint = FailPoint.Configure(failPointServerSelector, failPointCommand);
+        var failPointServerSelector = new EndPointServerSelector(client.Cluster.Description.Servers[0].EndPoint);
+        using var failPoint = FailPoint.Configure(failPointServerSelector, failPointCommand);
 
-            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+        var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
-            collection.InsertOne(new BsonDocument("x", 1));
+        collection.InsertOne(new BsonDocument("x", 1));
 
-            var failedEvents = eventCapturer.Events.OfType<CommandFailedEvent>().ToArray();
-            var succeededEvents = eventCapturer.Events.OfType<CommandSucceededEvent>().ToArray();
+        var failedEvents = eventCapturer.Events.OfType<CommandFailedEvent>().ToArray();
+        var succeededEvents = eventCapturer.Events.OfType<CommandSucceededEvent>().ToArray();
 
-            failedEvents.Length.Should().Be(1);
-            succeededEvents.Length.Should().Be(1);
+        failedEvents.Length.Should().Be(1);
+        succeededEvents.Length.Should().Be(1);
 
-            failedEvents[0].CommandName.Should().Be(succeededEvents[0].CommandName).And.Be("insert");
-            failedEvents[0].ConnectionId.ServerId.Should().Be(succeededEvents[0].ConnectionId.ServerId);
-        }
+        failedEvents[0].CommandName.Should().Be(succeededEvents[0].CommandName).And.Be("insert");
+        failedEvents[0].ConnectionId.ServerId.Should().Be(succeededEvents[0].ConnectionId.ServerId);
     }
 }

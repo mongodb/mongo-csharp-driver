@@ -17,65 +17,64 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstDateToStringExpression : AstExpression
 {
-    internal sealed class AstDateToStringExpression : AstExpression
+    private readonly AstExpression _date;
+    private readonly AstExpression _format;
+    private readonly AstExpression _timezone;
+    private readonly AstExpression _onNull;
+
+    public AstDateToStringExpression(
+        AstExpression date,
+        AstExpression format = null,
+        AstExpression timezone = null,
+        AstExpression onNull = null)
     {
-        private readonly AstExpression _date;
-        private readonly AstExpression _format;
-        private readonly AstExpression _timezone;
-        private readonly AstExpression _onNull;
+        _date = Ensure.IsNotNull(date, nameof(date));
+        _format = format;
+        _timezone = timezone;
+        _onNull = onNull;
+    }
 
-        public AstDateToStringExpression(
-            AstExpression date,
-            AstExpression format = null,
-            AstExpression timezone = null,
-            AstExpression onNull = null)
+    public AstExpression Date => _date;
+    public AstExpression Format => _format;
+    public AstExpression Timezone => _timezone;
+    public override AstNodeType NodeType => AstNodeType.DateToStringExpression;
+    public AstExpression OnNull => _onNull;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitDateToStringExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _date = Ensure.IsNotNull(date, nameof(date));
-            _format = format;
-            _timezone = timezone;
-            _onNull = onNull;
-        }
-
-        public AstExpression Date => _date;
-        public AstExpression Format => _format;
-        public AstExpression Timezone => _timezone;
-        public override AstNodeType NodeType => AstNodeType.DateToStringExpression;
-        public AstExpression OnNull => _onNull;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitDateToStringExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$dateToString", new BsonDocument
-                    {
-                        { "date", _date.Render() },
-                        { "format", () => _format.Render(), _format != null },
-                        { "timezone", () => _timezone.Render(), _timezone != null },
-                        { "onNull", () => _onNull.Render(), _onNull != null }
-                    }
+            { "$dateToString", new BsonDocument
+                {
+                    { "date", _date.Render() },
+                    { "format", () => _format.Render(), _format != null },
+                    { "timezone", () => _timezone.Render(), _timezone != null },
+                    { "onNull", () => _onNull.Render(), _onNull != null }
                 }
-            };
-        }
-
-        public AstDateToStringExpression Update(
-            AstExpression date,
-            AstExpression format,
-            AstExpression timezone,
-            AstExpression onNull)
-        {
-            if (date == _date && format == _format && timezone == _timezone && onNull == _onNull)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstDateToStringExpression(date, format, timezone, onNull);
+    public AstDateToStringExpression Update(
+        AstExpression date,
+        AstExpression format,
+        AstExpression timezone,
+        AstExpression onNull)
+    {
+        if (date == _date && format == _format && timezone == _timezone && onNull == _onNull)
+        {
+            return this;
         }
+
+        return new AstDateToStringExpression(date, format, timezone, onNull);
     }
 }

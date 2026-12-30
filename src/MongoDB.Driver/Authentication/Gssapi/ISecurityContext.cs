@@ -15,16 +15,15 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.Gssapi
+namespace MongoDB.Driver.Authentication.Gssapi;
+
+internal interface ISecurityContext : IDisposable
 {
-    internal interface ISecurityContext : IDisposable
-    {
-        byte[] Next(byte[] challenge);
+    byte[] Next(byte[] challenge);
 
-        bool IsInitialized { get; }
+    bool IsInitialized { get; }
 
-        byte[] DecryptMessage(int messageLength, byte[] encryptedBytes);
+    byte[] DecryptMessage(int messageLength, byte[] encryptedBytes);
 
-        byte[] EncryptMessage(byte[] plainTextBytes);
-    }
+    byte[] EncryptMessage(byte[] plainTextBytes);
 }

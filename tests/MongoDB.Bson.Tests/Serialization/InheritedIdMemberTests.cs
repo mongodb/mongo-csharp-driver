@@ -18,36 +18,35 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-81.
+public class InheritedIdMemberTests
 {
-    // Regression test for CSHARP-81.
-    public class InheritedIdMemberTests
+    private class BaseModel
     {
-        private class BaseModel
-        {
-            [BsonId]
-            public ObjectId Id { get; set; }
-        }
+        [BsonId]
+        public ObjectId Id { get; set; }
+    }
 
-        private class User : BaseModel
-        {
-            public ObjectId FriendId { get; set; }
-        }
+    private class User : BaseModel
+    {
+        public ObjectId FriendId { get; set; }
+    }
 
-        [Fact]
-        public void TestIdMember()
-        {
-            var u = new User { Id = ObjectId.Empty, FriendId = ObjectId.Empty };
+    [Fact]
+    public void TestIdMember()
+    {
+        var u = new User { Id = ObjectId.Empty, FriendId = ObjectId.Empty };
 
-            var classMap = BsonClassMap.LookupClassMap(typeof(User));
-            var idMemberMap = classMap.IdMemberMap;
-            Assert.Equal("Id", idMemberMap.MemberName);
+        var classMap = BsonClassMap.LookupClassMap(typeof(User));
+        var idMemberMap = classMap.IdMemberMap;
+        Assert.Equal("Id", idMemberMap.MemberName);
 
-            var idProvider = BsonSerializer.LookupSerializer(typeof(User)) as IBsonIdProvider;
-            var idGenerator = BsonSerializer.LookupIdGenerator(typeof(ObjectId));
-            idProvider.SetDocumentId(u, idGenerator.GenerateId(null, u));
-            Assert.False(idGenerator.IsEmpty(u.Id));
-            Assert.True(idGenerator.IsEmpty(u.FriendId));
-        }
+        var idProvider = BsonSerializer.LookupSerializer(typeof(User)) as IBsonIdProvider;
+        var idGenerator = BsonSerializer.LookupIdGenerator(typeof(ObjectId));
+        idProvider.SetDocumentId(u, idGenerator.GenerateId(null, u));
+        Assert.False(idGenerator.IsEmpty(u.Id));
+        Assert.True(idGenerator.IsEmpty(u.FriendId));
     }
 }

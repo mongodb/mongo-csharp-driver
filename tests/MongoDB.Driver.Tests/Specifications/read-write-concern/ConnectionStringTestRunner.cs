@@ -21,95 +21,94 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.read_write_concern.tests
+namespace MongoDB.Driver.Tests.Specifications.read_write_concern.tests;
+
+public class ConnectionStringTestRunner
 {
-    public class ConnectionStringTestRunner
+    [Theory]
+    [ClassData(typeof(TestCaseFactory))]
+    public void RunTestDefinition(JsonDrivenTestCase testCase)
     {
-        [Theory]
-        [ClassData(typeof(TestCaseFactory))]
-        public void RunTestDefinition(JsonDrivenTestCase testCase)
+        var definition = testCase.Test;
+
+        JsonDrivenHelper.EnsureAllFieldsAreValid(definition, "description", "uri", "valid", "warning", "readConcern", "writeConcern");
+
+        ConnectionString connectionString = null;
+        Exception parseException = null;
+        try
         {
-            var definition = testCase.Test;
-
-            JsonDrivenHelper.EnsureAllFieldsAreValid(definition, "description", "uri", "valid", "warning", "readConcern", "writeConcern");
-
-            ConnectionString connectionString = null;
-            Exception parseException = null;
-            try
-            {
-                connectionString = new ConnectionString((string)definition["uri"]);
-            }
-            catch (Exception ex)
-            {
-                parseException = ex;
-            }
-
-            if (parseException == null)
-            {
-                AssertValid(connectionString, definition);
-            }
-            else
-            {
-                AssertInvalid(parseException, definition);
-            }
+            connectionString = new ConnectionString((string)definition["uri"]);
+        }
+        catch (Exception ex)
+        {
+            parseException = ex;
         }
 
-        private void AssertValid(ConnectionString connectionString, BsonDocument definition)
+        if (parseException == null)
         {
-            if (!definition["valid"].ToBoolean())
-            {
-                throw new AssertionException($"The connection string '{definition["uri"]}' should be invalid.");
-            }
+            AssertValid(connectionString, definition);
+        }
+        else
+        {
+            AssertInvalid(parseException, definition);
+        }
+    }
 
-            BsonValue readConcernValue;
-            if (definition.TryGetValue("readConcern", out readConcernValue))
-            {
-                var readConcern = ReadConcern.FromBsonDocument((BsonDocument)readConcernValue);
-
-                connectionString.ReadConcernLevel.Should().Be(readConcern.Level);
-            }
-
-            BsonValue writeConcernValue;
-            if (definition.TryGetValue("writeConcern", out writeConcernValue))
-            {
-                var writeConcern =
-                    WriteConcern.FromBsonDocument(MassageWriteConcernDocument((BsonDocument)writeConcernValue));
-                connectionString.W.Should().Be(writeConcern.W);
-                connectionString.WTimeout.Should().Be(writeConcern.WTimeout);
-                connectionString.Journal.Should().Be(writeConcern.Journal);
-                connectionString.FSync.Should().Be(writeConcern.FSync);
-            }
+    private void AssertValid(ConnectionString connectionString, BsonDocument definition)
+    {
+        if (!definition["valid"].ToBoolean())
+        {
+            throw new AssertionException($"The connection string '{definition["uri"]}' should be invalid.");
         }
 
-        private void AssertInvalid(Exception ex, BsonDocument definition)
+        BsonValue readConcernValue;
+        if (definition.TryGetValue("readConcern", out readConcernValue))
         {
-            // we will assume warnings are allowed to be errors...
-            if (definition["valid"].ToBoolean() && !definition["warning"].ToBoolean())
-            {
-                throw new AssertionException($"The connection string '{definition["uri"]}' should be valid.", ex);
-            }
+            var readConcern = ReadConcern.FromBsonDocument((BsonDocument)readConcernValue);
+
+            connectionString.ReadConcernLevel.Should().Be(readConcern.Level);
         }
 
-        private BsonDocument MassageWriteConcernDocument(BsonDocument writeConcern)
+        BsonValue writeConcernValue;
+        if (definition.TryGetValue("writeConcern", out writeConcernValue))
         {
-            if (writeConcern.Contains("wtimeoutMS"))
-            {
-                writeConcern["wtimeout"] = writeConcern["wtimeoutMS"];
-                writeConcern.Remove("wtimeoutMS");
-            }
+            var writeConcern =
+                WriteConcern.FromBsonDocument(MassageWriteConcernDocument((BsonDocument)writeConcernValue));
+            connectionString.W.Should().Be(writeConcern.W);
+            connectionString.WTimeout.Should().Be(writeConcern.WTimeout);
+            connectionString.Journal.Should().Be(writeConcern.Journal);
+            connectionString.FSync.Should().Be(writeConcern.FSync);
+        }
+    }
 
-            if (writeConcern.Contains("journal"))
-            {
-                writeConcern["j"] = writeConcern["journal"];
-                writeConcern.Remove("journal");
-            }
+    private void AssertInvalid(Exception ex, BsonDocument definition)
+    {
+        // we will assume warnings are allowed to be errors...
+        if (definition["valid"].ToBoolean() && !definition["warning"].ToBoolean())
+        {
+            throw new AssertionException($"The connection string '{definition["uri"]}' should be valid.", ex);
+        }
+    }
 
-            return writeConcern;
+    private BsonDocument MassageWriteConcernDocument(BsonDocument writeConcern)
+    {
+        if (writeConcern.Contains("wtimeoutMS"))
+        {
+            writeConcern["wtimeout"] = writeConcern["wtimeoutMS"];
+            writeConcern.Remove("wtimeoutMS");
         }
 
-        private class TestCaseFactory : JsonDrivenTestCaseFactory
+        if (writeConcern.Contains("journal"))
         {
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.read_write_concern.tests.connection_string.";
+            writeConcern["j"] = writeConcern["journal"];
+            writeConcern.Remove("journal");
         }
+
+        return writeConcern;
+    }
+
+    private class TestCaseFactory : JsonDrivenTestCaseFactory
+    {
+        protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.read_write_concern.tests.connection_string.";
     }
 }

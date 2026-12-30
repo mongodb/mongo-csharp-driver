@@ -17,60 +17,59 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Runs the conventions against a BsonClassMap and its BsonMemberMaps.
+/// </summary>
+public class ConventionRunner
 {
+    private readonly IEnumerable<IConvention> _conventions;
+
     /// <summary>
-    /// Runs the conventions against a BsonClassMap and its BsonMemberMaps.
+    /// Initializes a new instance of the <see cref="ConventionRunner" /> class.
     /// </summary>
-    public class ConventionRunner
+    /// <param name="conventions">The conventions.</param>
+    public ConventionRunner(IConventionPack conventions)
     {
-        private readonly IEnumerable<IConvention> _conventions;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConventionRunner" /> class.
-        /// </summary>
-        /// <param name="conventions">The conventions.</param>
-        public ConventionRunner(IConventionPack conventions)
+        if (conventions == null)
         {
-            if (conventions == null)
-            {
-                throw new ArgumentNullException("conventions");
-            }
-
-            _conventions = conventions.Conventions.ToList();
+            throw new ArgumentNullException("conventions");
         }
 
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
+        _conventions = conventions.Conventions.ToList();
+    }
+
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        foreach (var convention in _conventions.OfType<IClassMapConvention>())
         {
-            foreach (var convention in _conventions.OfType<IClassMapConvention>())
-            {
-                convention.Apply(classMap);
-            }
+            convention.Apply(classMap);
+        }
 
-            foreach (var convention in _conventions.OfType<IMemberMapConvention>())
+        foreach (var convention in _conventions.OfType<IMemberMapConvention>())
+        {
+            foreach (var memberMap in classMap.DeclaredMemberMaps)
             {
-                foreach (var memberMap in classMap.DeclaredMemberMaps)
-                {
-                    convention.Apply(memberMap);
-                }
+                convention.Apply(memberMap);
             }
+        }
 
-            foreach (var convention in _conventions.OfType<ICreatorMapConvention>())
+        foreach (var convention in _conventions.OfType<ICreatorMapConvention>())
+        {
+            foreach (var creatorMap in classMap.CreatorMaps)
             {
-                foreach (var creatorMap in classMap.CreatorMaps)
-                {
-                    convention.Apply(creatorMap);
-                }
+                convention.Apply(creatorMap);
             }
+        }
 
-            foreach (var convention in _conventions.OfType<IPostProcessingConvention>())
-            {
-                convention.PostProcess(classMap);
-            }
+        foreach (var convention in _conventions.OfType<IPostProcessingConvention>())
+        {
+            convention.PostProcess(classMap);
         }
     }
 }

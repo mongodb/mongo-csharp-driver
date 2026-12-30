@@ -22,58 +22,57 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+internal sealed class BinaryConnectionFactory : IConnectionFactory
 {
-    internal sealed class BinaryConnectionFactory : IConnectionFactory
+    private readonly IConnectionInitializer _connectionInitializer;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly ILoggerFactory _loggerFactory;
+    private readonly ConnectionSettings _settings;
+    private readonly IStreamFactory _streamFactory;
+    private readonly TracingOptions _tracingOptions;
+    // TODO: CSOT: temporary here, remove on the next major release, together with socketTimeout
+    private readonly TimeSpan _socketReadTimeout;
+    private readonly TimeSpan _socketWriteTimeout;
+
+    public BinaryConnectionFactory(
+        ConnectionSettings settings,
+        IStreamFactory streamFactory,
+        IEventSubscriber eventSubscriber,
+        ServerApi serverApi,
+        ClientMetadata clientMetadata,
+        ILoggerFactory loggerFactory,
+        TracingOptions tracingOptions,
+        TimeSpan? socketReadTimeout,
+        TimeSpan? socketWriteTimeout)
     {
-        private readonly IConnectionInitializer _connectionInitializer;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly ILoggerFactory _loggerFactory;
-        private readonly ConnectionSettings _settings;
-        private readonly IStreamFactory _streamFactory;
-        private readonly TracingOptions _tracingOptions;
-        // TODO: CSOT: temporary here, remove on the next major release, together with socketTimeout
-        private readonly TimeSpan _socketReadTimeout;
-        private readonly TimeSpan _socketWriteTimeout;
+        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _streamFactory = Ensure.IsNotNull(streamFactory, nameof(streamFactory));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
+        _connectionInitializer = new ConnectionInitializer(clientMetadata, settings.Compressors, serverApi);
+        _loggerFactory = loggerFactory;
+        _tracingOptions = tracingOptions;
+        _socketReadTimeout = socketReadTimeout.HasValue && socketReadTimeout > TimeSpan.Zero ? socketReadTimeout.Value : Timeout.InfiniteTimeSpan;
+        _socketWriteTimeout = socketWriteTimeout.HasValue && socketWriteTimeout > TimeSpan.Zero ? socketWriteTimeout.Value : Timeout.InfiniteTimeSpan;
+    }
 
-        public BinaryConnectionFactory(
-            ConnectionSettings settings,
-            IStreamFactory streamFactory,
-            IEventSubscriber eventSubscriber,
-            ServerApi serverApi,
-            ClientMetadata clientMetadata,
-            ILoggerFactory loggerFactory,
-            TracingOptions tracingOptions,
-            TimeSpan? socketReadTimeout,
-            TimeSpan? socketWriteTimeout)
-        {
-            _settings = Ensure.IsNotNull(settings, nameof(settings));
-            _streamFactory = Ensure.IsNotNull(streamFactory, nameof(streamFactory));
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
-            _connectionInitializer = new ConnectionInitializer(clientMetadata, settings.Compressors, serverApi);
-            _loggerFactory = loggerFactory;
-            _tracingOptions = tracingOptions;
-            _socketReadTimeout = socketReadTimeout.HasValue && socketReadTimeout > TimeSpan.Zero ? socketReadTimeout.Value : Timeout.InfiniteTimeSpan;
-            _socketWriteTimeout = socketWriteTimeout.HasValue && socketWriteTimeout > TimeSpan.Zero ? socketWriteTimeout.Value : Timeout.InfiniteTimeSpan;
-        }
+    public ConnectionSettings ConnectionSettings => _settings;
 
-        public ConnectionSettings ConnectionSettings => _settings;
-
-        public IConnection CreateConnection(ServerId serverId, EndPoint endPoint)
-        {
-            Ensure.IsNotNull(serverId, nameof(serverId));
-            Ensure.IsNotNull(endPoint, nameof(endPoint));
-            return new BinaryConnection(serverId,
-                endPoint,
-                _settings,
-                _streamFactory,
-                _connectionInitializer,
-                _eventSubscriber,
-                _loggerFactory,
-                _tracingOptions,
-                _socketReadTimeout,
-                _socketWriteTimeout);
-        }
+    public IConnection CreateConnection(ServerId serverId, EndPoint endPoint)
+    {
+        Ensure.IsNotNull(serverId, nameof(serverId));
+        Ensure.IsNotNull(endPoint, nameof(endPoint));
+        return new BinaryConnection(serverId,
+            endPoint,
+            _settings,
+            _streamFactory,
+            _connectionInitializer,
+            _eventSubscriber,
+            _loggerFactory,
+            _tracingOptions,
+            _socketReadTimeout,
+            _socketWriteTimeout);
     }
 }

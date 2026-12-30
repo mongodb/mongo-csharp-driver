@@ -15,22 +15,21 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents additional arguments for a GeoJson Feature object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonFeatureArgs<TCoordinates> : GeoJsonObjectArgs<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
     /// <summary>
-    /// Represents additional arguments for a GeoJson Feature object.
+    /// Gets or sets the id.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonFeatureArgs<TCoordinates> : GeoJsonObjectArgs<TCoordinates> where TCoordinates : GeoJsonCoordinates
-    {
-        /// <summary>
-        /// Gets or sets the id.
-        /// </summary>
-        public BsonValue Id { get; set; }
+    public BsonValue Id { get; set; }
 
-        /// <summary>
-        /// Gets or sets the properties.
-        /// </summary>
-        public BsonDocument Properties { get; set; }
-    }
+    /// <summary>
+    /// Gets or sets the properties.
+    /// </summary>
+    public BsonDocument Properties { get; set; }
 }

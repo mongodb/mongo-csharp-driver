@@ -15,46 +15,45 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class ConstructorInfoExtensions
 {
-    internal static class ConstructorInfoExtensions
+    public static bool Is(this ConstructorInfo constructor, ConstructorInfo comparand)
     {
-        public static bool Is(this ConstructorInfo constructor, ConstructorInfo comparand)
+        if (constructor == comparand)
         {
-            if (constructor == comparand)
+            return true;
+        }
+
+        return false;
+    }
+
+    public static bool IsOneOf(this ConstructorInfo constructor, ConstructorInfo comparand1, ConstructorInfo comparand2)
+    {
+        return constructor.Is(comparand1) || constructor.Is(comparand2);
+    }
+
+    public static bool IsOneOf(this ConstructorInfo constructor, ConstructorInfo comparand1, ConstructorInfo comparand2, ConstructorInfo comparand3)
+    {
+        return constructor.Is(comparand1) || constructor.Is(comparand2) || constructor.Is(comparand3);
+    }
+
+    public static bool IsOneOf(this ConstructorInfo constructor, ConstructorInfo comparand1, ConstructorInfo comparand2, ConstructorInfo comparand3, ConstructorInfo comparand4)
+    {
+        return constructor.Is(comparand1) || constructor.Is(comparand2) || constructor.Is(comparand3) || constructor.Is(comparand4);
+    }
+
+    public static bool IsOneOf(this ConstructorInfo constructor, params ConstructorInfo[] comparands)
+    {
+        for (var i = 0; i < comparands.Length; i++)
+        {
+            if (constructor.Is(comparands[i]))
             {
                 return true;
             }
-
-            return false;
         }
 
-        public static bool IsOneOf(this ConstructorInfo constructor, ConstructorInfo comparand1, ConstructorInfo comparand2)
-        {
-            return constructor.Is(comparand1) || constructor.Is(comparand2);
-        }
-
-        public static bool IsOneOf(this ConstructorInfo constructor, ConstructorInfo comparand1, ConstructorInfo comparand2, ConstructorInfo comparand3)
-        {
-            return constructor.Is(comparand1) || constructor.Is(comparand2) || constructor.Is(comparand3);
-        }
-
-        public static bool IsOneOf(this ConstructorInfo constructor, ConstructorInfo comparand1, ConstructorInfo comparand2, ConstructorInfo comparand3, ConstructorInfo comparand4)
-        {
-            return constructor.Is(comparand1) || constructor.Is(comparand2) || constructor.Is(comparand3) || constructor.Is(comparand4);
-        }
-
-        public static bool IsOneOf(this ConstructorInfo constructor, params ConstructorInfo[] comparands)
-        {
-            for (var i = 0; i < comparands.Length; i++)
-            {
-                if (constructor.Is(comparands[i]))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        return false;
     }
 }

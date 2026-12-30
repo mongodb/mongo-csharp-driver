@@ -18,93 +18,92 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class AsyncCursorHelper
 {
-    internal static class AsyncCursorHelper
+    public static async Task<bool> AnyAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
     {
-        public static async Task<bool> AnyAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+        using (var cursor = await cursorTask.ConfigureAwait(false))
         {
-            using (var cursor = await cursorTask.ConfigureAwait(false))
+            while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                var current = cursor.Current;
+                if (current.Any())
                 {
-                    var current = cursor.Current;
-                    if (current.Any())
-                    {
-                        return true;
-                    }
+                    return true;
                 }
-
-                return false;
             }
+
+            return false;
         }
+    }
 
-        public static async Task<T> FirstAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    public static async Task<T> FirstAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    {
+        using (var cursor = await cursorTask.ConfigureAwait(false))
         {
-            using (var cursor = await cursorTask.ConfigureAwait(false))
+            while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                var current = cursor.Current;
+                if (current.Any())
                 {
-                    var current = cursor.Current;
-                    if (current.Any())
-                    {
-                        return current.First();
-                    }
+                    return current.First();
                 }
-
-                throw new InvalidOperationException("The source sequence is empty.");
             }
+
+            throw new InvalidOperationException("The source sequence is empty.");
         }
+    }
 
-        public static async Task<T> FirstOrDefaultAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    public static async Task<T> FirstOrDefaultAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    {
+        using (var cursor = await cursorTask.ConfigureAwait(false))
         {
-            using (var cursor = await cursorTask.ConfigureAwait(false))
+            while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                var current = cursor.Current;
+                if (current.Any())
                 {
-                    var current = cursor.Current;
-                    if (current.Any())
-                    {
-                        return current.FirstOrDefault();
-                    }
+                    return current.FirstOrDefault();
                 }
-
-                return default(T);
             }
+
+            return default(T);
         }
+    }
 
-        public static async Task<T> SingleAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    public static async Task<T> SingleAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    {
+        using (var cursor = await cursorTask.ConfigureAwait(false))
         {
-            using (var cursor = await cursorTask.ConfigureAwait(false))
+            while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                var current = cursor.Current;
+                if (current.Any())
                 {
-                    var current = cursor.Current;
-                    if (current.Any())
-                    {
-                        return current.Single();
-                    }
+                    return current.Single();
                 }
-
-                throw new InvalidOperationException("The source sequence is empty.");
             }
+
+            throw new InvalidOperationException("The source sequence is empty.");
         }
+    }
 
-        public static async Task<T> SingleOrDefaultAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    public static async Task<T> SingleOrDefaultAsync<T>(Task<IAsyncCursor<T>> cursorTask, CancellationToken cancellationToken)
+    {
+        using (var cursor = await cursorTask.ConfigureAwait(false))
         {
-            using (var cursor = await cursorTask.ConfigureAwait(false))
+            while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                var current = cursor.Current;
+                if (current.Any())
                 {
-                    var current = cursor.Current;
-                    if (current.Any())
-                    {
-                        return current.SingleOrDefault();
-                    }
+                    return current.SingleOrDefault();
                 }
-
-                return default(T);
             }
+
+            return default(T);
         }
     }
 }

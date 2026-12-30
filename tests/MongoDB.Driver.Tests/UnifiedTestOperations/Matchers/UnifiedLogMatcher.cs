@@ -19,45 +19,44 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.TestHelpers.Logging;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
+namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers;
+
+public sealed class UnifiedLogMatcher
 {
-    public sealed class UnifiedLogMatcher
+    private readonly UnifiedValueMatcher _valueMatcher;
+
+    public UnifiedLogMatcher(UnifiedValueMatcher valueMatcher)
     {
-        private readonly UnifiedValueMatcher _valueMatcher;
-
-        public UnifiedLogMatcher(UnifiedValueMatcher valueMatcher)
-        {
-            _valueMatcher = valueMatcher;
-        }
-
-        public void AssertLogsMatch(LogEntry[] actualLogs, BsonArray expectedLogs, bool ignoreExtraLogs)
-        {
-            if (ignoreExtraLogs)
-            {
-                actualLogs.Length.Should().BeGreaterOrEqualTo(expectedLogs.Count);
-            }
-            else
-            {
-                actualLogs.Length.Should().Be(expectedLogs.Count);
-            }
-
-            for (int i = 0; i < expectedLogs.Count; i++)
-            {
-                var expectedLogDocument = expectedLogs[i].AsBsonDocument;
-                var actualLog = actualLogs[i];
-
-                var expectedCategory = UnifiedLogHelper.ParseCategory(expectedLogDocument["component"].AsString);
-                var expectedLogLevel = UnifiedLogHelper.ParseLogLevel(expectedLogDocument["level"].AsString);
-
-                actualLog.Category.Should().Be(expectedCategory);
-                actualLog.LogLevel.Should().Be(expectedLogLevel);
-
-                var actualLogDocument = new BsonDocument(actualLog.State.Select(ToBsonElement));
-                _valueMatcher.AssertValuesMatch(actualLogDocument, expectedLogDocument["data"]);
-            }
-        }
-
-        private static BsonElement ToBsonElement(KeyValuePair<string, object> pair) =>
-             new(MongoUtils.ToCamelCase(pair.Key), BsonValue.Create(pair.Value));
+        _valueMatcher = valueMatcher;
     }
+
+    public void AssertLogsMatch(LogEntry[] actualLogs, BsonArray expectedLogs, bool ignoreExtraLogs)
+    {
+        if (ignoreExtraLogs)
+        {
+            actualLogs.Length.Should().BeGreaterOrEqualTo(expectedLogs.Count);
+        }
+        else
+        {
+            actualLogs.Length.Should().Be(expectedLogs.Count);
+        }
+
+        for (int i = 0; i < expectedLogs.Count; i++)
+        {
+            var expectedLogDocument = expectedLogs[i].AsBsonDocument;
+            var actualLog = actualLogs[i];
+
+            var expectedCategory = UnifiedLogHelper.ParseCategory(expectedLogDocument["component"].AsString);
+            var expectedLogLevel = UnifiedLogHelper.ParseLogLevel(expectedLogDocument["level"].AsString);
+
+            actualLog.Category.Should().Be(expectedCategory);
+            actualLog.LogLevel.Should().Be(expectedLogLevel);
+
+            var actualLogDocument = new BsonDocument(actualLog.State.Select(ToBsonElement));
+            _valueMatcher.AssertValuesMatch(actualLogDocument, expectedLogDocument["data"]);
+        }
+    }
+
+    private static BsonElement ToBsonElement(KeyValuePair<string, object> pair) =>
+         new(MongoUtils.ToCamelCase(pair.Key), BsonValue.Create(pair.Value));
 }

@@ -19,67 +19,66 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit.Abstractions;
 
-namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
+namespace MongoDB.Bson.TestHelpers.JsonDrivenTests;
+
+public abstract class JsonDrivenTestCaseFactory<TTestCase> : EmbeddedResourceJsonFileReader, IEnumerable<object[]>
+    where TTestCase : IXunitSerializable
 {
-    public abstract class JsonDrivenTestCaseFactory<TTestCase> : EmbeddedResourceJsonFileReader, IEnumerable<object[]>
-        where TTestCase : IXunitSerializable
+    public IEnumerator<object[]> GetEnumerator()
     {
-        public IEnumerator<object[]> GetEnumerator()
-        {
-            return
-                ReadJsonDocuments()
-                .SelectMany(document => CreateTestCases(document))
-                .Select(testCase => new object[] { testCase })
-                .GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-
-        protected abstract IEnumerable<TTestCase> CreateTestCases(BsonDocument document);
+        return
+            ReadJsonDocuments()
+            .SelectMany(document => CreateTestCases(document))
+            .Select(testCase => new object[] { testCase })
+            .GetEnumerator();
     }
 
-    public abstract class JsonDrivenTestCaseFactory : JsonDrivenTestCaseFactory<JsonDrivenTestCase>
+    IEnumerator IEnumerable.GetEnumerator()
     {
-        protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
+        return GetEnumerator();
+    }
+
+    protected abstract IEnumerable<TTestCase> CreateTestCases(BsonDocument document);
+}
+
+public abstract class JsonDrivenTestCaseFactory : JsonDrivenTestCaseFactory<JsonDrivenTestCase>
+{
+    protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
+    {
+        var shared = document;
+
+        if (shared.TryGetValue("tests", out var testsValue) &&
+            testsValue is BsonArray tests)
         {
-            var shared = document;
-
-            if (shared.TryGetValue("tests", out var testsValue) &&
-                testsValue is BsonArray tests)
+            for (int i = 0; i < tests.Count; i++)
             {
-                for (int i = 0; i < tests.Count; i++)
-                {
-                    var test = tests[i].AsBsonDocument;
-                    var name = GetTestCaseName(shared, test, i);
-                    yield return new JsonDrivenTestCase(name, shared, test);
-                }
-
-                yield break;
+                var test = tests[i].AsBsonDocument;
+                var name = GetTestCaseName(shared, test, i);
+                yield return new JsonDrivenTestCase(name, shared, test);
             }
 
-            throw new FormatException("Could not find any test cases.");
+            yield break;
         }
 
-        protected virtual string GetTestCaseName(BsonDocument shared, BsonDocument test, int index)
-        {
-            var path = shared["_path"].AsString;
-            var name = GetTestName(test, index);
-            return $"{path}:{name}";
-        }
+        throw new FormatException("Could not find any test cases.");
+    }
 
-        protected virtual string GetTestName(BsonDocument test, int index)
+    protected virtual string GetTestCaseName(BsonDocument shared, BsonDocument test, int index)
+    {
+        var path = shared["_path"].AsString;
+        var name = GetTestName(test, index);
+        return $"{path}:{name}";
+    }
+
+    protected virtual string GetTestName(BsonDocument test, int index)
+    {
+        if (test.TryGetValue("description", out var description))
         {
-            if (test.TryGetValue("description", out var description))
-            {
-                return description.AsString;
-            }
-            else
-            {
-                return $"[{index}]";
-            }
+            return description.AsString;
+        }
+        else
+        {
+            return $"[{index}]";
         }
     }
 }

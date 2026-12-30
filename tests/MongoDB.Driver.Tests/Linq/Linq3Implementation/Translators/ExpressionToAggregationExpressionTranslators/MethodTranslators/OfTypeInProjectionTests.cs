@@ -21,68 +21,67 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4876.
+public class OfTypeInProjectionTests : LinqIntegrationTest<OfTypeInProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-4876.
-    public class OfTypeInProjectionTests : LinqIntegrationTest<OfTypeInProjectionTests.ClassFixture>
+    public OfTypeInProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public OfTypeInProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void OfType_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void OfType_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().OfType<B2>().ToArray()) :
-                collection.AsQueryable().Select(x => x.A.OfType<B2>().ToArray());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().OfType<B2>().ToArray()) :
+            collection.AsQueryable().Select(x => x.A.OfType<B2>().ToArray());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $filter : { input : '$A', as : 'item', cond : { $cond : { if : { $eq : [{ $type : '$$item._t' }, 'array'] }, then : { $in : ['B2', '$$item._t'] }, else : { $eq : ['$$item._t', 'B2'] } } } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $filter : { input : '$A', as : 'item', cond : { $cond : { if : { $eq : [{ $type : '$$item._t' }, 'array'] }, then : { $in : ['B2', '$$item._t'] }, else : { $eq : ['$$item._t', 'B2'] } } } } }, _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Select(x => x.Id).Should().Equal(2);
-        }
+        var result = queryable.Single();
+        result.Select(x => x.Id).Should().Equal(2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public B[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public B[] A { get; set; }
+    }
 
-        [BsonDiscriminator(RootClass = true)]
-        public class B
-        {
-            public int Id { get; set; }
-        }
+    [BsonDiscriminator(RootClass = true)]
+    public class B
+    {
+        public int Id { get; set; }
+    }
 
-        public class B1 : B
-        {
-        }
+    public class B1 : B
+    {
+    }
 
-        public class B2 : B
-        {
-        }
+    public class B2 : B
+    {
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C
-                {
-                    Id = 1,
-                    A =
-                    [
-                        new B1 { Id = 1 },
-                        new B2 { Id = 2 }
-                    ]
-                }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C
+            {
+                Id = 1,
+                A =
+                [
+                    new B1 { Id = 1 },
+                    new B2 { Id = 2 }
+                ]
+            }
+        ];
     }
 }

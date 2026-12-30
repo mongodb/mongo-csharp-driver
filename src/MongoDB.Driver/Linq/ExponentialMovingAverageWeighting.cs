@@ -13,73 +13,72 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// Represents how values are weighted when computing the exponential moving average.
+/// </summary>
+public abstract class ExponentialMovingAverageWeighting
 {
+    #region static
     /// <summary>
-    /// Represents how values are weighted when computing the exponential moving average.
+    /// Returns an alpha weighting.
     /// </summary>
-    public abstract class ExponentialMovingAverageWeighting
+    /// <param name="alpha">The alpha value.</param>
+    /// <returns>An alpha weighting.</returns>
+    public static ExponentialMovingAverageAlphaWeighting Alpha(double alpha) => new ExponentialMovingAverageAlphaWeighting(alpha);
+
+    /// <summary>
+    /// Returns an positional weighting.
+    /// </summary>
+    /// <param name="n">The n value.</param>
+    /// <returns>An n weighting.</returns>
+    public static ExponentialMovingAveragePositionalWeighting N(int n) => new ExponentialMovingAveragePositionalWeighting(n);
+    #endregion
+
+    internal ExponentialMovingAverageWeighting() { } // disallow user defined subclasses
+}
+
+/// <summary>
+/// Represents an alpha weighting for an exponential moving average.
+/// </summary>
+public sealed class ExponentialMovingAverageAlphaWeighting : ExponentialMovingAverageWeighting
+{
+    private readonly double _alpha;
+
+    /// <summary>
+    /// Initializes an instance of ExponentialMovingAverageAlphaWeighting.
+    /// </summary>
+    /// <param name="alpha">The alpha value.</param>
+    internal ExponentialMovingAverageAlphaWeighting(double alpha)
     {
-        #region static
-        /// <summary>
-        /// Returns an alpha weighting.
-        /// </summary>
-        /// <param name="alpha">The alpha value.</param>
-        /// <returns>An alpha weighting.</returns>
-        public static ExponentialMovingAverageAlphaWeighting Alpha(double alpha) => new ExponentialMovingAverageAlphaWeighting(alpha);
-
-        /// <summary>
-        /// Returns an positional weighting.
-        /// </summary>
-        /// <param name="n">The n value.</param>
-        /// <returns>An n weighting.</returns>
-        public static ExponentialMovingAveragePositionalWeighting N(int n) => new ExponentialMovingAveragePositionalWeighting(n);
-        #endregion
-
-        internal ExponentialMovingAverageWeighting() { } // disallow user defined subclasses
+        _alpha = alpha;
     }
 
     /// <summary>
-    /// Represents an alpha weighting for an exponential moving average.
+    /// The alpha value.
     /// </summary>
-    public sealed class ExponentialMovingAverageAlphaWeighting : ExponentialMovingAverageWeighting
+    public new double Alpha => _alpha;
+}
+
+/// <summary>
+/// Represents a positional weighting for an exponential moving average.
+/// </summary>
+public sealed class ExponentialMovingAveragePositionalWeighting : ExponentialMovingAverageWeighting
+{
+    private readonly int _n;
+
+    /// <summary>
+    /// Initializes an instance of ExponentialMovingAveragePositionalWeighting.
+    /// </summary>
+    /// <param name="n">The n value.</param>
+    internal ExponentialMovingAveragePositionalWeighting(int n)
     {
-        private readonly double _alpha;
-
-        /// <summary>
-        /// Initializes an instance of ExponentialMovingAverageAlphaWeighting.
-        /// </summary>
-        /// <param name="alpha">The alpha value.</param>
-        internal ExponentialMovingAverageAlphaWeighting(double alpha)
-        {
-            _alpha = alpha;
-        }
-
-        /// <summary>
-        /// The alpha value.
-        /// </summary>
-        public new double Alpha => _alpha;
+        _n = n;
     }
 
     /// <summary>
-    /// Represents a positional weighting for an exponential moving average.
+    /// The n value.
     /// </summary>
-    public sealed class ExponentialMovingAveragePositionalWeighting : ExponentialMovingAverageWeighting
-    {
-        private readonly int _n;
-
-        /// <summary>
-        /// Initializes an instance of ExponentialMovingAveragePositionalWeighting.
-        /// </summary>
-        /// <param name="n">The n value.</param>
-        internal ExponentialMovingAveragePositionalWeighting(int n)
-        {
-            _n = n;
-        }
-
-        /// <summary>
-        /// The n value.
-        /// </summary>
-        public new int N => _n;
-    }
+    public new int N => _n;
 }

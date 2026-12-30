@@ -19,21 +19,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+/// <summary>
+/// Represents the server state.
+/// </summary>
+public enum ServerState
 {
     /// <summary>
-    /// Represents the server state.
+    /// The server is disconnected.
     /// </summary>
-    public enum ServerState
-    {
-        /// <summary>
-        /// The server is disconnected.
-        /// </summary>
-        Disconnected,
+    Disconnected,
 
-        /// <summary>
-        /// The server is connected.
-        /// </summary>
-        Connected
-    }
+    /// <summary>
+    /// The server is connected.
+    /// </summary>
+    Connected
 }

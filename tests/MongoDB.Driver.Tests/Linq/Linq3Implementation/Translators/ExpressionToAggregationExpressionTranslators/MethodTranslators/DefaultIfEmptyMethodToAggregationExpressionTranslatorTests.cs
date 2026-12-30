@@ -19,67 +19,66 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class DefaultIfEmptyMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<DefaultIfEmptyMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class DefaultIfEmptyMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<DefaultIfEmptyMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public DefaultIfEmptyMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public DefaultIfEmptyMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Enumerable_DefaultIfEmpty_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Enumerable_DefaultIfEmpty_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => x.A.DefaultIfEmpty());
+        var queryable = collection.AsQueryable()
+            .Select(x => x.A.DefaultIfEmpty());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$A' }, 0] }, then : [0], else : '$A' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$A' }, 0] }, then : [0], else : '$A' } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(4);
-            results[0].Should().Equal(0);
-            results[1].Should().Equal(1);
-            results[2].Should().Equal(1, 2);
-            results[3].Should().Equal(1, 2, 3);
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(4);
+        results[0].Should().Equal(0);
+        results[1].Should().Equal(1);
+        results[2].Should().Equal(1, 2);
+        results[3].Should().Equal(1, 2, 3);
+    }
 
-        [Fact]
-        public void Queryable_DefaultIfEmpty_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Queryable_DefaultIfEmpty_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => x.A.AsQueryable().DefaultIfEmpty());
+        var queryable = collection.AsQueryable()
+            .Select(x => x.A.AsQueryable().DefaultIfEmpty());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$A' }, 0] }, then : [0], else : '$A' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$A' }, 0] }, then : [0], else : '$A' } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(4);
-            results[0].Should().Equal(0);
-            results[1].Should().Equal(1);
-            results[2].Should().Equal(1, 2);
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(4);
+        results[0].Should().Equal(0);
+        results[1].Should().Equal(1);
+        results[2].Should().Equal(1, 2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 0, A = new int[0] },
-                new C { Id = 1, A = new int[] { 1 } },
-                new C { Id = 2, A = new int[] { 1, 2 } },
-                new C { Id = 3, A = new int[] { 1, 2, 3 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 0, A = new int[0] },
+            new C { Id = 1, A = new int[] { 1 } },
+            new C { Id = 2, A = new int[] { 1, 2 } },
+            new C { Id = 3, A = new int[] { 1, 2, 3 } }
+        ];
     }
 }

@@ -15,52 +15,46 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies the known types for this class (the derived classes).
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
+public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
 {
     /// <summary>
-    /// Specifies the known types for this class (the derived classes).
+    /// Initializes a new instance of the BsonKnownTypesAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
-    public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
+    /// <param name="knownTypes">One or more known types.</param>
+    public BsonKnownTypesAttribute(params Type[] knownTypes)
     {
-        private readonly Type[] _knownTypes;
+        KnownTypes = knownTypes;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonKnownTypesAttribute class.
-        /// </summary>
-        /// <param name="knownTypes">One or more known types.</param>
-        public BsonKnownTypesAttribute(params Type[] knownTypes)
-        {
-            _knownTypes = knownTypes;
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonKnownTypesAttribute class.
+    /// </summary>
+    /// <param name="knownType">A known types.</param>
+    public BsonKnownTypesAttribute(Type knownType)
+    {
+        KnownTypes = new Type[] { knownType };
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonKnownTypesAttribute class.
-        /// </summary>
-        /// <param name="knownType">A known types.</param>
-        public BsonKnownTypesAttribute(Type knownType)
-        {
-            _knownTypes = new Type[] { knownType };
-        }
+    /// <summary>
+    /// Gets a list of the known types.
+    /// </summary>
+    public Type[] KnownTypes { get; }
 
-        /// <summary>
-        /// Gets a list of the known types.
-        /// </summary>
-        public Type[] KnownTypes
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        foreach (var type in KnownTypes)
         {
-            get { return _knownTypes; }
-        }
-
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            foreach (var type in _knownTypes)
-            {
-                classMap.AddKnownType(type);
-            }
+            classMap.AddKnownType(type);
         }
     }
 }

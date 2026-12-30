@@ -17,40 +17,39 @@ using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class ExpressionToFilterFieldTranslator
 {
-    internal static class ExpressionToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, Expression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, Expression expression)
+        switch (expression.NodeType)
         {
-            switch (expression.NodeType)
-            {
-                case ExpressionType.ArrayIndex: return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, (BinaryExpression)expression);
-                case ExpressionType.MemberAccess: return MemberExpressionToFilterFieldTranslator.Translate(context, (MemberExpression)expression);
-                case ExpressionType.Call: return MethodCallExpressionToFilterFieldTranslator.Translate(context, (MethodCallExpression)expression);
-                case ExpressionType.Index: return IndexExpressionToFilterFieldTranslator.Translate(context, (IndexExpression)expression);
-                case ExpressionType.Parameter: return ParameterExpressionToFilterFieldTranslator.Translate(context, (ParameterExpression)expression);
+            case ExpressionType.ArrayIndex: return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, (BinaryExpression)expression);
+            case ExpressionType.MemberAccess: return MemberExpressionToFilterFieldTranslator.Translate(context, (MemberExpression)expression);
+            case ExpressionType.Call: return MethodCallExpressionToFilterFieldTranslator.Translate(context, (MethodCallExpression)expression);
+            case ExpressionType.Index: return IndexExpressionToFilterFieldTranslator.Translate(context, (IndexExpression)expression);
+            case ExpressionType.Parameter: return ParameterExpressionToFilterFieldTranslator.Translate(context, (ParameterExpression)expression);
 
-                case ExpressionType.Convert:
-                case ExpressionType.ConvertChecked:
-                case ExpressionType.TypeAs:
-                    return ConvertExpressionToFilterFieldTranslator.Translate(context, (UnaryExpression)expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            case ExpressionType.Convert:
+            case ExpressionType.ConvertChecked:
+            case ExpressionType.TypeAs:
+                return ConvertExpressionToFilterFieldTranslator.Translate(context, (UnaryExpression)expression);
         }
 
-        public static TranslatedFilterField TranslateEnumerable(TranslationContext context, Expression expression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    public static TranslatedFilterField TranslateEnumerable(TranslationContext context, Expression expression)
+    {
+        var field = Translate(context, expression);
+
+        if (field.Serializer is IWrappedEnumerableSerializer wrappedEnumerableSerializer)
         {
-            var field = Translate(context, expression);
-
-            if (field.Serializer is IWrappedEnumerableSerializer wrappedEnumerableSerializer)
-            {
-                var enumerableSerializer = IEnumerableSerializer.Create(wrappedEnumerableSerializer.EnumerableElementSerializer);
-                field = field.SubField(wrappedEnumerableSerializer.EnumerableFieldName, enumerableSerializer);
-            }
-
-            return field;
+            var enumerableSerializer = IEnumerableSerializer.Create(wrappedEnumerableSerializer.EnumerableElementSerializer);
+            field = field.SubField(wrappedEnumerableSerializer.EnumerableFieldName, enumerableSerializer);
         }
+
+        return field;
     }
 }

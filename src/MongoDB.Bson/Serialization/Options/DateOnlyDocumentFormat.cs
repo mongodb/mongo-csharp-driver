@@ -13,21 +13,20 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Options
+namespace MongoDB.Bson.Serialization.Options;
+
+/// <summary>
+/// Represents the format to use with a DateOnly serializer when the representation is BsonType.Document.
+/// </summary>
+public enum DateOnlyDocumentFormat
 {
     /// <summary>
-    /// Represents the format to use with a DateOnly serializer when the representation is BsonType.Document.
+    /// The document will contain "DateTime" (BsonType.DateTime) and "Ticks" (BsonType.Int64).
     /// </summary>
-    public enum DateOnlyDocumentFormat
-    {
-        /// <summary>
-        /// The document will contain "DateTime" (BsonType.DateTime) and "Ticks" (BsonType.Int64).
-        /// </summary>
-        DateTimeTicks,
+    DateTimeTicks,
 
-        /// <summary>
-        /// The document will contain "Year", "Month" and "Day" (all BsonType.Int32).
-        /// </summary>
-        YearMonthDay
-    }
+    /// <summary>
+    /// The document will contain "Year", "Month" and "Day" (all BsonType.Int32).
+    /// </summary>
+    YearMonthDay
 }

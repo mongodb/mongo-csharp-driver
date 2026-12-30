@@ -20,79 +20,78 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedDeleteKeyOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedDeleteKeyOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly Guid _id;
+
+    public UnifiedDeleteKeyOperation(ClientEncryption clientEncryption, Guid id)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly Guid _id;
-
-        public UnifiedDeleteKeyOperation(ClientEncryption clientEncryption, Guid id)
-        {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _id = id;
-        }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _clientEncryption.DeleteKey(_id, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.DeleteKeyAsync(_id, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        private BsonDocument CreateResult(DeleteResult deleteResult) => new BsonDocument("deletedCount", deleteResult.DeletedCount);
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _id = id;
     }
 
-    public class UnifiedDeleteKeyOperationBuilder
+    public OperationResult Execute(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedDeleteKeyOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _clientEncryption.DeleteKey(_id, cancellationToken);
+
+            return OperationResult.FromResult(CreateResult(result));
         }
-
-        public UnifiedDeleteKeyOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+            return OperationResult.FromException(exception);
+        }
+    }
 
-            Guid? id = null;
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _clientEncryption.DeleteKeyAsync(_id, cancellationToken);
 
-            foreach (var argument in arguments)
+            return OperationResult.FromResult(CreateResult(result));
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+
+    private BsonDocument CreateResult(DeleteResult deleteResult) => new BsonDocument("deletedCount", deleteResult.DeletedCount);
+}
+
+public class UnifiedDeleteKeyOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedDeleteKeyOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedDeleteKeyOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        Guid? id = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "id":
-                        id = argument.Value.AsGuid;
-                        break;
+                case "id":
+                    id = argument.Value.AsGuid;
+                    break;
 
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedDeleteKeyOperation)} argument name: '{argument.Name}'.");
-                }
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedDeleteKeyOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedDeleteKeyOperation(clientEncryption, id.Value);
         }
+
+        return new UnifiedDeleteKeyOperation(clientEncryption, id.Value);
     }
 }

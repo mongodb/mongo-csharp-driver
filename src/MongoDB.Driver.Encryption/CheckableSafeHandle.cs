@@ -17,29 +17,28 @@ using System;
 using System.Runtime.ConstrainedExecution;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// SafeHandle to manage the lifetime of a mongocrypt_ctx_t.
+/// </summary>
+/// <seealso cref="System.Runtime.InteropServices.SafeHandle" />
+internal abstract class CheckableSafeHandle : SafeHandle
 {
-    /// <summary>
-    /// SafeHandle to manage the lifetime of a mongocrypt_ctx_t.
-    /// </summary>
-    /// <seealso cref="System.Runtime.InteropServices.SafeHandle" />
-    internal abstract class CheckableSafeHandle : SafeHandle
+    internal CheckableSafeHandle() : base(IntPtr.Zero, true)
     {
-        internal CheckableSafeHandle() : base(IntPtr.Zero, true)
-        {
-        }
-
-        public override bool IsInvalid
-        {
-            get
-            {
-                return handle == IntPtr.Zero;
-            }
-        }
-
-        public abstract void Check(Status status, bool success);
-
-        [ReliabilityContract(Consistency.WillNotCorruptState, Cer.MayFail)]
-        protected abstract override bool ReleaseHandle();
     }
+
+    public override bool IsInvalid
+    {
+        get
+        {
+            return handle == IntPtr.Zero;
+        }
+    }
+
+    public abstract void Check(Status status, bool success);
+
+    [ReliabilityContract(Consistency.WillNotCorruptState, Cer.MayFail)]
+    protected abstract override bool ReleaseHandle();
 }

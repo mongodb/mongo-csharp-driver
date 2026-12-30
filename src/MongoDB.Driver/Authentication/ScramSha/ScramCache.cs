@@ -18,144 +18,143 @@ using System.Security;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Driver.Authentication.ScramSha;
+
+/// <summary>
+/// A cache for Client and Server keys, to be used during authentication.
+/// </summary>
+internal class ScramCache
 {
+    private ScramCacheKey _cacheKey;
+    private ScramCacheEntry _cachedEntry;
+
     /// <summary>
-    /// A cache for Client and Server keys, to be used during authentication.
+    /// Try to get a cached entry.
     /// </summary>
-    internal class ScramCache
+    /// <param name="key">The key.</param>
+    /// <param name="entry">The entry.</param>
+    /// <returns>True if the cache contained an entry for the key.</returns>
+    public bool TryGet(ScramCacheKey key, out ScramCacheEntry entry)
     {
-        private ScramCacheKey _cacheKey;
-        private ScramCacheEntry _cachedEntry;
-
-        /// <summary>
-        /// Try to get a cached entry.
-        /// </summary>
-        /// <param name="key">The key.</param>
-        /// <param name="entry">The entry.</param>
-        /// <returns>True if the cache contained an entry for the key.</returns>
-        public bool TryGet(ScramCacheKey key, out ScramCacheEntry entry)
+        if (key.Equals(_cacheKey))
         {
-            if (key.Equals(_cacheKey))
-            {
-                entry = _cachedEntry;
-                return true;
-            }
-            else
-            {
-                entry = null;
-                return false;
-            }
+            entry = _cachedEntry;
+            return true;
         }
-
-        /// <summary>
-        /// Add a cached entry.
-        /// </summary>
-        /// <param name="key">The key.</param>
-        /// <param name="entry">The entry.</param>
-        public void Add(ScramCacheKey key, ScramCacheEntry entry)
+        else
         {
-            _cacheKey = key;
-            _cachedEntry = entry;
+            entry = null;
+            return false;
         }
     }
 
-    internal class ScramCacheKey
+    /// <summary>
+    /// Add a cached entry.
+    /// </summary>
+    /// <param name="key">The key.</param>
+    /// <param name="entry">The entry.</param>
+    public void Add(ScramCacheKey key, ScramCacheEntry entry)
     {
-        private readonly int _iterationCount;
-        private readonly SecureString _password;
-        private readonly byte[] _salt;
+        _cacheKey = key;
+        _cachedEntry = entry;
+    }
+}
 
-        internal ScramCacheKey(SecureString password, byte[] salt, int iterationCount)
+internal class ScramCacheKey
+{
+    private readonly int _iterationCount;
+    private readonly SecureString _password;
+    private readonly byte[] _salt;
+
+    internal ScramCacheKey(SecureString password, byte[] salt, int iterationCount)
+    {
+        _iterationCount = iterationCount;
+        _password = password;
+        _salt = salt;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (this == obj)
         {
-            _iterationCount = iterationCount;
-            _password = password;
-            _salt = salt;
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (this == obj)
-            {
-                return true;
-            }
-
-            if (obj == null || obj.GetType() != obj.GetType())
-            {
-                return false;
-            }
-
-            ScramCacheKey other = (ScramCacheKey)obj;
-
-            return
-                Equals(_password, other._password) &&
-                _iterationCount == other._iterationCount &&
-                _salt.SequenceEqual(other._salt);
-        }
-
-        public override int GetHashCode()
-        {
-            // ignore _password when computing the hash code
-            return new Hasher()
-                .Hash(_iterationCount)
-                .Hash(_salt)
-                .GetHashCode();
-        }
-
-        private bool Equals(SecureString x, SecureString y)
-        {
-            if (object.ReferenceEquals(x, y))
-            {
-                return true;
-            }
-
-            if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
-            {
-                return false;
-
-            }
-            using (var dx = new DecryptedSecureString(x))
-            using (var dy = new DecryptedSecureString(y))
-            {
-                var xchars = dx.GetChars();
-                var ychars = dy.GetChars();
-                return Equals(xchars, ychars);
-            }
-        }
-
-        private bool Equals(char[] x, char[] y)
-        {
-            if (x.Length != y.Length)
-            {
-                return false;
-            }
-
-            for (var i = 0; i < x.Length; i++)
-            {
-                if (x[i] != y[i])
-                {
-                    return false;
-                }
-            }
-
             return true;
         }
 
-    }
-
-    internal class ScramCacheEntry
-    {
-        private readonly byte[] _clientKey;
-        private readonly byte[] _serverKey;
-
-        public ScramCacheEntry(byte[] clientKey, byte[] serverKey)
+        if (obj == null || obj.GetType() != obj.GetType())
         {
-            _clientKey = clientKey;
-            _serverKey = serverKey;
+            return false;
         }
 
-        public byte[] ClientKey => _clientKey;
+        ScramCacheKey other = (ScramCacheKey)obj;
 
-        public byte[] ServerKey => _serverKey;
+        return
+            Equals(_password, other._password) &&
+            _iterationCount == other._iterationCount &&
+            _salt.SequenceEqual(other._salt);
     }
+
+    public override int GetHashCode()
+    {
+        // ignore _password when computing the hash code
+        return new Hasher()
+            .Hash(_iterationCount)
+            .Hash(_salt)
+            .GetHashCode();
+    }
+
+    private bool Equals(SecureString x, SecureString y)
+    {
+        if (object.ReferenceEquals(x, y))
+        {
+            return true;
+        }
+
+        if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
+        {
+            return false;
+
+        }
+        using (var dx = new DecryptedSecureString(x))
+        using (var dy = new DecryptedSecureString(y))
+        {
+            var xchars = dx.GetChars();
+            var ychars = dy.GetChars();
+            return Equals(xchars, ychars);
+        }
+    }
+
+    private bool Equals(char[] x, char[] y)
+    {
+        if (x.Length != y.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < x.Length; i++)
+        {
+            if (x[i] != y[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+}
+
+internal class ScramCacheEntry
+{
+    private readonly byte[] _clientKey;
+    private readonly byte[] _serverKey;
+
+    public ScramCacheEntry(byte[] clientKey, byte[] serverKey)
+    {
+        _clientKey = clientKey;
+        _serverKey = serverKey;
+    }
+
+    public byte[] ClientKey => _clientKey;
+
+    public byte[] ServerKey => _serverKey;
 }

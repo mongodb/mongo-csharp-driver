@@ -17,53 +17,52 @@ using System;
 using FluentAssertions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertCollectionExistsOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertCollectionExistsOperation : IUnifiedSpecialTestOperation
+    private readonly string _collectionName;
+    private readonly string _databaseName;
+
+    public UnifiedAssertCollectionExistsOperation(
+        string databaseName,
+        string collectionName)
     {
-        private readonly string _collectionName;
-        private readonly string _databaseName;
-
-        public UnifiedAssertCollectionExistsOperation(
-            string databaseName,
-            string collectionName)
-        {
-            _databaseName = databaseName;
-            _collectionName = collectionName;
-        }
-
-        public void Execute()
-        {
-            var client = DriverTestConfiguration.Client;
-            var collectionNames = client.GetDatabase(_databaseName).ListCollectionNames().ToList();
-
-            collectionNames.Should().Contain(_collectionName);
-        }
+        _databaseName = databaseName;
+        _collectionName = collectionName;
     }
 
-    public class UnifiedAssertCollectionExistsOperationBuilder
+    public void Execute()
     {
-        public UnifiedAssertCollectionExistsOperation Build(BsonDocument arguments)
+        var client = DriverTestConfiguration.Client;
+        var collectionNames = client.GetDatabase(_databaseName).ListCollectionNames().ToList();
+
+        collectionNames.Should().Contain(_collectionName);
+    }
+}
+
+public class UnifiedAssertCollectionExistsOperationBuilder
+{
+    public UnifiedAssertCollectionExistsOperation Build(BsonDocument arguments)
+    {
+        string collectionName = null;
+        string databaseName = null;
+
+        foreach (var argument in arguments)
         {
-            string collectionName = null;
-            string databaseName = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "collectionName":
-                        collectionName = argument.Value.AsString;
-                        break;
-                    case "databaseName":
-                        databaseName = argument.Value.AsString;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertCollectionExistsOperation argument name: '{argument.Name}'.");
-                }
+                case "collectionName":
+                    collectionName = argument.Value.AsString;
+                    break;
+                case "databaseName":
+                    databaseName = argument.Value.AsString;
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertCollectionExistsOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertCollectionExistsOperation(databaseName, collectionName);
         }
+
+        return new UnifiedAssertCollectionExistsOperation(databaseName, collectionName);
     }
 }

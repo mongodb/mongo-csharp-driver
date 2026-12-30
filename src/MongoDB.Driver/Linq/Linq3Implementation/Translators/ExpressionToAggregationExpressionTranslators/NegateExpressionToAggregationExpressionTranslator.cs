@@ -17,23 +17,22 @@ using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NegateExpressionToAggregationExpressionTranslator
 {
-    internal static class NegateExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, UnaryExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, UnaryExpression expression)
+        if (expression.NodeType == ExpressionType.Negate || expression.NodeType == ExpressionType.NegateChecked)
         {
-            if (expression.NodeType == ExpressionType.Negate || expression.NodeType == ExpressionType.NegateChecked)
-            {
-                var operandExpression = expression.Operand;
-                var operandTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, operandExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, operandExpression, operandTranslation);
+            var operandExpression = expression.Operand;
+            var operandTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, operandExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, operandExpression, operandTranslation);
 
-                var ast = AstExpression.Subtract(0, operandTranslation.Ast);
-                return new TranslatedExpression(expression, ast, operandTranslation.Serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.Subtract(0, operandTranslation.Ast);
+            return new TranslatedExpression(expression, ast, operandTranslation.Serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

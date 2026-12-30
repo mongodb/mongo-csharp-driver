@@ -17,48 +17,47 @@ using System.Collections.ObjectModel;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson 2D projected position (easting, northing).
+/// </summary>
+[BsonSerializer(typeof(GeoJson2DProjectedCoordinatesSerializer))]
+public class GeoJson2DProjectedCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<double> _values;
+
     /// <summary>
-    /// Represents a GeoJson 2D projected position (easting, northing).
+    /// Initializes a new instance of the <see cref="GeoJson2DProjectedCoordinates"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GeoJson2DProjectedCoordinatesSerializer))]
-    public class GeoJson2DProjectedCoordinates : GeoJsonCoordinates
+    /// <param name="easting">The easting.</param>
+    /// <param name="northing">The northing.</param>
+    public GeoJson2DProjectedCoordinates(double easting, double northing)
     {
-        private readonly ReadOnlyCollection<double> _values;
+        _values = new ReadOnlyCollection<double>(new[] { easting, northing });
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJson2DProjectedCoordinates"/> class.
-        /// </summary>
-        /// <param name="easting">The easting.</param>
-        /// <param name="northing">The northing.</param>
-        public GeoJson2DProjectedCoordinates(double easting, double northing)
-        {
-            _values = new ReadOnlyCollection<double>(new[] { easting, northing });
-        }
+    /// <summary>
+    /// Gets the coordinate values.
+    /// </summary>
+    public override ReadOnlyCollection<double> Values
+    {
+        get { return _values; }
+    }
 
-        /// <summary>
-        /// Gets the coordinate values.
-        /// </summary>
-        public override ReadOnlyCollection<double> Values
-        {
-            get { return _values; }
-        }
+    /// <summary>
+    /// Gets the easting.
+    /// </summary>
+    public double Easting
+    {
+        get { return _values[0]; }
+    }
 
-        /// <summary>
-        /// Gets the easting.
-        /// </summary>
-        public double Easting
-        {
-            get { return _values[0]; }
-        }
-
-        /// <summary>
-        /// Gets the northing.
-        /// </summary>
-        public double Northing
-        {
-            get { return _values[1]; }
-        }
+    /// <summary>
+    /// Gets the northing.
+    /// </summary>
+    public double Northing
+    {
+        get { return _values[1]; }
     }
 }

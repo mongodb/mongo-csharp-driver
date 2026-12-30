@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a discriminator convention where the discriminator for each type in a polymorphic hierarchy is an array representing the hierarchy.
+/// </summary>
+public interface IHierarchicalDiscriminatorConvention : IDiscriminatorConvention
 {
-    /// <summary>
-    /// Represents a discriminator convention where the discriminator for each type in a polymorphic hierarchy is an array representing the hierarchy.
-    /// </summary>
-    public interface IHierarchicalDiscriminatorConvention : IDiscriminatorConvention
-    {
-    }
 }

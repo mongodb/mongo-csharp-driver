@@ -16,45 +16,44 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstNullaryWindowExpression : AstWindowExpression
 {
-    internal sealed class AstNullaryWindowExpression : AstWindowExpression
+    private readonly AstNullaryWindowOperator _operator;
+    private readonly AstWindow _window;
+
+    public AstNullaryWindowExpression(AstNullaryWindowOperator @operator, AstWindow window)
     {
-        private readonly AstNullaryWindowOperator _operator;
-        private readonly AstWindow _window;
+        _operator = @operator;
+        _window = window;
+    }
 
-        public AstNullaryWindowExpression(AstNullaryWindowOperator @operator, AstWindow window)
+    public override AstNodeType NodeType => AstNodeType.UnaryWindowExpression;
+    public AstNullaryWindowOperator Operator => _operator;
+    public AstWindow Window => _window;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitNullaryWindowExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _operator = @operator;
-            _window = window;
+            { _operator.Render(), new BsonDocument() },
+            { "window", _window?.Render(), _window != null }
+        };
+    }
+
+    public AstNullaryWindowExpression Update(AstNullaryWindowOperator @operator, AstWindow window)
+    {
+        if (@operator == _operator && window == _window)
+        {
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.UnaryWindowExpression;
-        public AstNullaryWindowOperator Operator => _operator;
-        public AstWindow Window => _window;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitNullaryWindowExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { _operator.Render(), new BsonDocument() },
-                { "window", _window?.Render(), _window != null }
-            };
-        }
-
-        public AstNullaryWindowExpression Update(AstNullaryWindowOperator @operator, AstWindow window)
-        {
-            if (@operator == _operator && window == _window)
-            {
-                return this;
-            }
-
-            return new AstNullaryWindowExpression(@operator, window);
-        }
+        return new AstNullaryWindowExpression(@operator, window);
     }
 }

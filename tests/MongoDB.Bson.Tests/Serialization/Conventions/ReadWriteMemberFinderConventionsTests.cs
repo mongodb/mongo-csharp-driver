@@ -18,49 +18,48 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class ReadWriteMemberFinderConventionsTests
 {
-    public class ReadWriteMemberFinderConventionsTests
+    private readonly ReadWriteMemberFinderConvention _subject;
+
+    public ReadWriteMemberFinderConventionsTests()
     {
-        private readonly ReadWriteMemberFinderConvention _subject;
+        _subject = new ReadWriteMemberFinderConvention();
+    }
 
-        public ReadWriteMemberFinderConventionsTests()
+    [Fact]
+    public void TestMapsAllTheReadAndWriteFieldsAndProperties()
+    {
+        var classMap = new BsonClassMap<TestClass>();
+
+        _subject.Apply(classMap);
+
+        Assert.Equal(3, classMap.DeclaredMemberMaps.Count());
+
+        Assert.NotNull(classMap.GetMemberMap(x => x.Mapped1));
+        Assert.NotNull(classMap.GetMemberMap(x => x.Mapped2));
+        Assert.NotNull(classMap.GetMemberMap(x => x.Mapped3));
+
+        Assert.Null(classMap.GetMemberMap(x => x.NotMapped1));
+        Assert.Null(classMap.GetMemberMap(x => x.NotMapped2));
+    }
+
+    private class TestClass
+    {
+        public string Mapped1 { get; set; }
+
+        public string Mapped2 = "blah";
+
+        // yes, we'll map this because we know how to set it and part of it is public...
+        public string Mapped3 { get; private set; }
+
+        public readonly string NotMapped1 = "blah";
+
+        public string NotMapped2
         {
-            _subject = new ReadWriteMemberFinderConvention();
-        }
-
-        [Fact]
-        public void TestMapsAllTheReadAndWriteFieldsAndProperties()
-        {
-            var classMap = new BsonClassMap<TestClass>();
-
-            _subject.Apply(classMap);
-
-            Assert.Equal(3, classMap.DeclaredMemberMaps.Count());
-
-            Assert.NotNull(classMap.GetMemberMap(x => x.Mapped1));
-            Assert.NotNull(classMap.GetMemberMap(x => x.Mapped2));
-            Assert.NotNull(classMap.GetMemberMap(x => x.Mapped3));
-
-            Assert.Null(classMap.GetMemberMap(x => x.NotMapped1));
-            Assert.Null(classMap.GetMemberMap(x => x.NotMapped2));
-        }
-
-        private class TestClass
-        {
-            public string Mapped1 { get; set; }
-
-            public string Mapped2 = "blah";
-
-            // yes, we'll map this because we know how to set it and part of it is public...
-            public string Mapped3 { get; private set; }
-
-            public readonly string NotMapped1 = "blah";
-
-            public string NotMapped2
-            {
-                get { return "blah"; }
-            }
+            get { return "blah"; }
         }
     }
 }

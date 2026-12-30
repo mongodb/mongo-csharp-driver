@@ -20,32 +20,31 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+internal interface IConnection : IDisposable
 {
-    internal interface IConnection : IDisposable
-    {
-        ConnectionId ConnectionId { get; }
-        ConnectionDescription Description { get; }
-        EndPoint EndPoint { get; }
-        int Generation { get; }
-        bool IsExpired { get; }
-        ConnectionSettings Settings { get; }
+    ConnectionId ConnectionId { get; }
+    ConnectionDescription Description { get; }
+    EndPoint EndPoint { get; }
+    int Generation { get; }
+    bool IsExpired { get; }
+    ConnectionSettings Settings { get; }
 
-        void Open(OperationContext operationContext);
-        Task OpenAsync(OperationContext operationContext);
-        void Reauthenticate(OperationContext operationContext);
-        Task ReauthenticateAsync(OperationContext operationContext);
-        ResponseCommandMessage ReceiveMessage(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings);
-        Task<ResponseCommandMessage> ReceiveMessageAsync(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings);
-        void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings);
-        Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings);
+    void Open(OperationContext operationContext);
+    Task OpenAsync(OperationContext operationContext);
+    void Reauthenticate(OperationContext operationContext);
+    Task ReauthenticateAsync(OperationContext operationContext);
+    ResponseCommandMessage ReceiveMessage(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings);
+    Task<ResponseCommandMessage> ReceiveMessageAsync(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings);
+    void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings);
+    Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings);
 
-        void CompleteCommandActivityWithException(Exception exception);
-        void EnsureCommandActivityCompleted();
-    }
+    void CompleteCommandActivityWithException(Exception exception);
+    void EnsureCommandActivityCompleted();
+}
 
-    internal interface IConnectionHandle : IConnection
-    {
-        IConnectionHandle Fork();
-    }
+internal interface IConnectionHandle : IConnection
+{
+    IConnectionHandle Fork();
 }

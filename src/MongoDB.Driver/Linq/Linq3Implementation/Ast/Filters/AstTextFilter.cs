@@ -17,51 +17,50 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstTextFilter : AstFilter
 {
-    internal sealed class AstTextFilter : AstFilter
+    private readonly bool? _caseSensitive;
+    private readonly bool? _diacriticSensitive;
+    private readonly string _language;
+    private readonly string _search;
+
+    public AstTextFilter(
+        string search,
+        string language = default,
+        bool? caseSensitive = default,
+        bool? diacriticSensitive = default)
     {
-        private readonly bool? _caseSensitive;
-        private readonly bool? _diacriticSensitive;
-        private readonly string _language;
-        private readonly string _search;
+        _search = Ensure.IsNotNull(search, nameof(search));
+        _language = language; // optional
+        _caseSensitive = caseSensitive; // optional
+        _diacriticSensitive = diacriticSensitive; // optional
+    }
 
-        public AstTextFilter(
-            string search,
-            string language = default,
-            bool? caseSensitive = default,
-            bool? diacriticSensitive = default)
+    public bool? CaseSensitive => _caseSensitive;
+    public bool? DiacriticSensitive => _diacriticSensitive;
+    public string Language => _language;
+    public override AstNodeType NodeType => AstNodeType.TextFilter;
+    public string Search => _search;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitTextFilter(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _search = Ensure.IsNotNull(search, nameof(search));
-            _language = language; // optional
-            _caseSensitive = caseSensitive; // optional
-            _diacriticSensitive = diacriticSensitive; // optional
-        }
-
-        public bool? CaseSensitive => _caseSensitive;
-        public bool? DiacriticSensitive => _diacriticSensitive;
-        public string Language => _language;
-        public override AstNodeType NodeType => AstNodeType.TextFilter;
-        public string Search => _search;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitTextFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$text", new BsonDocument
-                    {
-                        { "$search", _search  },
-                        { "$language", _language, _language != null },
-                        { "$caseSensitive", () => _caseSensitive.Value, _caseSensitive != default },
-                        { "$diacriticSensitive", () => _diacriticSensitive.Value, _diacriticSensitive != default }
-                    }
+            { "$text", new BsonDocument
+                {
+                    { "$search", _search  },
+                    { "$language", _language, _language != null },
+                    { "$caseSensitive", () => _caseSensitive.Value, _caseSensitive != default },
+                    { "$diacriticSensitive", () => _diacriticSensitive.Value, _diacriticSensitive != default }
                 }
-            };
-        }
+            }
+        };
     }
 }

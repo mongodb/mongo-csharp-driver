@@ -21,58 +21,57 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class DensifyMethodToPipelineTranslator
 {
-    internal static class DensifyMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MongoQueryableMethod.DensifyWithArrayPartitionByFields))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(MongoQueryableMethod.DensifyWithArrayPartitionByFields))
+            var sourceSerializer = pipeline.OutputSerializer;
+            var fieldLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+            var fieldPath = fieldLambda.TranslateToDottedFieldName(context, sourceSerializer);
+
+            var rangeExpression = arguments[2];
+            var range = rangeExpression.GetConstantValue<DensifyRange>(expression);
+
+            List<string> partitionByFieldPaths;
+            var partitionByFieldExpressions = arguments[3];
+            if (partitionByFieldExpressions is NewArrayExpression newArrayExpression)
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceSerializer = pipeline.OutputSerializer;
-                var fieldLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                var fieldPath = fieldLambda.TranslateToDottedFieldName(context, sourceSerializer);
-
-                var rangeExpression = arguments[2];
-                var range = rangeExpression.GetConstantValue<DensifyRange>(expression);
-
-                List<string> partitionByFieldPaths;
-                var partitionByFieldExpressions = arguments[3];
-                if (partitionByFieldExpressions is NewArrayExpression newArrayExpression)
+                partitionByFieldPaths = new List<string>();
+                foreach (var partitionByFieldExpression in newArrayExpression.Expressions)
                 {
-                    partitionByFieldPaths = new List<string>();
-                    foreach (var partitionByFieldExpression in newArrayExpression.Expressions)
-                    {
-                        var partitionByFieldLambda = ExpressionHelper.UnquoteLambda(partitionByFieldExpression);
-                        var partitionByFieldPath = partitionByFieldLambda.TranslateToDottedFieldName(context, sourceSerializer);
-                        partitionByFieldPaths.Add(partitionByFieldPath);
-                    }
+                    var partitionByFieldLambda = ExpressionHelper.UnquoteLambda(partitionByFieldExpression);
+                    var partitionByFieldPath = partitionByFieldLambda.TranslateToDottedFieldName(context, sourceSerializer);
+                    partitionByFieldPaths.Add(partitionByFieldPath);
                 }
-                else if (
-                    partitionByFieldExpressions is ConstantExpression constantExpression &&
-                    constantExpression.Value == null)
-                {
-                    partitionByFieldPaths = null;
-                }
-                else
-                {
-                    throw new ExpressionNotSupportedException(partitionByFieldExpressions, expression);
-                }
-
-                var stage = AstStage.Densify(fieldPath, range, partitionByFieldPaths);
-
-                pipeline = pipeline.AddStage(stage, sourceSerializer);
-                return pipeline;
+            }
+            else if (
+                partitionByFieldExpressions is ConstantExpression constantExpression &&
+                constantExpression.Value == null)
+            {
+                partitionByFieldPaths = null;
+            }
+            else
+            {
+                throw new ExpressionNotSupportedException(partitionByFieldExpressions, expression);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var stage = AstStage.Densify(fieldPath, range, partitionByFieldPaths);
+
+            pipeline = pipeline.AddStage(stage, sourceSerializer);
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

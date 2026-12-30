@@ -18,29 +18,28 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class ParameterExpressionToFilterFieldTranslator
 {
-    internal static class ParameterExpressionToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, ParameterExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, ParameterExpression expression)
+        var symbolTable = context.SymbolTable;
+        if (symbolTable.TryGetSymbol(expression, out Symbol symbol))
         {
-            var symbolTable = context.SymbolTable;
-            if (symbolTable.TryGetSymbol(expression, out Symbol symbol))
+            var fieldName = symbol.IsCurrent ? "@<current>" : symbol.Name;
+            var fieldSerializer = symbol.Serializer;
+
+            var field = AstFilter.Field(fieldName);
+            if (fieldSerializer is IWrappedValueSerializer wrappedValueSerializer)
             {
-                var fieldName = symbol.IsCurrent ? "@<current>" : symbol.Name;
-                var fieldSerializer = symbol.Serializer;
-
-                var field = AstFilter.Field(fieldName);
-                if (fieldSerializer is IWrappedValueSerializer wrappedValueSerializer)
-                {
-                    field = field.SubField("_v");
-                    fieldSerializer = wrappedValueSerializer.ValueSerializer;
-                }
-
-                return new TranslatedFilterField(field, fieldSerializer);
+                field = field.SubField("_v");
+                fieldSerializer = wrappedValueSerializer.ValueSerializer;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedFilterField(field, fieldSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

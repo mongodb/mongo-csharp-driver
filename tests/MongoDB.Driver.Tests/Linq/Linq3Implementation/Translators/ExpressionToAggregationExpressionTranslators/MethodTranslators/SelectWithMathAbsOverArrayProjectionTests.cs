@@ -21,44 +21,43 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4126.
+public class SelectWithMathAbsOverArrayProjectionTests : LinqIntegrationTest<SelectWithMathAbsOverArrayProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-4126.
-    public class SelectWithMathAbsOverArrayProjectionTests : LinqIntegrationTest<SelectWithMathAbsOverArrayProjectionTests.ClassFixture>
+    public SelectWithMathAbsOverArrayProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectWithMathAbsOverArrayProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Test()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(_p0 => new { Id = _p0.Id, A = _p0.A.Select(_p1 => Math.Abs(_p1)) });
+    [Fact]
+    public void Test()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(_p0 => new { Id = _p0.Id, A = _p0.A.Select(_p1 => Math.Abs(_p1)) });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _id : '$_id', A : { $map : { input : '$A', as : 'v__0', in : { $abs : '$$v__0' } } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _id : '$_id', A : { $map : { input : '$A', as : 'v__0', in : { $abs : '$$v__0' } } } } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(1);
-            results[0].Id.Should().Be(1);
-            results[0].A.Should().Equal(1, 2, 3);
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(1);
+        results[0].Id.Should().Be(1);
+        results[0].A.Should().Equal(1, 2, 3);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, A = new[] { 1, -2, -3 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, A = new[] { 1, -2, -3 } }
+        ];
     }
 }

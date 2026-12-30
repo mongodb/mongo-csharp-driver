@@ -21,57 +21,56 @@ using MongoDB.Driver.Core;
 using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertNumberConnectionsCheckedOutOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertNumberConnectionsCheckedOutOperation : IUnifiedSpecialTestOperation
+    private readonly EventCapturer _eventCapturer;
+    private readonly int _requiredConnectionNumber;
+
+    public UnifiedAssertNumberConnectionsCheckedOutOperation(EventCapturer eventCapturer, int? requiredConnectionNumber)
     {
-        private readonly EventCapturer _eventCapturer;
-        private readonly int _requiredConnectionNumber;
-
-        public UnifiedAssertNumberConnectionsCheckedOutOperation(EventCapturer eventCapturer, int? requiredConnectionNumber)
-        {
-            _eventCapturer = Ensure.IsNotNull(eventCapturer, nameof(eventCapturer));
-            _requiredConnectionNumber = Ensure.HasValue(requiredConnectionNumber, nameof(requiredConnectionNumber)).Value;
-        }
-
-        public void Execute()
-        {
-            var checkedOutEvents = _eventCapturer.Events.OfType<ConnectionPoolCheckedOutConnectionEvent>().Count();
-            var checkedInEvents = _eventCapturer.Events.OfType<ConnectionPoolCheckedInConnectionEvent>().Count();
-            (checkedOutEvents - checkedInEvents).Should().Be(_requiredConnectionNumber);
-        }
+        _eventCapturer = Ensure.IsNotNull(eventCapturer, nameof(eventCapturer));
+        _requiredConnectionNumber = Ensure.HasValue(requiredConnectionNumber, nameof(requiredConnectionNumber)).Value;
     }
 
-    public class UnifiedAssertNumberConnectionsCheckedOutOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        var checkedOutEvents = _eventCapturer.Events.OfType<ConnectionPoolCheckedOutConnectionEvent>().Count();
+        var checkedInEvents = _eventCapturer.Events.OfType<ConnectionPoolCheckedInConnectionEvent>().Count();
+        (checkedOutEvents - checkedInEvents).Should().Be(_requiredConnectionNumber);
+    }
+}
 
-        public UnifiedAssertNumberConnectionsCheckedOutOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedAssertNumberConnectionsCheckedOutOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertNumberConnectionsCheckedOutOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertNumberConnectionsCheckedOutOperation Build(BsonDocument arguments)
+    {
+        EventCapturer eventCapturer = null;
+        int? requiredConnectionNumber = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertNumberConnectionsCheckedOutOperation Build(BsonDocument arguments)
-        {
-            EventCapturer eventCapturer = null;
-            int? requiredConnectionNumber = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "client":
-                        eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
-                        break;
-                    case "connections":
-                        requiredConnectionNumber = argument.Value.ToInt32();
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedAssertNumberConnectionsCheckedOutOperation)} argument name: '{argument.Name}'.");
-                }
+                case "client":
+                    eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
+                    break;
+                case "connections":
+                    requiredConnectionNumber = argument.Value.ToInt32();
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedAssertNumberConnectionsCheckedOutOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertNumberConnectionsCheckedOutOperation(eventCapturer, requiredConnectionNumber);
         }
+
+        return new UnifiedAssertNumberConnectionsCheckedOutOperation(eventCapturer, requiredConnectionNumber);
     }
 }

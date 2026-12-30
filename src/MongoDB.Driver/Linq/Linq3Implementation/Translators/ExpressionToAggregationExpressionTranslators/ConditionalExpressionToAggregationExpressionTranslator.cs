@@ -18,52 +18,51 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class ConditionalExpressionToAggregationExpressionTranslator
 {
-    internal static class ConditionalExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, ConditionalExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, ConditionalExpression expression)
+        if (expression.NodeType == ExpressionType.Conditional)
         {
-            if (expression.NodeType == ExpressionType.Conditional)
+            var testExpression = expression.Test;
+            var ifTrueExpression = expression.IfTrue;
+            var ifFalseExpression = expression.IfFalse;
+
+            var testTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, testExpression);
+
+            TranslatedExpression ifTrueTranslation;
+            TranslatedExpression ifFalseTranslation;
+            IBsonSerializer resultSerializer;
+            if (ifTrueExpression is ConstantExpression ifTrueConstantExpression)
             {
-                var testExpression = expression.Test;
-                var ifTrueExpression = expression.IfTrue;
-                var ifFalseExpression = expression.IfFalse;
+                ifFalseTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifFalseExpression);
+                resultSerializer = ifFalseTranslation.Serializer;
+                ifTrueTranslation = ConstantExpressionToAggregationExpressionTranslator.Translate(ifTrueConstantExpression, resultSerializer);
+            }
+            else if (ifFalseExpression is ConstantExpression ifFalseConstantExpression)
+            {
+                ifTrueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifTrueExpression);
+                resultSerializer = ifTrueTranslation.Serializer;
+                ifFalseTranslation = ConstantExpressionToAggregationExpressionTranslator.Translate(ifFalseConstantExpression, resultSerializer);
+            }
+            else
+            {
+                ifTrueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifTrueExpression);
+                ifFalseTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifFalseExpression);
 
-                var testTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, testExpression);
-
-                TranslatedExpression ifTrueTranslation;
-                TranslatedExpression ifFalseTranslation;
-                IBsonSerializer resultSerializer;
-                if (ifTrueExpression is ConstantExpression ifTrueConstantExpression)
+                resultSerializer = ifTrueTranslation.Serializer;
+                if (!ifFalseTranslation.Serializer.Equals(resultSerializer))
                 {
-                    ifFalseTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifFalseExpression);
-                    resultSerializer = ifFalseTranslation.Serializer;
-                    ifTrueTranslation = ConstantExpressionToAggregationExpressionTranslator.Translate(ifTrueConstantExpression, resultSerializer);
+                    throw new ExpressionNotSupportedException(expression, because: "IfTrue and IfFalse expressions have different serializers");
                 }
-                else if (ifFalseExpression is ConstantExpression ifFalseConstantExpression)
-                {
-                    ifTrueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifTrueExpression);
-                    resultSerializer = ifTrueTranslation.Serializer;
-                    ifFalseTranslation = ConstantExpressionToAggregationExpressionTranslator.Translate(ifFalseConstantExpression, resultSerializer);
-                }
-                else
-                {
-                    ifTrueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifTrueExpression);
-                    ifFalseTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, ifFalseExpression);
-
-                    resultSerializer = ifTrueTranslation.Serializer;
-                    if (!ifFalseTranslation.Serializer.Equals(resultSerializer))
-                    {
-                        throw new ExpressionNotSupportedException(expression, because: "IfTrue and IfFalse expressions have different serializers");
-                    }
-                }
-
-                var ast = AstExpression.Cond(testTranslation.Ast, ifTrueTranslation.Ast, ifFalseTranslation.Ast);
-                return new TranslatedExpression(expression, ast, resultSerializer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.Cond(testTranslation.Ast, ifTrueTranslation.Ast, ifFalseTranslation.Ast);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

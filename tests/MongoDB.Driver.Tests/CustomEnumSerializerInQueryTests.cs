@@ -23,73 +23,72 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-4172.
+public class CustomEnumSerializerInQueryTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4172.
-    public class CustomEnumSerializerInQueryTests : Linq3IntegrationTest
+    [Fact]
+    public void Find_uses_the_expected_serializer()
     {
-        [Fact]
-        public void Find_uses_the_expected_serializer()
+        var collection = GetCollection<Order>(null, null);
+
+        var find = collection.Find(o => o.Items.Any(i => i.Type == ItemType.Refund));
+        var result = find.ToString();
+
+        var expectedResult = "find({ \"Items\" : { \"$elemMatch\" : { \"Type\" : \"refund\" } } })";
+        result.Should().Be(expectedResult);
+    }
+
+    [Fact]
+    public void Aggregate_uses_the_expected_serializer()
+    {
+        var collection = GetCollection<Order>(null, null);
+
+        var aggregate = collection
+            .Aggregate()
+            .Project((o) => new { o.Id, HasAnyRefund = o.Items.Any(i => i.Type == ItemType.Refund) });
+
+        var stages = Translate(collection, aggregate);
+        AssertStages(
+            stages,
+            "{ $project : { _id : '$_id', HasAnyRefund : { $anyElementTrue : { $map : { input : '$Items', as : 'i', in : { $eq : ['$$i.Type', 'refund'] } } } } } }");
+    }
+
+    public class Order
+    {
+        public int Id { get; set; }
+        public List<Item> Items { get; set; }
+    }
+
+    public class Item
+    {
+        [BsonSerializer(typeof(CamelCaseEnumSerializer<ItemType>))]
+        public ItemType Type { get; set; }
+    }
+
+    public enum ItemType
+    {
+        SaleItem,
+        Refund
+    }
+
+    public class CamelCaseEnumSerializer<T> : StructSerializerBase<T>
+        where T : struct, Enum
+    {
+        private static string ToCamelCase(string s)
         {
-            var collection = GetCollection<Order>(null, null);
-
-            var find = collection.Find(o => o.Items.Any(i => i.Type == ItemType.Refund));
-            var result = find.ToString();
-
-            var expectedResult = "find({ \"Items\" : { \"$elemMatch\" : { \"Type\" : \"refund\" } } })";
-            result.Should().Be(expectedResult);
+            return char.ToLowerInvariant(s[0]) + s.Substring(1);
         }
 
-        [Fact]
-        public void Aggregate_uses_the_expected_serializer()
+        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, T value)
         {
-            var collection = GetCollection<Order>(null, null);
-
-            var aggregate = collection
-                .Aggregate()
-                .Project((o) => new { o.Id, HasAnyRefund = o.Items.Any(i => i.Type == ItemType.Refund) });
-
-            var stages = Translate(collection, aggregate);
-            AssertStages(
-                stages,
-                "{ $project : { _id : '$_id', HasAnyRefund : { $anyElementTrue : { $map : { input : '$Items', as : 'i', in : { $eq : ['$$i.Type', 'refund'] } } } } } }");
+            context.Writer.WriteString(ToCamelCase(value.ToString()));
         }
 
-        public class Order
+        public override T Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
-            public int Id { get; set; }
-            public List<Item> Items { get; set; }
-        }
-
-        public class Item
-        {
-            [BsonSerializer(typeof(CamelCaseEnumSerializer<ItemType>))]
-            public ItemType Type { get; set; }
-        }
-
-        public enum ItemType
-        {
-            SaleItem,
-            Refund
-        }
-
-        public class CamelCaseEnumSerializer<T> : StructSerializerBase<T>
-            where T : struct, Enum
-        {
-            private static string ToCamelCase(string s)
-            {
-                return char.ToLowerInvariant(s[0]) + s.Substring(1);
-            }
-
-            public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, T value)
-            {
-                context.Writer.WriteString(ToCamelCase(value.ToString()));
-            }
-
-            public override T Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-            {
-                return (T)Enum.Parse(typeof(T), context.Reader.ReadString(), true);
-            }
+            return (T)Enum.Parse(typeof(T), context.Reader.ReadString(), true);
         }
     }
 }

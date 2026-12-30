@@ -16,36 +16,35 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Driver.Core.TestHelpers;
+
+public sealed class DisposableBundle : IDisposable
 {
-    public sealed class DisposableBundle : IDisposable
+    private readonly IEnumerable<IDisposable> _disposables;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DisposableBundle"/> class.
+    /// </summary>
+    /// <param name="disposables">Sequence of IDisposables, null are allowed.</param>
+    public DisposableBundle(IEnumerable<IDisposable> disposables)
     {
-        private readonly IEnumerable<IDisposable> _disposables;
+        _disposables = disposables;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DisposableBundle"/> class.
-        /// </summary>
-        /// <param name="disposables">Sequence of IDisposables, null are allowed.</param>
-        public DisposableBundle(IEnumerable<IDisposable> disposables)
-        {
-            _disposables = disposables;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DisposableBundle"/> class.
+    /// </summary>
+    /// <param name="disposables">The IDisposables.</param>
+    public DisposableBundle(params IDisposable[] disposables)
+    {
+        _disposables = disposables;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DisposableBundle"/> class.
-        /// </summary>
-        /// <param name="disposables">The IDisposables.</param>
-        public DisposableBundle(params IDisposable[] disposables)
+    public void Dispose()
+    {
+        foreach (var disposable in _disposables)
         {
-            _disposables = disposables;
-        }
-
-        public void Dispose()
-        {
-            foreach (var disposable in _disposables)
-            {
-                disposable?.Dispose();
-            }
+            disposable?.Dispose();
         }
     }
 }

@@ -15,26 +15,25 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents the output mode of a JsonWriter.
+/// </summary>
+public enum JsonOutputMode
 {
     /// <summary>
-    /// Represents the output mode of a JsonWriter.
+    /// Use a format that can be pasted in to the MongoDB shell.
     /// </summary>
-    public enum JsonOutputMode
-    {
-        /// <summary>
-        /// Use a format that can be pasted in to the MongoDB shell.
-        /// </summary>
-        Shell,
+    Shell,
 
-        /// <summary>
-        /// Output canonical extended JSON.
-        /// </summary>
-        CanonicalExtendedJson,
+    /// <summary>
+    /// Output canonical extended JSON.
+    /// </summary>
+    CanonicalExtendedJson,
 
-        /// <summary>
-        /// Output relaxed extended JSON.
-        /// </summary>
-        RelaxedExtendedJson,
-    }
+    /// <summary>
+    /// Output relaxed extended JSON.
+    /// </summary>
+    RelaxedExtendedJson,
 }

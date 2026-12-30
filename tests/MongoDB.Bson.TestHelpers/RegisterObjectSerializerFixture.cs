@@ -19,37 +19,36 @@ using System.Reflection;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+public sealed class RegisterObjectSerializerFixture
 {
-    public sealed class RegisterObjectSerializerFixture
+    public const string CollectionName = "RegisterObjectSerializer";
+
+    public RegisterObjectSerializerFixture()
     {
-        public const string CollectionName = "RegisterObjectSerializer";
+        // note: because xUnit has no way of letting us run some initialization code before any tests are run
+        // and because xUnit runs tests in random order it's very likely some other test has had the side effect
+        // of already registering a standard ObjectSerializer, so we have to use reflection below to replace
+        // any existing ObjectSerializer with one configured with AllowedTypes for testing
 
-        public RegisterObjectSerializerFixture()
-        {
-            // note: because xUnit has no way of letting us run some initialization code before any tests are run
-            // and because xUnit runs tests in random order it's very likely some other test has had the side effect
-            // of already registering a standard ObjectSerializer, so we have to use reflection below to replace
-            // any existing ObjectSerializer with one configured with AllowedTypes for testing
+        var testObjectSerializer = new ObjectSerializer(TestAllowedTypes);
+        RegisterOrReplaceExistingSerializer(testObjectSerializer);
+    }
 
-            var testObjectSerializer = new ObjectSerializer(TestAllowedTypes);
-            RegisterOrReplaceExistingSerializer(testObjectSerializer);
-        }
+    public static bool TestAllowedTypes(Type type)
+    {
+        return
+            ObjectSerializer.DefaultAllowedTypes(type) ||
+            type.FullName.StartsWith("MongoDB");
+    }
 
-        public static bool TestAllowedTypes(Type type)
-        {
-            return
-                ObjectSerializer.DefaultAllowedTypes(type) ||
-                type.FullName.StartsWith("MongoDB");
-        }
-
-        private static void RegisterOrReplaceExistingSerializer(IBsonSerializer<object> serializer)
-        {
-            // we have to use reflection because the serialization API specifically prohibits this operation
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var cacheInfo = typeof(BsonSerializerRegistry).GetField("_cache", BindingFlags.NonPublic | BindingFlags.Instance);
-            var cache = (ConcurrentDictionary<Type, IBsonSerializer>)cacheInfo.GetValue(serializerRegistry);
-            cache.AddOrUpdate(typeof(object), serializer, (objectType, existingObjectSerializer) => serializer); // might replace existing serializer!
-        }
+    private static void RegisterOrReplaceExistingSerializer(IBsonSerializer<object> serializer)
+    {
+        // we have to use reflection because the serialization API specifically prohibits this operation
+        var serializerRegistry = BsonSerializer.SerializerRegistry;
+        var cacheInfo = typeof(BsonSerializerRegistry).GetField("_cache", BindingFlags.NonPublic | BindingFlags.Instance);
+        var cache = (ConcurrentDictionary<Type, IBsonSerializer>)cacheInfo.GetValue(serializerRegistry);
+        cache.AddOrUpdate(typeof(object), serializer, (objectType, existingObjectSerializer) => serializer); // might replace existing serializer!
     }
 }

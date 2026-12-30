@@ -33,8 +33,8 @@ public class BsonClassMapConcurrencyTests
         var mre1 = new ManualResetEventSlim(false);
         var mre2 = new ManualResetEventSlim(false);
 
-        DeadlockTriggeringOptionsAttribute.__mre1 = mre1;
-        DeadlockTriggeringOptionsAttribute.__mre2 = mre2;
+        DeadlockTriggeringOptionsAttribute.s_mre1 = mre1;
+        DeadlockTriggeringOptionsAttribute.s_mre2 = mre2;
 
         var taskB = Task.Run(() => BsonClassMap.LookupClassMap(typeof(ClassB)));
 
@@ -69,13 +69,13 @@ public class BsonClassMapConcurrencyTests
 
     private class DeadlockTriggeringOptionsAttribute : BsonSerializationOptionsAttribute
     {
-        internal static ManualResetEventSlim __mre1;
-        internal static ManualResetEventSlim __mre2;
+        internal static ManualResetEventSlim s_mre1;
+        internal static ManualResetEventSlim s_mre2;
 
         protected override IBsonSerializer Apply(IBsonSerializer serializer)
         {
-            var mre1 = Interlocked.Exchange(ref __mre1, null);
-            var mre2 = Interlocked.Exchange(ref __mre2, null);
+            var mre1 = Interlocked.Exchange(ref s_mre1, null);
+            var mre2 = Interlocked.Exchange(ref s_mre2, null);
 
             mre1?.Set(); // Signal that taskB has acquired the lock on Lazy<IBsonSerializer<ClassA>>._state
 

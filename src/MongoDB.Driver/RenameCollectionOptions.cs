@@ -16,33 +16,32 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for renaming a collection.
+/// </summary>
+public class RenameCollectionOptions
 {
+    private bool? _dropTarget;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for renaming a collection.
+    /// Gets or sets a value indicating whether to drop the target collection first if it already exists.
     /// </summary>
-    public class RenameCollectionOptions
+    public bool? DropTarget
     {
-        private bool? _dropTarget;
-        private TimeSpan? _timeout;
+        get { return _dropTarget; }
+        set { _dropTarget = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to drop the target collection first if it already exists.
-        /// </summary>
-        public bool? DropTarget
-        {
-            get { return _dropTarget; }
-            set { _dropTarget = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

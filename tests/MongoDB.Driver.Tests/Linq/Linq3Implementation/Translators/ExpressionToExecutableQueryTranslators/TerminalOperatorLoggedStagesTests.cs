@@ -22,108 +22,107 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+// Regression test for CSHARP-4688.
+public class TerminalOperatorLoggedStagesTests : LinqIntegrationTest<TerminalOperatorLoggedStagesTests.ClassFixture>
 {
-    // Regression test for CSHARP-4688.
-    public class TerminalOperatorLoggedStagesTests : LinqIntegrationTest<TerminalOperatorLoggedStagesTests.ClassFixture>
+    public TerminalOperatorLoggedStagesTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public TerminalOperatorLoggedStagesTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task IQueryable_Any_should_add_expected_stages(
-            [Values(false, true)] bool async)
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable();
+    [Theory]
+    [ParameterAttributeData]
+    public async Task IQueryable_Any_should_add_expected_stages(
+        [Values(false, true)] bool async)
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable();
 
-            var result = async ? await queryable.AnyAsync() : queryable.Any();
+        var result = async ? await queryable.AnyAsync() : queryable.Any();
 
-            AssertStages(
-                queryable.GetLoggedStages(),
-                "{ $limit : 1 }",
-                "{ $project : { _id : 0, _v : null } }");
-            result.Should().Be(true);
-        }
+        AssertStages(
+            queryable.GetLoggedStages(),
+            "{ $limit : 1 }",
+            "{ $project : { _id : 0, _v : null } }");
+        result.Should().Be(true);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task IQueryable_First_should_add_expected_stages(
-            [Values(false, true)] bool async)
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable();
+    [Theory]
+    [ParameterAttributeData]
+    public async Task IQueryable_First_should_add_expected_stages(
+        [Values(false, true)] bool async)
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable();
 
-            var result = async ? await queryable.FirstAsync() : queryable.First();
+        var result = async ? await queryable.FirstAsync() : queryable.First();
 
-            AssertStages(queryable.GetLoggedStages(), "{ $limit : 1 }");
-            result.Id.Should().Be(1);
-        }
+        AssertStages(queryable.GetLoggedStages(), "{ $limit : 1 }");
+        result.Id.Should().Be(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task IQueryable_FirstOrDefault_should_add_expected_stages(
-            [Values(false, true)] bool async)
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable();
+    [Theory]
+    [ParameterAttributeData]
+    public async Task IQueryable_FirstOrDefault_should_add_expected_stages(
+        [Values(false, true)] bool async)
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable();
 
-            var result = async ? await queryable.FirstOrDefaultAsync() : queryable.FirstOrDefault();
+        var result = async ? await queryable.FirstOrDefaultAsync() : queryable.FirstOrDefault();
 
-            AssertStages(queryable.GetLoggedStages(), "{ $limit : 1 }");
-            result.Id.Should().Be(1);
-        }
+        AssertStages(queryable.GetLoggedStages(), "{ $limit : 1 }");
+        result.Id.Should().Be(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task IQueryable_Single_should_add_expected_stages(
-            [Values(false, true)] bool async)
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().Where(x => x.X == 1);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task IQueryable_Single_should_add_expected_stages(
+        [Values(false, true)] bool async)
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().Where(x => x.X == 1);
 
-            var result = async ? await queryable.SingleAsync() : queryable.Single();
+        var result = async ? await queryable.SingleAsync() : queryable.Single();
 
-            AssertStages(
-                queryable.GetLoggedStages(),
-                "{ $match : { X : 1 } }",
-                "{ $limit : 2 }");
-            result.Id.Should().Be(1);
-        }
+        AssertStages(
+            queryable.GetLoggedStages(),
+            "{ $match : { X : 1 } }",
+            "{ $limit : 2 }");
+        result.Id.Should().Be(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task IQueryable_SingleOrDefault_should_add_expected_stages(
-            [Values(false, true)] bool async)
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().Where(x => x.X == 1);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task IQueryable_SingleOrDefault_should_add_expected_stages(
+        [Values(false, true)] bool async)
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().Where(x => x.X == 1);
 
-            var result = async ? await queryable.SingleOrDefaultAsync() : queryable.SingleOrDefault();
+        var result = async ? await queryable.SingleOrDefaultAsync() : queryable.SingleOrDefault();
 
-            AssertStages(
-                queryable.GetLoggedStages(),
-                "{ $match : { X : 1 } }",
-                "{ $limit : 2 }");
-            result.Id.Should().Be(1);
-        }
+        AssertStages(
+            queryable.GetLoggedStages(),
+            "{ $match : { X : 1 } }",
+            "{ $limit : 2 }");
+        result.Id.Should().Be(1);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, X = 1 },
-                new C { Id = 2, X = 2 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, X = 1 },
+            new C { Id = 2, X = 2 }
+        ];
     }
 }

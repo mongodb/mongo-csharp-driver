@@ -21,80 +21,79 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Defines the fields to be set by a $set stage.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class SetFieldDefinitions<TDocument>
 {
     /// <summary>
-    /// Defines the fields to be set by a $set stage.
+    /// Renders the set field definitions.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class SetFieldDefinitions<TDocument>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>The rendered set field definitions.</returns>
+    public abstract BsonDocument Render(RenderArgs<TDocument> args);
+}
+
+/// <summary>
+/// A subclass of SetFieldDefinitions containing a list of SetFieldDefinition instances to define the fields to be set.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class ListSetFieldDefinitions<TDocument> : SetFieldDefinitions<TDocument>
+{
+    private readonly IReadOnlyList<SetFieldDefinition<TDocument>> _list;
+
+    /// <summary>
+    /// Initializes an instances ListSetFieldDefinitions.
+    /// </summary>
+    /// <param name="setFieldDefinitions">The set field definitions.</param>
+    public ListSetFieldDefinitions(IEnumerable<SetFieldDefinition<TDocument>> setFieldDefinitions)
     {
-        /// <summary>
-        /// Renders the set field definitions.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>The rendered set field definitions.</returns>
-        public abstract BsonDocument Render(RenderArgs<TDocument> args);
+        _list = Ensure.IsNotNull(setFieldDefinitions, nameof(setFieldDefinitions)).ToList();
     }
 
     /// <summary>
-    /// A subclass of SetFieldDefinitions containing a list of SetFieldDefinition instances to define the fields to be set.
+    /// Gets the list of SetFieldDefinition instances.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ListSetFieldDefinitions<TDocument> : SetFieldDefinitions<TDocument>
+    public IReadOnlyList<SetFieldDefinition<TDocument>> List => _list;
+
+    /// <inheritdoc/>
+    public override BsonDocument Render(RenderArgs<TDocument> args)
     {
-        private readonly IReadOnlyList<SetFieldDefinition<TDocument>> _list;
-
-        /// <summary>
-        /// Initializes an instances ListSetFieldDefinitions.
-        /// </summary>
-        /// <param name="setFieldDefinitions">The set field definitions.</param>
-        public ListSetFieldDefinitions(IEnumerable<SetFieldDefinition<TDocument>> setFieldDefinitions)
+        var document = new BsonDocument();
+        foreach (var setFieldDefinition in _list)
         {
-            _list = Ensure.IsNotNull(setFieldDefinitions, nameof(setFieldDefinitions)).ToList();
+            var renderedSetFieldDefinition = setFieldDefinition.Render(args);
+            document[renderedSetFieldDefinition.Name] = renderedSetFieldDefinition.Value; // if same element name is set more than once last one wins
         }
-
-        /// <summary>
-        /// Gets the list of SetFieldDefinition instances.
-        /// </summary>
-        public IReadOnlyList<SetFieldDefinition<TDocument>> List => _list;
-
-        /// <inheritdoc/>
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            var document = new BsonDocument();
-            foreach (var setFieldDefinition in _list)
-            {
-                var renderedSetFieldDefinition = setFieldDefinition.Render(args);
-                document[renderedSetFieldDefinition.Name] = renderedSetFieldDefinition.Value; // if same element name is set more than once last one wins
-            }
-            return document;
-        }
+        return document;
     }
+}
+
+/// <summary>
+/// A subclass of SetFieldDefinition that uses an Expression to define the fields to be set.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+/// <typeparam name="TFields">The type of object specifying the fields to set.</typeparam>
+public sealed class ExpressionSetFieldDefinitions<TDocument, TFields> : SetFieldDefinitions<TDocument>
+{
+    private readonly Expression<Func<TDocument, TFields>> _expression;
 
     /// <summary>
-    /// A subclass of SetFieldDefinition that uses an Expression to define the fields to be set.
+    /// Initializes an instance of ExpressionSetFieldDefinitions.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TFields">The type of object specifying the fields to set.</typeparam>
-    public sealed class ExpressionSetFieldDefinitions<TDocument, TFields> : SetFieldDefinitions<TDocument>
+    /// <param name="expression">The expression.</param>
+    public ExpressionSetFieldDefinitions(Expression<Func<TDocument, TFields>> expression)
     {
-        private readonly Expression<Func<TDocument, TFields>> _expression;
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
+    }
 
-        /// <summary>
-        /// Initializes an instance of ExpressionSetFieldDefinitions.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionSetFieldDefinitions(Expression<Func<TDocument, TFields>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        /// <inheritdoc/>
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            var stage = LinqProviderAdapter.TranslateExpressionToSetStage(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
-            return stage["$set"].AsBsonDocument;
-        }
+    /// <inheritdoc/>
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        var stage = LinqProviderAdapter.TranslateExpressionToSetStage(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
+        return stage["$set"].AsBsonDocument;
     }
 }

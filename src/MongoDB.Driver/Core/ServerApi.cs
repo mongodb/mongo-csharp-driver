@@ -18,112 +18,111 @@ using System.Text;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a server API.
+/// </summary>
+public class ServerApi : IEquatable<ServerApi>
 {
+    private readonly bool? _deprecationErrors;
+    private readonly bool? _strict;
+    private readonly ServerApiVersion _version;
+
     /// <summary>
-    /// Represents a server API.
+    /// Initializes a new instance of the <see cref="ServerApi" /> class.
     /// </summary>
-    public class ServerApi : IEquatable<ServerApi>
+    /// <param name="version">The server API version.</param>
+    /// <param name="strict">The flag for strict server API version enforcement.</param>
+    /// <param name="deprecationErrors">The flag for treating deprecated server APIs as errors.</param>
+    public ServerApi(ServerApiVersion version, Optional<bool?> strict = default, Optional<bool?> deprecationErrors = default)
     {
-        private readonly bool? _deprecationErrors;
-        private readonly bool? _strict;
-        private readonly ServerApiVersion _version;
+        _version = Ensure.IsNotNull(version, nameof(version));
+        _strict = strict.WithDefault(null);
+        _deprecationErrors = deprecationErrors.WithDefault(null);
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerApi" /> class.
-        /// </summary>
-        /// <param name="version">The server API version.</param>
-        /// <param name="strict">The flag for strict server API version enforcement.</param>
-        /// <param name="deprecationErrors">The flag for treating deprecated server APIs as errors.</param>
-        public ServerApi(ServerApiVersion version, Optional<bool?> strict = default, Optional<bool?> deprecationErrors = default)
+    /// <summary>
+    /// Returns true if the two values are not equal.
+    /// </summary>
+    /// <param name="lhs">The left hand side.</param>
+    /// <param name="rhs">The right hand side</param>
+    /// <returns>True if the two values are not equal.</returns>
+    public static bool operator !=(ServerApi lhs, ServerApi rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    /// <summary>
+    /// Returns true if the two values are equal.
+    /// </summary>
+    /// <param name="lhs">The left hand side.</param>
+    /// <param name="rhs">The right hand side</param>
+    /// <returns>True if the two values are equal.</returns>
+    public static bool operator ==(ServerApi lhs, ServerApi rhs)
+    {
+        return object.Equals(lhs, rhs);
+    }
+
+    /// <summary>
+    /// Gets the deprecation errors flag.
+    /// </summary>
+    public bool? DeprecationErrors => _deprecationErrors;
+
+    /// <summary>
+    /// Gets the strict flag.
+    /// </summary>
+    public bool? Strict => _strict;
+
+    /// <summary>
+    /// Gets the server API version.
+    /// </summary>
+    public ServerApiVersion Version => _version;
+
+    /// <inheritdoc/>
+    public bool Equals(ServerApi other)
+    {
+        if (other == null)
         {
-            _version = Ensure.IsNotNull(version, nameof(version));
-            _strict = strict.WithDefault(null);
-            _deprecationErrors = deprecationErrors.WithDefault(null);
+            return false;
         }
 
-        /// <summary>
-        /// Returns true if the two values are not equal.
-        /// </summary>
-        /// <param name="lhs">The left hand side.</param>
-        /// <param name="rhs">The right hand side</param>
-        /// <returns>True if the two values are not equal.</returns>
-        public static bool operator !=(ServerApi lhs, ServerApi rhs)
+        return
+            _deprecationErrors == other._deprecationErrors &&
+            _strict == other._strict &&
+            _version == other._version;
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ServerApi);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .Hash(_deprecationErrors)
+            .Hash(_strict)
+            .Hash(_version)
+            .GetHashCode();
+    }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        var stringBuilder = new StringBuilder($"{{ Version : {_version}");
+        if (_strict.HasValue)
         {
-            return !(lhs == rhs);
+            stringBuilder.Append($", Strict : {_strict}");
         }
-
-        /// <summary>
-        /// Returns true if the two values are equal.
-        /// </summary>
-        /// <param name="lhs">The left hand side.</param>
-        /// <param name="rhs">The right hand side</param>
-        /// <returns>True if the two values are equal.</returns>
-        public static bool operator ==(ServerApi lhs, ServerApi rhs)
+        if (_deprecationErrors.HasValue)
         {
-            return object.Equals(lhs, rhs);
+            stringBuilder.Append($", DeprecationErrors : {_deprecationErrors}");
         }
+        stringBuilder.Append(" }");
 
-        /// <summary>
-        /// Gets the deprecation errors flag.
-        /// </summary>
-        public bool? DeprecationErrors => _deprecationErrors;
-
-        /// <summary>
-        /// Gets the strict flag.
-        /// </summary>
-        public bool? Strict => _strict;
-
-        /// <summary>
-        /// Gets the server API version.
-        /// </summary>
-        public ServerApiVersion Version => _version;
-
-        /// <inheritdoc/>
-        public bool Equals(ServerApi other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-
-            return
-                _deprecationErrors == other._deprecationErrors &&
-                _strict == other._strict &&
-                _version == other._version;
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ServerApi);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return new Hasher()
-                .Hash(_deprecationErrors)
-                .Hash(_strict)
-                .Hash(_version)
-                .GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            var stringBuilder = new StringBuilder($"{{ Version : {_version}");
-            if (_strict.HasValue)
-            {
-                stringBuilder.Append($", Strict : {_strict}");
-            }
-            if (_deprecationErrors.HasValue)
-            {
-                stringBuilder.Append($", DeprecationErrors : {_deprecationErrors}");
-            }
-            stringBuilder.Append(" }");
-
-            return stringBuilder.ToString();
-        }
+        return stringBuilder.ToString();
     }
 }

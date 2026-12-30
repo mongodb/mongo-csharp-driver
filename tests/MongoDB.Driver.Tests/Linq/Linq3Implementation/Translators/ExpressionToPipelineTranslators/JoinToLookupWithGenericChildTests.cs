@@ -18,81 +18,80 @@ using FluentAssertions;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4304.
+public class JoinToLookupWithGenericChildTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4304.
-    public class JoinToLookupWithGenericChildTests : Linq3IntegrationTest
+    [Fact]
+    public void Example_should_work()
     {
-        [Fact]
-        public void Example_should_work()
-        {
-            var collection = GetCollection<Parent>();
-            var database = collection.Database;
+        var collection = GetCollection<Parent>();
+        var database = collection.Database;
 
-            var queryable = GetChildrenQueryable<Child>(database, "Child");
+        var queryable = GetChildrenQueryable<Child>(database, "Child");
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { _outer : '$$ROOT', _id : 0 } }",
-                "{ $lookup : { from : 'Child', localField : '_outer.ChildId', foreignField : '_id', as : '_inner' } }",
-                "{ $unwind : '$_inner' }",
-                "{ $project : { _v : '$_inner', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'Child', localField : '_outer.ChildId', foreignField : '_id', as : '_inner' } }",
+            "{ $unwind : '$_inner' }",
+            "{ $project : { _v : '$_inner', _id : 0 } }");
 
-            CreateParentCollection();
-            CreateChildCollection();
-            var results = queryable.ToList();
-            results.OrderBy(r => r.Id).Select(r => r.Id).Should().Equal("11", "22");
-        }
+        CreateParentCollection();
+        CreateChildCollection();
+        var results = queryable.ToList();
+        results.OrderBy(r => r.Id).Select(r => r.Id).Should().Equal("11", "22");
+    }
 
-        private IQueryable<TChild> GetChildrenQueryable<TChild>(IMongoDatabase db, string childCollectionName) where TChild : IEntity
-        {
-            var parentCollection = db.GetCollection<Parent>("Parent");
-            var childCollection = db.GetCollection<TChild>(childCollectionName).AsQueryable();
+    private IQueryable<TChild> GetChildrenQueryable<TChild>(IMongoDatabase db, string childCollectionName) where TChild : IEntity
+    {
+        var parentCollection = db.GetCollection<Parent>("Parent");
+        var childCollection = db.GetCollection<TChild>(childCollectionName).AsQueryable();
 
-            return parentCollection
-                .AsQueryable()
-                .Join(
-                    childCollection,
-                    p => p.ChildId,
-                    c => c.Id,
-                    (_, c) => c);
-        }
-
-        private void CreateParentCollection()
-        {
-            var parentCollection = GetCollection<Parent>("Parent");
-
-            CreateCollection(
-                parentCollection,
-                new Parent { Id = "1", ChildId = "11" },
-                new Parent { Id = "2", ChildId = "22" });
-        }
-
-        private void CreateChildCollection()
-        {
-            var childCollection = GetCollection<Child>("Child");
-
-            CreateCollection(
+        return parentCollection
+            .AsQueryable()
+            .Join(
                 childCollection,
-                new Child { Id = "11" },
-                new Child { Id = "22" });
-        }
+                p => p.ChildId,
+                c => c.Id,
+                (_, c) => c);
+    }
 
-        public interface IEntity
-        {
-            string Id { get; set; }
-        }
+    private void CreateParentCollection()
+    {
+        var parentCollection = GetCollection<Parent>("Parent");
 
-        public class Parent : IEntity
-        {
-            public string Id { get; set; }
-            public string ChildId { get; set; }
-        }
+        CreateCollection(
+            parentCollection,
+            new Parent { Id = "1", ChildId = "11" },
+            new Parent { Id = "2", ChildId = "22" });
+    }
 
-        public class Child : IEntity
-        {
-            public string Id { get; set; }
-        }
+    private void CreateChildCollection()
+    {
+        var childCollection = GetCollection<Child>("Child");
+
+        CreateCollection(
+            childCollection,
+            new Child { Id = "11" },
+            new Child { Id = "22" });
+    }
+
+    public interface IEntity
+    {
+        string Id { get; set; }
+    }
+
+    public class Parent : IEntity
+    {
+        public string Id { get; set; }
+        public string ChildId { get; set; }
+    }
+
+    public class Child : IEntity
+    {
+        public string Id { get; set; }
     }
 }

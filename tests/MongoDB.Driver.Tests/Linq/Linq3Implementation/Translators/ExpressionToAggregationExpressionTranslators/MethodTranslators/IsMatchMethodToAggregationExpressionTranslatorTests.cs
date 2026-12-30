@@ -22,74 +22,73 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class IsMatchMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<IsMatchMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class IsMatchMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<IsMatchMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public IsMatchMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public IsMatchMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Should_translate_instance_regex_isMatch()
-        {
-            var collection = Fixture.Collection;
-            var regex = new Regex(@"\dB.*0");
-            var queryable = collection.AsQueryable()
-                .Where(i => regex.IsMatch(i.A + i.B));
+    [Fact]
+    public void Should_translate_instance_regex_isMatch()
+    {
+        var collection = Fixture.Collection;
+        var regex = new Regex(@"\dB.*0");
+        var queryable = collection.AsQueryable()
+            .Where(i => regex.IsMatch(i.A + i.B));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, @"{ '$match' : { '$expr' : { '$regexMatch' : { 'input' : { '$concat' : ['$A', '$B'] }, 'regex' : '\\dB.*0', 'options' : '' } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, @"{ '$match' : { '$expr' : { '$regexMatch' : { 'input' : { '$concat' : ['$A', '$B'] }, 'regex' : '\\dB.*0', 'options' : '' } } } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(2);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(2);
+    }
 
-        [Fact]
-        public void Should_translate_static_regex_isMatch()
-        {
-            RequireServer.Check();
+    [Fact]
+    public void Should_translate_static_regex_isMatch()
+    {
+        RequireServer.Check();
 
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Where(i => Regex.IsMatch(i.A + i.B, @"\dB.*0"));
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Where(i => Regex.IsMatch(i.A + i.B, @"\dB.*0"));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, @"{ '$match' : { '$expr' : { '$regexMatch' : { 'input' : { '$concat' : ['$A', '$B'] }, 'regex' : '\\dB.*0', 'options' : '' } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, @"{ '$match' : { '$expr' : { '$regexMatch' : { 'input' : { '$concat' : ['$A', '$B'] }, 'regex' : '\\dB.*0', 'options' : '' } } } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(2);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(2);
+    }
 
-        [Fact]
-        public void Should_translate_static_regex_isMatch_with_options()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Where(i => Regex.IsMatch(i.A + i.B, @"\dB.*0", RegexOptions.IgnoreCase));
+    [Fact]
+    public void Should_translate_static_regex_isMatch_with_options()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Where(i => Regex.IsMatch(i.A + i.B, @"\dB.*0", RegexOptions.IgnoreCase));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, @"{ '$match' : { '$expr' : { '$regexMatch' : { 'input' : { '$concat' : ['$A', '$B'] }, 'regex' : '\\dB.*0', 'options' : 'i' } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, @"{ '$match' : { '$expr' : { '$regexMatch' : { 'input' : { '$concat' : ['$A', '$B'] }, 'regex' : '\\dB.*0', 'options' : 'i' } } } }");
 
-            var result = queryable.Single();
-            result.Id.Should().Be(2);
-        }
+        var result = queryable.Single();
+        result.Id.Should().Be(2);
+    }
 
-        public class Data
-        {
-            public int Id { get; set; }
-            public string A { get; set; }
-            public string B { get; set; }
-        }
+    public class Data
+    {
+        public int Id { get; set; }
+        public string A { get; set; }
+        public string B { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Data>
-        {
-            protected override IEnumerable<Data> InitialData =>
-            [
-                new Data { Id = 1, A = "ABC", B = "1" },
-                new Data { Id = 2, A = "1Br", B = "0" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Data>
+    {
+        protected override IEnumerable<Data> InitialData =>
+        [
+            new Data { Id = 1, A = "ABC", B = "1" },
+            new Data { Id = 2, A = "1Br", B = "0" }
+        ];
     }
 }

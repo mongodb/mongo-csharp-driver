@@ -20,81 +20,80 @@ using System.Linq;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// A BsonWriter that appends elements to the end of a document.
+/// </summary>
+/// <seealso cref="MongoDB.Bson.IO.IBsonWriter" />
+internal sealed class ElementAppendingBsonWriter : WrappingBsonWriter
 {
+    private int _depth;
+    private readonly List<BsonElement> _elements;
+    private readonly Action<BsonWriterSettings> _settingsConfigurator;
+
     /// <summary>
-    /// A BsonWriter that appends elements to the end of a document.
+    /// Initializes a new instance of the <see cref="ElementAppendingBsonWriter" /> class.
     /// </summary>
-    /// <seealso cref="MongoDB.Bson.IO.IBsonWriter" />
-    internal sealed class ElementAppendingBsonWriter : WrappingBsonWriter
+    /// <param name="wrapped">The wrapped writer.</param>
+    /// <param name="elements">The elements to append.</param>
+    /// <param name="settingsConfigurator">The settings configurator.</param>
+    public ElementAppendingBsonWriter(
+        IBsonWriter wrapped,
+        IEnumerable<BsonElement> elements,
+        Action<BsonWriterSettings> settingsConfigurator)
+        : base(wrapped)
     {
-        private int _depth;
-        private readonly List<BsonElement> _elements;
-        private readonly Action<BsonWriterSettings> _settingsConfigurator;
+        if (elements == null) { throw new ArgumentNullException(nameof(elements)); }
+        _elements = elements.ToList();
+        _settingsConfigurator = settingsConfigurator ?? (s => { });
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ElementAppendingBsonWriter" /> class.
-        /// </summary>
-        /// <param name="wrapped">The wrapped writer.</param>
-        /// <param name="elements">The elements to append.</param>
-        /// <param name="settingsConfigurator">The settings configurator.</param>
-        public ElementAppendingBsonWriter(
-            IBsonWriter wrapped,
-            IEnumerable<BsonElement> elements,
-            Action<BsonWriterSettings> settingsConfigurator)
-            : base(wrapped)
+    /// <inheritdoc />
+    public override void WriteEndDocument()
+    {
+        if (--_depth == 0)
         {
-            if (elements == null) { throw new ArgumentNullException(nameof(elements)); }
-            _elements = elements.ToList();
-            _settingsConfigurator = settingsConfigurator ?? (s => { });
-        }
-
-        /// <inheritdoc />
-        public override void WriteEndDocument()
-        {
-            if (--_depth == 0)
+            Wrapped.PushSettings(_settingsConfigurator);
+            try
             {
-                Wrapped.PushSettings(_settingsConfigurator);
-                try
+                var context = BsonSerializationContext.CreateRoot(Wrapped);
+                foreach (var element in _elements)
                 {
-                    var context = BsonSerializationContext.CreateRoot(Wrapped);
-                    foreach (var element in _elements)
-                    {
-                        Wrapped.WriteName(element.Name);
-                        BsonValueSerializer.Instance.Serialize(context, element.Value);
-                    }
-                }
-                finally
-                {
-                    Wrapped.PopSettings();
+                    Wrapped.WriteName(element.Name);
+                    BsonValueSerializer.Instance.Serialize(context, element.Value);
                 }
             }
-            base.WriteEndDocument();
-        }
-
-        public override void WriteRawBsonDocument(IByteBuffer slice)
-        {
-            var length = RawBsonSliceHelper.GetValidatedLength(slice, nameof(slice));
-            WriteStartDocument();
-
-            if (Wrapped is BsonBinaryWriter binaryWriter)
+            finally
             {
-                // just copy the bytes (without the length and terminating null)
-                binaryWriter.BsonStream.WriteSlice(slice, 4, length - 5);
+                Wrapped.PopSettings();
             }
-            else
-            {
-                throw new NotSupportedException("WriteRawBsonDocument supports only BsonBinaryWriter.");
-            }
-
-            WriteEndDocument();
         }
+        base.WriteEndDocument();
+    }
 
-        /// <inheritdoc />
-        public override void WriteStartDocument()
+    public override void WriteRawBsonDocument(IByteBuffer slice)
+    {
+        var length = RawBsonSliceHelper.GetValidatedLength(slice, nameof(slice));
+        WriteStartDocument();
+
+        if (Wrapped is BsonBinaryWriter binaryWriter)
         {
-            _depth++;
-            base.WriteStartDocument();
+            // just copy the bytes (without the length and terminating null)
+            binaryWriter.BsonStream.WriteSlice(slice, 4, length - 5);
         }
+        else
+        {
+            throw new NotSupportedException("WriteRawBsonDocument supports only BsonBinaryWriter.");
+        }
+
+        WriteEndDocument();
+    }
+
+    /// <inheritdoc />
+    public override void WriteStartDocument()
+    {
+        _depth++;
+        base.WriteStartDocument();
     }
 }

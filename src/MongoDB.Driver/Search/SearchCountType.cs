@@ -13,21 +13,20 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// The type of count of the documents in a search result set.
+/// </summary>
+public enum SearchCountType
 {
     /// <summary>
-    /// The type of count of the documents in a search result set.
+    /// A lower bound count of the number of documents that match the query.
     /// </summary>
-    public enum SearchCountType
-    {
-        /// <summary>
-        /// A lower bound count of the number of documents that match the query.
-        /// </summary>
-        LowerBound,
+    LowerBound,
 
-        /// <summary>
-        /// An exact count of the number of documents that match the query.
-        /// </summary>
-        Total
-    }
+    /// <summary>
+    /// An exact count of the number of documents that match the query.
+    /// </summary>
+    Total
 }

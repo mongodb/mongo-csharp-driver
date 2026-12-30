@@ -26,120 +26,119 @@ using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
+
+public class ResponseCommandMessageTests
 {
-    public class ResponseCommandMessageTests
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_should_initialize_instance(
+        [Values(1, 2)] int requestId,
+        [Values(3, 4)] int responseTo,
+        [Values(1, 2, 3)] int numberOfSections,
+        [Values(false, true)] bool moreToCome)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_should_initialize_instance(
-            [Values(1, 2)] int requestId,
-            [Values(3, 4)] int responseTo,
-            [Values(1, 2, 3)] int numberOfSections,
-            [Values(false, true)] bool moreToCome)
-        {
-            var sections = CreateSections(numberOfSections);
+        var sections = CreateSections(numberOfSections);
 
-            var result = new ResponseCommandMessage(requestId, responseTo, sections, moreToCome);
+        var result = new ResponseCommandMessage(requestId, responseTo, sections, moreToCome);
 
-            result.MoreToCome.Should().Be(moreToCome);
-            result.RequestId.Should().Be(requestId);
-            result.ResponseTo.Should().Be(responseTo);
-            result.Sections.Should().Equal(sections, CommandMessageSectionEqualityComparer.Instance.Equals);
-        }
+        result.MoreToCome.Should().Be(moreToCome);
+        result.RequestId.Should().Be(requestId);
+        result.ResponseTo.Should().Be(responseTo);
+        result.Sections.Should().Equal(sections, CommandMessageSectionEqualityComparer.Instance.Equals);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MoreToCome_get_should_return_expected_result([Values(false, true)] bool value)
-        {
-            var subject = CreateSubject(moreToCome: value);
+    [Theory]
+    [ParameterAttributeData]
+    public void MoreToCome_get_should_return_expected_result([Values(false, true)] bool value)
+    {
+        var subject = CreateSubject(moreToCome: value);
 
-            subject.MoreToCome.Should().Be(value);
-        }
+        subject.MoreToCome.Should().Be(value);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MoreToCome_set_should_have_expected_result([Values(false, true)] bool value)
-        {
-            var subject = CreateSubject();
+    [Theory]
+    [ParameterAttributeData]
+    public void MoreToCome_set_should_have_expected_result([Values(false, true)] bool value)
+    {
+        var subject = CreateSubject();
 
-            subject.MoreToCome = value;
+        subject.MoreToCome = value;
 
-            subject.MoreToCome.Should().Be(value);
-        }
+        subject.MoreToCome.Should().Be(value);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void RequestId_should_return_expected_result([Values(1, 2)] int requestId)
-        {
-            var subject = CreateSubject(requestId: requestId);
+    [Theory]
+    [ParameterAttributeData]
+    public void RequestId_should_return_expected_result([Values(1, 2)] int requestId)
+    {
+        var subject = CreateSubject(requestId: requestId);
 
-            subject.RequestId.Should().Be(requestId);
-        }
+        subject.RequestId.Should().Be(requestId);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void ResponseTo_should_return_expected_result([Values(1, 2)] int responseTo)
-        {
-            var sections = new[] { CreateType0Section() };
-            var subject = new ResponseCommandMessage(1, responseTo, sections, false);
+    [Theory]
+    [ParameterAttributeData]
+    public void ResponseTo_should_return_expected_result([Values(1, 2)] int responseTo)
+    {
+        var sections = new[] { CreateType0Section() };
+        var subject = new ResponseCommandMessage(1, responseTo, sections, false);
 
-            subject.ResponseTo.Should().Be(responseTo);
-        }
+        subject.ResponseTo.Should().Be(responseTo);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Sections_should_return_expected_result([Values(1, 2, 3)] int numberOfSections)
-        {
-            var sections = CreateSections(numberOfSections);
-            var subject = CreateSubject(sections: sections);
+    [Theory]
+    [ParameterAttributeData]
+    public void Sections_should_return_expected_result([Values(1, 2, 3)] int numberOfSections)
+    {
+        var sections = CreateSections(numberOfSections);
+        var subject = CreateSubject(sections: sections);
 
-            subject.Sections.Should().Equal(sections, CommandMessageSectionEqualityComparer.Instance.Equals);
-        }
+        subject.Sections.Should().Equal(sections, CommandMessageSectionEqualityComparer.Instance.Equals);
+    }
 
-        [Fact]
-        public void GetEncoder_should_return_a_CommandMessageEncoder()
-        {
-            var subject = CreateSubject();
-            var stream = new MemoryStream();
-            var encoderSettings = new MessageEncoderSettings();
-            var encoderFactory = new BinaryMessageEncoderFactory(stream, encoderSettings);
+    [Fact]
+    public void GetEncoder_should_return_a_CommandMessageEncoder()
+    {
+        var subject = CreateSubject();
+        var stream = new MemoryStream();
+        var encoderSettings = new MessageEncoderSettings();
+        var encoderFactory = new BinaryMessageEncoderFactory(stream, encoderSettings);
 
-            var result = subject.GetEncoder(encoderFactory);
+        var result = subject.GetEncoder(encoderFactory);
 
-            result.Should().BeOfType<CommandMessageBinaryEncoder>();
-        }
+        result.Should().BeOfType<CommandMessageBinaryEncoder>();
+    }
 
-        private IReadOnlyList<CommandMessageSection> CreateSections(int numberOfSections)
-        {
-            var sections = new List<CommandMessageSection>();
-            sections.Add(CreateType0Section());
-            sections.AddRange(Enumerable.Range(0, numberOfSections - 1).Select(n => CreateType1Section(n)));
-            return sections;
-        }
+    private IReadOnlyList<CommandMessageSection> CreateSections(int numberOfSections)
+    {
+        var sections = new List<CommandMessageSection>();
+        sections.Add(CreateType0Section());
+        sections.AddRange(Enumerable.Range(0, numberOfSections - 1).Select(n => CreateType1Section(n)));
+        return sections;
+    }
 
-        private ResponseCommandMessage CreateSubject(
-            int requestId = 1,
-            int responseTo = 2,
-            IEnumerable<CommandMessageSection> sections = null,
-            bool moreToCome = false)
-        {
-            sections = sections ?? new[] { CreateType0Section() };
-            return new ResponseCommandMessage(requestId, responseTo, sections, moreToCome);
-        }
+    private ResponseCommandMessage CreateSubject(
+        int requestId = 1,
+        int responseTo = 2,
+        IEnumerable<CommandMessageSection> sections = null,
+        bool moreToCome = false)
+    {
+        sections = sections ?? new[] { CreateType0Section() };
+        return new ResponseCommandMessage(requestId, responseTo, sections, moreToCome);
+    }
 
-        private Type0CommandMessageSection<BsonDocument> CreateType0Section()
-        {
-            var document = new BsonDocument("x", 1);
-            return new Type0CommandMessageSection<BsonDocument>(document, BsonDocumentSerializer.Instance);
-        }
+    private Type0CommandMessageSection<BsonDocument> CreateType0Section()
+    {
+        var document = new BsonDocument("x", 1);
+        return new Type0CommandMessageSection<BsonDocument>(document, BsonDocumentSerializer.Instance);
+    }
 
-        private Type1CommandMessageSection<BsonDocument> CreateType1Section(int n)
-        {
-            var identifier = $"id-{n}";
-            var items = Enumerable.Range(0, n + 1).Select(x => new BsonDocument("x", x)).ToList();
-            var documents = new BatchableSource<BsonDocument>(items, canBeSplit: false);
-            return new Type1CommandMessageSection<BsonDocument>(identifier, documents, BsonDocumentSerializer.Instance, NoOpElementNameValidator.Instance, null, null);
-        }
+    private Type1CommandMessageSection<BsonDocument> CreateType1Section(int n)
+    {
+        var identifier = $"id-{n}";
+        var items = Enumerable.Range(0, n + 1).Select(x => new BsonDocument("x", x)).ToList();
+        var documents = new BatchableSource<BsonDocument>(items, canBeSplit: false);
+        return new Type1CommandMessageSection<BsonDocument>(identifier, documents, BsonDocumentSerializer.Instance, NoOpElementNameValidator.Instance, null, null);
     }
 }

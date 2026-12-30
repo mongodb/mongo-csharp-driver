@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstGeoWithinFilterOperation : AstFilterOperation
 {
-    internal sealed class AstGeoWithinFilterOperation : AstFilterOperation
+    private readonly BsonDocument _geometry;
+
+    public AstGeoWithinFilterOperation(BsonDocument geometry)
     {
-        private readonly BsonDocument _geometry;
+        _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+    }
 
-        public AstGeoWithinFilterOperation(BsonDocument geometry)
-        {
-            _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
-        }
+    public BsonDocument Geometry => _geometry;
+    public override AstNodeType NodeType => AstNodeType.GeoWithinFilterOperation;
 
-        public BsonDocument Geometry => _geometry;
-        public override AstNodeType NodeType => AstNodeType.GeoWithinFilterOperation;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitGeoWithinFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitGeoWithinFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$geoWithin", new BsonDocument("$geometry", _geometry));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$geoWithin", new BsonDocument("$geometry", _geometry));
     }
 }

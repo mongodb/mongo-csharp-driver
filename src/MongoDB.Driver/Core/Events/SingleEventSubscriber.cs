@@ -16,36 +16,35 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Subscriber for a single type of event.
+/// </summary>
+/// <typeparam name="TSingleEvent">The type of the single event.</typeparam>
+public sealed class SingleEventSubscriber<TSingleEvent> : IEventSubscriber
 {
+    private readonly Delegate _handler;
+
     /// <summary>
-    /// Subscriber for a single type of event.
+    /// Initializes a new instance of the <see cref="SingleEventSubscriber{TSingleEvent}"/> class.
     /// </summary>
-    /// <typeparam name="TSingleEvent">The type of the single event.</typeparam>
-    public sealed class SingleEventSubscriber<TSingleEvent> : IEventSubscriber
+    /// <param name="handler">The handler.</param>
+    public SingleEventSubscriber(Action<TSingleEvent> handler)
     {
-        private readonly Delegate _handler;
+        _handler = Ensure.IsNotNull(handler, nameof(handler));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SingleEventSubscriber{TSingleEvent}"/> class.
-        /// </summary>
-        /// <param name="handler">The handler.</param>
-        public SingleEventSubscriber(Action<TSingleEvent> handler)
+    /// <inheritdoc />
+    public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
+    {
+        if (typeof(TEvent) == typeof(TSingleEvent))
         {
-            _handler = Ensure.IsNotNull(handler, nameof(handler));
+            handler = (Action<TEvent>)_handler;
+            return true;
         }
 
-        /// <inheritdoc />
-        public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
-        {
-            if (typeof(TEvent) == typeof(TSingleEvent))
-            {
-                handler = (Action<TEvent>)_handler;
-                return true;
-            }
-
-            handler = null;
-            return false;
-        }
+        handler = null;
+        return false;
     }
 }

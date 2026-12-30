@@ -16,35 +16,34 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class ApplicationNameHelper
 {
-    internal static class ApplicationNameHelper
+    public static string EnsureApplicationNameIsValid(string applicationName, string paramName)
     {
-        public static string EnsureApplicationNameIsValid(string applicationName, string paramName)
+        string message;
+        if (!IsApplicationNameValid(applicationName, out message))
         {
-            string message;
-            if (!IsApplicationNameValid(applicationName, out message))
-            {
-                throw new ArgumentException(message, paramName);
-            }
-
-            return applicationName;
+            throw new ArgumentException(message, paramName);
         }
 
-        public static bool IsApplicationNameValid(string applicationName, out string message)
-        {
-            if (applicationName != null)
-            {
-                var utf8 = Utf8Encodings.Strict.GetBytes(applicationName);
-                if (utf8.Length > 128)
-                {
-                    message = "Application name exceeds 128 bytes after encoding to UTF8.";
-                    return false;
-                }
-            }
+        return applicationName;
+    }
 
-            message = null;
-            return true;
+    public static bool IsApplicationNameValid(string applicationName, out string message)
+    {
+        if (applicationName != null)
+        {
+            var utf8 = Utf8Encodings.Strict.GetBytes(applicationName);
+            if (utf8.Length > 128)
+            {
+                message = "Application name exceeds 128 bytes after encoding to UTF8.";
+                return false;
+            }
         }
+
+        message = null;
+        return true;
     }
 }

@@ -20,77 +20,76 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedGetKeyOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedGetKeyOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly Guid _id;
+
+    public UnifiedGetKeyOperation(ClientEncryption clientEncryption, Guid id)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly Guid _id;
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _id = id;
+    }
 
-        public UnifiedGetKeyOperation(ClientEncryption clientEncryption, Guid id)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _id = id;
+            var result = _clientEncryption.GetKey(_id, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _clientEncryption.GetKey(_id, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.GetKeyAsync(_id, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedGetKeyOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedGetKeyOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _clientEncryption.GetKeyAsync(_id, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedGetKeyOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            Guid? id = null;
+public class UnifiedGetKeyOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedGetKeyOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedGetKeyOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        Guid? id = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "id":
-                        id = argument.Value.AsGuid;
-                        break;
+                case "id":
+                    id = argument.Value.AsGuid;
+                    break;
 
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedGetKeyOperation)} argument name: '{argument.Name}'.");
-                }
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedGetKeyOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedGetKeyOperation(clientEncryption, id.Value);
         }
+
+        return new UnifiedGetKeyOperation(clientEncryption, id.Value);
     }
 }

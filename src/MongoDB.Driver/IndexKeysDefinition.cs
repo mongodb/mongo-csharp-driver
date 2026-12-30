@@ -17,117 +17,116 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Base class for an index keys definition.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class IndexKeysDefinition<TDocument>
 {
     /// <summary>
-    /// Base class for an index keys definition.
+    /// Renders the index keys definition to a <see cref="BsonDocument"/>.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class IndexKeysDefinition<TDocument>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument"/>.</returns>
+    public abstract BsonDocument Render(RenderArgs<TDocument> args);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="IndexKeysDefinition{TDocument}"/>.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator IndexKeysDefinition<TDocument>(BsonDocument document)
     {
-        /// <summary>
-        /// Renders the index keys definition to a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument"/>.</returns>
-        public abstract BsonDocument Render(RenderArgs<TDocument> args);
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="IndexKeysDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator IndexKeysDefinition<TDocument>(BsonDocument document)
+        if (document == null)
         {
-            if (document == null)
-            {
-                return null;
-            }
-
-            return new BsonDocumentIndexKeysDefinition<TDocument>(document);
+            return null;
         }
 
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String" /> to <see cref="IndexKeysDefinition{TDocument}" />.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator IndexKeysDefinition<TDocument>(string json)
-        {
-            if (json == null)
-            {
-                return null;
-            }
-
-            return new JsonIndexKeysDefinition<TDocument>(json);
-        }
+        return new BsonDocumentIndexKeysDefinition<TDocument>(document);
     }
 
     /// <summary>
-    /// A <see cref="BsonDocument"/> based index keys definition.
+    /// Performs an implicit conversion from <see cref="System.String" /> to <see cref="IndexKeysDefinition{TDocument}" />.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class BsonDocumentIndexKeysDefinition<TDocument> : IndexKeysDefinition<TDocument>
+    /// <param name="json">The JSON string.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator IndexKeysDefinition<TDocument>(string json)
     {
-        private readonly BsonDocument _document;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentIndexKeysDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        public BsonDocumentIndexKeysDefinition(BsonDocument document)
+        if (json == null)
         {
-            _document = Ensure.IsNotNull(document, nameof(document));
+            return null;
         }
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public BsonDocument Document
-        {
-            get { return _document; }
-        }
+        return new JsonIndexKeysDefinition<TDocument>(json);
+    }
+}
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return _document;
-        }
+/// <summary>
+/// A <see cref="BsonDocument"/> based index keys definition.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class BsonDocumentIndexKeysDefinition<TDocument> : IndexKeysDefinition<TDocument>
+{
+    private readonly BsonDocument _document;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentIndexKeysDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    public BsonDocumentIndexKeysDefinition(BsonDocument document)
+    {
+        _document = Ensure.IsNotNull(document, nameof(document));
     }
 
     /// <summary>
-    /// A JSON <see cref="String" /> based index keys definition.
+    /// Gets the document.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class JsonIndexKeysDefinition<TDocument> : IndexKeysDefinition<TDocument>
+    public BsonDocument Document
     {
-        private readonly string _json;
+        get { return _document; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="JsonIndexKeysDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="json">The json.</param>
-        public JsonIndexKeysDefinition(string json)
-        {
-            _json = Ensure.IsNotNull(json, nameof(json));
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return _document;
+    }
+}
 
-        /// <summary>
-        /// Gets the json.
-        /// </summary>
-        public string Json
-        {
-            get { return _json; }
-        }
+/// <summary>
+/// A JSON <see cref="String" /> based index keys definition.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class JsonIndexKeysDefinition<TDocument> : IndexKeysDefinition<TDocument>
+{
+    private readonly string _json;
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return BsonDocument.Parse(_json);
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="JsonIndexKeysDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="json">The json.</param>
+    public JsonIndexKeysDefinition(string json)
+    {
+        _json = Ensure.IsNotNull(json, nameof(json));
+    }
+
+    /// <summary>
+    /// Gets the json.
+    /// </summary>
+    public string Json
+    {
+        get { return _json; }
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return BsonDocument.Parse(_json);
     }
 }

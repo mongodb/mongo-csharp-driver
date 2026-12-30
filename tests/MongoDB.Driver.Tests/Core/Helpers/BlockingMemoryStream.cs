@@ -22,112 +22,107 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Helpers
+namespace MongoDB.Driver.Core.Helpers;
+
+public class BlockingMemoryStream : MemoryStream
 {
-    public class BlockingMemoryStream : MemoryStream
+    private readonly TimeSpan _spinWaitTimeout;
+
+    public BlockingMemoryStream()
     {
-        private readonly object _lock = new object();
-        private readonly TimeSpan _spinWaitTimeout;
+        _spinWaitTimeout = TimeSpan.FromSeconds(10);
+    }
 
-        public BlockingMemoryStream()
-        {
-            _spinWaitTimeout = TimeSpan.FromSeconds(10);
-        }
+    public BlockingMemoryStream(TimeSpan spinWaitTimeout)
+    {
+        _spinWaitTimeout = spinWaitTimeout;
+    }
 
-        public BlockingMemoryStream(TimeSpan spinWaitTimeout)
+    public override long Length
+    {
+        get
         {
-            _spinWaitTimeout = spinWaitTimeout;
-        }
-
-        public override long Length
-        {
-            get
+            lock (Lock)
             {
-                lock (_lock)
-                {
-                    return base.Length;
-                }
+                return base.Length;
+            }
+        }
+    }
+
+    public object Lock { get; } = new object();
+
+    public override long Position
+    {
+        get
+        {
+            lock (Lock)
+            {
+                return base.Position;
             }
         }
 
-        public object Lock
+        set
         {
-            get { return _lock; }
-        }
-
-        public override long Position
-        {
-            get
+            lock (Lock)
             {
-                lock (_lock)
-                {
-                    return base.Position;
-                }
-            }
-
-            set
-            {
-                lock (_lock)
-                {
-                    base.Position = value;
-                }
+                base.Position = value;
             }
         }
+    }
 
-        public override int Read(byte[] buffer, int offset, int count)
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (!SpinWait.SpinUntil(() => Length - Position >= count, _spinWaitTimeout))
         {
-            if (!SpinWait.SpinUntil(() => Length - Position >= count, _spinWaitTimeout))
-            {
-                throw new TimeoutException();
-            }
-
-            lock (_lock)
-            {
-                return base.Read(buffer, offset, count);
-            }
+            throw new TimeoutException();
         }
 
-        public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        lock (Lock)
         {
-            if (!(await Task.Run(() => SpinWait.SpinUntil(() => Length - Position >= count, _spinWaitTimeout))))
-            {
-                throw new TimeoutException();
-            }
+            return base.Read(buffer, offset, count);
+        }
+    }
 
-            lock (_lock)
-            {
-                return base.Read(buffer, offset, count); // Read, not ReadAsync
-            }
+    public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        if (!(await Task.Run(() => SpinWait.SpinUntil(() => Length - Position >= count, _spinWaitTimeout))))
+        {
+            throw new TimeoutException();
         }
 
-        public override int ReadByte()
+        lock (Lock)
         {
-            throw new NotSupportedException();
+            return base.Read(buffer, offset, count); // Read, not ReadAsync
         }
+    }
 
-        public override void Write(byte[] buffer, int offset, int count)
+    public override int ReadByte()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        lock (Lock)
         {
-            lock (_lock)
-            {
-                base.Write(buffer, offset, count);
-            }
+            base.Write(buffer, offset, count);
         }
+    }
 
-        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        lock (Lock)
         {
-            lock (_lock)
-            {
-                base.Write(buffer, offset, count); // Write, not WriteAsync
-            }
-            return Task.FromResult(true);
+            base.Write(buffer, offset, count); // Write, not WriteAsync
         }
+        return Task.FromResult(true);
+    }
 
-        public override void WriteByte(byte value)
+    public override void WriteByte(byte value)
+    {
+        lock (Lock)
         {
-            lock (_lock)
-            {
-                base.WriteByte(value);
-            }
+            base.WriteByte(value);
         }
     }
 }

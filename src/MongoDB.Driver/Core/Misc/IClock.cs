@@ -15,14 +15,13 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal interface IClock
 {
-    internal interface IClock
-    {
-        long Frequency { get; }
+    long Frequency { get; }
 
-        DateTime UtcNow { get; }
+    DateTime UtcNow { get; }
 
-        long GetTimestamp();
-    }
+    long GetTimestamp();
 }

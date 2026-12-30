@@ -17,76 +17,75 @@ using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+
+internal static class UpcastingSerializer
 {
-    internal static class UpcastingSerializer
+    public static IBsonSerializer Create(
+        Type baseType,
+        Type derivedType,
+        IBsonSerializer baseTypeSerializer)
     {
-        public static IBsonSerializer Create(
-            Type baseType,
-            Type derivedType,
-            IBsonSerializer baseTypeSerializer)
-        {
-            var upcastingSerializerType = typeof(UpcastingSerializer<,>).MakeGenericType(baseType, derivedType);
-            return (IBsonSerializer)Activator.CreateInstance(upcastingSerializerType, baseTypeSerializer);
-        }
+        var upcastingSerializerType = typeof(UpcastingSerializer<,>).MakeGenericType(baseType, derivedType);
+        return (IBsonSerializer)Activator.CreateInstance(upcastingSerializerType, baseTypeSerializer);
+    }
+}
+
+internal sealed class UpcastingSerializer<TBase, TDerived> : SerializerBase<TDerived>, IBsonArraySerializer, IBsonDocumentSerializer
+    where TDerived : TBase
+{
+    private readonly IBsonSerializer<TBase> _baseTypeSerializer;
+
+    public UpcastingSerializer(IBsonSerializer<TBase> baseTypeSerializer)
+    {
+        _baseTypeSerializer = baseTypeSerializer ?? throw new ArgumentNullException(nameof(baseTypeSerializer));
     }
 
-    internal sealed class UpcastingSerializer<TBase, TDerived> : SerializerBase<TDerived>, IBsonArraySerializer, IBsonDocumentSerializer
-        where TDerived : TBase
+    public Type BaseType => typeof(TBase);
+
+    public IBsonSerializer<TBase> BaseTypeSerializer => _baseTypeSerializer;
+
+    public Type DerivedType => typeof(TDerived);
+
+    public override TDerived Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        private readonly IBsonSerializer<TBase> _baseTypeSerializer;
+        return (TDerived)_baseTypeSerializer.Deserialize(context);
+    }
 
-        public UpcastingSerializer(IBsonSerializer<TBase> baseTypeSerializer)
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is UpcastingSerializer<TBase, TDerived> other &&
+            object.Equals(_baseTypeSerializer, other._baseTypeSerializer);
+    }
+
+    public override int GetHashCode() => 0;
+
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TDerived value)
+    {
+        _baseTypeSerializer.Serialize(context, value);
+    }
+
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        if (_baseTypeSerializer is not IBsonArraySerializer arraySerializer)
         {
-            _baseTypeSerializer = baseTypeSerializer ?? throw new ArgumentNullException(nameof(baseTypeSerializer));
+            throw new NotSupportedException($"The class {_baseTypeSerializer.GetType().FullName} does not implement IBsonArraySerializer.");
         }
 
-        public Type BaseType => typeof(TBase);
+        return arraySerializer.TryGetItemSerializationInfo(out serializationInfo);
+    }
 
-        public IBsonSerializer<TBase> BaseTypeSerializer => _baseTypeSerializer;
-
-        public Type DerivedType => typeof(TDerived);
-
-        public override TDerived Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (_baseTypeSerializer is not IBsonDocumentSerializer documentSerializer)
         {
-            return (TDerived)_baseTypeSerializer.Deserialize(context);
+            throw new NotSupportedException($"The class {_baseTypeSerializer.GetType().FullName} does not implement IBsonDocumentSerializer.");
         }
 
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is UpcastingSerializer<TBase, TDerived> other &&
-                object.Equals(_baseTypeSerializer, other._baseTypeSerializer);
-        }
-
-        public override int GetHashCode() => 0;
-
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TDerived value)
-        {
-            _baseTypeSerializer.Serialize(context, value);
-        }
-
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            if (_baseTypeSerializer is not IBsonArraySerializer arraySerializer)
-            {
-                throw new NotSupportedException($"The class {_baseTypeSerializer.GetType().FullName} does not implement IBsonArraySerializer.");
-            }
-
-            return arraySerializer.TryGetItemSerializationInfo(out serializationInfo);
-        }
-
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (_baseTypeSerializer is not IBsonDocumentSerializer documentSerializer)
-            {
-                throw new NotSupportedException($"The class {_baseTypeSerializer.GetType().FullName} does not implement IBsonDocumentSerializer.");
-            }
-
-            return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
-        }
+        return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
     }
 }

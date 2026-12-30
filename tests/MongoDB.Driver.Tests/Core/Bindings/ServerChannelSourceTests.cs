@@ -23,79 +23,78 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class ServerChannelSourceTests
 {
-    public class ServerChannelSourceTests
+    [Fact]
+    public void Constructor_should_throw_when_server_is_null()
     {
-        [Fact]
-        public void Constructor_should_throw_when_server_is_null()
+        var exception = Record.Exception(() => new ServerChannelSource(null));
+
+        exception.Should().BeOfType<ArgumentNullException>()
+            .Subject.ParamName.Should().Be("server");
+    }
+
+    [Fact]
+    public void ServerDescription_should_return_description_of_server()
+    {
+        var desc = ServerDescriptionHelper.Disconnected(new ClusterId());
+        var serverMock = new Mock<IServer>();
+        serverMock.SetupGet(s => s.Description).Returns(desc);
+
+        var subject = new ServerChannelSource(serverMock.Object);
+        var result = subject.ServerDescription;
+
+        result.Should().BeSameAs(desc);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetChannel_should_throw_if_disposed(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ServerChannelSource(Mock.Of<IServer>());
+        subject.Dispose();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetChannelAsync(operationContext)) :
+            Record.Exception(() => subject.GetChannel(operationContext));
+
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetChannel_should_get_connection_from_server(
+        [Values(false, true)]
+        bool async)
+    {
+        var serverMock = new Mock<IServer>();
+        var subject = new ServerChannelSource(serverMock.Object);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var exception = Record.Exception(() => new ServerChannelSource(null));
+            await subject.GetChannelAsync(operationContext);
 
-            exception.Should().BeOfType<ArgumentNullException>()
-                .Subject.ParamName.Should().Be("server");
+            serverMock.Verify(s => s.GetChannelAsync(It.IsAny<OperationContext>()), Times.Once);
         }
-
-        [Fact]
-        public void ServerDescription_should_return_description_of_server()
+        else
         {
-            var desc = ServerDescriptionHelper.Disconnected(new ClusterId());
-            var serverMock = new Mock<IServer>();
-            serverMock.SetupGet(s => s.Description).Returns(desc);
+            subject.GetChannel(operationContext);
 
-            var subject = new ServerChannelSource(serverMock.Object);
-            var result = subject.ServerDescription;
-
-            result.Should().BeSameAs(desc);
+            serverMock.Verify(s => s.GetChannel(It.IsAny<OperationContext>()), Times.Once);
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetChannel_should_throw_if_disposed(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ServerChannelSource(Mock.Of<IServer>());
-            subject.Dispose();
+    [Fact]
+    public void Dispose_should_dispose_session()
+    {
+        var subject = new ServerChannelSource(Mock.Of<IServer>());
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetChannelAsync(operationContext)) :
-                Record.Exception(() => subject.GetChannel(operationContext));
-
-            exception.Should().BeOfType<ObjectDisposedException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetChannel_should_get_connection_from_server(
-            [Values(false, true)]
-            bool async)
-        {
-            var serverMock = new Mock<IServer>();
-            var subject = new ServerChannelSource(serverMock.Object);
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.GetChannelAsync(operationContext);
-
-                serverMock.Verify(s => s.GetChannelAsync(It.IsAny<OperationContext>()), Times.Once);
-            }
-            else
-            {
-                subject.GetChannel(operationContext);
-
-                serverMock.Verify(s => s.GetChannel(It.IsAny<OperationContext>()), Times.Once);
-            }
-        }
-
-        [Fact]
-        public void Dispose_should_dispose_session()
-        {
-            var subject = new ServerChannelSource(Mock.Of<IServer>());
-
-            subject.Dispose();
-        }
+        subject.Dispose();
     }
 }

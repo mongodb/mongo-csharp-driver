@@ -13,19 +13,18 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+/// <summary>
+/// Represents a Libgssapi exception.
+/// </summary>
+public class LibgssapiException : GssapiException
 {
     /// <summary>
-    /// Represents a Libgssapi exception.
+    /// Initializes a new instance of the <see cref="LibgssapiException"/> class.
     /// </summary>
-    public class LibgssapiException : GssapiException
+    /// <param name="message">Error message from libgssapi.</param>
+    public LibgssapiException(string message) : base(message)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="LibgssapiException"/> class.
-        /// </summary>
-        /// <param name="message">Error message from libgssapi.</param>
-        public LibgssapiException(string message) : base(message)
-        {
-        }
     }
 }

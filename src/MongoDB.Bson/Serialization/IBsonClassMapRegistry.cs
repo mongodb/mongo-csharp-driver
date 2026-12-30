@@ -17,80 +17,79 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+internal interface IBsonClassMapRegistry
 {
-    internal interface IBsonClassMapRegistry
-    {
-        /// <summary>
-        /// Gets all registered class maps.
-        /// </summary>
-        /// <returns>All registered class maps.</returns>
-        IEnumerable<BsonClassMap> GetRegisteredClassMaps();
+    /// <summary>
+    /// Gets all registered class maps.
+    /// </summary>
+    /// <returns>All registered class maps.</returns>
+    IEnumerable<BsonClassMap> GetRegisteredClassMaps();
 
-        /// <summary>
-        /// Checks whether a class map is registered for a type.
-        /// </summary>
-        /// <param name="type">The type to check.</param>
-        /// <returns>True if there is a class map registered for the type.</returns>
-        bool IsClassMapRegistered(Type type);
+    /// <summary>
+    /// Checks whether a class map is registered for a type.
+    /// </summary>
+    /// <param name="type">The type to check.</param>
+    /// <returns>True if there is a class map registered for the type.</returns>
+    bool IsClassMapRegistered(Type type);
 
-        /// <summary>
-        /// Looks up a class map (will AutoMap the class if no class map is registered).
-        /// </summary>
-        /// <param name="classType">The class type.</param>
-        /// <returns>The class map.</returns>
-        BsonClassMap LookupClassMap(Type classType);
+    /// <summary>
+    /// Looks up a class map (will AutoMap the class if no class map is registered).
+    /// </summary>
+    /// <param name="classType">The class type.</param>
+    /// <returns>The class map.</returns>
+    BsonClassMap LookupClassMap(Type classType);
 
-        /// <summary>
-        /// Creates and registers a class map.
-        /// </summary>
-        /// <typeparam name="TClass">The class.</typeparam>
-        /// <returns>The class map.</returns>
-        BsonClassMap<TClass> RegisterClassMap<TClass>();
+    /// <summary>
+    /// Creates and registers a class map.
+    /// </summary>
+    /// <typeparam name="TClass">The class.</typeparam>
+    /// <returns>The class map.</returns>
+    BsonClassMap<TClass> RegisterClassMap<TClass>();
 
-        /// <summary>
-        /// Creates and registers a class map.
-        /// </summary>
-        /// <typeparam name="TClass">The class.</typeparam>
-        /// <param name="classMapInitializer">The class map initializer.</param>
-        /// <returns>The class map.</returns>
-        BsonClassMap<TClass> RegisterClassMap<TClass>(Action<BsonClassMap<TClass>> classMapInitializer);
+    /// <summary>
+    /// Creates and registers a class map.
+    /// </summary>
+    /// <typeparam name="TClass">The class.</typeparam>
+    /// <param name="classMapInitializer">The class map initializer.</param>
+    /// <returns>The class map.</returns>
+    BsonClassMap<TClass> RegisterClassMap<TClass>(Action<BsonClassMap<TClass>> classMapInitializer);
 
-        /// <summary>
-        /// Registers a class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        void RegisterClassMap(BsonClassMap classMap);
+    /// <summary>
+    /// Registers a class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    void RegisterClassMap(BsonClassMap classMap);
 
-        /// <summary>
-        /// Registers a class map if it is not already registered.
-        /// </summary>
-        /// <typeparam name="TClass">The class.</typeparam>
-        /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
-        bool TryRegisterClassMap<TClass>();
+    /// <summary>
+    /// Registers a class map if it is not already registered.
+    /// </summary>
+    /// <typeparam name="TClass">The class.</typeparam>
+    /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
+    bool TryRegisterClassMap<TClass>();
 
-        /// <summary>
-        /// Registers a class map if it is not already registered.
-        /// </summary>
-        /// <typeparam name="TClass">The class.</typeparam>
-        /// <param name="classMap">The class map.</param>
-        /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
-        bool TryRegisterClassMap<TClass>(BsonClassMap<TClass> classMap);
+    /// <summary>
+    /// Registers a class map if it is not already registered.
+    /// </summary>
+    /// <typeparam name="TClass">The class.</typeparam>
+    /// <param name="classMap">The class map.</param>
+    /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
+    bool TryRegisterClassMap<TClass>(BsonClassMap<TClass> classMap);
 
-        /// <summary>
-        /// Registers a class map if it is not already registered.
-        /// </summary>
-        /// <typeparam name="TClass">The class.</typeparam>
-        /// <param name="classMapInitializer">The class map initializer (only called if the class map is not already registered).</param>
-        /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
-        bool TryRegisterClassMap<TClass>(Action<BsonClassMap<TClass>> classMapInitializer);
+    /// <summary>
+    /// Registers a class map if it is not already registered.
+    /// </summary>
+    /// <typeparam name="TClass">The class.</typeparam>
+    /// <param name="classMapInitializer">The class map initializer (only called if the class map is not already registered).</param>
+    /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
+    bool TryRegisterClassMap<TClass>(Action<BsonClassMap<TClass>> classMapInitializer);
 
-        /// <summary>
-        /// Registers a class map if it is not already registered.
-        /// </summary>
-        /// <typeparam name="TClass">The class.</typeparam>
-        /// <param name="classMapFactory">The class map factory (only called if the class map is not already registered).</param>
-        /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
-        bool TryRegisterClassMap<TClass>(Func<BsonClassMap<TClass>> classMapFactory);
-    }
+    /// <summary>
+    /// Registers a class map if it is not already registered.
+    /// </summary>
+    /// <typeparam name="TClass">The class.</typeparam>
+    /// <param name="classMapFactory">The class map factory (only called if the class map is not already registered).</param>
+    /// <returns>True if this call registered the class map, false if the class map was already registered.</returns>
+    bool TryRegisterClassMap<TClass>(Func<BsonClassMap<TClass>> classMapFactory);
 }

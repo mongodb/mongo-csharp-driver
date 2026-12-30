@@ -20,125 +20,124 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class IsNullOrWhiteSpaceMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<IsNullOrWhiteSpaceMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class IsNullOrWhiteSpaceMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<IsNullOrWhiteSpaceMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public IsNullOrWhiteSpaceMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public IsNullOrWhiteSpaceMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Project_IsNullOrWhiteSpace_using_anonymous_class_should_return_expected_results()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Project_IsNullOrWhiteSpace_using_anonymous_class_should_return_expected_results()
+    {
+        var collection = Fixture.Collection;
 
-            var find = collection.Find("{}")
-                .Project(x => new { R = string.IsNullOrWhiteSpace(x.S) })
-                .SortBy(x => x.Id);
+        var find = collection.Find("{}")
+            .Project(x => new { R = string.IsNullOrWhiteSpace(x.S) })
+            .SortBy(x => x.Id);
 
-            var projection = TranslateFindProjection(collection, find);
-            projection.Should().Be("{ R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 }");
+        var projection = TranslateFindProjection(collection, find);
+        projection.Should().Be("{ R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 }");
 
-            var results = find.ToList();
-            results.Select(x => x.R).Should().Equal(true, true, true, true, false);
-        }
+        var results = find.ToList();
+        results.Select(x => x.R).Should().Equal(true, true, true, true, false);
+    }
 
-        [Fact]
-        public void Project_IsNullOrWhiteSpace_using_named_class_should_return_expected_results()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Project_IsNullOrWhiteSpace_using_named_class_should_return_expected_results()
+    {
+        var collection = Fixture.Collection;
 
-            var find = collection.Find("{}")
-                .Project(x => new Result { R = string.IsNullOrWhiteSpace(x.S) })
-                .SortBy(x => x.Id);
+        var find = collection.Find("{}")
+            .Project(x => new Result { R = string.IsNullOrWhiteSpace(x.S) })
+            .SortBy(x => x.Id);
 
-            var projection = TranslateFindProjection(collection, find);
-            projection.Should().Be("{ R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 }");
+        var projection = TranslateFindProjection(collection, find);
+        projection.Should().Be("{ R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 }");
 
-            var results = find.ToList();
-            results.Select(x => x.R).Should().Equal(true, true, true, true, false);
-        }
+        var results = find.ToList();
+        results.Select(x => x.R).Should().Equal(true, true, true, true, false);
+    }
 
-        [Fact]
-        public void Select_IsNullOrWhiteSpace_using_scalar_result_should_return_expected_results()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_IsNullOrWhiteSpace_using_scalar_result_should_return_expected_results()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .OrderBy(x => x.Id)
-                .Select(x => string.IsNullOrWhiteSpace(x.S));
+        var queryable = collection.AsQueryable()
+            .OrderBy(x => x.Id)
+            .Select(x => string.IsNullOrWhiteSpace(x.S));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $project : { _v : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $project : { _v : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(true, true, true, true, false);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(true, true, true, true, false);
+    }
 
-        [Fact]
-        public void Select_IsNullOrWhiteSpace_using_anonymous_class_should_return_expected_results()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_IsNullOrWhiteSpace_using_anonymous_class_should_return_expected_results()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .OrderBy(x => x.Id)
-                .Select(x => new { R = string.IsNullOrWhiteSpace(x.S) });
+        var queryable = collection.AsQueryable()
+            .OrderBy(x => x.Id)
+            .Select(x => new { R = string.IsNullOrWhiteSpace(x.S) });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $project : { R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $project : { R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.R).Should().Equal(true, true, true, true, false);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.R).Should().Equal(true, true, true, true, false);
+    }
 
-        [Fact]
-        public void Select_IsNullOrWhiteSpace_using_named_class_should_return_expected_results()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_IsNullOrWhiteSpace_using_named_class_should_return_expected_results()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .OrderBy(x => x.Id)
-                .Select(x => new Result { R = string.IsNullOrWhiteSpace(x.S) });
+        var queryable = collection.AsQueryable()
+            .OrderBy(x => x.Id)
+            .Select(x => new Result { R = string.IsNullOrWhiteSpace(x.S) });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $project : { R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $project : { R : { $or : [{ $eq : ['$S', null] }, { $eq : [{ $trim : { input : '$S' } }, ''] }] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.R).Should().Equal(true, true, true, true, false);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.R).Should().Equal(true, true, true, true, false);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public string S { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public string S { get; set; }
+    }
 
-        public class Result
-        {
-            public bool R { get; set; }
-        }
+    public class Result
+    {
+        public bool R { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, S = null },
-                new C { Id = 2, S = "" },
-                new C { Id = 3, S = " " },
-                new C { Id = 4, S = " \t\r\n" },
-                new C { Id = 5, S = "abc" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, S = null },
+            new C { Id = 2, S = "" },
+            new C { Id = 3, S = " " },
+            new C { Id = 4, S = " \t\r\n" },
+            new C { Id = 5, S = "abc" }
+        ];
     }
 }

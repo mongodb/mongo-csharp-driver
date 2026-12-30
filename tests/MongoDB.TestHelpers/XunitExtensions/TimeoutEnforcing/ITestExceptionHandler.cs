@@ -15,10 +15,9 @@
 
 using System;
 
-namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
+namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
+
+public interface ITestExceptionHandler
 {
-    public interface ITestExceptionHandler
-    {
-        void HandleException(Exception ex);
-    }
+    void HandleException(Exception ex);
 }

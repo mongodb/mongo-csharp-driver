@@ -20,144 +20,143 @@ using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class RetryableReadContext : IDisposable
 {
-    internal sealed class RetryableReadContext : IDisposable
-    {
 #pragma warning disable CA2213 // Disposable fields should be disposed
-        private readonly IReadBinding _binding;
+    private readonly IReadBinding _binding;
 #pragma warning restore CA2213 // Disposable fields should be disposed
-        private IChannelHandle _channel;
-        private IChannelSourceHandle _channelSource;
-        private bool _disposed;
-        private readonly bool _enableOverloadRetargeting;
-        private readonly int _maxAdaptiveRetries;
-        private readonly bool _retryRequested;
-        private readonly IRandom _random;
+    private IChannelHandle _channel;
+    private IChannelSourceHandle _channelSource;
+    private bool _disposed;
+    private readonly bool _enableOverloadRetargeting;
+    private readonly int _maxAdaptiveRetries;
+    private readonly bool _retryRequested;
+    private readonly IRandom _random;
 
-        public RetryableReadContext(IReadBinding binding, bool retryRequested, int maxAdaptiveRetries, bool enableOverloadRetargeting, IRandom random = null)
+    public RetryableReadContext(IReadBinding binding, bool retryRequested, int maxAdaptiveRetries, bool enableOverloadRetargeting, IRandom random = null)
+    {
+        _binding = Ensure.IsNotNull(binding, nameof(binding));
+        _retryRequested = retryRequested;
+        _maxAdaptiveRetries = maxAdaptiveRetries;
+        _enableOverloadRetargeting = enableOverloadRetargeting;
+        _random = random ?? DefaultRandom.Instance;
+    }
+
+    public IReadBinding Binding => _binding;
+    public IChannelHandle Channel => _channel;
+    public IChannelSourceHandle ChannelSource => _channelSource;
+    public bool EnableOverloadRetargeting => _enableOverloadRetargeting;
+    public int MaxAdaptiveRetries => _maxAdaptiveRetries;
+    /// <summary>
+    /// Indicates whether the user has enabled retries via retryReads/retryWrites client settings.
+    /// If false, all retries are disabled (including backpressure).
+    /// </summary>
+    public bool RetryRequested => _retryRequested;
+    public IRandom Random => _random;
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _binding = Ensure.IsNotNull(binding, nameof(binding));
-            _retryRequested = retryRequested;
-            _maxAdaptiveRetries = maxAdaptiveRetries;
-            _enableOverloadRetargeting = enableOverloadRetargeting;
-            _random = random ?? DefaultRandom.Instance;
+            DisposeChannelAndSource();
+            _disposed = true;
         }
+    }
 
-        public IReadBinding Binding => _binding;
-        public IChannelHandle Channel => _channel;
-        public IChannelSourceHandle ChannelSource => _channelSource;
-        public bool EnableOverloadRetargeting => _enableOverloadRetargeting;
-        public int MaxAdaptiveRetries => _maxAdaptiveRetries;
-        /// <summary>
-        /// Indicates whether the user has enabled retries via retryReads/retryWrites client settings.
-        /// If false, all retries are disabled (including backpressure).
-        /// </summary>
-        public bool RetryRequested => _retryRequested;
-        public IRandom Random => _random;
-
-        public void Dispose()
+    public ServerDescription SelectServer(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        try
         {
-            if (!_disposed)
-            {
-                DisposeChannelAndSource();
-                _disposed = true;
-            }
+            operationContext.ThrowIfTimedOutOrCanceled();
+            var readChannelSource = Binding.GetReadChannelSource(operationContext, deprioritizedServers);
+            ReplaceChannelSource(readChannelSource);
+            return ChannelSource.ServerDescription;
         }
-
-        public ServerDescription SelectServer(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+        catch
         {
-            try
-            {
-                operationContext.ThrowIfTimedOutOrCanceled();
-                var readChannelSource = Binding.GetReadChannelSource(operationContext, deprioritizedServers);
-                ReplaceChannelSource(readChannelSource);
-                return ChannelSource.ServerDescription;
-            }
-            catch
-            {
-                DisposeChannelAndSource();
-                throw;
-            }
+            DisposeChannelAndSource();
+            throw;
         }
+    }
 
-        public async Task<ServerDescription> SelectServerAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    public async Task<ServerDescription> SelectServerAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        try
         {
-            try
-            {
-                operationContext.ThrowIfTimedOutOrCanceled();
-                var readChannelSource = await Binding
-                    .GetReadChannelSourceAsync(operationContext, deprioritizedServers).ConfigureAwait(false);
-                ReplaceChannelSource(readChannelSource);
-                return ChannelSource.ServerDescription;
-            }
-            catch
-            {
-                DisposeChannelAndSource();
-                throw;
-            }
+            operationContext.ThrowIfTimedOutOrCanceled();
+            var readChannelSource = await Binding
+                .GetReadChannelSourceAsync(operationContext, deprioritizedServers).ConfigureAwait(false);
+            ReplaceChannelSource(readChannelSource);
+            return ChannelSource.ServerDescription;
         }
+        catch
+        {
+            DisposeChannelAndSource();
+            throw;
+        }
+    }
 
-        public void AcquireChannel(OperationContext operationContext)
+    public void AcquireChannel(OperationContext operationContext)
+    {
+        try
         {
-            try
+            if (_channelSource is null)
             {
-                if (_channelSource is null)
-                {
-                    throw new InvalidOperationException("Channel source is not initialized. Server selection must be performed before channel acquisition.");
-                }
-                operationContext.ThrowIfTimedOutOrCanceled();
-                ReplaceChannel(ChannelSource.GetChannel(operationContext));
-                ChannelPinningHelper.PinChannellIfRequired(ChannelSource, Channel, operationContext.Session);
+                throw new InvalidOperationException("Channel source is not initialized. Server selection must be performed before channel acquisition.");
             }
-            catch
+            operationContext.ThrowIfTimedOutOrCanceled();
+            ReplaceChannel(ChannelSource.GetChannel(operationContext));
+            ChannelPinningHelper.PinChannellIfRequired(ChannelSource, Channel, operationContext.Session);
+        }
+        catch
+        {
+            DisposeChannelAndSource();
+            throw;
+        }
+    }
+
+    public async Task AcquireChannelAsync(OperationContext operationContext)
+    {
+        try
+        {
+            if (_channelSource is null)
             {
-                DisposeChannelAndSource();
-                throw;
+                throw new InvalidOperationException("Channel source is not initialized. Server selection must be performed before channel acquisition.");
             }
+            operationContext.ThrowIfTimedOutOrCanceled();
+            ReplaceChannel(await ChannelSource.GetChannelAsync(operationContext).ConfigureAwait(false));
+            ChannelPinningHelper.PinChannellIfRequired(ChannelSource, Channel, operationContext.Session);
         }
-
-        public async Task AcquireChannelAsync(OperationContext operationContext)
+        catch
         {
-            try
-            {
-                if (_channelSource is null)
-                {
-                    throw new InvalidOperationException("Channel source is not initialized. Server selection must be performed before channel acquisition.");
-                }
-                operationContext.ThrowIfTimedOutOrCanceled();
-                ReplaceChannel(await ChannelSource.GetChannelAsync(operationContext).ConfigureAwait(false));
-                ChannelPinningHelper.PinChannellIfRequired(ChannelSource, Channel, operationContext.Session);
-            }
-            catch
-            {
-                DisposeChannelAndSource();
-                throw;
-            }
+            DisposeChannelAndSource();
+            throw;
         }
+    }
 
-        private void ReplaceChannel(IChannelHandle channel)
-        {
-            Ensure.IsNotNull(channel, nameof(channel));
-            _channel?.Dispose();
-            _channel = channel;
-        }
+    private void ReplaceChannel(IChannelHandle channel)
+    {
+        Ensure.IsNotNull(channel, nameof(channel));
+        _channel?.Dispose();
+        _channel = channel;
+    }
 
-        private void ReplaceChannelSource(IChannelSourceHandle channelSource)
-        {
-            Ensure.IsNotNull(channelSource, nameof(channelSource));
-            _channelSource?.Dispose();
-            _channel?.Dispose();
-            _channelSource = channelSource;
-            _channel = null;
-        }
+    private void ReplaceChannelSource(IChannelSourceHandle channelSource)
+    {
+        Ensure.IsNotNull(channelSource, nameof(channelSource));
+        _channelSource?.Dispose();
+        _channel?.Dispose();
+        _channelSource = channelSource;
+        _channel = null;
+    }
 
-        private void DisposeChannelAndSource()
-        {
-            _channelSource?.Dispose();
-            _channel?.Dispose();
-            _channelSource = null;
-            _channel = null;
-        }
+    private void DisposeChannelAndSource()
+    {
+        _channelSource?.Dispose();
+        _channel?.Dispose();
+        _channelSource = null;
+        _channel = null;
     }
 }

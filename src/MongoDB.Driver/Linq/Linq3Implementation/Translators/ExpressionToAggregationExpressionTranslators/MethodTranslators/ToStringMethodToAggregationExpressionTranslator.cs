@@ -21,102 +21,101 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ToStringMethodToAggregationExpressionTranslator
 {
-    internal static class ToStringMethodToAggregationExpressionTranslator
+    private static readonly IReadOnlyMethodInfoSet s_dateTimeToStringOverloads = MethodInfoSet.Create(
+    [
+        DateTimeMethod.ToStringWithFormat,
+        DateTimeMethod.ToStringWithFormatAndTimezone,
+        NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_dateTimeToStringWithTimezoneOverloads = MethodInfoSet.Create(
+    [
+        DateTimeMethod.ToStringWithFormatAndTimezone,
+        NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_dateTimeToStringWithOnNullOverloads = MethodInfoSet.Create(
+    [
+        NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
+    ]);
+
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly IReadOnlyMethodInfoSet __dateTimeToStringOverloads = MethodInfoSet.Create(
-        [
-            DateTimeMethod.ToStringWithFormat,
-            DateTimeMethod.ToStringWithFormatAndTimezone,
-            NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
-        ]);
+        var method = expression.Method;
+        var arguments = expression.Arguments.ToArray();
 
-        private static readonly IReadOnlyMethodInfoSet __dateTimeToStringWithTimezoneOverloads = MethodInfoSet.Create(
-        [
-            DateTimeMethod.ToStringWithFormatAndTimezone,
-            NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
-        ]);
-
-        private static readonly IReadOnlyMethodInfoSet __dateTimeToStringWithOnNullOverloads = MethodInfoSet.Create(
-        [
-            NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
-        ]);
-
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (IsInstanceToStringMethodWithNoArguments(method))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments.ToArray();
-
-            if (IsInstanceToStringMethodWithNoArguments(method))
-            {
-                return TranslateInstanceToStringMethodWithNoArguments(context, expression);
-            }
-
-            if (method.IsOneOf(__dateTimeToStringOverloads))
-            {
-                return TranslateDateTimeToStringMethod(context, expression, method, arguments);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return TranslateInstanceToStringMethodWithNoArguments(context, expression);
         }
 
-        private static bool IsInstanceToStringMethodWithNoArguments(MethodInfo method)
+        if (method.IsOneOf(s_dateTimeToStringOverloads))
         {
-            return
-                !method.IsStatic &&
-                method.Name == "ToString" &&
-                method.ReturnType == typeof(string) &&
-                method.GetParameters().Length == 0;
+            return TranslateDateTimeToStringMethod(context, expression, method, arguments);
         }
 
-        private static TranslatedExpression TranslateDateTimeToStringMethod(TranslationContext context, MethodCallExpression expression, MethodInfo method, Expression[] arguments)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static bool IsInstanceToStringMethodWithNoArguments(MethodInfo method)
+    {
+        return
+            !method.IsStatic &&
+            method.Name == "ToString" &&
+            method.ReturnType == typeof(string) &&
+            method.GetParameters().Length == 0;
+    }
+
+    private static TranslatedExpression TranslateDateTimeToStringMethod(TranslationContext context, MethodCallExpression expression, MethodInfo method, Expression[] arguments)
+    {
+
+        var dateTimeExpression = method.IsStatic ? arguments[0] : expression.Object;
+        var dateTimeTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateTimeExpression);
+        var dateAst = dateTimeTranslation.Ast;
+
+        AstExpression formatAst = null;
+        var formatExpression = method.IsStatic ? arguments[1] : arguments[0];
+        if (!(formatExpression is ConstantExpression constantExprssion) || constantExprssion.Value != null)
         {
-
-            var dateTimeExpression = method.IsStatic ? arguments[0] : expression.Object;
-            var dateTimeTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateTimeExpression);
-            var dateAst = dateTimeTranslation.Ast;
-
-            AstExpression formatAst = null;
-            var formatExpression = method.IsStatic ? arguments[1] : arguments[0];
-            if (!(formatExpression is ConstantExpression constantExprssion) || constantExprssion.Value != null)
-            {
-                var formatTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, formatExpression);
-                formatAst = formatTranslataion.Ast;
-            }
-
-            AstExpression timezoneAst = null;
-            if (method.IsOneOf(__dateTimeToStringWithTimezoneOverloads))
-            {
-                var timezoneExpression = arguments[2];
-                if (!(timezoneExpression is ConstantExpression constantExpression) || constantExpression.Value != null)
-                {
-                    var timezoneTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
-                    timezoneAst = timezoneTranslataion.Ast;
-                }
-            }
-
-            AstExpression onNullAst = null;
-            if (method.IsOneOf(__dateTimeToStringWithOnNullOverloads))
-            {
-                var onNullExpression = arguments[3];
-                var onNullTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, onNullExpression);
-                if (!(onNullExpression is ConstantExpression constantExpression) || constantExpression.Value != null)
-                {
-                    onNullAst = onNullTranslataion.Ast;
-                }
-            }
-
-            var ast = AstExpression.DateToString(dateAst, formatAst, timezoneAst, onNullAst);
-            return new TranslatedExpression(expression, ast, StringSerializer.Instance);
+            var formatTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, formatExpression);
+            formatAst = formatTranslataion.Ast;
         }
 
-        private static TranslatedExpression TranslateInstanceToStringMethodWithNoArguments(TranslationContext context, MethodCallExpression expression)
+        AstExpression timezoneAst = null;
+        if (method.IsOneOf(s_dateTimeToStringWithTimezoneOverloads))
         {
-            var objectExpression = expression.Object;
-            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
-            var ast = AstExpression.ToString(objectTranslation.Ast);
-            return new TranslatedExpression(expression, ast, StringSerializer.Instance);
+            var timezoneExpression = arguments[2];
+            if (!(timezoneExpression is ConstantExpression constantExpression) || constantExpression.Value != null)
+            {
+                var timezoneTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
+                timezoneAst = timezoneTranslataion.Ast;
+            }
         }
+
+        AstExpression onNullAst = null;
+        if (method.IsOneOf(s_dateTimeToStringWithOnNullOverloads))
+        {
+            var onNullExpression = arguments[3];
+            var onNullTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, onNullExpression);
+            if (!(onNullExpression is ConstantExpression constantExpression) || constantExpression.Value != null)
+            {
+                onNullAst = onNullTranslataion.Ast;
+            }
+        }
+
+        var ast = AstExpression.DateToString(dateAst, formatAst, timezoneAst, onNullAst);
+        return new TranslatedExpression(expression, ast, StringSerializer.Instance);
+    }
+
+    private static TranslatedExpression TranslateInstanceToStringMethodWithNoArguments(TranslationContext context, MethodCallExpression expression)
+    {
+        var objectExpression = expression.Object;
+        var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+        var ast = AstExpression.ToString(objectTranslation.Ast);
+        return new TranslatedExpression(expression, ast, StringSerializer.Instance);
     }
 }

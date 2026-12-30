@@ -23,683 +23,682 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class DateTimeSerializerTests
 {
-    public class DateTimeSerializerTests
+    [Fact]
+    public void Equals_null_should_return_false()
     {
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new DateTimeSerializer();
+        var x = new DateTimeSerializer();
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new DateTimeSerializer();
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new DateTimeSerializer();
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new DateTimeSerializer();
-            var y = new DateTimeSerializer();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Theory]
-        [InlineData("dateOnly")]
-        [InlineData("kind")]
-        [InlineData("representation")]
-        public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
-        {
-            var x = new DateTimeSerializer();
-            var y = notEqualFieldName switch
-            {
-                "dateOnly" => new DateTimeSerializer(dateOnly: true),
-                "kind" => new DateTimeSerializer(kind: DateTimeKind.Unspecified),
-                "representation" => new DateTimeSerializer(representation: BsonType.String),
-                _ => throw new Exception()
-            };
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new DateTimeSerializer();
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
+        result.Should().Be(false);
     }
 
-    public class LocalTests
+    [Fact]
+    public void Equals_object_should_return_false()
     {
-        public class C
-        {
-            [BsonDateTimeOptions(Kind = DateTimeKind.Local)]
-            public DateTime DT { get; set; }
-            [BsonDateTimeOptions(Kind = DateTimeKind.Local, DateOnly = true)]
-            public DateTime D { get; set; }
-        }
+        var x = new DateTimeSerializer();
+        var y = new object();
 
-        [Fact]
-        public void TestMaxLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
+        var result = x.Equals(y);
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMaxUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMaxUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestUnixEpoch()
-        {
-            var c = new C { DT = BsonConstants.UnixEpoch };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('1970-01-01T00:00:00Z'), 'D' : ISODate('1970-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestNow()
-        {
-            var c = new C { DT = DateTime.Now };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            rehydrated.DT = rehydrated.DT.ToLocalTime();
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestUtcNow()
-        {
-            var c = new C { DT = DateTime.UtcNow };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        result.Should().Be(false);
     }
 
-    public class StringRepresentationTests
+    [Fact]
+    public void Equals_self_should_return_true()
     {
-        public class C
-        {
-            [BsonDateTimeOptions(Representation = BsonType.String)]
-            public DateTime DT { get; set; }
-            [BsonDateTimeOptions(Representation = BsonType.String, DateOnly = true)]
-            public DateTime D { get; set; }
-        }
+        var x = new DateTimeSerializer();
 
-        [Fact]
-        public void TestMaxLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
+        var result = x.Equals(x);
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '9999-12-31T23:59:59.9999999', 'D' : '9999-12-31' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMaxUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '9999-12-31T23:59:59.9999999', 'D' : '9999-12-31' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMaxUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '9999-12-31T23:59:59.9999999', 'D' : '9999-12-31' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '0001-01-01T00:00:00', 'D' : '0001-01-01' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '0001-01-01T00:00:00', 'D' : '0001-01-01' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '0001-01-01T00:00:00', 'D' : '0001-01-01' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestUnixEpoch()
-        {
-            var c = new C { DT = BsonConstants.UnixEpoch };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : '1970-01-01T00:00:00Z', 'D' : '1970-01-01' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestNow()
-        {
-            var c = new C { DT = DateTime.Now };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = JsonConvert.ToString(c.DT);
-            var rep2 = c.D.ToString("yyyy-MM-dd");
-            var expected = "{ 'DT' : '#1', 'D' : '#2' }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            rehydrated.DT = rehydrated.DT.ToLocalTime();
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestUtcNow()
-        {
-            var c = new C { DT = DateTime.UtcNow };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = JsonConvert.ToString(c.DT);
-            var rep2 = c.D.ToString("yyyy-MM-dd");
-            var expected = "{ 'DT' : '#1', 'D' : '#2' }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        result.Should().Be(true);
     }
 
-    public class UnspecifiedTests
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
     {
-        public class C
-        {
-            [BsonDateTimeOptions(Kind = DateTimeKind.Unspecified)]
-            public DateTime DT { get; set; }
-            [BsonDateTimeOptions(Kind = DateTimeKind.Unspecified, DateOnly = true)]
-            public DateTime D { get; set; }
-        }
+        var x = new DateTimeSerializer();
+        var y = new DateTimeSerializer();
 
-        [Fact]
-        public void TestMaxLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
+        var result = x.Equals(y);
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMaxUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMaxUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestMinUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestUnixEpoch()
-        {
-            var c = new C { DT = BsonConstants.UnixEpoch };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('1970-01-01T00:00:00Z'), 'D' : ISODate('1970-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestNow()
-        {
-            var c = new C { DT = DateTime.Now };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestUtcNow()
-        {
-            var c = new C { DT = DateTime.UtcNow };
-            c.D = c.DT.Date;
-
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var rep2 = c.D.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        result.Should().Be(true);
     }
 
-    public class UtcTests
+    [Theory]
+    [InlineData("dateOnly")]
+    [InlineData("kind")]
+    [InlineData("representation")]
+    public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
     {
-        public class C
+        var x = new DateTimeSerializer();
+        var y = notEqualFieldName switch
         {
-            [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-            public DateTime DT { get; set; }
-            [BsonDateTimeOptions(Kind = DateTimeKind.Utc, DateOnly = true)]
-            public DateTime D { get; set; }
-        }
+            "dateOnly" => new DateTimeSerializer(dateOnly: true),
+            "kind" => new DateTimeSerializer(kind: DateTimeKind.Unspecified),
+            "representation" => new DateTimeSerializer(representation: BsonType.String),
+            _ => throw new Exception()
+        };
 
-        [Fact]
-        public void TestMaxLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
+        var result = x.Equals(y);
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        result.Should().Be(false);
+    }
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new DateTimeSerializer();
 
-        [Fact]
-        public void TestMaxUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
+        var result = x.GetHashCode();
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        result.Should().Be(0);
+    }
+}
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+public class LocalTests
+{
+    public class C
+    {
+        [BsonDateTimeOptions(Kind = DateTimeKind.Local)]
+        public DateTime DT { get; set; }
+        [BsonDateTimeOptions(Kind = DateTimeKind.Local, DateOnly = true)]
+        public DateTime D { get; set; }
+    }
 
-        [Fact]
-        public void TestMaxUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestMaxLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestMinLocal()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestMaxUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestMinUnspecified()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestMaxUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestMinUtc()
-        {
-            var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestMinLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestUnixEpoch()
-        {
-            var c = new C { DT = BsonConstants.UnixEpoch };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestMinUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'DT' : ISODate('1970-01-01T00:00:00Z'), 'D' : ISODate('1970-01-01T00:00:00Z') }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestNow()
-        {
-            var c = new C { DT = DateTime.Now };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestMinUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            rehydrated.DT = rehydrated.DT.ToLocalTime();
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestUtcNow()
-        {
-            var c = new C { DT = DateTime.UtcNow };
-            c.D = c.DT.Date;
+    [Fact]
+    public void TestUnixEpoch()
+    {
+        var c = new C { DT = BsonConstants.UnixEpoch };
+        c.D = c.DT.Date;
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var rep2 = c.D.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
-            var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('1970-01-01T00:00:00Z'), 'D' : ISODate('1970-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestNow()
+    {
+        var c = new C { DT = DateTime.Now };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        rehydrated.DT = rehydrated.DT.ToLocalTime();
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUtcNow()
+    {
+        var c = new C { DT = DateTime.UtcNow };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+}
+
+public class StringRepresentationTests
+{
+    public class C
+    {
+        [BsonDateTimeOptions(Representation = BsonType.String)]
+        public DateTime DT { get; set; }
+        [BsonDateTimeOptions(Representation = BsonType.String, DateOnly = true)]
+        public DateTime D { get; set; }
+    }
+
+    [Fact]
+    public void TestMaxLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '9999-12-31T23:59:59.9999999', 'D' : '9999-12-31' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMaxUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '9999-12-31T23:59:59.9999999', 'D' : '9999-12-31' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMaxUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '9999-12-31T23:59:59.9999999', 'D' : '9999-12-31' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '0001-01-01T00:00:00', 'D' : '0001-01-01' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '0001-01-01T00:00:00', 'D' : '0001-01-01' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '0001-01-01T00:00:00', 'D' : '0001-01-01' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUnixEpoch()
+    {
+        var c = new C { DT = BsonConstants.UnixEpoch };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : '1970-01-01T00:00:00Z', 'D' : '1970-01-01' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestNow()
+    {
+        var c = new C { DT = DateTime.Now };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = JsonConvert.ToString(c.DT);
+        var rep2 = c.D.ToString("yyyy-MM-dd");
+        var expected = "{ 'DT' : '#1', 'D' : '#2' }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        rehydrated.DT = rehydrated.DT.ToLocalTime();
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUtcNow()
+    {
+        var c = new C { DT = DateTime.UtcNow };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = JsonConvert.ToString(c.DT);
+        var rep2 = c.D.ToString("yyyy-MM-dd");
+        var expected = "{ 'DT' : '#1', 'D' : '#2' }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+}
+
+public class UnspecifiedTests
+{
+    public class C
+    {
+        [BsonDateTimeOptions(Kind = DateTimeKind.Unspecified)]
+        public DateTime DT { get; set; }
+        [BsonDateTimeOptions(Kind = DateTimeKind.Unspecified, DateOnly = true)]
+        public DateTime D { get; set; }
+    }
+
+    [Fact]
+    public void TestMaxLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMaxUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMaxUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUnixEpoch()
+    {
+        var c = new C { DT = BsonConstants.UnixEpoch };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('1970-01-01T00:00:00Z'), 'D' : ISODate('1970-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestNow()
+    {
+        var c = new C { DT = DateTime.Now };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUtcNow()
+    {
+        var c = new C { DT = DateTime.UtcNow };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var rep2 = c.D.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+}
+
+public class UtcTests
+{
+    public class C
+    {
+        [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
+        public DateTime DT { get; set; }
+        [BsonDateTimeOptions(Kind = DateTimeKind.Utc, DateOnly = true)]
+        public DateTime D { get; set; }
+    }
+
+    [Fact]
+    public void TestMaxLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMaxUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMaxUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('9999-12-31T23:59:59.999Z'), 'D' : ISODate('9999-12-31T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinLocal()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Local) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinUnspecified()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Unspecified) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestMinUtc()
+    {
+        var c = new C { DT = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc) };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('0001-01-01T00:00:00Z'), 'D' : ISODate('0001-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUnixEpoch()
+    {
+        var c = new C { DT = BsonConstants.UnixEpoch };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'DT' : ISODate('1970-01-01T00:00:00Z'), 'D' : ISODate('1970-01-01T00:00:00Z') }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestNow()
+    {
+        var c = new C { DT = DateTime.Now };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var rep2 = c.D.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        rehydrated.DT = rehydrated.DT.ToLocalTime();
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestUtcNow()
+    {
+        var c = new C { DT = DateTime.UtcNow };
+        c.D = c.DT.Date;
+
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var rep1 = c.DT.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var rep2 = c.D.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture);
+        var expected = "{ 'DT' : ISODate('#1'), 'D' : ISODate('#2') }".Replace("#1", rep1).Replace("#2", rep2).Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

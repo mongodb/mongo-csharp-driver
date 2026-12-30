@@ -18,32 +18,31 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-78.
+public class ShortAsObjectSerializationTests
 {
-    // Regression test for CSHARP-78.
-    public class ShortAsObjectSerializationTests
+    private class C
     {
-        private class C
-        {
-            public short S { get; set; }
-            public object O { get; set; }
-        }
+        public short S { get; set; }
+        public object O { get; set; }
+    }
 
-        [Fact]
-        public void TestShortSerialization()
-        {
-            var c = new C { S = 1, O = (short)2 };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : 1, 'O' : 2 }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestShortSerialization()
+    {
+        var c = new C { S = 1, O = (short)2 };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : 1, 'O' : 2 }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.IsType<C>(rehydrated);
-            Assert.IsType<short>(rehydrated.S);
-            Assert.IsType<int>(rehydrated.O); // the short became an int after deserialization
-            Assert.Equal(1, rehydrated.S);
-            Assert.Equal(2, rehydrated.O);
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.IsType<C>(rehydrated);
+        Assert.IsType<short>(rehydrated.S);
+        Assert.IsType<int>(rehydrated.O); // the short became an int after deserialization
+        Assert.Equal(1, rehydrated.S);
+        Assert.Equal(2, rehydrated.O);
     }
 }

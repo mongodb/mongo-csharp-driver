@@ -20,29 +20,28 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ToArrayMethodToAggregationExpressionTranslator
 {
-    internal static class ToArrayMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (EnumerableMethod.IsToArrayMethod(expression, out var sourceExpression))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (EnumerableMethod.IsToArrayMethod(expression, out var sourceExpression))
-            {
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var arrayItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+            var arrayItemType = arrayItemSerializer.ValueType;
+            var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(arrayItemType);
+            var arraySerializer = (IBsonSerializer)Activator.CreateInstance(arraySerializerType, arrayItemSerializer);
 
-                var arrayItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                var arrayItemType = arrayItemSerializer.ValueType;
-                var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(arrayItemType);
-                var arraySerializer = (IBsonSerializer)Activator.CreateInstance(arraySerializerType, arrayItemSerializer);
-
-                return new TranslatedExpression(expression, sourceTranslation.Ast, arraySerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, sourceTranslation.Ast, arraySerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

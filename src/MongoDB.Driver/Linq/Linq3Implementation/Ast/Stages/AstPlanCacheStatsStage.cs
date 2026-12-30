@@ -16,20 +16,19 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstPlanCacheStatsStage : AstStage
 {
-    internal sealed class AstPlanCacheStatsStage : AstStage
+    public override AstNodeType NodeType => AstNodeType.PlanCacheStatsStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
     {
-        public override AstNodeType NodeType => AstNodeType.PlanCacheStatsStage;
+        return visitor.VisitPlanCacheStatsStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitPlanCacheStatsStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$planCacheStats", new BsonDocument());
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$planCacheStats", new BsonDocument());
     }
 }

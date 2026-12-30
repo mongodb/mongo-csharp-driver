@@ -13,31 +13,30 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+/// <summary>
+/// Represents the current state of a Core transaction.
+/// </summary>
+public enum CoreTransactionState
 {
     /// <summary>
-    /// Represents the current state of a Core transaction.
+    /// StartTransaction has been called but no operations have been performed yet.
     /// </summary>
-    public enum CoreTransactionState
-    {
-        /// <summary>
-        /// StartTransaction has been called but no operations have been performed yet.
-        /// </summary>
-        Starting = 1,
+    Starting = 1,
 
-        /// <summary>
-        /// The transaction is in progress.
-        /// </summary>
-        InProgress,
+    /// <summary>
+    /// The transaction is in progress.
+    /// </summary>
+    InProgress,
 
-        /// <summary>
-        /// CommitTransaction has been called.
-        /// </summary>
-        Committed,
+    /// <summary>
+    /// CommitTransaction has been called.
+    /// </summary>
+    Committed,
 
-        /// <summary>
-        /// AbortTransaction has been called.
-        /// </summary>
-        Aborted
-    }
+    /// <summary>
+    /// AbortTransaction has been called.
+    /// </summary>
+    Aborted
 }

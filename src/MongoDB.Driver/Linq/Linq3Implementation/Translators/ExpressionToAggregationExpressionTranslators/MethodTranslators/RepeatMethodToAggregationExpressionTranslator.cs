@@ -20,36 +20,35 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class RepeatMethodToAggregationExpressionTranslator
 {
-    internal static class RepeatMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumerableMethod.Repeat))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var elementExpression = arguments[0];
+            var countExpression = arguments[1];
 
-            if (method.Is(EnumerableMethod.Repeat))
-            {
-                var elementExpression = arguments[0];
-                var countExpression = arguments[1];
+            var elementTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, elementExpression);
+            var countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
 
-                var elementTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, elementExpression);
-                var countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
+            var (elementVarBinding, elementAst) = AstExpression.UseVarIfNotSimple("element", elementTranslation.Ast);
+            var ast = AstExpression.Let(
+                var: elementVarBinding,
+                @in: AstExpression.Map(
+                    input: AstExpression.Range(0, countTranslation.Ast),
+                    @as: AstExpression.Var("i"),
+                    @in: elementAst));
 
-                var (elementVarBinding, elementAst) = AstExpression.UseVarIfNotSimple("element", elementTranslation.Ast);
-                var ast = AstExpression.Let(
-                    var: elementVarBinding,
-                    @in: AstExpression.Map(
-                        input: AstExpression.Range(0, countTranslation.Ast),
-                        @as: AstExpression.Var("i"),
-                        @in: elementAst));
-
-                var resultSerializer = IEnumerableSerializer.Create(elementTranslation.Serializer);
-                return new TranslatedExpression(expression, ast, resultSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var resultSerializer = IEnumerableSerializer.Create(elementTranslation.Serializer);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

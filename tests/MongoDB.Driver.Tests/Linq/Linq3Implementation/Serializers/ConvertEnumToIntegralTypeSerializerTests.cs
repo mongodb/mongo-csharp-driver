@@ -21,97 +21,96 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers;
+
+public class ConvertEnumToIntegralTypeToSerializerTests
 {
-    public class ConvertEnumToIntegralTypeToSerializerTests
+    private static readonly IBsonSerializer<int> s_intSerializer1 = new Int32Serializer(BsonType.Int32);
+    private static readonly IBsonSerializer<int> s_intSerializer2 = new Int32Serializer(BsonType.String);
+
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        private static readonly IBsonSerializer<int> __intSerializer1 = new Int32Serializer(BsonType.Int32);
-        private static readonly IBsonSerializer<int> __intSerializer2 = new Int32Serializer(BsonType.String);
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+        var y = new DerivedFromConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
 
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-            var y = new DerivedFromConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
+        var result = x.Equals(y);
 
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-            var y = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-            var y = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer2);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(__intSerializer1);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        internal class DerivedFromConvertEnumToIntegralTypeSerializer<TEnum, TEnumUnderlyingType, TIntegralType> : ConvertEnumToIntegralTypeSerializer<TEnum, TEnumUnderlyingType, TIntegralType>
-            where TEnum : struct, Enum
-            where TEnumUnderlyingType : struct
-            where TIntegralType : struct
-        {
-            public DerivedFromConvertEnumToIntegralTypeSerializer(IBsonSerializer<TIntegralType> intSerializer) : base(intSerializer)
-            {
-            }
-        }
-
-        internal enum E { }
+        result.Should().Be(false);
     }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+        var y = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+        var y = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer2);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new ConvertEnumToIntegralTypeSerializer<E, int, int>(s_intSerializer1);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    internal class DerivedFromConvertEnumToIntegralTypeSerializer<TEnum, TEnumUnderlyingType, TIntegralType> : ConvertEnumToIntegralTypeSerializer<TEnum, TEnumUnderlyingType, TIntegralType>
+        where TEnum : struct, Enum
+        where TEnumUnderlyingType : struct
+        where TIntegralType : struct
+    {
+        public DerivedFromConvertEnumToIntegralTypeSerializer(IBsonSerializer<TIntegralType> intSerializer) : base(intSerializer)
+        {
+        }
+    }
+
+    internal enum E { }
 }

@@ -19,39 +19,38 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class LogMethodToAggregationExpressionTranslator
 {
-    internal static class LogMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MathMethod.Log, MathMethod.LogWithNewBase, MathMethod.Log10))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var argumentExpression = arguments[0];
+            var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
 
-            if (method.IsOneOf(MathMethod.Log, MathMethod.LogWithNewBase, MathMethod.Log10))
+            var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
+            AstExpression ast;
+            if (method.Is(MathMethod.LogWithNewBase))
             {
-                var argumentExpression = arguments[0];
-                var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
-
-                var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
-                AstExpression ast;
-                if (method.Is(MathMethod.LogWithNewBase))
-                {
-                    var newBaseExpression = arguments[1];
-                    var newBaseTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, newBaseExpression);
-                    ast = AstExpression.Log(argumentAst, newBaseTranslation.Ast);
-                }
-                else
-                {
-                    ast = method.Is(MathMethod.Log10) ?
-                        AstExpression.Log10(argumentAst) :
-                        AstExpression.Ln(argumentAst);
-                }
-                return new TranslatedExpression(expression, ast, new DoubleSerializer());
+                var newBaseExpression = arguments[1];
+                var newBaseTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, newBaseExpression);
+                ast = AstExpression.Log(argumentAst, newBaseTranslation.Ast);
             }
-
-            throw new ExpressionNotSupportedException(expression);
+            else
+            {
+                ast = method.Is(MathMethod.Log10) ?
+                    AstExpression.Log10(argumentAst) :
+                    AstExpression.Ln(argumentAst);
+            }
+            return new TranslatedExpression(expression, ast, new DoubleSerializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

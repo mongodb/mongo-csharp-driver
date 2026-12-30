@@ -15,21 +15,20 @@
 
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Driver.Authentication.AWS;
+
+internal class RandomByteGenerator : IRandomByteGenerator
 {
-    internal class RandomByteGenerator : IRandomByteGenerator
+    public static RandomByteGenerator Instance = new RandomByteGenerator();
+
+    public byte[] Generate(int length)
     {
-        public static RandomByteGenerator Instance = new RandomByteGenerator();
-
-        public byte[] Generate(int length)
+        var randomBytes = new byte[length];
+        using (var rng = RandomNumberGenerator.Create())
         {
-            var randomBytes = new byte[length];
-            using (var rng = RandomNumberGenerator.Create())
-            {
-                rng.GetBytes(randomBytes);
-            }
-
-            return randomBytes;
+            rng.GetBytes(randomBytes);
         }
+
+        return randomBytes;
     }
 }

@@ -22,66 +22,65 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedWaitForPrimaryChangeOperation : IUnifiedSpecialTestOperation
 {
-    public sealed class UnifiedWaitForPrimaryChangeOperation : IUnifiedSpecialTestOperation
+    private readonly IMongoClient _client;
+    private readonly ClusterDescription _priorClusterDescription;
+    private readonly TimeSpan _timeout;
+
+    public UnifiedWaitForPrimaryChangeOperation(IMongoClient client, ClusterDescription priorClusterDescription, TimeSpan timeout)
     {
-        private readonly IMongoClient _client;
-        private readonly ClusterDescription _priorClusterDescription;
-        private readonly TimeSpan _timeout;
-
-        public UnifiedWaitForPrimaryChangeOperation(IMongoClient client, ClusterDescription priorClusterDescription, TimeSpan timeout)
-        {
-            _client = Ensure.IsNotNull(client, nameof(client));
-            _priorClusterDescription = Ensure.IsNotNull(priorClusterDescription, nameof(priorClusterDescription));
-            _timeout = timeout;
-        }
-
-        public void Execute()
-        {
-            SpinWait.SpinUntil(IsTopologyChanged, _timeout).Should().BeTrue($"because cluster topology should be changed during {_timeout}, but it wasn't");
-        }
-
-        private bool IsTopologyChanged()
-        {
-            var currentTopology = _client.Cluster.Description;
-            return currentTopology.Servers.Any(s => s.Type == ServerType.ReplicaSetPrimary) && !currentTopology.Equals(_priorClusterDescription);
-        }
+        _client = Ensure.IsNotNull(client, nameof(client));
+        _priorClusterDescription = Ensure.IsNotNull(priorClusterDescription, nameof(priorClusterDescription));
+        _timeout = timeout;
     }
 
-    public sealed class UnifiedWaitForPrimaryChangeOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        SpinWait.SpinUntil(IsTopologyChanged, _timeout).Should().BeTrue($"because cluster topology should be changed during {_timeout}, but it wasn't");
+    }
 
-        public UnifiedWaitForPrimaryChangeOperationBuilder(UnifiedEntityMap entityMap)
-        {
-            _entityMap = entityMap;
-        }
+    private bool IsTopologyChanged()
+    {
+        var currentTopology = _client.Cluster.Description;
+        return currentTopology.Servers.Any(s => s.Type == ServerType.ReplicaSetPrimary) && !currentTopology.Equals(_priorClusterDescription);
+    }
+}
 
-        public UnifiedWaitForPrimaryChangeOperation Build(BsonDocument arguments)
+public sealed class UnifiedWaitForPrimaryChangeOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedWaitForPrimaryChangeOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedWaitForPrimaryChangeOperation Build(BsonDocument arguments)
+    {
+        IMongoClient client = null;
+        ClusterDescription priorClusterDescription = null;
+        var timeout = TimeSpan.FromSeconds(10); // default
+        foreach (var argument in arguments)
         {
-            IMongoClient client = null;
-            ClusterDescription priorClusterDescription = null;
-            var timeout = TimeSpan.FromSeconds(10); // default
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "client":
-                        client = _entityMap.Clients[argument.Value.AsString];
-                        break;
-                    case "priorTopologyDescription":
-                        priorClusterDescription = _entityMap.TopologyDescription[argument.Value.AsString];
-                        break;
-                    case "timeoutMS":
-                        timeout = TimeSpan.FromSeconds(argument.Value.AsInt32);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedWaitForPrimaryChangeOperation)} argument name: '{argument.Name}'.");
-                }
+                case "client":
+                    client = _entityMap.Clients[argument.Value.AsString];
+                    break;
+                case "priorTopologyDescription":
+                    priorClusterDescription = _entityMap.TopologyDescription[argument.Value.AsString];
+                    break;
+                case "timeoutMS":
+                    timeout = TimeSpan.FromSeconds(argument.Value.AsInt32);
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedWaitForPrimaryChangeOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedWaitForPrimaryChangeOperation(client, priorClusterDescription, timeout);
         }
+
+        return new UnifiedWaitForPrimaryChangeOperation(client, priorClusterDescription, timeout);
     }
 }

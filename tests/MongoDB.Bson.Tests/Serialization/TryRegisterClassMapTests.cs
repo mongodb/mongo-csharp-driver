@@ -17,89 +17,88 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-4424.
+public class TryRegisterClassMapTests
 {
-    // Regression test for CSHARP-4424.
-    public class TryRegisterClassMapTests
+    [Fact]
+    public void TryRegisterClassMap_with_no_arguments_can_be_called_more_than_once()
     {
-        [Fact]
-        public void TryRegisterClassMap_with_no_arguments_can_be_called_more_than_once()
+        var result = BsonClassMap.TryRegisterClassMap<C>();
+        result.Should().BeTrue();
+
+        result = BsonClassMap.TryRegisterClassMap<C>();
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public void TryRegisterClassMap_with_classMap_can_be_called_more_than_once()
+    {
+        var classMap = new BsonClassMap<D>(cm => cm.AutoMap());
+
+        var result = BsonClassMap.TryRegisterClassMap(classMap);
+        result.Should().BeTrue();
+
+        result = BsonClassMap.TryRegisterClassMap(classMap);
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public void TryRegisterClassMap_with_classMapInitializer_can_be_called_more_than_once()
+    {
+        var classMapInitializerCallCount = 0;
+
+        var result = BsonClassMap.TryRegisterClassMap<E>(ClassMapInitializer);
+        result.Should().BeTrue();
+        classMapInitializerCallCount.Should().Be(1);
+
+        result = BsonClassMap.TryRegisterClassMap<E>(ClassMapInitializer);
+        result.Should().BeFalse();
+        classMapInitializerCallCount.Should().Be(1);
+
+        void ClassMapInitializer(BsonClassMap<E> cm)
         {
-            var result = BsonClassMap.TryRegisterClassMap<C>();
-            result.Should().BeTrue();
-
-            result = BsonClassMap.TryRegisterClassMap<C>();
-            result.Should().BeFalse();
+            classMapInitializerCallCount++;
+            cm.AutoMap();
         }
+    }
 
-        [Fact]
-        public void TryRegisterClassMap_with_classMap_can_be_called_more_than_once()
+    [Fact]
+    public void TryRegisterClassMap_with_classMapFactory_should_only_call_factory_once()
+    {
+        var classMapFactoryCallCount = 0;
+
+        var result = BsonClassMap.TryRegisterClassMap(ClassMapFactory);
+        result.Should().BeTrue();
+        classMapFactoryCallCount.Should().Be(1);
+
+        result = BsonClassMap.TryRegisterClassMap(ClassMapFactory);
+        result.Should().BeFalse();
+        classMapFactoryCallCount.Should().Be(1);
+
+        BsonClassMap<F> ClassMapFactory()
         {
-            var classMap = new BsonClassMap<D>(cm => cm.AutoMap());
-
-            var result = BsonClassMap.TryRegisterClassMap(classMap);
-            result.Should().BeTrue();
-
-            result = BsonClassMap.TryRegisterClassMap(classMap);
-            result.Should().BeFalse();
+            classMapFactoryCallCount++;
+            var classMap = new BsonClassMap<F>();
+            classMap.AutoMap();
+            return classMap;
         }
+    }
 
-        [Fact]
-        public void TryRegisterClassMap_with_classMapInitializer_can_be_called_more_than_once()
-        {
-            var classMapInitializerCallCount = 0;
+    public class C
+    {
+    }
 
-            var result = BsonClassMap.TryRegisterClassMap<E>(ClassMapInitializer);
-            result.Should().BeTrue();
-            classMapInitializerCallCount.Should().Be(1);
+    public class D
+    {
+    }
 
-            result = BsonClassMap.TryRegisterClassMap<E>(ClassMapInitializer);
-            result.Should().BeFalse();
-            classMapInitializerCallCount.Should().Be(1);
+    public class E
+    {
+    }
 
-            void ClassMapInitializer(BsonClassMap<E> cm)
-            {
-                classMapInitializerCallCount++;
-                cm.AutoMap();
-            }
-        }
-
-        [Fact]
-        public void TryRegisterClassMap_with_classMapFactory_should_only_call_factory_once()
-        {
-            var classMapFactoryCallCount = 0;
-
-            var result = BsonClassMap.TryRegisterClassMap(ClassMapFactory);
-            result.Should().BeTrue();
-            classMapFactoryCallCount.Should().Be(1);
-
-            result = BsonClassMap.TryRegisterClassMap(ClassMapFactory);
-            result.Should().BeFalse();
-            classMapFactoryCallCount.Should().Be(1);
-
-            BsonClassMap<F> ClassMapFactory()
-            {
-                classMapFactoryCallCount++;
-                var classMap = new BsonClassMap<F>();
-                classMap.AutoMap();
-                return classMap;
-            }
-        }
-
-        public class C
-        {
-        }
-
-        public class D
-        {
-        }
-
-        public class E
-        {
-        }
-
-        public class F
-        {
-        }
+    public class F
+    {
     }
 }

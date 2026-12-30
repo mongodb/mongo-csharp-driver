@@ -21,294 +21,293 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.GenericEnumerable
+namespace MongoDB.Bson.Tests.Serialization.GenericEnumerable;
+
+public class Address
 {
-    public class Address
+    public string Street { get; set; }
+    public string City { get; set; }
+    public string State { get; set; }
+    public int Zip { get; set; }
+}
+
+public class HashSetSerializerTests
+{
+    public class TestClass
     {
-        public string Street { get; set; }
-        public string City { get; set; }
-        public string State { get; set; }
-        public int Zip { get; set; }
+        static TestClass()
+        {
+            BsonClassMap.RegisterClassMap<TestClass>(cm => { cm.AutoMap(); });
+        }
+
+        public HashSet<Address> Addresses { get; set; }
     }
 
-    public class HashSetSerializerTests
+    [Fact]
+    public void TestNull()
     {
-        public class TestClass
+        var obj = new TestClass { Addresses = null };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestSerialization()
+    {
+        var obj = new TestClass
         {
-            static TestClass()
+            Addresses = new HashSet<Address>
             {
-                BsonClassMap.RegisterClassMap<TestClass>(cm => { cm.AutoMap(); });
+                new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
+                new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
             }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : [#A1, #A2] }";
+        expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
+        expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            public HashSet<Address> Addresses { get; set; }
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<HashSet<Address>>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+}
 
-        [Fact]
-        public void TestNull()
-        {
-            var obj = new TestClass { Addresses = null };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestSerialization()
-        {
-            var obj = new TestClass
-            {
-                Addresses = new HashSet<Address>
-                {
-                    new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
-                    new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
-                }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : [#A1, #A2] }";
-            expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
-            expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<HashSet<Address>>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+public class IEnumerableSerializerTests
+{
+    public class TestClass
+    {
+        public IEnumerable<Address> Addresses { get; set; }
     }
 
-    public class IEnumerableSerializerTests
+    [Fact]
+    public void TestNull()
     {
-        public class TestClass
-        {
-            public IEnumerable<Address> Addresses { get; set; }
-        }
+        var obj = new TestClass { Addresses = null };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-        [Fact]
-        public void TestNull()
-        {
-            var obj = new TestClass { Addresses = null };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestSerialization()
-        {
-            var obj = new TestClass
-            {
-                Addresses = new List<Address>
-                {
-                    new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
-                    new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
-                }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : [#A1, #A2] }";
-            expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
-            expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<List<Address>>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 
-    public class IListSerializerTests
+    [Fact]
+    public void TestSerialization()
     {
-        public class TestClass
+        var obj = new TestClass
         {
-            public IList<Address> Addresses { get; set; }
-        }
-
-        [Fact]
-        public void TestNull()
-        {
-            var obj = new TestClass { Addresses = null };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestEmpty()
-        {
-            var obj = new TestClass
+            Addresses = new List<Address>
             {
-                Addresses = new List<Address>()
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : [] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+                new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
+                new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
+            }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : [#A1, #A2] }";
+        expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
+        expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<List<Address>>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<List<Address>>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+}
 
-        [Fact]
-        public void TestOneAddress()
-        {
-            var obj = new TestClass
-            {
-                Addresses = new List<Address>
-                {
-                    new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 }
-                }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : [#A1] }";
-            expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<List<Address>>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestTwoAddresses()
-        {
-            var obj = new TestClass
-            {
-                Addresses = new List<Address>
-                {
-                    new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
-                    new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
-                }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : [#A1, #A2] }";
-            expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
-            expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<List<Address>>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+public class IListSerializerTests
+{
+    public class TestClass
+    {
+        public IList<Address> Addresses { get; set; }
     }
 
-    public class ICustomCollectionSerializerTests
+    [Fact]
+    public void TestNull()
     {
-        public interface IAddressCollection : ICollection<Address>
-        {
-        }
+        var obj = new TestClass { Addresses = null };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-        public class AddressCollection : IAddressCollection
-        {
-            private readonly List<Address> data = new();
-            public int Count => data.Count;
-            public bool IsReadOnly => false;
-            public void Add(Address item) => data.Add(item);
-            public void Clear() => data.Clear();
-            public bool Contains(Address item) => data.Contains(item);
-            public void CopyTo(Address[] array, int arrayIndex) => data.CopyTo(array, arrayIndex);
-            public IEnumerator<Address> GetEnumerator() => data.GetEnumerator();
-            public bool Remove(Address item) => data.Remove(item);
-            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        public class TestClass
+    [Fact]
+    public void TestEmpty()
+    {
+        var obj = new TestClass
         {
-            public IAddressCollection Addresses { get; set; }
-        }
+            Addresses = new List<Address>()
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : [] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-        [Fact]
-        public void TestNull()
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<List<Address>>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestOneAddress()
+    {
+        var obj = new TestClass
         {
-            var obj = new TestClass { Addresses = null };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestEmpty()
-        {
-            var obj = new TestClass
+            Addresses = new List<Address>
             {
-                Addresses = new AddressCollection()
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : { '_t' : 'AddressCollection', '_v' : [] } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+                new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 }
+            }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : [#A1] }";
+        expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<AddressCollection>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<List<Address>>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestOneAddress()
+    [Fact]
+    public void TestTwoAddresses()
+    {
+        var obj = new TestClass
         {
-            var obj = new TestClass
+            Addresses = new List<Address>
             {
-                Addresses = new AddressCollection
-                {
-                    new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 }
-                }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : { '_t' : 'AddressCollection', '_v' : [#A1] } }";
-            expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
+                new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
+                new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
+            }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : [#A1, #A2] }";
+        expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
+        expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<AddressCollection>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<List<Address>>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+}
 
-        [Fact]
-        public void TestTwoAddresses()
+public class ICustomCollectionSerializerTests
+{
+    public interface IAddressCollection : ICollection<Address>
+    {
+    }
+
+    public class AddressCollection : IAddressCollection
+    {
+        private readonly List<Address> _data = new();
+        public int Count => _data.Count;
+        public bool IsReadOnly => false;
+        public void Add(Address item) => _data.Add(item);
+        public void Clear() => _data.Clear();
+        public bool Contains(Address item) => _data.Contains(item);
+        public void CopyTo(Address[] array, int arrayIndex) => _data.CopyTo(array, arrayIndex);
+        public IEnumerator<Address> GetEnumerator() => _data.GetEnumerator();
+        public bool Remove(Address item) => _data.Remove(item);
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    public class TestClass
+    {
+        public IAddressCollection Addresses { get; set; }
+    }
+
+    [Fact]
+    public void TestNull()
+    {
+        var obj = new TestClass { Addresses = null };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestEmpty()
+    {
+        var obj = new TestClass
         {
-            var obj = new TestClass
-            {
-                Addresses = new AddressCollection
-                {
-                    new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
-                    new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
-                }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Addresses' : { '_t' : 'AddressCollection', '_v' : [#A1, #A2] } }";
-            expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
-            expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
+            Addresses = new AddressCollection()
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : { '_t' : 'AddressCollection', '_v' : [] } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
-            Assert.IsType<AddressCollection>(rehydrated.Addresses);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<AddressCollection>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestOneAddress()
+    {
+        var obj = new TestClass
+        {
+            Addresses = new AddressCollection
+            {
+                new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 }
+            }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : { '_t' : 'AddressCollection', '_v' : [#A1] } }";
+        expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<AddressCollection>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestTwoAddresses()
+    {
+        var obj = new TestClass
+        {
+            Addresses = new AddressCollection
+            {
+                new Address { Street = "123 Main", City = "Smithtown", State = "PA", Zip = 12345 },
+                new Address { Street = "456 First", City = "Johnstown", State = "MD", Zip = 45678 }
+            }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Addresses' : { '_t' : 'AddressCollection', '_v' : [#A1, #A2] } }";
+        expected = expected.Replace("#A1", "{ 'Street' : '123 Main', 'City' : 'Smithtown', 'State' : 'PA', 'Zip' : 12345 }");
+        expected = expected.Replace("#A2", "{ 'Street' : '456 First', 'City' : 'Johnstown', 'State' : 'MD', 'Zip' : 45678 }");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<TestClass>(bson);
+        Assert.IsType<AddressCollection>(rehydrated.Addresses);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

@@ -20,53 +20,52 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal class PercentileMethodToAggregationExpressionTranslator
 {
-    internal class PercentileMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MongoEnumerableMethod.PercentileOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(MongoEnumerableMethod.PercentileOverloads))
+            var inputAst = sourceTranslation.Ast;
+
+            if (method.IsOneOf(MongoEnumerableMethod.PercentileWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+                var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
 
-                var inputAst = sourceTranslation.Ast;
+                var selectorLambda = (LambdaExpression)arguments[1];
+                var selectorParameter = selectorLambda.Parameters[0];
+                var selectorParameterSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
+                var selectorContext = context.WithSymbol(selectorParameterSymbol);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
 
-                if (method.IsOneOf(MongoEnumerableMethod.PercentileWithSelectorOverloads))
-                {
-                    var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-
-                    var selectorLambda = (LambdaExpression)arguments[1];
-                    var selectorParameter = selectorLambda.Parameters[0];
-                    var selectorParameterSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
-                    var selectorContext = context.WithSymbol(selectorParameterSymbol);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
-
-                    inputAst = AstExpression.Map(
-                        input: sourceTranslation.Ast,
-                        @as: selectorParameterSymbol.Var,
-                        @in: selectorTranslation.Ast);
-                }
-
-                var percentilesExpression = arguments[arguments.Count - 1];
-                var percentilesTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, percentilesExpression);
-
-                var ast = AstExpression.Percentile(inputAst, percentilesTranslation.Ast);
-                var serializer = StandardSerializers.GetSerializer(expression.Type);
-                return new TranslatedExpression(expression, ast, serializer);
+                inputAst = AstExpression.Map(
+                    input: sourceTranslation.Ast,
+                    @as: selectorParameterSymbol.Var,
+                    @in: selectorTranslation.Ast);
             }
 
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
+            var percentilesExpression = arguments[arguments.Count - 1];
+            var percentilesTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, percentilesExpression);
 
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.Percentile(inputAst, percentilesTranslation.Ast);
+            var serializer = StandardSerializers.GetSerializer(expression.Type);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

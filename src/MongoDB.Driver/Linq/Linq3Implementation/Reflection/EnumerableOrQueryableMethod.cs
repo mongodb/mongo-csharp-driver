@@ -18,472 +18,472 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 internal static class EnumerableOrQueryableMethod
 {
     // methods (in this file matching Enumerable and Queryable methods are treated as if they were one method)
-    private static readonly IReadOnlyMethodInfoSet __aggregateWithFunc;
-    private static readonly IReadOnlyMethodInfoSet __aggregateWithSeedAndFunc;
-    private static readonly IReadOnlyMethodInfoSet __aggregateWithSeedFuncAndResultSelector;
-    private static readonly IReadOnlyMethodInfoSet __all;
-    private static readonly IReadOnlyMethodInfoSet __any;
-    private static readonly IReadOnlyMethodInfoSet __anyWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __append;
-    private static readonly IReadOnlyMethodInfoSet __concat;
-    private static readonly IReadOnlyMethodInfoSet __count;
-    private static readonly IReadOnlyMethodInfoSet __countWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __defaultIfEmpty;
-    private static readonly IReadOnlyMethodInfoSet __defaultIfEmptyWithDefaultValue;
-    private static readonly IReadOnlyMethodInfoSet __distinct;
-    private static readonly IReadOnlyMethodInfoSet __elementAt;
-    private static readonly IReadOnlyMethodInfoSet __elementAtOrDefault;
-    private static readonly IReadOnlyMethodInfoSet __except;
-    private static readonly IReadOnlyMethodInfoSet __first;
-    private static readonly IReadOnlyMethodInfoSet __firstOrDefault;
-    private static readonly IReadOnlyMethodInfoSet __firstWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __firstOrDefaultWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __groupByWithKeySelector;
-    private static readonly IReadOnlyMethodInfoSet __groupByWithKeySelectorAndElementSelector;
-    private static readonly IReadOnlyMethodInfoSet __groupByWithKeySelectorAndResultSelector;
-    private static readonly IReadOnlyMethodInfoSet __groupByWithKeySelectorElementSelectorAndResultSelector;
-    private static readonly IReadOnlyMethodInfoSet __intersect;
-    private static readonly IReadOnlyMethodInfoSet __last;
-    private static readonly IReadOnlyMethodInfoSet __lastOrDefault;
-    private static readonly IReadOnlyMethodInfoSet __lastWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __lastOrDefaultWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __longCount;
-    private static readonly IReadOnlyMethodInfoSet __longCountWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __ofType;
-    private static readonly IReadOnlyMethodInfoSet __orderBy;
-    private static readonly IReadOnlyMethodInfoSet __orderByDescending;
-    private static readonly IReadOnlyMethodInfoSet __prepend;
-    private static readonly IReadOnlyMethodInfoSet __reverse;
-    private static readonly IReadOnlyMethodInfoSet __select;
-    private static readonly IReadOnlyMethodInfoSet __selectManyWithCollectionSelectorAndResultSelector;
-    private static readonly IReadOnlyMethodInfoSet __selectManyWithSelector;
-    private static readonly IReadOnlyMethodInfoSet __selectManyWithSelectorTakingIndex;
-    private static readonly IReadOnlyMethodInfoSet __selectWithSelectorTakingIndex;
-    private static readonly IReadOnlyMethodInfoSet __single;
-    private static readonly IReadOnlyMethodInfoSet __singleOrDefault;
-    private static readonly IReadOnlyMethodInfoSet __singleWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __singleOrDefaultWithPredicate;
-    private static readonly IReadOnlyMethodInfoSet __skip;
-    private static readonly IReadOnlyMethodInfoSet __skipWhile;
-    private static readonly IReadOnlyMethodInfoSet __skipWhileWithPredicateTakingIndex;
-    private static readonly IReadOnlyMethodInfoSet __take;
-    private static readonly IReadOnlyMethodInfoSet __takeWhile;
-    private static readonly IReadOnlyMethodInfoSet __takeWhileWithPredicateTakingIndex;
-    private static readonly IReadOnlyMethodInfoSet __thenBy;
-    private static readonly IReadOnlyMethodInfoSet __thenByDescending;
-    private static readonly IReadOnlyMethodInfoSet __union;
-    private static readonly IReadOnlyMethodInfoSet __where;
-    private static readonly IReadOnlyMethodInfoSet __whereWithPredicateTakingIndex;
-    private static readonly IReadOnlyMethodInfoSet __zip;
+    private static readonly IReadOnlyMethodInfoSet s_aggregateWithFunc;
+    private static readonly IReadOnlyMethodInfoSet s_aggregateWithSeedAndFunc;
+    private static readonly IReadOnlyMethodInfoSet s_aggregateWithSeedFuncAndResultSelector;
+    private static readonly IReadOnlyMethodInfoSet s_all;
+    private static readonly IReadOnlyMethodInfoSet s_any;
+    private static readonly IReadOnlyMethodInfoSet s_anyWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_append;
+    private static readonly IReadOnlyMethodInfoSet s_concat;
+    private static readonly IReadOnlyMethodInfoSet s_count;
+    private static readonly IReadOnlyMethodInfoSet s_countWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_defaultIfEmpty;
+    private static readonly IReadOnlyMethodInfoSet s_defaultIfEmptyWithDefaultValue;
+    private static readonly IReadOnlyMethodInfoSet s_distinct;
+    private static readonly IReadOnlyMethodInfoSet s_elementAt;
+    private static readonly IReadOnlyMethodInfoSet s_elementAtOrDefault;
+    private static readonly IReadOnlyMethodInfoSet s_except;
+    private static readonly IReadOnlyMethodInfoSet s_first;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrDefault;
+    private static readonly IReadOnlyMethodInfoSet s_firstWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrDefaultWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_groupByWithKeySelector;
+    private static readonly IReadOnlyMethodInfoSet s_groupByWithKeySelectorAndElementSelector;
+    private static readonly IReadOnlyMethodInfoSet s_groupByWithKeySelectorAndResultSelector;
+    private static readonly IReadOnlyMethodInfoSet s_groupByWithKeySelectorElementSelectorAndResultSelector;
+    private static readonly IReadOnlyMethodInfoSet s_intersect;
+    private static readonly IReadOnlyMethodInfoSet s_last;
+    private static readonly IReadOnlyMethodInfoSet s_lastOrDefault;
+    private static readonly IReadOnlyMethodInfoSet s_lastWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_lastOrDefaultWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_longCount;
+    private static readonly IReadOnlyMethodInfoSet s_longCountWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_ofType;
+    private static readonly IReadOnlyMethodInfoSet s_orderBy;
+    private static readonly IReadOnlyMethodInfoSet s_orderByDescending;
+    private static readonly IReadOnlyMethodInfoSet s_prepend;
+    private static readonly IReadOnlyMethodInfoSet s_reverse;
+    private static readonly IReadOnlyMethodInfoSet s_select;
+    private static readonly IReadOnlyMethodInfoSet s_selectManyWithCollectionSelectorAndResultSelector;
+    private static readonly IReadOnlyMethodInfoSet s_selectManyWithSelector;
+    private static readonly IReadOnlyMethodInfoSet s_selectManyWithSelectorTakingIndex;
+    private static readonly IReadOnlyMethodInfoSet s_selectWithSelectorTakingIndex;
+    private static readonly IReadOnlyMethodInfoSet s_single;
+    private static readonly IReadOnlyMethodInfoSet s_singleOrDefault;
+    private static readonly IReadOnlyMethodInfoSet s_singleWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_singleOrDefaultWithPredicate;
+    private static readonly IReadOnlyMethodInfoSet s_skip;
+    private static readonly IReadOnlyMethodInfoSet s_skipWhile;
+    private static readonly IReadOnlyMethodInfoSet s_skipWhileWithPredicateTakingIndex;
+    private static readonly IReadOnlyMethodInfoSet s_take;
+    private static readonly IReadOnlyMethodInfoSet s_takeWhile;
+    private static readonly IReadOnlyMethodInfoSet s_takeWhileWithPredicateTakingIndex;
+    private static readonly IReadOnlyMethodInfoSet s_thenBy;
+    private static readonly IReadOnlyMethodInfoSet s_thenByDescending;
+    private static readonly IReadOnlyMethodInfoSet s_union;
+    private static readonly IReadOnlyMethodInfoSet s_where;
+    private static readonly IReadOnlyMethodInfoSet s_whereWithPredicateTakingIndex;
+    private static readonly IReadOnlyMethodInfoSet s_zip;
 
-    private static readonly IReadOnlyMethodInfoSet __aggregateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __aggregateWithSeedOverloads;
-    private static readonly IReadOnlyMethodInfoSet __appendOrPrepend;
-    private static readonly IReadOnlyMethodInfoSet __averageOverloads;
-    private static readonly IReadOnlyMethodInfoSet __averageWithSelectorOverloads;
-    private static readonly IReadOnlyMethodInfoSet __countOverloads;
-    private static readonly IReadOnlyMethodInfoSet __countWithPredicateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __defaultIfEmptyOverloads;
-    private static readonly IReadOnlyMethodInfoSet __elementAtOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstOrLastWithPredicateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstOrLastOrSingleOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstOrLastOrSingleWithPredicateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstOrDefaultOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstOrLastOverloads;
-    private static readonly IReadOnlyMethodInfoSet __firstWithPredicateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __groupByOverloads;
-    private static readonly IReadOnlyMethodInfoSet __lastOverloads;
-    private static readonly IReadOnlyMethodInfoSet __lastOrDefaultOverloads;
-    private static readonly IReadOnlyMethodInfoSet __lastWithPredicateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __maxOrMinOverloads;
-    private static readonly IReadOnlyMethodInfoSet __maxOrMinWithSelectorOverloads;
-    private static readonly IReadOnlyMethodInfoSet __maxOverloads;
-    private static readonly IReadOnlyMethodInfoSet __maxWithSelectorOverloads;
-    private static readonly IReadOnlyMethodInfoSet __minOverloads;
-    private static readonly IReadOnlyMethodInfoSet __minWithSelectorOverloads;
-    private static readonly IReadOnlyMethodInfoSet __orderByOrThenByOverloads;
-    private static readonly IReadOnlyMethodInfoSet __orderByOverloads;
-    private static readonly IReadOnlyMethodInfoSet __reverseOverloads;
-    private static readonly IReadOnlyMethodInfoSet __selectManyOverloads;
-    private static readonly IReadOnlyMethodInfoSet __singleOverloads;
-    private static readonly IReadOnlyMethodInfoSet __singleWithPredicateOverloads;
-    private static readonly IReadOnlyMethodInfoSet __skipOrTakeOverloads;
-    private static readonly IReadOnlyMethodInfoSet __skipOverloads;
-    private static readonly IReadOnlyMethodInfoSet __skipWhileOrTakeWhile;
-    private static readonly IReadOnlyMethodInfoSet __skipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex;
-    private static readonly IReadOnlyMethodInfoSet __sumOverloads;
-    private static readonly IReadOnlyMethodInfoSet __sumWithSelectorOverloads;
-    private static readonly IReadOnlyMethodInfoSet __takeLastOverloads;
-    private static readonly IReadOnlyMethodInfoSet __takeOverloads;
-    private static readonly IReadOnlyMethodInfoSet __thenByOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_aggregateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_aggregateWithSeedOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_appendOrPrepend;
+    private static readonly IReadOnlyMethodInfoSet s_averageOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_averageWithSelectorOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_countOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_countWithPredicateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_defaultIfEmptyOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_elementAtOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrLastWithPredicateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrLastOrSingleOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrLastOrSingleWithPredicateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrDefaultOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstOrLastOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstWithPredicateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_groupByOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_lastOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_lastOrDefaultOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_lastWithPredicateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_maxOrMinOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_maxOrMinWithSelectorOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_maxOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_maxWithSelectorOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_minOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_minWithSelectorOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_orderByOrThenByOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_orderByOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_reverseOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_selectManyOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_singleOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_singleWithPredicateOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_skipOrTakeOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_skipOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_skipWhileOrTakeWhile;
+    private static readonly IReadOnlyMethodInfoSet s_skipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex;
+    private static readonly IReadOnlyMethodInfoSet s_sumOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_sumWithSelectorOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_takeLastOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_takeOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_thenByOverloads;
 
     static EnumerableOrQueryableMethod()
     {
         // initialize methods before sets of methods (in this file matching Enumerable and Queryable methods are treated as if they were one method)
-        __aggregateWithFunc = MethodInfoSet.Create(
+        s_aggregateWithFunc = MethodInfoSet.Create(
         [
             EnumerableMethod.AggregateWithFunc,
             QueryableMethod.AggregateWithFunc
         ]);
 
-        __aggregateWithSeedAndFunc = MethodInfoSet.Create(
+        s_aggregateWithSeedAndFunc = MethodInfoSet.Create(
         [
             EnumerableMethod.AggregateWithSeedAndFunc,
             QueryableMethod.AggregateWithSeedAndFunc
         ]);
 
-        __aggregateWithSeedFuncAndResultSelector = MethodInfoSet.Create(
+        s_aggregateWithSeedFuncAndResultSelector = MethodInfoSet.Create(
         [
             EnumerableMethod.AggregateWithSeedFuncAndResultSelector,
             QueryableMethod.AggregateWithSeedFuncAndResultSelector
         ]);
 
-        __all = MethodInfoSet.Create(
+        s_all = MethodInfoSet.Create(
         [
             EnumerableMethod.All,
             QueryableMethod.All
         ]);
 
-        __any = MethodInfoSet.Create(
+        s_any = MethodInfoSet.Create(
         [
             EnumerableMethod.Any,
             QueryableMethod.Any,
         ]);
 
-        __anyWithPredicate = MethodInfoSet.Create(
+        s_anyWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.AnyWithPredicate,
             QueryableMethod.AnyWithPredicate
         ]);
 
-        __append = MethodInfoSet.Create(
+        s_append = MethodInfoSet.Create(
         [
             EnumerableMethod.Append,
             QueryableMethod.Append
         ]);
 
-        __concat = MethodInfoSet.Create(
+        s_concat = MethodInfoSet.Create(
         [
             EnumerableMethod.Concat,
             QueryableMethod.Concat
         ]);
 
-        __count = MethodInfoSet.Create(
+        s_count = MethodInfoSet.Create(
         [
             EnumerableMethod.Count,
             QueryableMethod.Count
         ]);
 
-        __countWithPredicate = MethodInfoSet.Create(
+        s_countWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.CountWithPredicate,
             QueryableMethod.CountWithPredicate
         ]);
 
-        __defaultIfEmpty = MethodInfoSet.Create(
+        s_defaultIfEmpty = MethodInfoSet.Create(
         [
             EnumerableMethod.DefaultIfEmpty,
             QueryableMethod.DefaultIfEmpty
         ]);
 
-        __defaultIfEmptyWithDefaultValue = MethodInfoSet.Create(
+        s_defaultIfEmptyWithDefaultValue = MethodInfoSet.Create(
         [
             EnumerableMethod.DefaultIfEmptyWithDefaultValue,
             QueryableMethod.DefaultIfEmptyWithDefaultValue,
         ]);
 
-        __distinct = MethodInfoSet.Create(
+        s_distinct = MethodInfoSet.Create(
         [
             EnumerableMethod.Distinct,
             QueryableMethod.Distinct
         ]);
 
-        __elementAt = MethodInfoSet.Create(
+        s_elementAt = MethodInfoSet.Create(
         [
             EnumerableMethod.ElementAt,
             QueryableMethod.ElementAt
         ]);
 
-        __elementAtOrDefault = MethodInfoSet.Create(
+        s_elementAtOrDefault = MethodInfoSet.Create(
         [
             EnumerableMethod.ElementAtOrDefault,
             QueryableMethod.ElementAtOrDefault
         ]);
 
-        __except = MethodInfoSet.Create(
+        s_except = MethodInfoSet.Create(
         [
             EnumerableMethod.Except,
             QueryableMethod.Except
         ]);
 
-        __first = MethodInfoSet.Create(
+        s_first = MethodInfoSet.Create(
         [
             EnumerableMethod.First,
             QueryableMethod.First
         ]);
 
-        __firstOrDefault = MethodInfoSet.Create(
+        s_firstOrDefault = MethodInfoSet.Create(
         [
             EnumerableMethod.FirstOrDefault,
             QueryableMethod.FirstOrDefault
         ]);
 
-        __firstOrDefaultWithPredicate = MethodInfoSet.Create(
+        s_firstOrDefaultWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.FirstOrDefaultWithPredicate,
             QueryableMethod.FirstOrDefaultWithPredicate
         ]);
 
-        __firstWithPredicate = MethodInfoSet.Create(
+        s_firstWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.FirstWithPredicate,
             QueryableMethod.FirstWithPredicate
         ]);
 
-        __groupByWithKeySelector = MethodInfoSet.Create(
+        s_groupByWithKeySelector = MethodInfoSet.Create(
         [
             EnumerableMethod.GroupByWithKeySelector,
             QueryableMethod.GroupByWithKeySelector
         ]);
 
-        __groupByWithKeySelectorAndElementSelector = MethodInfoSet.Create(
+        s_groupByWithKeySelectorAndElementSelector = MethodInfoSet.Create(
         [
             EnumerableMethod.GroupByWithKeySelectorAndElementSelector,
             QueryableMethod.GroupByWithKeySelectorAndElementSelector
         ]);
 
-        __groupByWithKeySelectorAndResultSelector = MethodInfoSet.Create(
+        s_groupByWithKeySelectorAndResultSelector = MethodInfoSet.Create(
         [
             EnumerableMethod.GroupByWithKeySelectorAndResultSelector,
             QueryableMethod.GroupByWithKeySelectorAndResultSelector
         ]);
 
-        __groupByWithKeySelectorElementSelectorAndResultSelector = MethodInfoSet.Create(
+        s_groupByWithKeySelectorElementSelectorAndResultSelector = MethodInfoSet.Create(
         [
             EnumerableMethod.GroupByWithKeySelectorElementSelectorAndResultSelector,
             QueryableMethod.GroupByWithKeySelectorElementSelectorAndResultSelector
         ]);
 
-        __intersect = MethodInfoSet.Create(
+        s_intersect = MethodInfoSet.Create(
         [
             EnumerableMethod.Intersect,
             QueryableMethod.Intersect
         ]);
 
-        __last = MethodInfoSet.Create(
+        s_last = MethodInfoSet.Create(
         [
             EnumerableMethod.Last,
             QueryableMethod.Last
         ]);
 
-        __lastOrDefault = MethodInfoSet.Create(
+        s_lastOrDefault = MethodInfoSet.Create(
         [
             EnumerableMethod.LastOrDefault,
             QueryableMethod.LastOrDefault
         ]);
 
-        __lastOrDefaultWithPredicate = MethodInfoSet.Create(
+        s_lastOrDefaultWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.LastOrDefaultWithPredicate,
             QueryableMethod.LastOrDefaultWithPredicate
         ]);
 
-        __lastWithPredicate = MethodInfoSet.Create(
+        s_lastWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.LastWithPredicate,
             QueryableMethod.LastWithPredicate
         ]);
 
-        __longCount = MethodInfoSet.Create(
+        s_longCount = MethodInfoSet.Create(
         [
             EnumerableMethod.LongCount,
             QueryableMethod.LongCount
         ]);
 
-        __longCountWithPredicate = MethodInfoSet.Create(
+        s_longCountWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.LongCountWithPredicate,
             QueryableMethod.LongCountWithPredicate
         ]);
 
-        __ofType = MethodInfoSet.Create(
+        s_ofType = MethodInfoSet.Create(
         [
             EnumerableMethod.OfType,
             QueryableMethod.OfType
         ]);
 
-        __orderBy = MethodInfoSet.Create(
+        s_orderBy = MethodInfoSet.Create(
         [
             EnumerableMethod.OrderBy,
             QueryableMethod.OrderBy
         ]);
 
-        __orderByDescending = MethodInfoSet.Create(
+        s_orderByDescending = MethodInfoSet.Create(
         [
             EnumerableMethod.OrderByDescending,
             QueryableMethod.OrderByDescending
         ]);
 
-        __prepend = MethodInfoSet.Create(
+        s_prepend = MethodInfoSet.Create(
         [
             EnumerableMethod.Prepend,
             QueryableMethod.Prepend
         ]);
 
-        __reverse = MethodInfoSet.Create(
+        s_reverse = MethodInfoSet.Create(
         [
             EnumerableMethod.Reverse,
             QueryableMethod.Reverse
         ]);
 
-        __select = MethodInfoSet.Create(
+        s_select = MethodInfoSet.Create(
         [
             EnumerableMethod.Select,
             QueryableMethod.Select
         ]);
 
-        __selectManyWithCollectionSelectorAndResultSelector = MethodInfoSet.Create(
+        s_selectManyWithCollectionSelectorAndResultSelector = MethodInfoSet.Create(
         [
             EnumerableMethod.SelectManyWithCollectionSelectorAndResultSelector,
             QueryableMethod.SelectManyWithCollectionSelectorAndResultSelector
         ]);
 
-        __selectManyWithSelector = MethodInfoSet.Create(
+        s_selectManyWithSelector = MethodInfoSet.Create(
         [
             EnumerableMethod.SelectManyWithSelector,
             QueryableMethod.SelectManyWithSelector
         ]);
 
-        __selectManyWithSelectorTakingIndex = MethodInfoSet.Create(
+        s_selectManyWithSelectorTakingIndex = MethodInfoSet.Create(
         [
             EnumerableMethod.SelectManyWithSelectorTakingIndex,
             QueryableMethod.SelectManyWithSelectorTakingIndex
         ]);
 
-        __selectWithSelectorTakingIndex = MethodInfoSet.Create(
+        s_selectWithSelectorTakingIndex = MethodInfoSet.Create(
         [
             EnumerableMethod.SelectWithSelectorTakingIndex,
             QueryableMethod.SelectWithSelectorTakingIndex
         ]);
 
-        __single = MethodInfoSet.Create(
+        s_single = MethodInfoSet.Create(
         [
             EnumerableMethod.Single,
             QueryableMethod.Single
         ]);
 
-        __singleOrDefault = MethodInfoSet.Create(
+        s_singleOrDefault = MethodInfoSet.Create(
         [
             EnumerableMethod.SingleOrDefault,
             QueryableMethod.SingleOrDefault
         ]);
 
-        __singleOrDefaultWithPredicate = MethodInfoSet.Create(
+        s_singleOrDefaultWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.SingleOrDefaultWithPredicate,
             QueryableMethod.SingleOrDefaultWithPredicate
         ]);
 
-        __singleWithPredicate = MethodInfoSet.Create(
+        s_singleWithPredicate = MethodInfoSet.Create(
         [
             EnumerableMethod.SingleWithPredicate,
             QueryableMethod.SingleWithPredicate
         ]);
 
-        __skip = MethodInfoSet.Create(
+        s_skip = MethodInfoSet.Create(
         [
             EnumerableMethod.Skip,
             QueryableMethod.Skip
         ]);
 
-        __skipWhile = MethodInfoSet.Create(
+        s_skipWhile = MethodInfoSet.Create(
         [
             EnumerableMethod.SkipWhile,
             QueryableMethod.SkipWhile
         ]);
 
-        __skipWhileWithPredicateTakingIndex = MethodInfoSet.Create(
+        s_skipWhileWithPredicateTakingIndex = MethodInfoSet.Create(
         [
             EnumerableMethod.SkipWhileWithPredicateTakingIndex,
             QueryableMethod.SkipWhileWithPredicateTakingIndex
         ]);
 
-        __take = MethodInfoSet.Create(
+        s_take = MethodInfoSet.Create(
         [
             EnumerableMethod.Take,
             QueryableMethod.Take
         ]);
 
-        __takeWhile = MethodInfoSet.Create(
+        s_takeWhile = MethodInfoSet.Create(
         [
             EnumerableMethod.TakeWhile,
             QueryableMethod.TakeWhile
         ]);
 
-        __takeWhileWithPredicateTakingIndex = MethodInfoSet.Create(
+        s_takeWhileWithPredicateTakingIndex = MethodInfoSet.Create(
         [
             EnumerableMethod.TakeWhileWithPredicateTakingIndex,
             QueryableMethod.TakeWhileWithPredicateTakingIndex
         ]);
 
-        __thenBy = MethodInfoSet.Create(
+        s_thenBy = MethodInfoSet.Create(
         [
             EnumerableMethod.ThenBy,
             QueryableMethod.ThenBy
         ]);
 
-        __thenByDescending = MethodInfoSet.Create(
+        s_thenByDescending = MethodInfoSet.Create(
         [
             EnumerableMethod.ThenByDescending,
             QueryableMethod.ThenByDescending
         ]);
 
-        __union = MethodInfoSet.Create(
+        s_union = MethodInfoSet.Create(
         [
             EnumerableMethod.Union,
             QueryableMethod.Union,
         ]);
 
-        __where = MethodInfoSet.Create(
+        s_where = MethodInfoSet.Create(
         [
             EnumerableMethod.Where,
             QueryableMethod.Where,
         ]);
 
-        __whereWithPredicateTakingIndex = MethodInfoSet.Create(
+        s_whereWithPredicateTakingIndex = MethodInfoSet.Create(
         [
             EnumerableMethod.WhereWithPredicateTakingIndex,
             QueryableMethod.WhereWithPredicateTakingIndex
         ]);
 
-        __zip = MethodInfoSet.Create(
+        s_zip = MethodInfoSet.Create(
         [
             EnumerableMethod.Zip,
             QueryableMethod.Zip
         ]);
 
         // initialize sets of methods after methods
-        __aggregateOverloads = MethodInfoSet.Create(
+        s_aggregateOverloads = MethodInfoSet.Create(
         [
-            __aggregateWithFunc,
-            __aggregateWithSeedAndFunc,
-            __aggregateWithSeedFuncAndResultSelector
+            s_aggregateWithFunc,
+            s_aggregateWithSeedAndFunc,
+            s_aggregateWithSeedFuncAndResultSelector
         ]);
 
-        __aggregateWithSeedOverloads = MethodInfoSet.Create(
+        s_aggregateWithSeedOverloads = MethodInfoSet.Create(
         [
-            __aggregateWithSeedAndFunc,
-            __aggregateWithSeedFuncAndResultSelector
+            s_aggregateWithSeedAndFunc,
+            s_aggregateWithSeedFuncAndResultSelector
         ]);
 
-        __appendOrPrepend = MethodInfoSet.Create(
+        s_appendOrPrepend = MethodInfoSet.Create(
         [
-            __append,
-            __prepend
+            s_append,
+            s_prepend
         ]);
 
-        __averageOverloads = MethodInfoSet.Create(
+        s_averageOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.AverageDecimal,
             EnumerableMethod.AverageDecimalWithSelector,
@@ -527,7 +527,7 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.AverageSingleWithSelector
         ]);
 
-        __averageWithSelectorOverloads = MethodInfoSet.Create(
+        s_averageWithSelectorOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.AverageDecimalWithSelector,
             EnumerableMethod.AverageDoubleWithSelector,
@@ -551,81 +551,81 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.AverageSingleWithSelector,
         ]);
 
-        __countOverloads = MethodInfoSet.Create(
+        s_countOverloads = MethodInfoSet.Create(
         [
-            __count,
-            __countWithPredicate,
-            __longCount, // it's conventiont to treat LongCount as if it was an overload of Count
-            __longCountWithPredicate
+            s_count,
+            s_countWithPredicate,
+            s_longCount, // it's conventiont to treat LongCount as if it was an overload of Count
+            s_longCountWithPredicate
         ]);
 
-        __countWithPredicateOverloads = MethodInfoSet.Create(
+        s_countWithPredicateOverloads = MethodInfoSet.Create(
         [
-            __countWithPredicate,
-            __longCountWithPredicate // it's conventiont to treat LongCount as if it was an overload of Count
+            s_countWithPredicate,
+            s_longCountWithPredicate // it's conventiont to treat LongCount as if it was an overload of Count
         ]);
 
-        __defaultIfEmptyOverloads = MethodInfoSet.Create(
+        s_defaultIfEmptyOverloads = MethodInfoSet.Create(
         [
-            __defaultIfEmpty,
-            __defaultIfEmptyWithDefaultValue
+            s_defaultIfEmpty,
+            s_defaultIfEmptyWithDefaultValue
         ]);
 
-        __elementAtOverloads = MethodInfoSet.Create(
+        s_elementAtOverloads = MethodInfoSet.Create(
         [
-            __elementAt,
-            __elementAtOrDefault // it's conventiont to treat ElementAtOrDefault as if it was an overload of ElementAt
+            s_elementAt,
+            s_elementAtOrDefault // it's conventiont to treat ElementAtOrDefault as if it was an overload of ElementAt
         ]);
 
-        __firstOverloads = MethodInfoSet.Create(
+        s_firstOverloads = MethodInfoSet.Create(
         [
-            __first,
-            __firstOrDefault, // it's convenient to treat FirstOrDefault as if it was an overload
-            __firstOrDefaultWithPredicate,
-            __firstWithPredicate
+            s_first,
+            s_firstOrDefault, // it's convenient to treat FirstOrDefault as if it was an overload
+            s_firstOrDefaultWithPredicate,
+            s_firstWithPredicate
         ]);
 
-        __firstOrDefaultOverloads = MethodInfoSet.Create(
+        s_firstOrDefaultOverloads = MethodInfoSet.Create(
         [
-            __firstOrDefault,
-            __firstOrDefaultWithPredicate
+            s_firstOrDefault,
+            s_firstOrDefaultWithPredicate
         ]);
 
-        __firstWithPredicateOverloads = MethodInfoSet.Create(
+        s_firstWithPredicateOverloads = MethodInfoSet.Create(
         [
-            __firstOrDefaultWithPredicate,
-            __firstWithPredicate
+            s_firstOrDefaultWithPredicate,
+            s_firstWithPredicate
         ]);
 
-        __groupByOverloads = MethodInfoSet.Create(
+        s_groupByOverloads = MethodInfoSet.Create(
         [
-            __groupByWithKeySelector,
-            __groupByWithKeySelectorAndElementSelector,
-            __groupByWithKeySelectorAndResultSelector,
-            __groupByWithKeySelectorElementSelectorAndResultSelector
+            s_groupByWithKeySelector,
+            s_groupByWithKeySelectorAndElementSelector,
+            s_groupByWithKeySelectorAndResultSelector,
+            s_groupByWithKeySelectorElementSelectorAndResultSelector
         ]);
 
-        __lastOverloads = MethodInfoSet.Create(
+        s_lastOverloads = MethodInfoSet.Create(
         [
-            __last,
-            __lastOrDefault, // it's convenient to treat LastOrDefault as if it was an overload
-            __lastOrDefaultWithPredicate,
-            __lastWithPredicate
+            s_last,
+            s_lastOrDefault, // it's convenient to treat LastOrDefault as if it was an overload
+            s_lastOrDefaultWithPredicate,
+            s_lastWithPredicate
         ]);
 
-        __lastOrDefaultOverloads = MethodInfoSet.Create(
+        s_lastOrDefaultOverloads = MethodInfoSet.Create(
         [
-            __lastOrDefault,
-            __lastOrDefaultWithPredicate
+            s_lastOrDefault,
+            s_lastOrDefaultWithPredicate
         ]);
 
-        __lastWithPredicateOverloads = MethodInfoSet.Create(
+        s_lastWithPredicateOverloads = MethodInfoSet.Create(
         [
-            __lastOrDefaultWithPredicate,
-            __lastWithPredicate
+            s_lastOrDefaultWithPredicate,
+            s_lastWithPredicate
         ]);
 
-        __maxOverloads = MethodInfoSet.Create(
+        s_maxOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.Max,
             EnumerableMethod.MaxDecimal,
@@ -653,7 +653,7 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.MaxWithSelector,
         ]);
 
-        __maxWithSelectorOverloads = MethodInfoSet.Create(
+        s_maxWithSelectorOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.MaxDecimalWithSelector,
             EnumerableMethod.MaxDoubleWithSelector,
@@ -669,7 +669,7 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.MaxWithSelector
         ]);
 
-        __minOverloads = MethodInfoSet.Create(
+        s_minOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.Min,
             EnumerableMethod.MinDecimal,
@@ -697,7 +697,7 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.MinWithSelector,
         ]);
 
-        __minWithSelectorOverloads = MethodInfoSet.Create(
+        s_minWithSelectorOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.MinDecimalWithSelector,
             EnumerableMethod.MinDoubleWithSelector,
@@ -713,61 +713,61 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.MinWithSelector
         ]);
 
-        __orderByOverloads = MethodInfoSet.Create(
+        s_orderByOverloads = MethodInfoSet.Create(
         [
-            __orderBy,
-            __orderByDescending
+            s_orderBy,
+            s_orderByDescending
         ]);
 
-        __reverseOverloads = MethodInfoSet.Create(
+        s_reverseOverloads = MethodInfoSet.Create(
         [
-            __reverse,
+            s_reverse,
             [EnumerableMethod.ReverseWithArray]
         ]);
 
-        __selectManyOverloads = MethodInfoSet.Create(
+        s_selectManyOverloads = MethodInfoSet.Create(
         [
-            __selectManyWithSelector,
-            __selectManyWithCollectionSelectorAndResultSelector
+            s_selectManyWithSelector,
+            s_selectManyWithCollectionSelectorAndResultSelector
         ]);
 
-        __singleOverloads = MethodInfoSet.Create(
+        s_singleOverloads = MethodInfoSet.Create(
         [
-            __single,
-            __singleOrDefault, // it's convenient to treat SingleOrDefault as if it was an overload
-            __singleOrDefaultWithPredicate,
-            __singleWithPredicate
+            s_single,
+            s_singleOrDefault, // it's convenient to treat SingleOrDefault as if it was an overload
+            s_singleOrDefaultWithPredicate,
+            s_singleWithPredicate
         ]);
 
-        __singleWithPredicateOverloads = MethodInfoSet.Create(
+        s_singleWithPredicateOverloads = MethodInfoSet.Create(
         [
-            __singleOrDefaultWithPredicate,
-            __singleWithPredicate
+            s_singleOrDefaultWithPredicate,
+            s_singleWithPredicate
         ]);
 
-        __skipOverloads = MethodInfoSet.Create(
+        s_skipOverloads = MethodInfoSet.Create(
         [
-            __skip,
-            __skipWhile, // it's convenient to treat SkipWhile as if it was an overload
-            __skipWhileWithPredicateTakingIndex,
+            s_skip,
+            s_skipWhile, // it's convenient to treat SkipWhile as if it was an overload
+            s_skipWhileWithPredicateTakingIndex,
             [MongoQueryableMethod.SkipWithLong] // it's convenient to group our custom Skip method with the EnumerableOrQueryable Skip methods
         ]);
 
-        __skipWhileOrTakeWhile = MethodInfoSet.Create(
+        s_skipWhileOrTakeWhile = MethodInfoSet.Create(
         [
-            __skipWhile,
-            __skipWhileWithPredicateTakingIndex,
-            __takeWhile,
-            __takeWhileWithPredicateTakingIndex
+            s_skipWhile,
+            s_skipWhileWithPredicateTakingIndex,
+            s_takeWhile,
+            s_takeWhileWithPredicateTakingIndex
         ]);
 
-        __skipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex = MethodInfoSet.Create(
+        s_skipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex = MethodInfoSet.Create(
         [
-            __skipWhileWithPredicateTakingIndex,
-            __takeWhileWithPredicateTakingIndex
+            s_skipWhileWithPredicateTakingIndex,
+            s_takeWhileWithPredicateTakingIndex
         ]);
 
-        __sumOverloads = MethodInfoSet.Create(
+        s_sumOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.SumDecimal,
             EnumerableMethod.SumDecimalWithSelector,
@@ -811,7 +811,7 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.SumSingleWithSelector
         ]);
 
-        __sumWithSelectorOverloads = MethodInfoSet.Create(
+        s_sumWithSelectorOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.SumDecimalWithSelector,
             EnumerableMethod.SumDoubleWithSelector,
@@ -835,171 +835,171 @@ internal static class EnumerableOrQueryableMethod
             QueryableMethod.SumSingleWithSelector,
         ]);
 
-        __takeLastOverloads = MethodInfoSet.Create(
+        s_takeLastOverloads = MethodInfoSet.Create(
         [
             EnumerableMethod.TakeLast,
             QueryableMethod.TakeLast
         ]);
 
-        __takeOverloads = MethodInfoSet.Create(
+        s_takeOverloads = MethodInfoSet.Create(
         [
-            __take,
-            __takeWhile, // it's convenient to treat TakeWhile as if it was an overload of Take
-            __takeWhileWithPredicateTakingIndex,
+            s_take,
+            s_takeWhile, // it's convenient to treat TakeWhile as if it was an overload of Take
+            s_takeWhileWithPredicateTakingIndex,
             [MongoQueryableMethod.TakeWithLong] // it's convenient to group our custom Take method with the EnumerableOrQueryable Take methods
         ]);
 
-        __thenByOverloads = MethodInfoSet.Create(
+        s_thenByOverloads = MethodInfoSet.Create(
         [
-            __thenBy,
-            __thenByDescending
+            s_thenBy,
+            s_thenByDescending
         ]);
 
         // initialize sets that depend on other sets last
-        __firstOrLastOrSingleOverloads = MethodInfoSet.Create(
+        s_firstOrLastOrSingleOverloads = MethodInfoSet.Create(
         [
-            __firstOverloads,
-            __lastOverloads,
-            __singleOverloads
+            s_firstOverloads,
+            s_lastOverloads,
+            s_singleOverloads
         ]);
 
-        __firstOrLastOrSingleWithPredicateOverloads = MethodInfoSet.Create(
+        s_firstOrLastOrSingleWithPredicateOverloads = MethodInfoSet.Create(
         [
-            __firstWithPredicateOverloads,
-            __lastWithPredicateOverloads,
-            __singleWithPredicateOverloads
+            s_firstWithPredicateOverloads,
+            s_lastWithPredicateOverloads,
+            s_singleWithPredicateOverloads
         ]);
 
-        __firstOrLastOverloads = MethodInfoSet.Create(
+        s_firstOrLastOverloads = MethodInfoSet.Create(
         [
-            __firstOverloads,
-            __lastOverloads
+            s_firstOverloads,
+            s_lastOverloads
         ]);
 
-        __firstOrLastWithPredicateOverloads = MethodInfoSet.Create(
+        s_firstOrLastWithPredicateOverloads = MethodInfoSet.Create(
         [
-            __firstWithPredicateOverloads,
-            __lastWithPredicateOverloads
+            s_firstWithPredicateOverloads,
+            s_lastWithPredicateOverloads
         ]);
 
-        __maxOrMinOverloads = MethodInfoSet.Create(
+        s_maxOrMinOverloads = MethodInfoSet.Create(
         [
-            __maxOverloads,
-            __minOverloads
+            s_maxOverloads,
+            s_minOverloads
         ]);
 
-        __maxOrMinWithSelectorOverloads = MethodInfoSet.Create(
+        s_maxOrMinWithSelectorOverloads = MethodInfoSet.Create(
         [
-            __maxWithSelectorOverloads,
-            __minWithSelectorOverloads
+            s_maxWithSelectorOverloads,
+            s_minWithSelectorOverloads
         ]);
 
-        __orderByOrThenByOverloads = MethodInfoSet.Create(
+        s_orderByOrThenByOverloads = MethodInfoSet.Create(
         [
-            __orderByOverloads,
-            __thenByOverloads
+            s_orderByOverloads,
+            s_thenByOverloads
         ]);
 
-        __skipOrTakeOverloads = MethodInfoSet.Create(
+        s_skipOrTakeOverloads = MethodInfoSet.Create(
         [
-            __skipOverloads,
-            __takeOverloads,
-            __takeLastOverloads
+            s_skipOverloads,
+            s_takeOverloads,
+            s_takeLastOverloads
         ]);
     }
 
-    public static IReadOnlyMethodInfoSet AggregateWithFunc => __aggregateWithFunc;
-    public static IReadOnlyMethodInfoSet AggregateWithSeedAndFunc => __aggregateWithSeedAndFunc;
-    public static IReadOnlyMethodInfoSet AggregateWithSeedFuncAndResultSelector => __aggregateWithSeedFuncAndResultSelector;
-    public static IReadOnlyMethodInfoSet All => __all;
-    public static IReadOnlyMethodInfoSet Any => __any;
-    public static IReadOnlyMethodInfoSet AnyWithPredicate => __anyWithPredicate;
-    public static IReadOnlyMethodInfoSet Append => __append;
-    public static IReadOnlyMethodInfoSet Concat => __concat;
-    public static IReadOnlyMethodInfoSet Count => __count;
-    public static IReadOnlyMethodInfoSet CountWithPredicate => __countWithPredicate;
-    public static IReadOnlyMethodInfoSet DefaultIfEmpty => __defaultIfEmpty;
-    public static IReadOnlyMethodInfoSet DefaultIfEmptyWithDefaultValue => __defaultIfEmptyWithDefaultValue;
-    public static IReadOnlyMethodInfoSet Distinct => __distinct;
-    public static IReadOnlyMethodInfoSet ElementAt => __elementAt;
-    public static IReadOnlyMethodInfoSet ElementAtOrDefault => __elementAtOrDefault;
-    public static IReadOnlyMethodInfoSet Except => __except;
-    public static IReadOnlyMethodInfoSet First => __first;
-    public static IReadOnlyMethodInfoSet FirstOrDefault => __firstOrDefault;
-    public static IReadOnlyMethodInfoSet FirstOrDefaultWithPredicate => __firstOrDefaultWithPredicate;
-    public static IReadOnlyMethodInfoSet FirstWithPredicate => __firstWithPredicate;
-    public static IReadOnlyMethodInfoSet GroupByWithKeySelector => __groupByWithKeySelector;
-    public static IReadOnlyMethodInfoSet GroupByWithKeySelectorAndElementSelector => __groupByWithKeySelectorAndElementSelector;
-    public static IReadOnlyMethodInfoSet GroupByWithKeySelectorAndResultSelector => __groupByWithKeySelectorAndResultSelector;
-    public static IReadOnlyMethodInfoSet GroupByWithKeySelectorElementSelectorAndResultSelector => __groupByWithKeySelectorElementSelectorAndResultSelector;
-    public static IReadOnlyMethodInfoSet Intersect => __intersect;
-    public static IReadOnlyMethodInfoSet Last => __last;
-    public static IReadOnlyMethodInfoSet LastOrDefault => __lastOrDefault;
-    public static IReadOnlyMethodInfoSet LastOrDefaultWithPredicate => __lastOrDefaultWithPredicate;
-    public static IReadOnlyMethodInfoSet LastWithPredicate => __lastWithPredicate;
-    public static IReadOnlyMethodInfoSet LongCount => __longCount;
-    public static IReadOnlyMethodInfoSet LongCountWithPredicate => __longCountWithPredicate;
-    public static IReadOnlyMethodInfoSet OfType => __ofType;
-    public static IReadOnlyMethodInfoSet Reverse => __reverse;
-    public static IReadOnlyMethodInfoSet Select => __select;
-    public static IReadOnlyMethodInfoSet SelectManyWithCollectionSelectorAndResultSelector => __selectManyWithCollectionSelectorAndResultSelector;
-    public static IReadOnlyMethodInfoSet SelectManyWithSelector => __selectManyWithSelector;
-    public static IReadOnlyMethodInfoSet SelectManyWithSelectorTakingIndex => __selectManyWithSelectorTakingIndex;
-    public static IReadOnlyMethodInfoSet SelectWithSelectorTakingIndex => __selectWithSelectorTakingIndex;
-    public static IReadOnlyMethodInfoSet Single => __single;
-    public static IReadOnlyMethodInfoSet SingleOrDefault => __singleOrDefault;
-    public static IReadOnlyMethodInfoSet SingleOrDefaultWithPredicate => __singleOrDefaultWithPredicate;
-    public static IReadOnlyMethodInfoSet SingleWithPredicate => __singleWithPredicate;
-    public static IReadOnlyMethodInfoSet Skip => __skip;
-    public static IReadOnlyMethodInfoSet SkipWhile => __skipWhile;
-    public static IReadOnlyMethodInfoSet SkipWhileWithPredicateTakingIndex => __skipWhileWithPredicateTakingIndex;
-    public static IReadOnlyMethodInfoSet Take => __take;
-    public static IReadOnlyMethodInfoSet TakeWhile => __takeWhile;
-    public static IReadOnlyMethodInfoSet TakeWhileWithPredicateTakingIndex => __takeWhileWithPredicateTakingIndex;
-    public static IReadOnlyMethodInfoSet Union => __union;
-    public static IReadOnlyMethodInfoSet Where => __where;
-    public static IReadOnlyMethodInfoSet WhereWithPredicateTakingIndex => __whereWithPredicateTakingIndex;
-    public static IReadOnlyMethodInfoSet Zip => __zip;
+    public static IReadOnlyMethodInfoSet AggregateWithFunc => s_aggregateWithFunc;
+    public static IReadOnlyMethodInfoSet AggregateWithSeedAndFunc => s_aggregateWithSeedAndFunc;
+    public static IReadOnlyMethodInfoSet AggregateWithSeedFuncAndResultSelector => s_aggregateWithSeedFuncAndResultSelector;
+    public static IReadOnlyMethodInfoSet All => s_all;
+    public static IReadOnlyMethodInfoSet Any => s_any;
+    public static IReadOnlyMethodInfoSet AnyWithPredicate => s_anyWithPredicate;
+    public static IReadOnlyMethodInfoSet Append => s_append;
+    public static IReadOnlyMethodInfoSet Concat => s_concat;
+    public static IReadOnlyMethodInfoSet Count => s_count;
+    public static IReadOnlyMethodInfoSet CountWithPredicate => s_countWithPredicate;
+    public static IReadOnlyMethodInfoSet DefaultIfEmpty => s_defaultIfEmpty;
+    public static IReadOnlyMethodInfoSet DefaultIfEmptyWithDefaultValue => s_defaultIfEmptyWithDefaultValue;
+    public static IReadOnlyMethodInfoSet Distinct => s_distinct;
+    public static IReadOnlyMethodInfoSet ElementAt => s_elementAt;
+    public static IReadOnlyMethodInfoSet ElementAtOrDefault => s_elementAtOrDefault;
+    public static IReadOnlyMethodInfoSet Except => s_except;
+    public static IReadOnlyMethodInfoSet First => s_first;
+    public static IReadOnlyMethodInfoSet FirstOrDefault => s_firstOrDefault;
+    public static IReadOnlyMethodInfoSet FirstOrDefaultWithPredicate => s_firstOrDefaultWithPredicate;
+    public static IReadOnlyMethodInfoSet FirstWithPredicate => s_firstWithPredicate;
+    public static IReadOnlyMethodInfoSet GroupByWithKeySelector => s_groupByWithKeySelector;
+    public static IReadOnlyMethodInfoSet GroupByWithKeySelectorAndElementSelector => s_groupByWithKeySelectorAndElementSelector;
+    public static IReadOnlyMethodInfoSet GroupByWithKeySelectorAndResultSelector => s_groupByWithKeySelectorAndResultSelector;
+    public static IReadOnlyMethodInfoSet GroupByWithKeySelectorElementSelectorAndResultSelector => s_groupByWithKeySelectorElementSelectorAndResultSelector;
+    public static IReadOnlyMethodInfoSet Intersect => s_intersect;
+    public static IReadOnlyMethodInfoSet Last => s_last;
+    public static IReadOnlyMethodInfoSet LastOrDefault => s_lastOrDefault;
+    public static IReadOnlyMethodInfoSet LastOrDefaultWithPredicate => s_lastOrDefaultWithPredicate;
+    public static IReadOnlyMethodInfoSet LastWithPredicate => s_lastWithPredicate;
+    public static IReadOnlyMethodInfoSet LongCount => s_longCount;
+    public static IReadOnlyMethodInfoSet LongCountWithPredicate => s_longCountWithPredicate;
+    public static IReadOnlyMethodInfoSet OfType => s_ofType;
+    public static IReadOnlyMethodInfoSet Reverse => s_reverse;
+    public static IReadOnlyMethodInfoSet Select => s_select;
+    public static IReadOnlyMethodInfoSet SelectManyWithCollectionSelectorAndResultSelector => s_selectManyWithCollectionSelectorAndResultSelector;
+    public static IReadOnlyMethodInfoSet SelectManyWithSelector => s_selectManyWithSelector;
+    public static IReadOnlyMethodInfoSet SelectManyWithSelectorTakingIndex => s_selectManyWithSelectorTakingIndex;
+    public static IReadOnlyMethodInfoSet SelectWithSelectorTakingIndex => s_selectWithSelectorTakingIndex;
+    public static IReadOnlyMethodInfoSet Single => s_single;
+    public static IReadOnlyMethodInfoSet SingleOrDefault => s_singleOrDefault;
+    public static IReadOnlyMethodInfoSet SingleOrDefaultWithPredicate => s_singleOrDefaultWithPredicate;
+    public static IReadOnlyMethodInfoSet SingleWithPredicate => s_singleWithPredicate;
+    public static IReadOnlyMethodInfoSet Skip => s_skip;
+    public static IReadOnlyMethodInfoSet SkipWhile => s_skipWhile;
+    public static IReadOnlyMethodInfoSet SkipWhileWithPredicateTakingIndex => s_skipWhileWithPredicateTakingIndex;
+    public static IReadOnlyMethodInfoSet Take => s_take;
+    public static IReadOnlyMethodInfoSet TakeWhile => s_takeWhile;
+    public static IReadOnlyMethodInfoSet TakeWhileWithPredicateTakingIndex => s_takeWhileWithPredicateTakingIndex;
+    public static IReadOnlyMethodInfoSet Union => s_union;
+    public static IReadOnlyMethodInfoSet Where => s_where;
+    public static IReadOnlyMethodInfoSet WhereWithPredicateTakingIndex => s_whereWithPredicateTakingIndex;
+    public static IReadOnlyMethodInfoSet Zip => s_zip;
 
-    public static IReadOnlyMethodInfoSet AggregateOverloads => __aggregateOverloads;
-    public static IReadOnlyMethodInfoSet AggregateWithSeedOverloads => __aggregateWithSeedOverloads;
-    public static IReadOnlyMethodInfoSet AppendOrPrepend => __appendOrPrepend;
-    public static IReadOnlyMethodInfoSet AverageOverloads => __averageOverloads;
-    public static IReadOnlyMethodInfoSet AverageWithSelectorOverloads => __averageWithSelectorOverloads;
-    public static IReadOnlyMethodInfoSet CountOverloads => __countOverloads;
-    public static IReadOnlyMethodInfoSet CountWithPredicateOverloads => __countWithPredicateOverloads;
-    public static IReadOnlyMethodInfoSet DefaultIfEmptyOverloads => __defaultIfEmptyOverloads;
-    public static IReadOnlyMethodInfoSet ElementAtOverloads => __elementAtOverloads;
-    public static IReadOnlyMethodInfoSet FirstOverloads => __firstOverloads;
-    public static IReadOnlyMethodInfoSet FirstOrDefaultOverloads => __firstOrDefaultOverloads;
-    public static IReadOnlyMethodInfoSet FirstWithPredicateOverloads => __firstWithPredicateOverloads;
-    public static IReadOnlyMethodInfoSet GroupByOverloads => __groupByOverloads;
-    public static IReadOnlyMethodInfoSet FirstOrLastOverloads => __firstOrLastOverloads;
-    public static IReadOnlyMethodInfoSet FirstOrLastWithPredicateOverloads => __firstOrLastWithPredicateOverloads;
-    public static IReadOnlyMethodInfoSet FirstOrLastOrSingleOverloads => __firstOrLastOrSingleOverloads;
-    public static IReadOnlyMethodInfoSet FirstOrLastOrSingleWithPredicateOverloads => __firstOrLastOrSingleWithPredicateOverloads;
-    public static IReadOnlyMethodInfoSet LastOverloads => __lastOverloads;
-    public static IReadOnlyMethodInfoSet LastOrDefaultOverloads => __lastOrDefaultOverloads;
-    public static IReadOnlyMethodInfoSet LastWithPredicateOverloads => __lastWithPredicateOverloads;
-    public static IReadOnlyMethodInfoSet MaxOverloads => __maxOverloads;
-    public static IReadOnlyMethodInfoSet MaxWithSelectorOverloads => __maxWithSelectorOverloads;
-    public static IReadOnlyMethodInfoSet MaxOrMinOverloads => __maxOrMinOverloads;
-    public static IReadOnlyMethodInfoSet MaxOrMinWithSelectorOverloads => __maxOrMinWithSelectorOverloads;
-    public static IReadOnlyMethodInfoSet MinOverloads => __minOverloads;
-    public static IReadOnlyMethodInfoSet MinWithSelectorOverloads => __minWithSelectorOverloads;
-    public static IReadOnlyMethodInfoSet OrderByOrThenByOverloads => __orderByOrThenByOverloads;
-    public static IReadOnlyMethodInfoSet OrderByOverloads => __orderByOverloads;
-    public static IReadOnlyMethodInfoSet ReverseOverloads => __reverseOverloads;
-    public static IReadOnlyMethodInfoSet SelectManyOverloads => __selectManyOverloads;
-    public static IReadOnlyMethodInfoSet SingleOverloads => __singleOverloads;
-    public static IReadOnlyMethodInfoSet SingleWithPredicateOverloads => __singleWithPredicateOverloads;
-    public static IReadOnlyMethodInfoSet SkipOrTakeOverloads => __skipOrTakeOverloads;
-    public static IReadOnlyMethodInfoSet SkipOverloads => __skipOverloads;
-    public static IReadOnlyMethodInfoSet SkipWhileOrTakeWhile => __skipWhileOrTakeWhile;
-    public static IReadOnlyMethodInfoSet SkipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex => __skipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex;
-    public static IReadOnlyMethodInfoSet SumOverloads => __sumOverloads;
-    public static IReadOnlyMethodInfoSet SumWithSelectorOverloads => __sumWithSelectorOverloads;
-    public static IReadOnlyMethodInfoSet TakeLastOverloads => __takeLastOverloads;
-    public static IReadOnlyMethodInfoSet TakeOverloads => __takeOverloads;
-    public static IReadOnlyMethodInfoSet ThenByOverloads => __thenByOverloads;
+    public static IReadOnlyMethodInfoSet AggregateOverloads => s_aggregateOverloads;
+    public static IReadOnlyMethodInfoSet AggregateWithSeedOverloads => s_aggregateWithSeedOverloads;
+    public static IReadOnlyMethodInfoSet AppendOrPrepend => s_appendOrPrepend;
+    public static IReadOnlyMethodInfoSet AverageOverloads => s_averageOverloads;
+    public static IReadOnlyMethodInfoSet AverageWithSelectorOverloads => s_averageWithSelectorOverloads;
+    public static IReadOnlyMethodInfoSet CountOverloads => s_countOverloads;
+    public static IReadOnlyMethodInfoSet CountWithPredicateOverloads => s_countWithPredicateOverloads;
+    public static IReadOnlyMethodInfoSet DefaultIfEmptyOverloads => s_defaultIfEmptyOverloads;
+    public static IReadOnlyMethodInfoSet ElementAtOverloads => s_elementAtOverloads;
+    public static IReadOnlyMethodInfoSet FirstOverloads => s_firstOverloads;
+    public static IReadOnlyMethodInfoSet FirstOrDefaultOverloads => s_firstOrDefaultOverloads;
+    public static IReadOnlyMethodInfoSet FirstWithPredicateOverloads => s_firstWithPredicateOverloads;
+    public static IReadOnlyMethodInfoSet GroupByOverloads => s_groupByOverloads;
+    public static IReadOnlyMethodInfoSet FirstOrLastOverloads => s_firstOrLastOverloads;
+    public static IReadOnlyMethodInfoSet FirstOrLastWithPredicateOverloads => s_firstOrLastWithPredicateOverloads;
+    public static IReadOnlyMethodInfoSet FirstOrLastOrSingleOverloads => s_firstOrLastOrSingleOverloads;
+    public static IReadOnlyMethodInfoSet FirstOrLastOrSingleWithPredicateOverloads => s_firstOrLastOrSingleWithPredicateOverloads;
+    public static IReadOnlyMethodInfoSet LastOverloads => s_lastOverloads;
+    public static IReadOnlyMethodInfoSet LastOrDefaultOverloads => s_lastOrDefaultOverloads;
+    public static IReadOnlyMethodInfoSet LastWithPredicateOverloads => s_lastWithPredicateOverloads;
+    public static IReadOnlyMethodInfoSet MaxOverloads => s_maxOverloads;
+    public static IReadOnlyMethodInfoSet MaxWithSelectorOverloads => s_maxWithSelectorOverloads;
+    public static IReadOnlyMethodInfoSet MaxOrMinOverloads => s_maxOrMinOverloads;
+    public static IReadOnlyMethodInfoSet MaxOrMinWithSelectorOverloads => s_maxOrMinWithSelectorOverloads;
+    public static IReadOnlyMethodInfoSet MinOverloads => s_minOverloads;
+    public static IReadOnlyMethodInfoSet MinWithSelectorOverloads => s_minWithSelectorOverloads;
+    public static IReadOnlyMethodInfoSet OrderByOrThenByOverloads => s_orderByOrThenByOverloads;
+    public static IReadOnlyMethodInfoSet OrderByOverloads => s_orderByOverloads;
+    public static IReadOnlyMethodInfoSet ReverseOverloads => s_reverseOverloads;
+    public static IReadOnlyMethodInfoSet SelectManyOverloads => s_selectManyOverloads;
+    public static IReadOnlyMethodInfoSet SingleOverloads => s_singleOverloads;
+    public static IReadOnlyMethodInfoSet SingleWithPredicateOverloads => s_singleWithPredicateOverloads;
+    public static IReadOnlyMethodInfoSet SkipOrTakeOverloads => s_skipOrTakeOverloads;
+    public static IReadOnlyMethodInfoSet SkipOverloads => s_skipOverloads;
+    public static IReadOnlyMethodInfoSet SkipWhileOrTakeWhile => s_skipWhileOrTakeWhile;
+    public static IReadOnlyMethodInfoSet SkipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex => s_skipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex;
+    public static IReadOnlyMethodInfoSet SumOverloads => s_sumOverloads;
+    public static IReadOnlyMethodInfoSet SumWithSelectorOverloads => s_sumWithSelectorOverloads;
+    public static IReadOnlyMethodInfoSet TakeLastOverloads => s_takeLastOverloads;
+    public static IReadOnlyMethodInfoSet TakeOverloads => s_takeOverloads;
+    public static IReadOnlyMethodInfoSet ThenByOverloads => s_thenByOverloads;
 }

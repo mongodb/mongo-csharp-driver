@@ -17,59 +17,58 @@ using System;
 using System.Security;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+internal sealed class GssapiSecurityCredential : GssapiSafeHandle
 {
-    internal sealed class GssapiSecurityCredential : GssapiSafeHandle
+    public static GssapiSecurityCredential Acquire(string username, SecureString password)
     {
-        public static GssapiSecurityCredential Acquire(string username, SecureString password)
+        var gssName = IntPtr.Zero;
+        try
         {
-            var gssName = IntPtr.Zero;
-            try
+            using (var nameBuffer = new GssInputBuffer(username))
             {
-                using (var nameBuffer = new GssInputBuffer(username))
-                {
-                    uint minorStatus, majorStatus;
-                    majorStatus = NativeMethods.gss_import_name(out minorStatus, nameBuffer, in Oid.GSS_C_NT_USER_NAME, out gssName);
-                    Gss.ThrowIfError(majorStatus, minorStatus);
+                uint minorStatus, majorStatus;
+                majorStatus = NativeMethods.gss_import_name(out minorStatus, nameBuffer, in Oid.GSS_C_NT_USER_NAME, out gssName);
+                Gss.ThrowIfError(majorStatus, minorStatus);
 
-                    GssapiSecurityCredential securityCredential;
-                    if (password != null)
-                    {
-                        using (var passwordBuffer = new GssInputBuffer(SecureStringHelper.ToInsecureString(password)))
-                        {
-                            majorStatus = NativeMethods.gss_acquire_cred_with_password(out minorStatus, gssName, passwordBuffer, uint.MaxValue, IntPtr.Zero, GssCredentialUsage.GSS_C_INITIATE, out securityCredential, IntPtr.Zero, out uint _);
-                        }
-                    }
-                    else
-                    {
-                        majorStatus = NativeMethods.gss_acquire_cred(out minorStatus, gssName, uint.MaxValue, IntPtr.Zero, GssCredentialUsage.GSS_C_INITIATE, out securityCredential, IntPtr.Zero, out uint _);
-                    }
-                    Gss.ThrowIfError(majorStatus, minorStatus);
-                    return securityCredential;
-                }
-            }
-            finally
-            {
-                if (gssName != IntPtr.Zero)
+                GssapiSecurityCredential securityCredential;
+                if (password != null)
                 {
-                    _ = NativeMethods.gss_release_name(out _, gssName);
+                    using (var passwordBuffer = new GssInputBuffer(SecureStringHelper.ToInsecureString(password)))
+                    {
+                        majorStatus = NativeMethods.gss_acquire_cred_with_password(out minorStatus, gssName, passwordBuffer, uint.MaxValue, IntPtr.Zero, GssCredentialUsage.GSS_C_INITIATE, out securityCredential, IntPtr.Zero, out uint _);
+                    }
                 }
+                else
+                {
+                    majorStatus = NativeMethods.gss_acquire_cred(out minorStatus, gssName, uint.MaxValue, IntPtr.Zero, GssCredentialUsage.GSS_C_INITIATE, out securityCredential, IntPtr.Zero, out uint _);
+                }
+                Gss.ThrowIfError(majorStatus, minorStatus);
+                return securityCredential;
             }
         }
-
-        public static GssapiSecurityCredential Acquire(string username)
+        finally
         {
-            return Acquire(username, null);
+            if (gssName != IntPtr.Zero)
+            {
+                _ = NativeMethods.gss_release_name(out _, gssName);
+            }
         }
+    }
 
-        private GssapiSecurityCredential()
-        {
-        }
+    public static GssapiSecurityCredential Acquire(string username)
+    {
+        return Acquire(username, null);
+    }
 
-        protected override bool ReleaseHandle()
-        {
-            var majorStatus = NativeMethods.gss_release_cred(out var minorStatus, base.handle);
-            return majorStatus != 0 && minorStatus != 0;
-        }
+    private GssapiSecurityCredential()
+    {
+    }
+
+    protected override bool ReleaseHandle()
+    {
+        var majorStatus = NativeMethods.gss_release_cred(out var minorStatus, base.handle);
+        return majorStatus != 0 && minorStatus != 0;
     }
 }

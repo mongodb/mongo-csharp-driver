@@ -18,49 +18,48 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-400.
+public class SetIdMemberWrongClassErrorTests
 {
-    // Regression test for CSHARP-400.
-    public class SetIdMemberWrongClassErrorTests
+    private static bool s_testAlreadyRan = false;
+    public class B
     {
-        private static bool __testAlreadyRan = false;
-        public class B
+        public ObjectId Id;
+        public int b;
+    }
+
+    public class C : B
+    {
+        public int c;
+    }
+
+    [Fact]
+    public void TestSetIdMemberErrorMessage()
+    {
+        // test can only be run once
+        if (s_testAlreadyRan)
         {
-            public ObjectId Id;
-            public int b;
+            return;
+        }
+        else
+        {
+            s_testAlreadyRan = true;
         }
 
-        public class C : B
+        var bcm = BsonClassMap.RegisterClassMap<B>();
+        var idMemberMap = bcm.GetMemberMap(b => b.Id);
+
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
-            public int c;
-        }
-
-        [Fact]
-        public void TestSetIdMemberErrorMessage()
-        {
-            // test can only be run once
-            if (__testAlreadyRan)
+            BsonClassMap.RegisterClassMap<C>(cm =>
             {
-                return;
-            }
-            else
-            {
-                __testAlreadyRan = true;
-            }
-
-            var bcm = BsonClassMap.RegisterClassMap<B>();
-            var idMemberMap = bcm.GetMemberMap(b => b.Id);
-
-            var ex = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            {
-                BsonClassMap.RegisterClassMap<C>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetIdMember(idMemberMap); // wrong: idMemberMap is in class B, not class C
-                });
+                cm.AutoMap();
+                cm.SetIdMember(idMemberMap); // wrong: idMemberMap is in class B, not class C
             });
-            var expectedMessage = "The memberMap argument must be for class C, but was for class B.";
-            Assert.True(ex.Message.StartsWith(expectedMessage));
-        }
+        });
+        var expectedMessage = "The memberMap argument must be for class C, but was for class B.";
+        Assert.True(ex.Message.StartsWith(expectedMessage));
     }
 }

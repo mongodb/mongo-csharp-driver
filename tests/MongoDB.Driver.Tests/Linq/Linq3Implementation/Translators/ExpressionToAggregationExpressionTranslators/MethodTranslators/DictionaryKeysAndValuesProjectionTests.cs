@@ -21,52 +21,51 @@ using MongoDB.Bson.Serialization.Options;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4317.
+public class DictionaryKeysAndValuesProjectionTests : LinqIntegrationTest<DictionaryKeysAndValuesProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-4317.
-    public class DictionaryKeysAndValuesProjectionTests : LinqIntegrationTest<DictionaryKeysAndValuesProjectionTests.ClassFixture>
+    public DictionaryKeysAndValuesProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public DictionaryKeysAndValuesProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Projection_of_ArrayOfDocuments_dictionary_keys_and_values_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projectStage = "{ $project : { Keys : '$Data.k', Values : '$Data.v', _id : 0 } }";
+    [Fact]
+    public void Projection_of_ArrayOfDocuments_dictionary_keys_and_values_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projectStage = "{ $project : { Keys : '$Data.k', Values : '$Data.v', _id : 0 } }";
 
-            var queryable = collection
-                .AsQueryable()
-                .Select(x => new
-                {
-                    Keys = x.Data.Select(y => y.Key),
-                    Values = x.Data.Select(y => y.Value)
-                });
+        var queryable = collection
+            .AsQueryable()
+            .Select(x => new
+            {
+                Keys = x.Data.Select(y => y.Key),
+                Values = x.Data.Select(y => y.Value)
+            });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, projectStage);
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, projectStage);
 
-            var result = queryable.First();
-            result.Keys.Should().Equal(1, 2);
-            result.Values.Should().Equal("v1", "v2");
-        }
+        var result = queryable.First();
+        result.Keys.Should().Equal(1, 2);
+        result.Values.Should().Equal("v1", "v2");
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
+    public class C
+    {
+        public int Id { get; set; }
 
-            [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfDocuments)]
-            public Dictionary<int, string> Data { get; set; }
-        }
+        [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfDocuments)]
+        public Dictionary<int, string> Data { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, Data = new Dictionary<int, string> { { 1, "v1" }, { 2, "v2" } } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, Data = new Dictionary<int, string> { { 1, "v1" }, { 2, "v2" } } }
+        ];
     }
 }

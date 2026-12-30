@@ -17,48 +17,47 @@ using System.Collections.ObjectModel;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson 2D position (x, y).
+/// </summary>
+[BsonSerializer(typeof(GeoJson2DCoordinatesSerializer))]
+public class GeoJson2DCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<double> _values;
+
     /// <summary>
-    /// Represents a GeoJson 2D position (x, y).
+    /// Initializes a new instance of the <see cref="GeoJson2DCoordinates"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GeoJson2DCoordinatesSerializer))]
-    public class GeoJson2DCoordinates : GeoJsonCoordinates
+    /// <param name="x">The x coordinate.</param>
+    /// <param name="y">The y coordinate.</param>
+    public GeoJson2DCoordinates(double x, double y)
     {
-        private readonly ReadOnlyCollection<double> _values;
+        _values = new ReadOnlyCollection<double>(new[] { x, y });
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJson2DCoordinates"/> class.
-        /// </summary>
-        /// <param name="x">The x coordinate.</param>
-        /// <param name="y">The y coordinate.</param>
-        public GeoJson2DCoordinates(double x, double y)
-        {
-            _values = new ReadOnlyCollection<double>(new[] { x, y });
-        }
+    /// <summary>
+    /// Gets the coordinate values.
+    /// </summary>
+    public override ReadOnlyCollection<double> Values
+    {
+        get { return _values; }
+    }
 
-        /// <summary>
-        /// Gets the coordinate values.
-        /// </summary>
-        public override ReadOnlyCollection<double> Values
-        {
-            get { return _values; }
-        }
+    /// <summary>
+    /// Gets the X coordinate.
+    /// </summary>
+    public double X
+    {
+        get { return _values[0]; }
+    }
 
-        /// <summary>
-        /// Gets the X coordinate.
-        /// </summary>
-        public double X
-        {
-            get { return _values[0]; }
-        }
-
-        /// <summary>
-        /// Gets the Y coordinate.
-        /// </summary>
-        public double Y
-        {
-            get { return _values[1]; }
-        }
+    /// <summary>
+    /// Gets the Y coordinate.
+    /// </summary>
+    public double Y
+    {
+        get { return _values[1]; }
     }
 }

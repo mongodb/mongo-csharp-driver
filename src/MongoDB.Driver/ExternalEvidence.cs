@@ -18,41 +18,40 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Evidence of a MongoIdentity via an external mechanism.  For example, on windows this may
+/// be the current process' user or, on linux, via kinit.
+/// </summary>
+public sealed class ExternalEvidence : MongoIdentityEvidence
 {
     /// <summary>
-    /// Evidence of a MongoIdentity via an external mechanism.  For example, on windows this may
-    /// be the current process' user or, on linux, via kinit.
+    /// Initializes a new instance of the <see cref="ExternalEvidence" /> class.
     /// </summary>
-    public sealed class ExternalEvidence : MongoIdentityEvidence
+    public ExternalEvidence()
+    { }
+
+    /// <summary>
+    /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
+    /// </summary>
+    /// <param name="obj">The <see cref="System.Object" /> to compare with this instance.</param>
+    /// <returns>
+    ///   <c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.
+    /// </returns>
+    public override bool Equals(object obj)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExternalEvidence" /> class.
-        /// </summary>
-        public ExternalEvidence()
-        { }
+        return obj is ExternalEvidence;
+    }
 
-        /// <summary>
-        /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
-        /// </summary>
-        /// <param name="obj">The <see cref="System.Object" /> to compare with this instance.</param>
-        /// <returns>
-        ///   <c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.
-        /// </returns>
-        public override bool Equals(object obj)
-        {
-            return obj is ExternalEvidence;
-        }
-
-        /// <summary>
-        /// Returns a hash code for this instance.
-        /// </summary>
-        /// <returns>
-        /// A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
-        /// </returns>
-        public override int GetHashCode()
-        {
-            return 0;
-        }
+    /// <summary>
+    /// Returns a hash code for this instance.
+    /// </summary>
+    /// <returns>
+    /// A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
+    /// </returns>
+    public override int GetHashCode()
+    {
+        return 0;
     }
 }

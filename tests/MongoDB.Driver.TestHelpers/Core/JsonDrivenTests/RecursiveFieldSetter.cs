@@ -17,52 +17,51 @@ using System;
 using System.Linq;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
-{
-    public static class RecursiveFieldSetter
-    {
-        public static void SetAll(BsonArray array, string name, BsonValue value)
-        {
-            SetAll(array, name, x => value);
-        }
+namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests;
 
-        public static void SetAll(BsonArray array, string name, Func<BsonValue, BsonValue> map)
+public static class RecursiveFieldSetter
+{
+    public static void SetAll(BsonArray array, string name, BsonValue value)
+    {
+        SetAll(array, name, x => value);
+    }
+
+    public static void SetAll(BsonArray array, string name, Func<BsonValue, BsonValue> map)
+    {
+        for (var i = 0; i < array.Count; i++)
         {
-            for (var i = 0; i < array.Count; i++)
+            var item = array[i];
+            if (item.IsBsonArray)
             {
-                var item = array[i];
-                if (item.IsBsonArray)
-                {
-                    SetAll(item.AsBsonArray, name, map);
-                }
-                else if (item.IsBsonDocument)
-                {
-                    SetAll(item.AsBsonDocument, name, map);
-                }
+                SetAll(item.AsBsonArray, name, map);
+            }
+            else if (item.IsBsonDocument)
+            {
+                SetAll(item.AsBsonDocument, name, map);
             }
         }
+    }
 
-        public static void SetAll(BsonDocument document, string name, BsonValue value)
-        {
-            SetAll(document, name, x => value);
-        }
+    public static void SetAll(BsonDocument document, string name, BsonValue value)
+    {
+        SetAll(document, name, x => value);
+    }
 
-        public static void SetAll(BsonDocument document, string name, Func<BsonValue, BsonValue> map)
+    public static void SetAll(BsonDocument document, string name, Func<BsonValue, BsonValue> map)
+    {
+        foreach (var element in document.ToList())
         {
-            foreach (var element in document.ToList())
+            if (element.Name == name)
             {
-                if (element.Name == name)
-                {
-                    document[name] = map(element.Value);
-                }
-                else if (element.Value.IsBsonArray)
-                {
-                    SetAll(element.Value.AsBsonArray, name, map);
-                }
-                else if (element.Value.IsBsonDocument)
-                {
-                    SetAll(element.Value.AsBsonDocument, name, map);
-                }
+                document[name] = map(element.Value);
+            }
+            else if (element.Value.IsBsonArray)
+            {
+                SetAll(element.Value.AsBsonArray, name, map);
+            }
+            else if (element.Value.IsBsonDocument)
+            {
+                SetAll(element.Value.AsBsonDocument, name, map);
             }
         }
     }

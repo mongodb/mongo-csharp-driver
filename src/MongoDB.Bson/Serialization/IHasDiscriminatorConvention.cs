@@ -15,16 +15,15 @@
 
 using MongoDB.Bson.Serialization.Conventions;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a serializer that has a DiscriminatorConvention property.
+/// </summary>
+public interface IHasDiscriminatorConvention
 {
     /// <summary>
-    /// Represents a serializer that has a DiscriminatorConvention property.
+    /// Gets the discriminator convention.
     /// </summary>
-    public interface IHasDiscriminatorConvention
-    {
-        /// <summary>
-        /// Gets the discriminator convention.
-        /// </summary>
-        IDiscriminatorConvention DiscriminatorConvention { get; }
-    }
+    IDiscriminatorConvention DiscriminatorConvention { get; }
 }

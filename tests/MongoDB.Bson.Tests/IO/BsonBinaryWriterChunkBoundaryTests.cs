@@ -17,61 +17,60 @@ using System.IO;
 using MongoDB.Bson.IO;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+// Regression test for CSHARP-116.
+public class BsonBinaryWriterChunkBoundaryTests
 {
-    // Regression test for CSHARP-116.
-    public class BsonBinaryWriterChunkBoundaryTests
+    [Fact]
+    public void TestFlushAndClose()
     {
-        [Fact]
-        public void TestFlushAndClose()
+        var stream = new MemoryStream();
+        using (var bsonWriter = new BsonBinaryWriter(stream))
         {
-            var stream = new MemoryStream();
-            using (var bsonWriter = new BsonBinaryWriter(stream))
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteEndDocument();
-                bsonWriter.Flush();
-                bsonWriter.Close();
-            }
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteEndDocument();
+            bsonWriter.Flush();
+            bsonWriter.Close();
         }
+    }
 
-        [Fact]
-        public void Test1Chunk()
+    [Fact]
+    public void Test1Chunk()
+    {
+        var stream = new MemoryStream();
+        using (var bsonWriter = new BsonBinaryWriter(stream))
         {
-            var stream = new MemoryStream();
-            using (var bsonWriter = new BsonBinaryWriter(stream))
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteBytes("Data", new byte[16 * 1024 - 16]);
-                bsonWriter.WriteEndDocument();
-                bsonWriter.Close();
-            }
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteBytes("Data", new byte[16 * 1024 - 16]);
+            bsonWriter.WriteEndDocument();
+            bsonWriter.Close();
         }
+    }
 
-        [Fact]
-        public void Test1ChunkMinus1()
+    [Fact]
+    public void Test1ChunkMinus1()
+    {
+        var stream = new MemoryStream();
+        using (var bsonWriter = new BsonBinaryWriter(stream))
         {
-            var stream = new MemoryStream();
-            using (var bsonWriter = new BsonBinaryWriter(stream))
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteBytes("Data", new byte[16 * 1024 - 17]);
-                bsonWriter.WriteEndDocument();
-                bsonWriter.Close();
-            }
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteBytes("Data", new byte[16 * 1024 - 17]);
+            bsonWriter.WriteEndDocument();
+            bsonWriter.Close();
         }
+    }
 
-        [Fact]
-        public void Test1ChunkPlus1()
+    [Fact]
+    public void Test1ChunkPlus1()
+    {
+        var stream = new MemoryStream();
+        using (var bsonWriter = new BsonBinaryWriter(stream))
         {
-            var stream = new MemoryStream();
-            using (var bsonWriter = new BsonBinaryWriter(stream))
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteBytes("Data", new byte[16 * 1024 - 15]);
-                bsonWriter.WriteEndDocument();
-                bsonWriter.Close();
-            }
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteBytes("Data", new byte[16 * 1024 - 15]);
+            bsonWriter.WriteEndDocument();
+            bsonWriter.Close();
         }
     }
 }

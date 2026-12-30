@@ -20,48 +20,47 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
-{
-    public class IMongoDatabaseExtensionsTests
-    {
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Watch_should_call_client_with_expected_arguments(
-            [Values(false, true)] bool usingSession,
-            [Values(false, true)] bool async)
-        {
-            var mockDatabase = new Mock<IMongoDatabase>();
-            var database = mockDatabase.Object;
-            var session = new Mock<IClientSessionHandle>().Object;
-            var options = new ChangeStreamOptions();
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
+namespace MongoDB.Driver.Tests;
 
-            if (usingSession)
+public class IMongoDatabaseExtensionsTests
+{
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Watch_should_call_client_with_expected_arguments(
+        [Values(false, true)] bool usingSession,
+        [Values(false, true)] bool async)
+    {
+        var mockDatabase = new Mock<IMongoDatabase>();
+        var database = mockDatabase.Object;
+        var session = new Mock<IClientSessionHandle>().Object;
+        var options = new ChangeStreamOptions();
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = cancellationTokenSource.Token;
+
+        if (usingSession)
+        {
+            if (async)
             {
-                if (async)
-                {
-                    await database.WatchAsync(session, options, cancellationToken);
-                    mockDatabase.Verify(m => m.WatchAsync(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
-                }
-                else
-                {
-                    database.Watch(session, options, cancellationToken);
-                    mockDatabase.Verify(m => m.Watch(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
-                }
+                await database.WatchAsync(session, options, cancellationToken);
+                mockDatabase.Verify(m => m.WatchAsync(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
             }
             else
             {
-                if (async)
-                {
-                    await database.WatchAsync(options, cancellationToken);
-                    mockDatabase.Verify(m => m.WatchAsync(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
-                }
-                else
-                {
-                    database.Watch(options, cancellationToken);
-                    mockDatabase.Verify(m => m.Watch(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
-                }
+                database.Watch(session, options, cancellationToken);
+                mockDatabase.Verify(m => m.Watch(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
+            }
+        }
+        else
+        {
+            if (async)
+            {
+                await database.WatchAsync(options, cancellationToken);
+                mockDatabase.Verify(m => m.WatchAsync(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
+            }
+            else
+            {
+                database.Watch(options, cancellationToken);
+                mockDatabase.Verify(m => m.Watch(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
             }
         }
     }

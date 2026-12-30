@@ -16,48 +16,42 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents an element name validator that does no validation.
+/// </summary>
+public class NoOpElementNameValidator : IElementNameValidator
 {
     /// <summary>
-    /// Represents an element name validator that does no validation.
+    /// Gets the instance.
     /// </summary>
-    public class NoOpElementNameValidator : IElementNameValidator
+    /// <value>
+    /// The instance.
+    /// </value>
+    public static NoOpElementNameValidator Instance { get; } = new NoOpElementNameValidator();
+
+    /// <summary>
+    /// Gets the validator to use for child content (a nested document or array).
+    /// </summary>
+    /// <param name="elementName">The name of the element.</param>
+    /// <returns>The validator to use for child content.</returns>
+    public IElementNameValidator GetValidatorForChildContent(string elementName)
     {
-        private static readonly NoOpElementNameValidator __instance = new NoOpElementNameValidator();
+        return this;
+    }
 
-        /// <summary>
-        /// Gets the instance.
-        /// </summary>
-        /// <value>
-        /// The instance.
-        /// </value>
-        public static NoOpElementNameValidator Instance
+    /// <summary>
+    /// Determines whether the element name is valid.
+    /// </summary>
+    /// <param name="elementName">The name of the element.</param>
+    /// <returns>True if the element name is valid.</returns>
+    public bool IsValidElementName(string elementName)
+    {
+        if (elementName == null)
         {
-            get { return __instance; }
+            throw new ArgumentNullException(nameof(elementName), "Value cannot be null.");
         }
-
-        /// <summary>
-        /// Gets the validator to use for child content (a nested document or array).
-        /// </summary>
-        /// <param name="elementName">The name of the element.</param>
-        /// <returns>The validator to use for child content.</returns>
-        public IElementNameValidator GetValidatorForChildContent(string elementName)
-        {
-            return this;
-        }
-
-        /// <summary>
-        /// Determines whether the element name is valid.
-        /// </summary>
-        /// <param name="elementName">The name of the element.</param>
-        /// <returns>True if the element name is valid.</returns>
-        public bool IsValidElementName(string elementName)
-        {
-            if (elementName == null)
-            {
-                throw new ArgumentNullException(nameof(elementName), "Value cannot be null.");
-            }
-            return true;
-        }
+        return true;
     }
 }

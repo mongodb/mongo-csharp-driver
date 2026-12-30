@@ -20,89 +20,88 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class ToArrayMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<ToArrayMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class ToArrayMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<ToArrayMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public ToArrayMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ToArrayMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Array_ToArray_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void Array_ToArray_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.Array.AsQueryable().ToArray()) :
-                collection.AsQueryable().Select(x => x.Array.ToArray());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.Array.AsQueryable().ToArray()) :
+            collection.AsQueryable().Select(x => x.Array.ToArray());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : '$Array', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : '$Array', _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(1, 2, 3);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(1, 2, 3);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void IEnumerable_ToArray_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void IEnumerable_ToArray_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.IEnumerable.AsQueryable().ToArray()) :
-                collection.AsQueryable().Select(x => x.IEnumerable.ToArray());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.IEnumerable.AsQueryable().ToArray()) :
+            collection.AsQueryable().Select(x => x.IEnumerable.ToArray());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : '$IEnumerable', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : '$IEnumerable', _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(1, 2, 3);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(1, 2, 3);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void List_ToArray_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void List_ToArray_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.List.AsQueryable().ToArray()) :
-                collection.AsQueryable().Select(x => x.List.ToArray());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.List.AsQueryable().ToArray()) :
+            collection.AsQueryable().Select(x => x.List.ToArray());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : '$List', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : '$List', _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(1, 2, 3);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(1, 2, 3);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] Array { get; set; }
-            public IEnumerable<int> IEnumerable { get; set; }
-            public List<int> List { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] Array { get; set; }
+        public IEnumerable<int> IEnumerable { get; set; }
+        public List<int> List { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C
-                {
-                    Id = 1,
-                    Array = new int[] { 1, 2, 3 },
-                    IEnumerable = new List<int> { 1, 2, 3 },
-                    List = new List<int> { 1, 2, 3 }
-                }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C
+            {
+                Id = 1,
+                Array = new int[] { 1, 2, 3 },
+                IEnumerable = new List<int> { 1, 2, 3 },
+                List = new List<int> { 1, 2, 3 }
+            }
+        ];
     }
 }

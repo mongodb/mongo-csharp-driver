@@ -18,32 +18,31 @@ using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class ExpressionHelper
 {
-    internal static class ExpressionHelper
+    public static LambdaExpression UnquoteLambda(Expression expression)
     {
-        public static LambdaExpression UnquoteLambda(Expression expression)
+        Ensure.IsNotNull(expression, nameof(expression));
+        Ensure.That(expression.NodeType == ExpressionType.Quote, "NodeType must be Quote.", nameof(expression));
+        var unaryExpression = (UnaryExpression)expression;
+        return (LambdaExpression)unaryExpression.Operand;
+    }
+
+    public static LambdaExpression UnquoteLambdaIfQueryableMethod(MethodInfo method, Expression expression)
+    {
+        Ensure.IsNotNull(method, nameof(method));
+        Ensure.IsNotNull(expression, nameof(expression));
+
+        var declaringType = method.DeclaringType;
+        if (declaringType == typeof(Queryable) || declaringType == typeof(MongoQueryable))
         {
-            Ensure.IsNotNull(expression, nameof(expression));
-            Ensure.That(expression.NodeType == ExpressionType.Quote, "NodeType must be Quote.", nameof(expression));
-            var unaryExpression = (UnaryExpression)expression;
-            return (LambdaExpression)unaryExpression.Operand;
+            return UnquoteLambda(expression);
         }
-
-        public static LambdaExpression UnquoteLambdaIfQueryableMethod(MethodInfo method, Expression expression)
+        else
         {
-            Ensure.IsNotNull(method, nameof(method));
-            Ensure.IsNotNull(expression, nameof(expression));
-
-            var declaringType = method.DeclaringType;
-            if (declaringType == typeof(Queryable) || declaringType == typeof(MongoQueryable))
-            {
-                return UnquoteLambda(expression);
-            }
-            else
-            {
-                return (LambdaExpression)expression;
-            }
+            return (LambdaExpression)expression;
         }
     }
 }

@@ -18,65 +18,64 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.TestHelpers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+internal sealed class UnifiedFailPointOperation : IUnifiedSpecialTestOperation
 {
-    internal sealed class UnifiedFailPointOperation : IUnifiedSpecialTestOperation
+    private readonly bool _async;
+    private readonly IMongoClient _client;
+    private readonly UnifiedEntityMap _entityMap;
+    private readonly BsonDocument _failPointCommand;
+
+    public UnifiedFailPointOperation(
+        UnifiedEntityMap entityMap,
+        IMongoClient client,
+        BsonDocument failPointCommand,
+        bool async)
     {
-        private readonly bool _async;
-        private readonly IMongoClient _client;
-        private readonly UnifiedEntityMap _entityMap;
-        private readonly BsonDocument _failPointCommand;
-
-        public UnifiedFailPointOperation(
-            UnifiedEntityMap entityMap,
-            IMongoClient client,
-            BsonDocument failPointCommand,
-            bool async)
-        {
-            _entityMap = entityMap;
-            _async = async;
-            _client = Ensure.IsNotNull(client, nameof(client));
-            _failPointCommand = Ensure.IsNotNull(failPointCommand, nameof(failPointCommand));
-        }
-
-        public void Execute()
-        {
-            var cluster = _client.GetClusterInternal();
-            var failPoint = FailPoint.Configure(_failPointCommand, _async, cluster);
-            _entityMap.RegisterForDispose(failPoint);
-        }
+        _entityMap = entityMap;
+        _async = async;
+        _client = Ensure.IsNotNull(client, nameof(client));
+        _failPointCommand = Ensure.IsNotNull(failPointCommand, nameof(failPointCommand));
     }
 
-    internal sealed class UnifiedFailPointOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        var cluster = _client.GetClusterInternal();
+        var failPoint = FailPoint.Configure(_failPointCommand, _async, cluster);
+        _entityMap.RegisterForDispose(failPoint);
+    }
+}
 
-        public UnifiedFailPointOperationBuilder(UnifiedEntityMap entityMap)
+internal sealed class UnifiedFailPointOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedFailPointOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedFailPointOperation Build(BsonDocument arguments)
+    {
+        IMongoClient client = null;
+        BsonDocument failPointCommand = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedFailPointOperation Build(BsonDocument arguments)
-        {
-            IMongoClient client = null;
-            BsonDocument failPointCommand = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "client":
-                        client = _entityMap.Clients[argument.Value.AsString];
-                        break;
-                    case "failPoint":
-                        failPointCommand = argument.Value.AsBsonDocument;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid FailPointOperation argument name: '{argument.Name}'.");
-                }
+                case "client":
+                    client = _entityMap.Clients[argument.Value.AsString];
+                    break;
+                case "failPoint":
+                    failPointCommand = argument.Value.AsBsonDocument;
+                    break;
+                default:
+                    throw new FormatException($"Invalid FailPointOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedFailPointOperation(_entityMap, client, failPointCommand, _entityMap.Async);
         }
+
+        return new UnifiedFailPointOperation(_entityMap, client, failPointCommand, _entityMap.Async);
     }
 }

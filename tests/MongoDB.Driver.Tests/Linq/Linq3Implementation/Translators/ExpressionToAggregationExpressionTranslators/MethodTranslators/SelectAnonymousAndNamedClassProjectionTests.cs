@@ -24,71 +24,70 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4289.
+public class SelectAnonymousAndNamedClassProjectionTests : LinqIntegrationTest<SelectAnonymousAndNamedClassProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-4289.
-    public class SelectAnonymousAndNamedClassProjectionTests : LinqIntegrationTest<SelectAnonymousAndNamedClassProjectionTests.ClassFixture>
+    public SelectAnonymousAndNamedClassProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectAnonymousAndNamedClassProjectionTests(ClassFixture fixture)
-            : base(fixture)
+    }
+
+    [Fact]
+    public void Select_using_anonymous_class_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .Select(x => new { V = x.Id, W = x.Id });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { V : '$_id', W : '$_id', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Select(r => r.V).Should().Equal("111111111111111111111111");
+        results.Select(r => r.W).Should().Equal("111111111111111111111111");
+    }
+
+    [Fact]
+    public void Select_using_named_class_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .Select(x => new R(x.Id) { W = x.Id });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { v : '$_id', w : '$_id', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Select(r => r.V).Should().Equal("111111111111111111111111");
+        results.Select(r => r.W).Should().Equal("111111111111111111111111");
+    }
+
+    public class C
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string Id { get; set; }
+    }
+
+    public class R
+    {
+        public R(string v)
         {
+            V = v;
         }
 
-        [Fact]
-        public void Select_using_anonymous_class_should_work()
-        {
-            var collection = Fixture.Collection;
+        [BsonElement("v")] public string V { get; set; }
+        [BsonElement("w")] public string W { get; set; }
+    }
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new { V = x.Id, W = x.Id });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { V : '$_id', W : '$_id', _id : 0 } }");
-
-            var results = queryable.ToList();
-            results.Select(r => r.V).Should().Equal("111111111111111111111111");
-            results.Select(r => r.W).Should().Equal("111111111111111111111111");
-        }
-
-        [Fact]
-        public void Select_using_named_class_should_work()
-        {
-            var collection = Fixture.Collection;
-
-            var queryable = collection.AsQueryable()
-                .Select(x => new R(x.Id) { W = x.Id });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { v : '$_id', w : '$_id', _id : 0 } }");
-
-            var results = queryable.ToList();
-            results.Select(r => r.V).Should().Equal("111111111111111111111111");
-            results.Select(r => r.W).Should().Equal("111111111111111111111111");
-        }
-
-        public class C
-        {
-            [BsonRepresentation(BsonType.ObjectId)]
-            public string Id { get; set; }
-        }
-
-        public class R
-        {
-            public R(string v)
-            {
-                V = v;
-            }
-
-            [BsonElement("v")] public string V { get; set; }
-            [BsonElement("w")] public string W { get; set; }
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = "111111111111111111111111" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = "111111111111111111111111" }
+        ];
     }
 }

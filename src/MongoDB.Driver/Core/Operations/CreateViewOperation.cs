@@ -25,169 +25,168 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class CreateViewOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
 {
-    internal sealed class CreateViewOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
+    private Collation _collation;
+    private readonly DatabaseNamespace _databaseNamespace;
+    private bool _enableOverloadRetargeting;
+    private int _maxAdaptiveRetries;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private readonly IReadOnlyList<BsonDocument> _pipeline;
+    private readonly string _viewName;
+    private readonly string _viewOn;
+    private bool _retryRequested;
+    private WriteConcern _writeConcern;
+
+    public CreateViewOperation(
+        DatabaseNamespace databaseNamespace,
+        string viewName,
+        string viewOn,
+        IEnumerable<BsonDocument> pipeline,
+        MessageEncoderSettings messageEncoderSettings)
     {
-        private Collation _collation;
-        private readonly DatabaseNamespace _databaseNamespace;
-        private bool _enableOverloadRetargeting;
-        private int _maxAdaptiveRetries;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private readonly IReadOnlyList<BsonDocument> _pipeline;
-        private readonly string _viewName;
-        private readonly string _viewOn;
-        private bool _retryRequested;
-        private WriteConcern _writeConcern;
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _viewName = Ensure.IsNotNull(viewName, nameof(viewName));
+        _viewOn = Ensure.IsNotNull(viewOn, nameof(viewOn));
+        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline)).ToList();
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+    }
 
-        public CreateViewOperation(
-            DatabaseNamespace databaseNamespace,
-            string viewName,
-            string viewOn,
-            IEnumerable<BsonDocument> pipeline,
-            MessageEncoderSettings messageEncoderSettings)
+    public Collation Collation
+    {
+        get { return _collation; }
+        set { _collation = value; }
+    }
+
+    public DatabaseNamespace DatabaseNamespace
+    {
+        get { return _databaseNamespace; }
+    }
+
+    public MessageEncoderSettings MessageEncoderSettings
+    {
+        get { return _messageEncoderSettings; }
+    }
+
+    public string OperationName => "createView";
+
+    public IReadOnlyList<BsonDocument> Pipeline
+    {
+        get { return _pipeline; }
+    }
+
+    public string ViewName
+    {
+        get { return _viewName; }
+    }
+
+    public string ViewOn
+    {
+        get { return _viewOn; }
+    }
+
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    public bool IsOperationRetryable => false;
+
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-            _viewName = Ensure.IsNotNull(viewName, nameof(viewName));
-            _viewOn = Ensure.IsNotNull(viewOn, nameof(viewOn));
-            _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline)).ToList();
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        public Collation Collation
+    public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _collation; }
-            set { _collation = value; }
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
         }
+    }
 
-        public DatabaseNamespace DatabaseNamespace
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            get { return _databaseNamespace; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        public MessageEncoderSettings MessageEncoderSettings
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _messageEncoderSettings; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
         }
+    }
 
-        public string OperationName => "createView";
+    public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
 
-        public IReadOnlyList<BsonDocument> Pipeline
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            get { return _pipeline; }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return operation.Execute(operationContext, channelBinding);
         }
+    }
 
-        public string ViewName
+    public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            get { return _viewName; }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
         }
+    }
 
-        public string ViewOn
+    internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, _writeConcern);
+        return new BsonDocument
         {
-            get { return _viewOn; }
-        }
+            { "create", _viewName },
+            { "viewOn", _viewOn },
+            { "pipeline", new BsonArray(_pipeline) },
+            { "collation", () => _collation.ToBsonDocument(), _collation != null },
+            { "writeConcern", writeConcern, writeConcern != null }
+        };
+    }
 
-        public WriteConcern WriteConcern
-        {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
-        }
+    private IDisposable BeginOperation() => EventContext.BeginOperation("create");
 
-        public bool EnableOverloadRetargeting
-        {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
-        }
-
-        public bool IsOperationRetryable => false;
-
-        public int MaxAdaptiveRetries
-        {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
-        }
-
-        public bool RetryRequested
-        {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
-        }
-
-        public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
-
-        public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
-            }
-        }
-
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
-
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
-            }
-        }
-
-        public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return operation.Execute(operationContext, channelBinding);
-            }
-        }
-
-        public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
-            }
-        }
-
-        internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, _writeConcern);
-            return new BsonDocument
-            {
-                { "create", _viewName },
-                { "viewOn", _viewOn },
-                { "pipeline", new BsonArray(_pipeline) },
-                { "collation", () => _collation.ToBsonDocument(), _collation != null },
-                { "writeConcern", writeConcern, writeConcern != null }
-            };
-        }
-
-        private IDisposable BeginOperation() => EventContext.BeginOperation("create");
-
-        private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
-            return new WriteCommandOperation<BsonDocument>(_databaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-        }
+    private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
+        return new WriteCommandOperation<BsonDocument>(_databaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings);
     }
 }

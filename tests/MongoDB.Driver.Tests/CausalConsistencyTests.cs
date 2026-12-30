@@ -26,191 +26,190 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class CausalConsistencyTests
 {
-    [Trait("Category", "Integration")]
-    public class CausalConsistencyTests
+    [Fact]
+    public void OperationTime_should_have_no_value_on_a_newly_created_ClientSession()
     {
-        [Fact]
-        public void OperationTime_should_have_no_value_on_a_newly_created_ClientSession()
+        RequireServer.Check().SupportsCausalConsistency();
+
+        using (var client = GetClient(new EventCapturer()))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
-
-            using (var client = GetClient(new EventCapturer()))
-            using (var session = client.StartSession())
-            {
-                session.OperationTime.Should().BeNull();
-            }
+            session.OperationTime.Should().BeNull();
         }
+    }
 
-        [Fact]
-        public void AfterClusterTime_should_be_empty_on_the_first_operation()
+    [Fact]
+    public void AfterClusterTime_should_be_empty_on_the_first_operation()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
-
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command.GetValue("readConcern", null).Should().BeNull();
-            }
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command.GetValue("readConcern", null).Should().BeNull();
         }
+    }
 
-        [Fact]
-        public void Session_OperationTime_should_get_updated_after_an_operation()
+    [Fact]
+    public void Session_OperationTime_should_get_updated_after_an_operation()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer()
+            .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate")
+            .Capture<CommandSucceededEvent>(x => x.CommandName == "aggregate");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-            var events = new EventCapturer()
-                .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate")
-                .Capture<CommandSucceededEvent>(x => x.CommandName == "aggregate");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command.GetValue("readConcern", null).Should().BeNull();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command.GetValue("readConcern", null).Should().BeNull();
-
-                var commandSucceededEvent = (CommandSucceededEvent)events.Next();
-                session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
-            }
+            var commandSucceededEvent = (CommandSucceededEvent)events.Next();
+            session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
         }
+    }
 
-        [Fact]
-        public void AfterClusterTime_should_be_sent_after_the_first_read_operation()
+    [Fact]
+    public void AfterClusterTime_should_be_sent_after_the_first_read_operation()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer()
+            .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate")
+            .Capture<CommandSucceededEvent>(x => x.CommandName == "find");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .FindSync(session, FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument, BsonDocument> { Limit = 1 });
 
-            var events = new EventCapturer()
-                .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate")
-                .Capture<CommandSucceededEvent>(x => x.CommandName == "find");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindSync(session, FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument, BsonDocument> { Limit = 1 });
+            var commandSucceededEvent = (CommandSucceededEvent)events.Next();
+            session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
+            var operationTime = session.OperationTime;
 
-                var commandSucceededEvent = (CommandSucceededEvent)events.Next();
-                session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
-                var operationTime = session.OperationTime;
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
-
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command["readConcern"]["afterClusterTime"].AsBsonTimestamp.Should().Be(operationTime);
-            }
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command["readConcern"]["afterClusterTime"].AsBsonTimestamp.Should().Be(operationTime);
         }
+    }
 
-        [Fact]
-        public void AfterClusterTime_should_be_sent_after_the_first_write_operation()
+    [Fact]
+    public void AfterClusterTime_should_be_sent_after_the_first_write_operation()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer()
+            .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate")
+            .Capture<CommandSucceededEvent>(x => x.CommandName == "insert");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .InsertOne(session, new BsonDocument("x", 1));
 
-            var events = new EventCapturer()
-                .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate")
-                .Capture<CommandSucceededEvent>(x => x.CommandName == "insert");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .InsertOne(session, new BsonDocument("x", 1));
+            var commandSucceededEvent = (CommandSucceededEvent)events.Next();
+            session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
+            var operationTime = session.OperationTime;
 
-                var commandSucceededEvent = (CommandSucceededEvent)events.Next();
-                session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
-                var operationTime = session.OperationTime;
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
-
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command["readConcern"]["afterClusterTime"].AsBsonTimestamp.Should().Be(operationTime);
-            }
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command["readConcern"]["afterClusterTime"].AsBsonTimestamp.Should().Be(operationTime);
         }
+    }
 
-        [Fact]
-        public void AfterClusterTime_should_not_be_sent_when_the_session_is_not_causally_consistent()
+    [Fact]
+    public void AfterClusterTime_should_not_be_sent_when_the_session_is_not_causally_consistent()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer()
+            .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession(new ClientSessionOptions { CausalConsistency = false }))
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-            var events = new EventCapturer()
-                .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession(new ClientSessionOptions { CausalConsistency = false }))
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
-
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command.Contains("readConcern").Should().BeFalse();
-            }
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command.Contains("readConcern").Should().BeFalse();
         }
+    }
 
-        [Fact]
-        public void ReadConcern_should_not_include_level_when_using_the_server_default()
+    [Fact]
+    public void ReadConcern_should_not_include_level_when_using_the_server_default()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer()
+            .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .InsertOne(session, new BsonDocument("x", 1));
 
-            var events = new EventCapturer()
-                .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .InsertOne(session, new BsonDocument("x", 1));
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .WithReadConcern(ReadConcern.Default)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .WithReadConcern(ReadConcern.Default)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
-
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command["readConcern"].AsBsonDocument.Contains("level").Should().BeFalse();
-            }
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command["readConcern"].AsBsonDocument.Contains("level").Should().BeFalse();
         }
+    }
 
-        [Fact]
-        public void ReadConcern_should_include_level_when_not_using_the_server_default()
+    [Fact]
+    public void ReadConcern_should_include_level_when_not_using_the_server_default()
+    {
+        RequireServer.Check().SupportsCausalConsistency();
+
+        var events = new EventCapturer()
+            .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireServer.Check().SupportsCausalConsistency();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .InsertOne(session, new BsonDocument("x", 1));
 
-            var events = new EventCapturer()
-                .Capture<CommandStartedEvent>(x => x.CommandName == "aggregate");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .InsertOne(session, new BsonDocument("x", 1));
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .WithReadConcern(ReadConcern.Majority)
+                .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
 
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .WithReadConcern(ReadConcern.Majority)
-                    .CountDocuments(session, FilterDefinition<BsonDocument>.Empty);
-
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-                commandStartedEvent.Command["readConcern"].AsBsonDocument.Contains("level").Should().BeTrue();
-                commandStartedEvent.Command["readConcern"].AsBsonDocument.Contains("afterClusterTime").Should().BeTrue();
-            }
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+            commandStartedEvent.Command["readConcern"].AsBsonDocument.Contains("level").Should().BeTrue();
+            commandStartedEvent.Command["readConcern"].AsBsonDocument.Contains("afterClusterTime").Should().BeTrue();
         }
+    }
 
-        private IMongoClient GetClient(EventCapturer capturer)
-        {
-            return DriverTestConfiguration.CreateMongoClient(capturer);
-        }
+    private IMongoClient GetClient(EventCapturer capturer)
+    {
+        return DriverTestConfiguration.CreateMongoClient(capturer);
     }
 }

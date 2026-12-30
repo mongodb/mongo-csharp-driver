@@ -16,20 +16,19 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstIndexStatsStage : AstStage
 {
-    internal sealed class AstIndexStatsStage : AstStage
+    public override AstNodeType NodeType => AstNodeType.IndexStatsStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
     {
-        public override AstNodeType NodeType => AstNodeType.IndexStatsStage;
+        return visitor.VisitIndexStatsStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitIndexStatsStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$indexStats", new BsonDocument());
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$indexStats", new BsonDocument());
     }
 }

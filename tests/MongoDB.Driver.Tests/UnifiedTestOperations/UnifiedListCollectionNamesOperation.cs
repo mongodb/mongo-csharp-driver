@@ -19,100 +19,99 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedListCollectionNamesOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedListCollectionNamesOperation : IUnifiedEntityTestOperation
+    private readonly IMongoDatabase _database;
+    private readonly ListCollectionNamesOptions _options;
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedListCollectionNamesOperation(
+        IMongoDatabase database,
+        ListCollectionNamesOptions options,
+        IClientSessionHandle session)
     {
-        private readonly IMongoDatabase _database;
-        private readonly ListCollectionNamesOptions _options;
-        private readonly IClientSessionHandle _session;
+        _database = Ensure.IsNotNull(database, nameof(database));
+        _options = options; // can be null
+        _session = session;
+    }
 
-        public UnifiedListCollectionNamesOperation(
-            IMongoDatabase database,
-            ListCollectionNamesOptions options,
-            IClientSessionHandle session)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _database = Ensure.IsNotNull(database, nameof(database));
-            _options = options; // can be null
-            _session = session;
+            using var cursor = _session == null
+                ? _database.ListCollectionNames(_options, cancellationToken)
+                : _database.ListCollectionNames(_session, _options, cancellationToken);
+
+            var collections = cursor.ToList(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(collections));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception ex)
         {
-            try
-            {
-                using var cursor = _session == null
-                    ? _database.ListCollectionNames(_options, cancellationToken)
-                    : _database.ListCollectionNames(_session, _options, cancellationToken);
-
-                var collections = cursor.ToList(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(collections));
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                using var cursor = _session == null
-                    ? await _database.ListCollectionNamesAsync(_options, cancellationToken)
-                    : await _database.ListCollectionNamesAsync(_session, _options, cancellationToken);
-
-                var collections = await cursor.ToListAsync(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(collections));
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
+            return OperationResult.FromException(ex);
         }
     }
 
-    public class UnifiedListCollectionNamesOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedListCollectionNamesOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            using var cursor = _session == null
+                ? await _database.ListCollectionNamesAsync(_options, cancellationToken)
+                : await _database.ListCollectionNamesAsync(_session, _options, cancellationToken);
+
+            var collections = await cursor.ToListAsync(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(collections));
         }
-
-        public UnifiedListCollectionNamesOperation Build(string targetDatabaseId, BsonDocument arguments)
+        catch (Exception ex)
         {
-            var database = _entityMap.Databases[targetDatabaseId];
-            ListCollectionNamesOptions options = null;
-            IClientSessionHandle session = null;
+            return OperationResult.FromException(ex);
+        }
+    }
+}
 
-            if (arguments != null)
+public class UnifiedListCollectionNamesOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedListCollectionNamesOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedListCollectionNamesOperation Build(string targetDatabaseId, BsonDocument arguments)
+    {
+        var database = _entityMap.Databases[targetDatabaseId];
+        ListCollectionNamesOptions options = null;
+        IClientSessionHandle session = null;
+
+        if (arguments != null)
+        {
+            foreach (var argument in arguments)
             {
-                foreach (var argument in arguments)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "filter":
-                            options ??= new ListCollectionNamesOptions();
-                            options.Filter = argument.Value.AsBsonDocument;
-                            break;
-                        case "session":
-                            session = _entityMap.Sessions[argument.Value.AsString];
-                            break;
-                        case "timeoutMS":
-                            options ??= new ListCollectionNamesOptions();
-                            options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                            break;
-                        default:
-                            throw new FormatException($"Invalid {nameof(UnifiedListCollectionNamesOperation)} argument name: '{argument.Name}'.");
-                    }
+                    case "filter":
+                        options ??= new ListCollectionNamesOptions();
+                        options.Filter = argument.Value.AsBsonDocument;
+                        break;
+                    case "session":
+                        session = _entityMap.Sessions[argument.Value.AsString];
+                        break;
+                    case "timeoutMS":
+                        options ??= new ListCollectionNamesOptions();
+                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                        break;
+                    default:
+                        throw new FormatException($"Invalid {nameof(UnifiedListCollectionNamesOperation)} argument name: '{argument.Name}'.");
                 }
             }
-
-            return new UnifiedListCollectionNamesOperation(database, options, session);
         }
+
+        return new UnifiedListCollectionNamesOperation(database, options, session);
     }
 }

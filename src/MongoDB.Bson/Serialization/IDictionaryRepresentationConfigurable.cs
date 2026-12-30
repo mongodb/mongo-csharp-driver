@@ -15,40 +15,39 @@
 
 using MongoDB.Bson.Serialization.Options;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a serializer that has a DictionaryRepresentation property.
+/// </summary>
+public interface IDictionaryRepresentationConfigurable
 {
     /// <summary>
-    /// Represents a serializer that has a DictionaryRepresentation property.
+    /// Gets the dictionary representation.
     /// </summary>
-    public interface IDictionaryRepresentationConfigurable
-    {
-        /// <summary>
-        /// Gets the dictionary representation.
-        /// </summary>
-        /// <value>
-        /// The dictionary representation.
-        /// </value>
-        DictionaryRepresentation DictionaryRepresentation { get; }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified dictionary representation.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        IBsonSerializer WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation);
-    }
+    /// <value>
+    /// The dictionary representation.
+    /// </value>
+    DictionaryRepresentation DictionaryRepresentation { get; }
 
     /// <summary>
-    /// Represents a serializer that has a DictionaryRepresentation property.
+    /// Returns a serializer that has been reconfigured with the specified dictionary representation.
     /// </summary>
-    /// <typeparam name="TSerializer">The type of the serializer.</typeparam>
-    public interface IDictionaryRepresentationConfigurable<TSerializer> : IDictionaryRepresentationConfigurable where TSerializer : IBsonSerializer
-    {
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified dictionary representation.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        new TSerializer WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation);
-    }
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    IBsonSerializer WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation);
+}
+
+/// <summary>
+/// Represents a serializer that has a DictionaryRepresentation property.
+/// </summary>
+/// <typeparam name="TSerializer">The type of the serializer.</typeparam>
+public interface IDictionaryRepresentationConfigurable<TSerializer> : IDictionaryRepresentationConfigurable where TSerializer : IBsonSerializer
+{
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified dictionary representation.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    new TSerializer WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation);
 }

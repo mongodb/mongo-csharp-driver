@@ -15,54 +15,53 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Wraps a serializer and projects using a function.
+/// </summary>
+/// <typeparam name="TFrom">The type of from.</typeparam>
+/// <typeparam name="TTo">The type of to.</typeparam>
+public sealed class ProjectingDeserializer<TFrom, TTo> : SerializerBase<TTo>
 {
+    private readonly IBsonSerializer<TFrom> _fromSerializer;
+    private readonly Func<TFrom, TTo> _projector;
+
     /// <summary>
-    /// Wraps a serializer and projects using a function.
+    /// Initializes a new instance of the <see cref="ProjectingDeserializer{TFrom, TTo}"/> class.
     /// </summary>
-    /// <typeparam name="TFrom">The type of from.</typeparam>
-    /// <typeparam name="TTo">The type of to.</typeparam>
-    public sealed class ProjectingDeserializer<TFrom, TTo> : SerializerBase<TTo>
+    /// <param name="fromSerializer">From serializer.</param>
+    /// <param name="projector">The projector.</param>
+    public ProjectingDeserializer(IBsonSerializer<TFrom> fromSerializer, Func<TFrom, TTo> projector)
     {
-        private readonly IBsonSerializer<TFrom> _fromSerializer;
-        private readonly Func<TFrom, TTo> _projector;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ProjectingDeserializer{TFrom, TTo}"/> class.
-        /// </summary>
-        /// <param name="fromSerializer">From serializer.</param>
-        /// <param name="projector">The projector.</param>
-        public ProjectingDeserializer(IBsonSerializer<TFrom> fromSerializer, Func<TFrom, TTo> projector)
-        {
-            _fromSerializer = fromSerializer;
-            _projector = projector;
-        }
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override TTo Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var from = _fromSerializer.Deserialize(context);
-            return _projector(from);
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is ProjectingDeserializer<TFrom, TTo> other &&
-                object.Equals(_fromSerializer, other._fromSerializer) &&
-                object.Equals(_projector, other._projector);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
+        _fromSerializer = fromSerializer;
+        _projector = projector;
     }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override TTo Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var from = _fromSerializer.Deserialize(context);
+        return _projector(from);
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is ProjectingDeserializer<TFrom, TTo> other &&
+            object.Equals(_fromSerializer, other._fromSerializer) &&
+            object.Equals(_projector, other._projector);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
 }

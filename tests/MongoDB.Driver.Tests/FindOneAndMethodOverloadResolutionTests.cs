@@ -16,31 +16,30 @@
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-2480.
+public class FindOneAndMethodOverloadResolutionTests
 {
-    // Regression test for CSHARP-2480.
-    public class FindOneAndMethodOverloadResolutionTests
+    [Fact(Skip = "No need to run the test, we just need to be sure that the method calls are non-ambiguous")]
+    public void Test()
     {
-        [Fact(Skip = "No need to run the test, we just need to be sure that the method calls are non-ambiguous")]
-        public void Test()
-        {
-            var collection = new Mock<IMongoCollection<Person>>().Object;
+        var collection = new Mock<IMongoCollection<Person>>().Object;
 
-            var replace = new Person { Name = "newName" };
-            collection.FindOneAndReplace(c => c.Name == "Test", replace, new FindOneAndReplaceOptions<Person>());
-            collection.FindOneAndReplaceAsync(c => c.Name == "Test", replace, new FindOneAndReplaceOptions<Person>());
+        var replace = new Person { Name = "newName" };
+        collection.FindOneAndReplace(c => c.Name == "Test", replace, new FindOneAndReplaceOptions<Person>());
+        collection.FindOneAndReplaceAsync(c => c.Name == "Test", replace, new FindOneAndReplaceOptions<Person>());
 
-            var updateDefinition = new ObjectUpdateDefinition<Person>(new Person());
-            collection.FindOneAndUpdate(c => c.Name == "Test", updateDefinition, new FindOneAndUpdateOptions<Person>());
-            collection.FindOneAndUpdateAsync(c => c.Name == "Test", updateDefinition, new FindOneAndUpdateOptions<Person>());
+        var updateDefinition = new ObjectUpdateDefinition<Person>(new Person());
+        collection.FindOneAndUpdate(c => c.Name == "Test", updateDefinition, new FindOneAndUpdateOptions<Person>());
+        collection.FindOneAndUpdateAsync(c => c.Name == "Test", updateDefinition, new FindOneAndUpdateOptions<Person>());
 
-            collection.FindOneAndDelete(c => c.Name == "Test", new FindOneAndDeleteOptions<Person>());
-            collection.FindOneAndDeleteAsync(c => c.Name == "Test", new FindOneAndDeleteOptions<Person>());
-        }
+        collection.FindOneAndDelete(c => c.Name == "Test", new FindOneAndDeleteOptions<Person>());
+        collection.FindOneAndDeleteAsync(c => c.Name == "Test", new FindOneAndDeleteOptions<Person>());
+    }
 
-        private class Person
-        {
-            public string Name { get; set; }
-        }
+    private class Person
+    {
+        public string Name { get; set; }
     }
 }

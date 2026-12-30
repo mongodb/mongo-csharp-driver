@@ -20,101 +20,100 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Misc
-{
-    internal class ReadAheadEnumerable<T> : IEnumerable<T>
-    {
-        private readonly IEnumerable<T> _wrapped;
+namespace MongoDB.Driver.Core.Misc;
 
-        public ReadAheadEnumerable(IEnumerable<T> wrapped)
+internal class ReadAheadEnumerable<T> : IEnumerable<T>
+{
+    private readonly IEnumerable<T> _wrapped;
+
+    public ReadAheadEnumerable(IEnumerable<T> wrapped)
+    {
+        _wrapped = wrapped;
+    }
+
+    public IEnumerator<T> GetEnumerator()
+    {
+        return new ReadAheadEnumerator(_wrapped.GetEnumerator());
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
+    internal class ReadAheadEnumerator : IEnumerator<T>
+    {
+        private readonly IEnumerator<T> _wrapped;
+        private bool _hasNext;
+        private bool _hasStarted;
+        private bool _hasCompleted;
+        private T _current;
+        private T _next;
+
+        internal ReadAheadEnumerator(IEnumerator<T> wrapped)
         {
             _wrapped = wrapped;
         }
 
-        public IEnumerator<T> GetEnumerator()
+        public T Current
         {
-            return new ReadAheadEnumerator(_wrapped.GetEnumerator());
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-
-        internal class ReadAheadEnumerator : IEnumerator<T>
-        {
-            private readonly IEnumerator<T> _wrapped;
-            private bool _hasNext;
-            private bool _hasStarted;
-            private bool _hasCompleted;
-            private T _current;
-            private T _next;
-
-            internal ReadAheadEnumerator(IEnumerator<T> wrapped)
-            {
-                _wrapped = wrapped;
-            }
-
-            public T Current
-            {
-                get
-                {
-                    if (!_hasStarted)
-                    {
-                        throw new InvalidOperationException("Enumeration has not started. Call MoveNext.");
-                    }
-                    if (_hasCompleted)
-                    {
-                        throw new InvalidOperationException("Enumeration already finished.");
-                    }
-
-                    return _current;
-                }
-            }
-
-            object IEnumerator.Current => Current;
-
-            public bool HasNext => _hasNext;
-
-            public void Dispose()
-            {
-                _wrapped.Dispose();
-            }
-
-            public bool MoveNext()
+            get
             {
                 if (!_hasStarted)
                 {
-                    _hasStarted = true;
-                    if (_hasNext = _wrapped.MoveNext())
-                    {
-                        _next = _wrapped.Current;
-                    }
+                    throw new InvalidOperationException("Enumeration has not started. Call MoveNext.");
                 }
-
-                if (_hasNext)
+                if (_hasCompleted)
                 {
-                    _current = _next;
-                    if (_hasNext = _wrapped.MoveNext())
-                    {
-                        _next = _wrapped.Current;
-                    }
-
-                    return true;
+                    throw new InvalidOperationException("Enumeration already finished.");
                 }
 
-                _hasCompleted = true;
-                return false;
+                return _current;
+            }
+        }
+
+        object IEnumerator.Current => Current;
+
+        public bool HasNext => _hasNext;
+
+        public void Dispose()
+        {
+            _wrapped.Dispose();
+        }
+
+        public bool MoveNext()
+        {
+            if (!_hasStarted)
+            {
+                _hasStarted = true;
+                if (_hasNext = _wrapped.MoveNext())
+                {
+                    _next = _wrapped.Current;
+                }
             }
 
-            public void Reset()
+            if (_hasNext)
             {
-                _wrapped.Reset();
-                _hasStarted = false;
-                _hasNext = false;
-                _current = default(T);
-                _next = default(T);
+                _current = _next;
+                if (_hasNext = _wrapped.MoveNext())
+                {
+                    _next = _wrapped.Current;
+                }
+
+                return true;
             }
+
+            _hasCompleted = true;
+            return false;
+        }
+
+        public void Reset()
+        {
+            _wrapped.Reset();
+            _hasStarted = false;
+            _hasNext = false;
+            _current = default(T);
+            _next = default(T);
         }
     }
 }

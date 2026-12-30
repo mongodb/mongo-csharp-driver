@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a convention that applies to a BsonClassMap.
+/// </summary>
+public interface IClassMapConvention : IConvention
 {
     /// <summary>
-    /// Represents a convention that applies to a BsonClassMap.
+    /// Applies a modification to the class map.
     /// </summary>
-    public interface IClassMapConvention : IConvention
-    {
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        void Apply(BsonClassMap classMap);
-    }
+    /// <param name="classMap">The class map.</param>
+    void Apply(BsonClassMap classMap);
 }

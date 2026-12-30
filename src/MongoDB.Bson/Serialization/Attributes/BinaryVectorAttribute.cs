@@ -17,37 +17,36 @@ using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Sets the representation for this field or property as a binary vector with the specified data type.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public sealed class BinaryVectorAttribute : Attribute, IBsonMemberMapAttribute
 {
     /// <summary>
-    /// Sets the representation for this field or property as a binary vector with the specified data type.
+    /// Initializes a new instance of the <see cref="BinaryVectorAttribute"/> class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public sealed class BinaryVectorAttribute : Attribute, IBsonMemberMapAttribute
+    public BinaryVectorAttribute(BinaryVectorDataType dataType)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BinaryVectorAttribute"/> class.
-        /// </summary>
-        public BinaryVectorAttribute(BinaryVectorDataType dataType)
-        {
-            DataType = dataType;
-        }
-
-        /// <summary>
-        /// Gets the vector data type.
-        /// </summary>
-        public BinaryVectorDataType DataType { get; init; }
-
-        /// <summary>
-        /// Applies the attribute to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            var serializer = CreateSerializer(memberMap.MemberType);
-            memberMap.SetSerializer(serializer);
-        }
-
-        private IBsonSerializer CreateSerializer(Type type) => BinaryVectorSerializer.CreateSerializer(type, DataType);
+        DataType = dataType;
     }
+
+    /// <summary>
+    /// Gets the vector data type.
+    /// </summary>
+    public BinaryVectorDataType DataType { get; init; }
+
+    /// <summary>
+    /// Applies the attribute to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        var serializer = CreateSerializer(memberMap.MemberType);
+        memberMap.SetSerializer(serializer);
+    }
+
+    private IBsonSerializer CreateSerializer(Type type) => BinaryVectorSerializer.CreateSerializer(type, DataType);
 }

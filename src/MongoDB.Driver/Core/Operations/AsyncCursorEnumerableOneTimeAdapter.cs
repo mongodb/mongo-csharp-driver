@@ -19,43 +19,42 @@ using System.Collections.Generic;
 using System.Threading;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class AsyncCursorEnumerableOneTimeAdapter<TDocument> : IEnumerable<TDocument>, IAsyncEnumerable<TDocument>
 {
-    internal sealed class AsyncCursorEnumerableOneTimeAdapter<TDocument> : IEnumerable<TDocument>, IAsyncEnumerable<TDocument>
+    private readonly CancellationToken _cancellationToken;
+    private readonly IAsyncCursor<TDocument> _cursor;
+    private bool _hasBeenEnumerated;
+
+    public AsyncCursorEnumerableOneTimeAdapter(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
     {
-        private readonly CancellationToken _cancellationToken;
-        private readonly IAsyncCursor<TDocument> _cursor;
-        private bool _hasBeenEnumerated;
+        _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
+        _cancellationToken = cancellationToken;
+    }
 
-        public AsyncCursorEnumerableOneTimeAdapter(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
+    public IAsyncEnumerator<TDocument> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    {
+        if (_hasBeenEnumerated)
         {
-            _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
-            _cancellationToken = cancellationToken;
+            throw new InvalidOperationException("An IAsyncCursor can only be enumerated once.");
         }
+        _hasBeenEnumerated = true;
+        return new AsyncCursorEnumerator<TDocument>(_cursor, cancellationToken);
+    }
 
-        public IAsyncEnumerator<TDocument> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    public IEnumerator<TDocument> GetEnumerator()
+    {
+        if (_hasBeenEnumerated)
         {
-            if (_hasBeenEnumerated)
-            {
-                throw new InvalidOperationException("An IAsyncCursor can only be enumerated once.");
-            }
-            _hasBeenEnumerated = true;
-            return new AsyncCursorEnumerator<TDocument>(_cursor, cancellationToken);
+            throw new InvalidOperationException("An IAsyncCursor can only be enumerated once.");
         }
+        _hasBeenEnumerated = true;
+        return new AsyncCursorEnumerator<TDocument>(_cursor, _cancellationToken);
+    }
 
-        public IEnumerator<TDocument> GetEnumerator()
-        {
-            if (_hasBeenEnumerated)
-            {
-                throw new InvalidOperationException("An IAsyncCursor can only be enumerated once.");
-            }
-            _hasBeenEnumerated = true;
-            return new AsyncCursorEnumerator<TDocument>(_cursor, _cancellationToken);
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 }

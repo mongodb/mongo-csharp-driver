@@ -19,29 +19,28 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class FloorMethodToAggregationExpressionTranslator
 {
-    internal static class FloorMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MathMethod.FloorWithDecimal, MathMethod.FloorWithDouble))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var argumentExpression = arguments[0];
+            var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
 
-            if (method.IsOneOf(MathMethod.FloorWithDecimal, MathMethod.FloorWithDouble))
-            {
-                var argumentExpression = arguments[0];
-                var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
+            var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
+            var ast = AstExpression.Floor(argumentAst);
+            var serializer = context.SerializationDomain.LookupSerializer(expression.Type);
 
-                var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
-                var ast = AstExpression.Floor(argumentAst);
-                var serializer = context.SerializationDomain.LookupSerializer(expression.Type);
-
-                return new TranslatedExpression(expression, ast, serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

@@ -15,64 +15,63 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstBinaryOperator
-    {
-        ArrayElemAt,
-        Atan2,
-        Cmp,
-        Divide,
-        Eq,
-        Gt,
-        Gte,
-        IfNull,
-        In,
-        Log,
-        Lt,
-        Lte,
-        Mod,
-        Ne,
-        Pow,
-        Round,
-        SetDifference,
-        SetIsSubset,
-        Split,
-        StrCaseCmp,
-        Subtract,
-        Trunc
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstBinaryOperatorExtensions
+internal enum AstBinaryOperator
+{
+    ArrayElemAt,
+    Atan2,
+    Cmp,
+    Divide,
+    Eq,
+    Gt,
+    Gte,
+    IfNull,
+    In,
+    Log,
+    Lt,
+    Lte,
+    Mod,
+    Ne,
+    Pow,
+    Round,
+    SetDifference,
+    SetIsSubset,
+    Split,
+    StrCaseCmp,
+    Subtract,
+    Trunc
+}
+
+internal static class AstBinaryOperatorExtensions
+{
+    public static string Render(this AstBinaryOperator @operator)
     {
-        public static string Render(this AstBinaryOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstBinaryOperator.ArrayElemAt => "$arrayElemAt",
-                AstBinaryOperator.Atan2 => "$atan2",
-                AstBinaryOperator.Cmp => "$cmp",
-                AstBinaryOperator.Divide => "$divide",
-                AstBinaryOperator.Eq => "$eq",
-                AstBinaryOperator.Gt => "$gt",
-                AstBinaryOperator.Gte => "$gte",
-                AstBinaryOperator.IfNull => "$ifNull",
-                AstBinaryOperator.In => "$in",
-                AstBinaryOperator.Log => "$log",
-                AstBinaryOperator.Lt => "$lt",
-                AstBinaryOperator.Lte => "$lte",
-                AstBinaryOperator.Mod => "$mod",
-                AstBinaryOperator.Ne => "$ne",
-                AstBinaryOperator.Pow => "$pow",
-                AstBinaryOperator.Round => "$round",
-                AstBinaryOperator.SetDifference => "$setDifference",
-                AstBinaryOperator.SetIsSubset => "$setIsSubset",
-                AstBinaryOperator.Split => "$split",
-                AstBinaryOperator.StrCaseCmp => "$strcasecmp",
-                AstBinaryOperator.Subtract => "$subtract",
-                AstBinaryOperator.Trunc => "$trunc",
-                _ => throw new InvalidOperationException($"Unexpected binary operator: {@operator}.")
-            };
-        }
+            AstBinaryOperator.ArrayElemAt => "$arrayElemAt",
+            AstBinaryOperator.Atan2 => "$atan2",
+            AstBinaryOperator.Cmp => "$cmp",
+            AstBinaryOperator.Divide => "$divide",
+            AstBinaryOperator.Eq => "$eq",
+            AstBinaryOperator.Gt => "$gt",
+            AstBinaryOperator.Gte => "$gte",
+            AstBinaryOperator.IfNull => "$ifNull",
+            AstBinaryOperator.In => "$in",
+            AstBinaryOperator.Log => "$log",
+            AstBinaryOperator.Lt => "$lt",
+            AstBinaryOperator.Lte => "$lte",
+            AstBinaryOperator.Mod => "$mod",
+            AstBinaryOperator.Ne => "$ne",
+            AstBinaryOperator.Pow => "$pow",
+            AstBinaryOperator.Round => "$round",
+            AstBinaryOperator.SetDifference => "$setDifference",
+            AstBinaryOperator.SetIsSubset => "$setIsSubset",
+            AstBinaryOperator.Split => "$split",
+            AstBinaryOperator.StrCaseCmp => "$strcasecmp",
+            AstBinaryOperator.Subtract => "$subtract",
+            AstBinaryOperator.Trunc => "$trunc",
+            _ => throw new InvalidOperationException($"Unexpected binary operator: {@operator}.")
+        };
     }
 }

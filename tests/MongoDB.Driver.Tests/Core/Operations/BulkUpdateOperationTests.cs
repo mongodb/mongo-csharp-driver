@@ -20,59 +20,58 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class BulkUpdateOperationTests : OperationTestBase
 {
-    public class BulkUpdateOperationTests : OperationTestBase
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
-        {
-            var subject = new BulkUpdateOperation(_collectionNamespace, new[] { new UpdateRequest(UpdateType.Update, new BsonDocument("x", 1), new BsonDocument("$set", new BsonDocument("x", 2))) }, _messageEncoderSettings);
+        var subject = new BulkUpdateOperation(_collectionNamespace, new[] { new UpdateRequest(UpdateType.Update, new BsonDocument("x", 1), new BsonDocument("$set", new BsonDocument("x", 2))) }, _messageEncoderSettings);
 
-            await VerifyOperationNameIsSet(subject, async, "update");
-        }
+        await VerifyOperationNameIsSet(subject, async, "update");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_with_collation_should_throw_when_collation_is_not_supported(
-            [Values(false, true)] bool async)
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_with_collation_should_throw_when_collation_is_not_supported(
+        [Values(false, true)] bool async)
+    {
+        var collation = new Collation("en_US");
+        var requests = new List<UpdateRequest>
         {
-            var collation = new Collation("en_US");
-            var requests = new List<UpdateRequest>
+            new UpdateRequest(UpdateType.Update, new BsonDocument("x", 1), new BsonDocument("$set", new BsonDocument("x", 2))),
+            new UpdateRequest(UpdateType.Update, new BsonDocument("x", 1), new BsonDocument("$set", new BsonDocument("x", 2))) { Collation = collation }
+        };
+        var subject = new BulkUpdateOperation(_collectionNamespace, requests, _messageEncoderSettings);
+
+        var exception = Record.Exception(() => ExecuteOperation(subject, async));
+
+        exception.Should().BeNull();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Let_get_and_set_should_work(
+        [Values(null, "{ name : 'name' }")] string let)
+    {
+        var requests = new List<UpdateRequest>
+        {
+            new UpdateRequest(
+                UpdateType.Update,
+                new BsonDocument("x", 1),
+                new BsonDocument("$set", new BsonDocument("x", 2)))
             {
-                new UpdateRequest(UpdateType.Update, new BsonDocument("x", 1), new BsonDocument("$set", new BsonDocument("x", 2))),
-                new UpdateRequest(UpdateType.Update, new BsonDocument("x", 1), new BsonDocument("$set", new BsonDocument("x", 2))) { Collation = collation }
-            };
-            var subject = new BulkUpdateOperation(_collectionNamespace, requests, _messageEncoderSettings);
+                Hint = new BsonDocument("_id", 1)
+            }
+        };
+        var subject = new BulkUpdateOperation(_collectionNamespace, requests, _messageEncoderSettings);
+        var value = let != null ? BsonDocument.Parse(let) : null;
 
-            var exception = Record.Exception(() => ExecuteOperation(subject, async));
+        subject.Let = value;
+        var result = subject.Let;
 
-            exception.Should().BeNull();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Let_get_and_set_should_work(
-            [Values(null, "{ name : 'name' }")] string let)
-        {
-            var requests = new List<UpdateRequest>
-            {
-                new UpdateRequest(
-                    UpdateType.Update,
-                    new BsonDocument("x", 1),
-                    new BsonDocument("$set", new BsonDocument("x", 2)))
-                {
-                    Hint = new BsonDocument("_id", 1)
-                }
-            };
-            var subject = new BulkUpdateOperation(_collectionNamespace, requests, _messageEncoderSettings);
-            var value = let != null ? BsonDocument.Parse(let) : null;
-
-            subject.Let = value;
-            var result = subject.Let;
-
-            result.Should().Be(value);
-        }
+        result.Should().Be(value);
     }
 }

@@ -15,24 +15,23 @@
 
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.
+/// </summary>
+public static class LinqExtensions
 {
     /// <summary>
-    /// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.
+    /// Injects a low level FilterDefinition{TDocument} into a LINQ where clause. Can only be used in LINQ queries.
     /// </summary>
-    public static class LinqExtensions
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="filter">The filter.</param>
+    /// <returns>
+    /// Throws an InvalidOperationException if called.
+    /// </returns>
+    public static bool Inject<TDocument>(this FilterDefinition<TDocument> filter)
     {
-        /// <summary>
-        /// Injects a low level FilterDefinition{TDocument} into a LINQ where clause. Can only be used in LINQ queries.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="filter">The filter.</param>
-        /// <returns>
-        /// Throws an InvalidOperationException if called.
-        /// </returns>
-        public static bool Inject<TDocument>(this FilterDefinition<TDocument> filter)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
     }
 }

@@ -16,22 +16,21 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB not primary exception.
+/// </summary>
+public class MongoNotPrimaryException : MongoCommandException
 {
     /// <summary>
-    /// Represents a MongoDB not primary exception.
+    /// Initializes a new instance of the <see cref="MongoNotPrimaryException"/> class.
     /// </summary>
-    public class MongoNotPrimaryException : MongoCommandException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="command">The command.</param>
+    /// <param name="result">The result.</param>
+    public MongoNotPrimaryException(ConnectionId connectionId, BsonDocument command, BsonDocument result)
+        : base(connectionId, "Server returned not primary error.", command, result)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoNotPrimaryException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="command">The command.</param>
-        /// <param name="result">The result.</param>
-        public MongoNotPrimaryException(ConnectionId connectionId, BsonDocument command, BsonDocument result)
-            : base(connectionId, "Server returned not primary error.", command, result)
-        {
-        }
     }
 }

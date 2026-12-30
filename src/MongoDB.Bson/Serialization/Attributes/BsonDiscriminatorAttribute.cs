@@ -15,72 +15,56 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies the discriminator and related options for a class.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
 {
     /// <summary>
-    /// Specifies the discriminator and related options for a class.
+    /// Initializes a new instance of the BsonDiscriminatorAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
-    public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
+    public BsonDiscriminatorAttribute()
     {
-        private readonly string _discriminator;
-        private bool _required;
-        private bool _rootClass;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonDiscriminatorAttribute class.
-        /// </summary>
-        public BsonDiscriminatorAttribute()
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonDiscriminatorAttribute class.
+    /// </summary>
+    /// <param name="discriminator">The discriminator.</param>
+    public BsonDiscriminatorAttribute(string discriminator)
+    {
+        Discriminator = discriminator;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonDiscriminatorAttribute class.
-        /// </summary>
-        /// <param name="discriminator">The discriminator.</param>
-        public BsonDiscriminatorAttribute(string discriminator)
-        {
-            _discriminator = discriminator;
-        }
+    /// <summary>
+    /// Gets the discriminator.
+    /// </summary>
+    public string Discriminator { get; }
 
-        /// <summary>
-        /// Gets the discriminator.
-        /// </summary>
-        public string Discriminator
-        {
-            get { return _discriminator; }
-        }
+    /// <summary>
+    /// Gets or sets whether the discriminator is required.
+    /// </summary>
+    public bool Required { get; set; }
 
-        /// <summary>
-        /// Gets or sets whether the discriminator is required.
-        /// </summary>
-        public bool Required
-        {
-            get { return _required; }
-            set { _required = value; }
-        }
+    /// <summary>
+    /// Gets or sets whether this is a root class.
+    /// </summary>
+    public bool RootClass { get; set; }
 
-        /// <summary>
-        /// Gets or sets whether this is a root class.
-        /// </summary>
-        public bool RootClass
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        if (Discriminator != null)
         {
-            get { return _rootClass; }
-            set { _rootClass = value; }
+            classMap.SetDiscriminator(Discriminator);
         }
-
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            if (_discriminator != null)
-            {
-                classMap.SetDiscriminator(_discriminator);
-            }
-            classMap.SetDiscriminatorIsRequired(_required);
-            classMap.SetIsRootClass(_rootClass);
-        }
+        classMap.SetDiscriminatorIsRequired(Required);
+        classMap.SetIsRootClass(RootClass);
     }
 }

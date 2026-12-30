@@ -13,31 +13,30 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets whether to ignore default values during serialization.
+/// </summary>
+public class IgnoreIfDefaultConvention : ConventionBase, IMemberMapConvention
 {
+    private readonly bool _ignoreIfDefault;
+
     /// <summary>
-    /// A convention that sets whether to ignore default values during serialization.
+    /// Initializes a new instance of the <see cref="IgnoreIfDefaultConvention" /> class.
     /// </summary>
-    public class IgnoreIfDefaultConvention : ConventionBase, IMemberMapConvention
+    /// <param name="ignoreIfDefault">Whether to ignore default values during serialization.</param>
+    public IgnoreIfDefaultConvention(bool ignoreIfDefault)
     {
-        private readonly bool _ignoreIfDefault;
+        _ignoreIfDefault = ignoreIfDefault;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="IgnoreIfDefaultConvention" /> class.
-        /// </summary>
-        /// <param name="ignoreIfDefault">Whether to ignore default values during serialization.</param>
-        public IgnoreIfDefaultConvention(bool ignoreIfDefault)
-        {
-            _ignoreIfDefault = ignoreIfDefault;
-        }
-
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.SetIgnoreIfDefault(_ignoreIfDefault);
-        }
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        memberMap.SetIgnoreIfDefault(_ignoreIfDefault);
     }
 }

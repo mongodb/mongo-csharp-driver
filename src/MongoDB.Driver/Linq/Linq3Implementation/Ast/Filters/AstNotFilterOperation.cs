@@ -17,38 +17,37 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstNotFilterOperation : AstFilterOperation
 {
-    internal sealed class AstNotFilterOperation : AstFilterOperation
+    private readonly AstFilterOperation _operation;
+
+    public AstNotFilterOperation(AstFilterOperation operation)
     {
-        private readonly AstFilterOperation _operation;
+        _operation = Ensure.IsNotNull(operation, nameof(operation));
+    }
 
-        public AstNotFilterOperation(AstFilterOperation operation)
+    public override AstNodeType NodeType => AstNodeType.NotFilterOperation;
+    public AstFilterOperation Operation => _operation;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitNotFilterOperation(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$not", _operation.Render());
+    }
+
+    public AstNotFilterOperation Update(AstFilterOperation operation)
+    {
+        if (operation == _operation)
         {
-            _operation = Ensure.IsNotNull(operation, nameof(operation));
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.NotFilterOperation;
-        public AstFilterOperation Operation => _operation;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitNotFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$not", _operation.Render());
-        }
-
-        public AstNotFilterOperation Update(AstFilterOperation operation)
-        {
-            if (operation == _operation)
-            {
-                return this;
-            }
-
-            return new AstNotFilterOperation(operation);
-        }
+        return new AstNotFilterOperation(operation);
     }
 }

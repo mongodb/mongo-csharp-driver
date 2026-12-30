@@ -15,37 +15,36 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A class map convention that wraps a delegate.
+/// </summary>
+public class DelegateClassMapConvention : ConventionBase, IClassMapConvention
 {
+    private readonly Action<BsonClassMap> _action;
+
     /// <summary>
-    /// A class map convention that wraps a delegate.
+    /// Initializes a new instance of the <see cref="DelegateClassMapConvention" /> class.
     /// </summary>
-    public class DelegateClassMapConvention : ConventionBase, IClassMapConvention
+    /// <param name="name">The name.</param>
+    /// <param name="action">The delegate.</param>
+    public DelegateClassMapConvention(string name, Action<BsonClassMap> action)
+        : base(name)
     {
-        private readonly Action<BsonClassMap> _action;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DelegateClassMapConvention" /> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="action">The delegate.</param>
-        public DelegateClassMapConvention(string name, Action<BsonClassMap> action)
-            : base(name)
+        if (action == null)
         {
-            if (action == null)
-            {
-                throw new ArgumentNullException("action");
-            }
-            _action = action;
+            throw new ArgumentNullException("action");
         }
+        _action = action;
+    }
 
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            _action(classMap);
-        }
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        _action(classMap);
     }
 }

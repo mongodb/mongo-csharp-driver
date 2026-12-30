@@ -16,22 +16,21 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Driver.Core.TestHelpers.Logging;
+
+[DebuggerStepThrough]
+internal sealed class XUnitLoggerFactory : ILoggerFactory
 {
-    [DebuggerStepThrough]
-    internal sealed class XUnitLoggerFactory : ILoggerFactory
+    private readonly XUnitOutputAccumulator _logsAccumulator;
+
+    public XUnitLoggerFactory(XUnitOutputAccumulator testOutput)
     {
-        private readonly XUnitOutputAccumulator _logsAccumulator;
-
-        public XUnitLoggerFactory(XUnitOutputAccumulator testOutput)
-        {
-            _logsAccumulator = testOutput;
-        }
-
-        public void AddProvider(ILoggerProvider provider) { }
-
-        public ILogger CreateLogger(string categoryName) => new XUnitLogger(categoryName, _logsAccumulator);
-
-        public void Dispose() { }
+        _logsAccumulator = testOutput;
     }
+
+    public void AddProvider(ILoggerProvider provider) { }
+
+    public ILogger CreateLogger(string categoryName) => new XUnitLogger(categoryName, _logsAccumulator);
+
+    public void Dispose() { }
 }

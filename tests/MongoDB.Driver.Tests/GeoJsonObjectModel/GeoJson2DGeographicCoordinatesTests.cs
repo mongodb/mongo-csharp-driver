@@ -17,26 +17,25 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.GeoJsonObjectModel;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GeoJsonObjectModel
-{
-    public class GeoJson2DGeographicCoordinatesTests
-    {
-        [Fact]
-        public void TestDeserializeDoubles()
-        {
-            var json = "[1.0, 2.0]";
-            var coordinates = BsonSerializer.Deserialize<GeoJson2DGeographicCoordinates>(json);
-            Assert.Equal(1.0, coordinates.Longitude);
-            Assert.Equal(2.0, coordinates.Latitude);
-        }
+namespace MongoDB.Driver.Tests.GeoJsonObjectModel;
 
-        [Fact]
-        public void TestDeserializeInts()
-        {
-            var json = "[1, 2]";
-            var coordinates = BsonSerializer.Deserialize<GeoJson2DGeographicCoordinates>(json);
-            Assert.Equal(1.0, coordinates.Longitude);
-            Assert.Equal(2.0, coordinates.Latitude);
-        }
+public class GeoJson2DGeographicCoordinatesTests
+{
+    [Fact]
+    public void TestDeserializeDoubles()
+    {
+        var json = "[1.0, 2.0]";
+        var coordinates = BsonSerializer.Deserialize<GeoJson2DGeographicCoordinates>(json);
+        Assert.Equal(1.0, coordinates.Longitude);
+        Assert.Equal(2.0, coordinates.Latitude);
+    }
+
+    [Fact]
+    public void TestDeserializeInts()
+    {
+        var json = "[1, 2]";
+        var coordinates = BsonSerializer.Deserialize<GeoJson2DGeographicCoordinates>(json);
+        Assert.Equal(1.0, coordinates.Longitude);
+        Assert.Equal(2.0, coordinates.Latitude);
     }
 }

@@ -19,48 +19,47 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal interface IHttpClientWrapper
 {
-    internal interface IHttpClientWrapper
+    Task<string> GetHttpContentAsync(HttpRequestMessage request, string exceptionMessage, CancellationToken cancellationToken);
+}
+
+internal sealed class HttpClientWrapper : IHttpClientWrapper
+{
+    #region static
+    public static HttpClient CreateHttpClient() => new HttpClient() { Timeout = TimeSpan.FromSeconds(10) };
+    #endregion
+
+    private readonly HttpClient _httpClient;
+
+    public HttpClientWrapper() : this(CreateHttpClient())
+    { }
+
+    internal HttpClientWrapper(HttpClient httpClient)
     {
-        Task<string> GetHttpContentAsync(HttpRequestMessage request, string exceptionMessage, CancellationToken cancellationToken);
+        _httpClient = Ensure.IsNotNull(httpClient, nameof(httpClient));
     }
 
-    internal sealed class HttpClientWrapper : IHttpClientWrapper
+    public async Task<string> GetHttpContentAsync(HttpRequestMessage request, string exceptionMessage, CancellationToken cancellationToken)
     {
-        #region static
-        public static HttpClient CreateHttpClient() => new HttpClient() { Timeout = TimeSpan.FromSeconds(10) };
-        #endregion
-
-        private readonly HttpClient _httpClient;
-
-        public HttpClientWrapper() : this(CreateHttpClient())
-        { }
-
-        internal HttpClientWrapper(HttpClient httpClient)
+        HttpResponseMessage response;
+        string content = null;
+        try
         {
-            _httpClient = Ensure.IsNotNull(httpClient, nameof(httpClient));
+            response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            return content;
         }
-
-        public async Task<string> GetHttpContentAsync(HttpRequestMessage request, string exceptionMessage, CancellationToken cancellationToken)
+        catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException)
         {
-            HttpResponseMessage response;
-            string content = null;
-            try
+            if (content != null)
             {
-                response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
-                content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                response.EnsureSuccessStatusCode();
-                return content;
+                exceptionMessage = $"{exceptionMessage} Response body: {content}.";
             }
-            catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException)
-            {
-                if (content != null)
-                {
-                    exceptionMessage = $"{exceptionMessage} Response body: {content}.";
-                }
-                throw new MongoClientException(exceptionMessage, ex);
-            }
+            throw new MongoClientException(exceptionMessage, ex);
         }
     }
 }

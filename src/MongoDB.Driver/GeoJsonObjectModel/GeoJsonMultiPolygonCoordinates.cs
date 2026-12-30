@@ -20,43 +20,42 @@ using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents the coordinates of a GeoJson MultiPolygon object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonMultiPolygonCoordinatesSerializer<>))]
+public class GeoJsonMultiPolygonCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>> _polygons;
+
     /// <summary>
-    /// Represents the coordinates of a GeoJson MultiPolygon object.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPolygonCoordinates{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonMultiPolygonCoordinatesSerializer<>))]
-    public class GeoJsonMultiPolygonCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="polygons">The polygons.</param>
+    public GeoJsonMultiPolygonCoordinates(IEnumerable<GeoJsonPolygonCoordinates<TCoordinates>> polygons)
     {
-        private readonly ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>> _polygons;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPolygonCoordinates{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="polygons">The polygons.</param>
-        public GeoJsonMultiPolygonCoordinates(IEnumerable<GeoJsonPolygonCoordinates<TCoordinates>> polygons)
+        if (polygons == null)
         {
-            if (polygons == null)
-            {
-                throw new ArgumentNullException("polygons");
-            }
-
-            var polygonsArray = polygons.ToArray();
-            if (polygonsArray.Contains(null))
-            {
-                throw new ArgumentException("One of the polygons is null.", "polygons");
-            }
-
-            _polygons = new ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>>(polygonsArray);
+            throw new ArgumentNullException("polygons");
         }
 
-        /// <summary>
-        /// Gets the Polygons.
-        /// </summary>
-        public ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>> Polygons
+        var polygonsArray = polygons.ToArray();
+        if (polygonsArray.Contains(null))
         {
-            get { return _polygons; }
+            throw new ArgumentException("One of the polygons is null.", "polygons");
         }
+
+        _polygons = new ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>>(polygonsArray);
+    }
+
+    /// <summary>
+    /// Gets the Polygons.
+    /// </summary>
+    public ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>> Polygons
+    {
+        get { return _polygons; }
     }
 }

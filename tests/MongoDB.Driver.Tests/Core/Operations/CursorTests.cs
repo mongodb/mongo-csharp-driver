@@ -19,34 +19,33 @@ using MongoDB.Driver.Core.Bindings;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
-{
-    public class CursorTests
-    {
-        [Theory]
-        [InlineData(0, true)]
-        [InlineData(1, false)]
-        public void Constructor_should_call_Dispose_on_channelSource_if_cursorId_is_zero(int cursorId, bool shouldCallDispose)
-        {
-            var mockChannelSource = new Mock<IChannelSource>();
-            var session = Mock.Of<ICoreSessionHandle>();
-            new AsyncCursor<BsonDocument>(
-                mockChannelSource.Object,
-                session,
-                new CollectionNamespace("databaseName", "collectionName"),
-                comment: null,
-                new BsonDocument[0], // firstBatch
-                cursorId,
-                null, // batchSize
-                null, // limit
-                BsonDocumentSerializer.Instance,
-                null, // messageEncoderSettings
-                maxTime: null,
-                retryRequested: false,
-                maxAdaptiveRetries: RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries,
-                enableOverloadRetargeting: false);
+namespace MongoDB.Driver.Core.Operations;
 
-            mockChannelSource.Verify(s => s.Dispose(), Times.Exactly(shouldCallDispose ? 1 : 0));
-        }
+public class CursorTests
+{
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void Constructor_should_call_Dispose_on_channelSource_if_cursorId_is_zero(int cursorId, bool shouldCallDispose)
+    {
+        var mockChannelSource = new Mock<IChannelSource>();
+        var session = Mock.Of<ICoreSessionHandle>();
+        new AsyncCursor<BsonDocument>(
+            mockChannelSource.Object,
+            session,
+            new CollectionNamespace("databaseName", "collectionName"),
+            comment: null,
+            new BsonDocument[0], // firstBatch
+            cursorId,
+            null, // batchSize
+            null, // limit
+            BsonDocumentSerializer.Instance,
+            null, // messageEncoderSettings
+            maxTime: null,
+            retryRequested: false,
+            maxAdaptiveRetries: RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries,
+            enableOverloadRetargeting: false);
+
+        mockChannelSource.Verify(s => s.Dispose(), Times.Exactly(shouldCallDispose ? 1 : 0));
     }
 }

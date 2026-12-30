@@ -26,36 +26,36 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class RetryableWritesTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class RetryableWritesTests : LoggableTestClass
+    public RetryableWritesTests(ITestOutputHelper output) :
+        base(output)
     {
-        public RetryableWritesTests(ITestOutputHelper output) :
-            base(output)
+    }
+
+    [Fact]
+    public void Insert_with_RetryWrites_true_should_work_whether_retryable_writes_are_supported_or_not()
+    {
+        RequireServer.Check();
+
+        using (var client = GetClient())
         {
+            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            var document = new BsonDocument("x", 1);
+            collection.InsertOne(document);
         }
+    }
 
-        [Fact]
-        public void Insert_with_RetryWrites_true_should_work_whether_retryable_writes_are_supported_or_not()
-        {
-            RequireServer.Check();
+    [Fact]
+    public void Retryable_write_errorlabel_should_not_be_added_with_retryWrites_false()
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.Sharded, ClusterType.ReplicaSet);
 
-            using (var client = GetClient())
-            {
-                var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-                var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-                var document = new BsonDocument("x", 1);
-                collection.InsertOne(document);
-            }
-        }
-
-        [Fact]
-        public void Retryable_write_errorlabel_should_not_be_added_with_retryWrites_false()
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.Sharded, ClusterType.ReplicaSet);
-
-            var failPointWithRetryableError = @"
+        var failPointWithRetryableError = @"
             {
                 configureFailPoint : 'failCommand',
                 mode : { times : 1 },
@@ -65,179 +65,178 @@ namespace MongoDB.Driver.Tests
                 }
             }"; // no error label
 
-            using (var client = GetClient(retryWrites: false))
-            using (ConfigureFailPoint(failPointWithRetryableError))
-            {
-                var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-                var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-                var document = new BsonDocument("x", 1);
-
-                var exception = Record.Exception(() => collection.InsertOne(document));
-
-                var e = exception.Should().BeOfType<MongoCommandException>().Subject;
-                e.HasErrorLabel("RetryableWriteError").Should().BeFalse();
-            }
-        }
-
-        [Fact]
-        public void TxnNumber_should_be_included_with_FindOneAndDelete()
+        using (var client = GetClient(retryWrites: false))
+        using (ConfigureFailPoint(failPointWithRetryableError))
         {
-            RequireSupportForRetryableWrites();
+            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            var document = new BsonDocument("x", 1);
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "findAndModify");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindOneAndDelete("{x: 'asdfafsdf'}");
+            var exception = Record.Exception(() => collection.InsertOne(document));
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            var e = exception.Should().BeOfType<MongoCommandException>().Subject;
+            e.HasErrorLabel("RetryableWriteError").Should().BeFalse();
         }
+    }
 
-        [Fact]
-        public void TxnNumber_should_be_included_with_FindOneAndReplace()
+    [Fact]
+    public void TxnNumber_should_be_included_with_FindOneAndDelete()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "findAndModify");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireSupportForRetryableWrites();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .FindOneAndDelete("{x: 'asdfafsdf'}");
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "findAndModify");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindOneAndReplace("{x: 'asdfafsdf'}", new BsonDocument("x", 1));
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
         }
+    }
 
-        [Fact]
-        public void TxnNumber_should_be_included_with_FindOneAndUpdate()
+    [Fact]
+    public void TxnNumber_should_be_included_with_FindOneAndReplace()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "findAndModify");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireSupportForRetryableWrites();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .FindOneAndReplace("{x: 'asdfafsdf'}", new BsonDocument("x", 1));
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "findAndModify");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindOneAndUpdate("{x: 'asdfafsdf'}", new BsonDocument("$set", new BsonDocument("x", 1)));
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
         }
+    }
 
-        [Fact]
-        public void TxnNumber_should_be_included_with_DeleteOne()
+    [Fact]
+    public void TxnNumber_should_be_included_with_FindOneAndUpdate()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "findAndModify");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireSupportForRetryableWrites();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .FindOneAndUpdate("{x: 'asdfafsdf'}", new BsonDocument("$set", new BsonDocument("x", 1)));
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "delete");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .DeleteOne("{x: 'asdfafsdf'}");
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
         }
+    }
 
-        [Fact]
-        public void TxnNumber_should_be_included_with_InsertOne()
+    [Fact]
+    public void TxnNumber_should_be_included_with_DeleteOne()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "delete");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireSupportForRetryableWrites();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .DeleteOne("{x: 'asdfafsdf'}");
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "insert");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .InsertOne(new BsonDocument("x", 1));
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
         }
+    }
 
-        [Fact]
-        public void TxnNumber_should_be_included_with_ReplaceOne()
+    [Fact]
+    public void TxnNumber_should_be_included_with_InsertOne()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "insert");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireSupportForRetryableWrites();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .InsertOne(new BsonDocument("x", 1));
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "update");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .ReplaceOne("{x: 'asdfafsdf'}", new BsonDocument("x", 1));
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
         }
+    }
 
-        [Fact]
-        public void TxnNumber_should_be_included_with_UpdateOne()
+    [Fact]
+    public void TxnNumber_should_be_included_with_ReplaceOne()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "update");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            RequireSupportForRetryableWrites();
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .ReplaceOne("{x: 'asdfafsdf'}", new BsonDocument("x", 1));
 
-            var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "update");
-            using (var client = GetClient(events))
-            using (var session = client.StartSession())
-            {
-                client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .UpdateOne("{x: 'asdfafsdf'}", new BsonDocument("$set", new BsonDocument("x", 1)));
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
 
-                var commandStartedEvent = (CommandStartedEvent)events.Next();
-
-                commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
-            }
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
         }
+    }
 
-        private IMongoClient GetClient(bool retryWrites = true)
+    [Fact]
+    public void TxnNumber_should_be_included_with_UpdateOne()
+    {
+        RequireSupportForRetryableWrites();
+
+        var events = new EventCapturer().Capture<CommandStartedEvent>(x => x.CommandName == "update");
+        using (var client = GetClient(events))
+        using (var session = client.StartSession())
         {
-            return GetClient(cb => { }, retryWrites);
-        }
+            client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .UpdateOne("{x: 'asdfafsdf'}", new BsonDocument("$set", new BsonDocument("x", 1)));
 
-        private IMongoClient GetClient(Action<ClusterBuilder> clusterConfigurator, bool retryWrites = true)
+            var commandStartedEvent = (CommandStartedEvent)events.Next();
+
+            commandStartedEvent.Command.GetValue("txnNumber").Should().Be(new BsonInt64(1));
+        }
+    }
+
+    private IMongoClient GetClient(bool retryWrites = true)
+    {
+        return GetClient(cb => { }, retryWrites);
+    }
+
+    private IMongoClient GetClient(Action<ClusterBuilder> clusterConfigurator, bool retryWrites = true)
+    {
+        return DriverTestConfiguration.CreateMongoClient((MongoClientSettings clientSettings) =>
         {
-            return DriverTestConfiguration.CreateMongoClient((MongoClientSettings clientSettings) =>
-            {
-                clientSettings.ClusterConfigurator = clusterConfigurator;
-                clientSettings.RetryWrites = retryWrites;
-                clientSettings.LoggingSettings = LoggingSettings;
-            });
-        }
+            clientSettings.ClusterConfigurator = clusterConfigurator;
+            clientSettings.RetryWrites = retryWrites;
+            clientSettings.LoggingSettings = LoggingSettings;
+        });
+    }
 
-        private IMongoClient GetClient(EventCapturer capturer)
-        {
-            return GetClient(cb => cb.Subscribe(capturer));
-        }
+    private IMongoClient GetClient(EventCapturer capturer)
+    {
+        return GetClient(cb => cb.Subscribe(capturer));
+    }
 
-        private FailPoint ConfigureFailPoint(string failpointCommand) =>
-            FailPoint.Configure(BsonDocument.Parse(failpointCommand));
+    private FailPoint ConfigureFailPoint(string failpointCommand) =>
+        FailPoint.Configure(BsonDocument.Parse(failpointCommand));
 
-        private void RequireSupportForRetryableWrites()
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.Sharded, ClusterType.ReplicaSet);
-        }
+    private void RequireSupportForRetryableWrites()
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.Sharded, ClusterType.ReplicaSet);
     }
 }

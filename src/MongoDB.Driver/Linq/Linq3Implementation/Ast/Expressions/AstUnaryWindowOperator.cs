@@ -15,46 +15,45 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstUnaryWindowOperator
-    {
-        AddToSet,
-        Average,
-        ConcatArrays,
-        First,
-        Last,
-        Locf,
-        Max,
-        Min,
-        Push,
-        SetUnion,
-        StandardDeviationPopulation,
-        StandardDeviationSample,
-        Sum
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstUnaryWindowOperatorExtensions
+internal enum AstUnaryWindowOperator
+{
+    AddToSet,
+    Average,
+    ConcatArrays,
+    First,
+    Last,
+    Locf,
+    Max,
+    Min,
+    Push,
+    SetUnion,
+    StandardDeviationPopulation,
+    StandardDeviationSample,
+    Sum
+}
+
+internal static class AstUnaryWindowOperatorExtensions
+{
+    public static string Render(this AstUnaryWindowOperator @operator)
     {
-        public static string Render(this AstUnaryWindowOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstUnaryWindowOperator.AddToSet => "$addToSet",
-                AstUnaryWindowOperator.Average => "$avg",
-                AstUnaryWindowOperator.ConcatArrays => "$concatArrays",
-                AstUnaryWindowOperator.First => "$first",
-                AstUnaryWindowOperator.Last => "$last",
-                AstUnaryWindowOperator.Locf => "$locf",
-                AstUnaryWindowOperator.Max => "$max",
-                AstUnaryWindowOperator.Min => "$min",
-                AstUnaryWindowOperator.Push => "$push",
-                AstUnaryWindowOperator.SetUnion => "$setUnion",
-                AstUnaryWindowOperator.StandardDeviationPopulation => "$stdDevPop",
-                AstUnaryWindowOperator.StandardDeviationSample => "$stdDevSamp",
-                AstUnaryWindowOperator.Sum => "$sum",
-                _ => throw new InvalidOperationException($"Unexpected unary window operator: {@operator}.")
-            };
-        }
+            AstUnaryWindowOperator.AddToSet => "$addToSet",
+            AstUnaryWindowOperator.Average => "$avg",
+            AstUnaryWindowOperator.ConcatArrays => "$concatArrays",
+            AstUnaryWindowOperator.First => "$first",
+            AstUnaryWindowOperator.Last => "$last",
+            AstUnaryWindowOperator.Locf => "$locf",
+            AstUnaryWindowOperator.Max => "$max",
+            AstUnaryWindowOperator.Min => "$min",
+            AstUnaryWindowOperator.Push => "$push",
+            AstUnaryWindowOperator.SetUnion => "$setUnion",
+            AstUnaryWindowOperator.StandardDeviationPopulation => "$stdDevPop",
+            AstUnaryWindowOperator.StandardDeviationSample => "$stdDevSamp",
+            AstUnaryWindowOperator.Sum => "$sum",
+            _ => throw new InvalidOperationException($"Unexpected unary window operator: {@operator}.")
+        };
     }
 }

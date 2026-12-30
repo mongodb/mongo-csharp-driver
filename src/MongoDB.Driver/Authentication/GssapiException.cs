@@ -15,26 +15,25 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// Thrown from a GSSAPI-related method.
+/// </summary>
+public class GssapiException : Exception
 {
     /// <summary>
-    /// Thrown from a GSSAPI-related method.
+    /// Initializes a new instance of the <see cref="GssapiException" /> class.
     /// </summary>
-    public class GssapiException : Exception
+    protected GssapiException()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GssapiException" /> class.
-        /// </summary>
-        protected GssapiException()
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GssapiException" /> class.
-        /// </summary>
-        /// <param name="message">The message.</param>
-        protected GssapiException(string message) : base(message)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GssapiException" /> class.
+    /// </summary>
+    /// <param name="message">The message.</param>
+    protected GssapiException(string message) : base(message)
+    {
     }
 }

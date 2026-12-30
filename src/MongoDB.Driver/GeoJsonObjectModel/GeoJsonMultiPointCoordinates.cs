@@ -20,43 +20,42 @@ using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents the coordinates of a GeoJson MultiPoint object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonMultiPointCoordinatesSerializer<>))]
+public class GeoJsonMultiPointCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<TCoordinates> _positions;
+
     /// <summary>
-    /// Represents the coordinates of a GeoJson MultiPoint object.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPointCoordinates{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonMultiPointCoordinatesSerializer<>))]
-    public class GeoJsonMultiPointCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="positions">The positions.</param>
+    public GeoJsonMultiPointCoordinates(IEnumerable<TCoordinates> positions)
     {
-        private readonly ReadOnlyCollection<TCoordinates> _positions;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPointCoordinates{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="positions">The positions.</param>
-        public GeoJsonMultiPointCoordinates(IEnumerable<TCoordinates> positions)
+        if (positions == null)
         {
-            if (positions == null)
-            {
-                throw new ArgumentNullException("positions");
-            }
-
-            var positionsArray = positions.ToArray();
-            if (positionsArray.Contains(null))
-            {
-                throw new ArgumentException("One of the positions is null.", "positions");
-            }
-
-            _positions = new ReadOnlyCollection<TCoordinates>(positionsArray);
+            throw new ArgumentNullException("positions");
         }
 
-        /// <summary>
-        /// Gets the positions.
-        /// </summary>
-        public ReadOnlyCollection<TCoordinates> Positions
+        var positionsArray = positions.ToArray();
+        if (positionsArray.Contains(null))
         {
-            get { return _positions; }
+            throw new ArgumentException("One of the positions is null.", "positions");
         }
+
+        _positions = new ReadOnlyCollection<TCoordinates>(positionsArray);
+    }
+
+    /// <summary>
+    /// Gets the positions.
+    /// </summary>
+    public ReadOnlyCollection<TCoordinates> Positions
+    {
+        get { return _positions; }
     }
 }

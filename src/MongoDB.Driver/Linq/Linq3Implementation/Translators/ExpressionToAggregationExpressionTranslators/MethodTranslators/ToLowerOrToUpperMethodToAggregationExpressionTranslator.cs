@@ -18,25 +18,24 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ToLowerOrToUpperMethodToAggregationExpressionTranslator
 {
-    internal static class ToLowerOrToUpperMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+
+        if (method.IsOneOf(StringMethod.ToLower, StringMethod.ToLowerInvariant, StringMethod.ToUpper, StringMethod.ToUpperInvariant))
         {
-            var method = expression.Method;
-
-            if (method.IsOneOf(StringMethod.ToLower, StringMethod.ToLowerInvariant, StringMethod.ToUpper, StringMethod.ToUpperInvariant))
-            {
-                var stringExpression = expression.Object;
-                var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
-                var ast = method.IsOneOf(StringMethod.ToLower, StringMethod.ToLowerInvariant) ?
-                    AstExpression.ToLower(stringTranslation.Ast) :
-                    AstExpression.ToUpper(stringTranslation.Ast);
-                return new TranslatedExpression(expression, ast, new StringSerializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var stringExpression = expression.Object;
+            var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
+            var ast = method.IsOneOf(StringMethod.ToLower, StringMethod.ToLowerInvariant) ?
+                AstExpression.ToLower(stringTranslation.Ast) :
+                AstExpression.ToUpper(stringTranslation.Ast);
+            return new TranslatedExpression(expression, ast, new StringSerializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

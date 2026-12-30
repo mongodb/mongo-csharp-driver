@@ -20,51 +20,50 @@ using MongoDB.Driver.Linq;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4234.
+public class AppendStageToPipelineTranslatorTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4234.
-    public class AppendStageToPipelineTranslatorTests : Linq3IntegrationTest
+    [Theory]
+    [ParameterAttributeData]
+    public void AppendStage_should_work([Values(false, true)] bool useResultSerializer)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void AppendStage_should_work([Values(false, true)] bool useResultSerializer)
-        {
-            var collection = CreateProductsCollection();
-            var textStage = "{ $match : { $text : { $search : 'apples' } } }";
-            var resultSerializer = useResultSerializer ? collection.DocumentSerializer : null;
+        var collection = CreateProductsCollection();
+        var textStage = "{ $match : { $text : { $search : 'apples' } } }";
+        var resultSerializer = useResultSerializer ? collection.DocumentSerializer : null;
 
-            var queryable = collection
-                .AsQueryable()
-                .AppendStage(BsonDocument.Parse(textStage), resultSerializer);
+        var queryable = collection
+            .AsQueryable()
+            .AppendStage(BsonDocument.Parse(textStage), resultSerializer);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, textStage);
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, textStage);
 
-            var results = queryable.ToList();
-            results.Select(r => r.Id).Should().Equal(1);
-        }
+        var results = queryable.ToList();
+        results.Select(r => r.Id).Should().Equal(1);
+    }
 
-        private IMongoCollection<Product> CreateProductsCollection()
-        {
-            var collection = GetCollection<Product>("products");
-            var database = collection.Database;
+    private IMongoCollection<Product> CreateProductsCollection()
+    {
+        var collection = GetCollection<Product>("products");
+        var database = collection.Database;
 
-            CreateCollection(
-                collection,
-                new Product { Id = 1, Name = "Apples" },
-                new Product { Id = 2, Name = "Oranges" });
+        CreateCollection(
+            collection,
+            new Product { Id = 1, Name = "Apples" },
+            new Product { Id = 2, Name = "Oranges" });
 
-            var keys = Builders<Product>.IndexKeys.Text(p => p.Name);
-            var model = new CreateIndexModel<Product>(keys);
-            collection.Indexes.CreateOne(model);
+        var keys = Builders<Product>.IndexKeys.Text(p => p.Name);
+        var model = new CreateIndexModel<Product>(keys);
+        collection.Indexes.CreateOne(model);
 
-            return collection;
-        }
+        return collection;
+    }
 
-        public class Product
-        {
-            public int Id { get; set; }
-            public string Name { get; set; }
-        }
+    public class Product
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
     }
 }

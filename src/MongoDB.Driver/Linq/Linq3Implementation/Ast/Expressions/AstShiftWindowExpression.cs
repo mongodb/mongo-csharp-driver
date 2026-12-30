@@ -17,53 +17,52 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstShiftWindowExpression : AstWindowExpression
 {
-    internal sealed class AstShiftWindowExpression : AstWindowExpression
+    private readonly AstExpression _arg;
+    private readonly int _by;
+    private readonly AstExpression _defaultValue;
+
+    public AstShiftWindowExpression(AstExpression arg, int by, AstExpression defaultValue)
     {
-        private readonly AstExpression _arg;
-        private readonly int _by;
-        private readonly AstExpression _defaultValue;
+        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _by = by;
+        _defaultValue = defaultValue; // can be null
+    }
 
-        public AstShiftWindowExpression(AstExpression arg, int by, AstExpression defaultValue)
+    public AstExpression Arg => _arg;
+    public int By => _by;
+    public AstExpression DefaultValue => _defaultValue;
+    public override AstNodeType NodeType => AstNodeType.ShiftWindowExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitShiftWindowExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _arg = Ensure.IsNotNull(arg, nameof(arg));
-            _by = by;
-            _defaultValue = defaultValue; // can be null
-        }
-
-        public AstExpression Arg => _arg;
-        public int By => _by;
-        public AstExpression DefaultValue => _defaultValue;
-        public override AstNodeType NodeType => AstNodeType.ShiftWindowExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitShiftWindowExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$shift", new BsonDocument
-                    {
-                        { "output", _arg.Render() },
-                        { "by", _by },
-                        { "default", _defaultValue?.Render(), _defaultValue != null }
-                    }
+            { "$shift", new BsonDocument
+                {
+                    { "output", _arg.Render() },
+                    { "by", _by },
+                    { "default", _defaultValue?.Render(), _defaultValue != null }
                 }
-            };
-        }
-
-        public AstShiftWindowExpression Update(AstExpression arg, int by, AstExpression defaultValue)
-        {
-            if (arg == _arg && by == _by && defaultValue == _defaultValue)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstShiftWindowExpression(arg, by, defaultValue);
+    public AstShiftWindowExpression Update(AstExpression arg, int by, AstExpression defaultValue)
+    {
+        if (arg == _arg && by == _by && defaultValue == _defaultValue)
+        {
+            return this;
         }
+
+        return new AstShiftWindowExpression(arg, by, defaultValue);
     }
 }

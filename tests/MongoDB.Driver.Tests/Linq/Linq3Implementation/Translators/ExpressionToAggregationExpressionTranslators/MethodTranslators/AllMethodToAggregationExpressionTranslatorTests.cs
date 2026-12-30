@@ -20,48 +20,47 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class AllMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<AllMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class AllMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<AllMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public AllMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AllMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void All_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void All_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().All(x => x < 2)) :
-                collection.AsQueryable().Select(x => x.A.All(x => x < 2));
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().All(x => x < 2)) :
+            collection.AsQueryable().Select(x => x.A.All(x => x < 2));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $allElementsTrue : { $map : { input : '$A', as : 'x', in : { $lt : ['$$x', 2] } } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $allElementsTrue : { $map : { input : '$A', as : 'x', in : { $lt : ['$$x', 2] } } } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(true, true, false, false);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(true, true, false, false);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 0, A = new int[0] },
-                new C { Id = 1, A = new int[] { 1 } },
-                new C { Id = 2, A = new int[] { 1, 2 } },
-                new C { Id = 3, A = new int[] { 1, 2, 3 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 0, A = new int[0] },
+            new C { Id = 1, A = new int[] { 1 } },
+            new C { Id = 2, A = new int[] { 1, 2 } },
+            new C { Id = 3, A = new int[] { 1, 2, 3 } }
+        ];
     }
 }

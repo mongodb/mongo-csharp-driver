@@ -19,30 +19,29 @@ using System.Linq;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions
-{
-    [TraitDiscoverer("MongoDB.TestHelpers.XunitExtensions.CategoryTraitDiscoverer", "MongoDB.TestHelpers")]
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-    public class CategoryAttribute : Attribute, ITraitAttribute
-    {
-        public CategoryAttribute(params string[] categories)
-        {
-            Categories = categories;
-        }
+namespace MongoDB.TestHelpers.XunitExtensions;
 
-        public string[] Categories { get; }
+[TraitDiscoverer("MongoDB.TestHelpers.XunitExtensions.CategoryTraitDiscoverer", "MongoDB.TestHelpers")]
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public class CategoryAttribute : Attribute, ITraitAttribute
+{
+    public CategoryAttribute(params string[] categories)
+    {
+        Categories = categories;
     }
 
-    public sealed class CategoryTraitDiscoverer : ITraitDiscoverer
+    public string[] Categories { get; }
+}
+
+public sealed class CategoryTraitDiscoverer : ITraitDiscoverer
+{
+    private const string Key = "Category";
+
+    public IEnumerable<KeyValuePair<string, string>> GetTraits(IAttributeInfo traitAttribute)
     {
-        private const string Key = "Category";
+        var attributeInfo = traitAttribute as ReflectionAttributeInfo;
+        var testCaseAttribute = attributeInfo?.Attribute as CategoryAttribute;
 
-        public IEnumerable<KeyValuePair<string, string>> GetTraits(IAttributeInfo traitAttribute)
-        {
-            var attributeInfo = traitAttribute as ReflectionAttributeInfo;
-            var testCaseAttribute = attributeInfo?.Attribute as CategoryAttribute;
-
-            return testCaseAttribute.Categories.Select(category => new KeyValuePair<string, string>(Key, category));
-        }
+        return testCaseAttribute.Categories.Select(category => new KeyValuePair<string, string>(Key, category));
     }
 }

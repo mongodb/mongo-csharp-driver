@@ -17,53 +17,52 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstTrimExpression : AstExpression
 {
-    internal sealed class AstTrimExpression : AstExpression
+    private readonly AstExpression _chars;
+    private readonly AstExpression _input;
+
+    public AstTrimExpression(
+        AstExpression input,
+        AstExpression chars = null)
     {
-        private readonly AstExpression _chars;
-        private readonly AstExpression _input;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _chars = chars;
+    }
 
-        public AstTrimExpression(
-            AstExpression input,
-            AstExpression chars = null)
+    public AstExpression Chars => _chars;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.TrimExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitTrimExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _chars = chars;
-        }
-
-        public AstExpression Chars => _chars;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.TrimExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitTrimExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$trim", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "chars", () => _chars.Render(), _chars != null }
-                    }
+            { "$trim", new BsonDocument
+                {
+                    { "input", _input.Render() },
+                    { "chars", () => _chars.Render(), _chars != null }
                 }
-            };
-        }
-
-        public AstTrimExpression Update(
-            AstExpression input,
-            AstExpression chars)
-        {
-            if (input == _input && chars == _chars)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstTrimExpression(input, chars);
+    public AstTrimExpression Update(
+        AstExpression input,
+        AstExpression chars)
+    {
+        if (input == _input && chars == _chars)
+        {
+            return this;
         }
+
+        return new AstTrimExpression(input, chars);
     }
 }

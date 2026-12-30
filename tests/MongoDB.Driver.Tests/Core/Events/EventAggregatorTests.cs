@@ -17,61 +17,60 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+public class EventAggregatorTests
 {
-    public class EventAggregatorTests
+    [Fact]
+    public void TryGetEventHandler_should_return_false_when_no_subscribers_exist()
     {
-        [Fact]
-        public void TryGetEventHandler_should_return_false_when_no_subscribers_exist()
-        {
-            var subject = new EventAggregator();
+        var subject = new EventAggregator();
 
-            Action<int> handler;
-            subject.TryGetEventHandler(out handler).Should().BeFalse();
-        }
+        Action<int> handler;
+        subject.TryGetEventHandler(out handler).Should().BeFalse();
+    }
 
-        [Fact]
-        public void TryGetEventHandler_should_return_true_when_one_subscriber_exists()
-        {
-            var subject = new EventAggregator();
-            subject.Subscribe<int>(x => { });
+    [Fact]
+    public void TryGetEventHandler_should_return_true_when_one_subscriber_exists()
+    {
+        var subject = new EventAggregator();
+        subject.Subscribe<int>(x => { });
 
-            Action<int> handler;
-            subject.TryGetEventHandler(out handler).Should().BeTrue();
-        }
+        Action<int> handler;
+        subject.TryGetEventHandler(out handler).Should().BeTrue();
+    }
 
-        [Fact]
-        public void Handler_should_invoke_a_single_subscriber()
-        {
-            var subject = new EventAggregator();
-            bool called = false;
-            subject.Subscribe<int>(x => called = true);
+    [Fact]
+    public void Handler_should_invoke_a_single_subscriber()
+    {
+        var subject = new EventAggregator();
+        bool called = false;
+        subject.Subscribe<int>(x => called = true);
 
-            Action<int> handler;
-            subject.TryGetEventHandler(out handler);
-            handler(42);
+        Action<int> handler;
+        subject.TryGetEventHandler(out handler);
+        handler(42);
 
-            called.Should().BeTrue();
-        }
+        called.Should().BeTrue();
+    }
 
-        [Fact]
-        public void Handler_should_invoke_multiple_subscribers()
-        {
-            var subject = new EventAggregator();
-            bool called1 = false;
-            bool called2 = false;
-            bool called3 = false;
-            subject.Subscribe<int>(x => called1 = true);
-            subject.Subscribe<int>(x => called2 = true);
-            subject.Subscribe<int>(x => called3 = true);
+    [Fact]
+    public void Handler_should_invoke_multiple_subscribers()
+    {
+        var subject = new EventAggregator();
+        bool called1 = false;
+        bool called2 = false;
+        bool called3 = false;
+        subject.Subscribe<int>(x => called1 = true);
+        subject.Subscribe<int>(x => called2 = true);
+        subject.Subscribe<int>(x => called3 = true);
 
-            Action<int> handler;
-            subject.TryGetEventHandler(out handler);
-            handler(42);
+        Action<int> handler;
+        subject.TryGetEventHandler(out handler);
+        handler(42);
 
-            called1.Should().BeTrue();
-            called2.Should().BeTrue();
-            called3.Should().BeTrue();
-        }
+        called1.Should().BeTrue();
+        called2.Should().BeTrue();
+        called3.Should().BeTrue();
     }
 }

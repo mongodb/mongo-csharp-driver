@@ -19,31 +19,30 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class WeekMethodToAggregationExpressionTranslator
 {
-    internal static class WeekMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(DateTimeMethod.Week, DateTimeMethod.WeekWithTimezone))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var dateExpression = arguments[0];
+            var dateTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateExpression);
 
-            if (method.IsOneOf(DateTimeMethod.Week, DateTimeMethod.WeekWithTimezone))
+            TranslatedExpression timezoneTranslation = null;
+            if (method.Is(DateTimeMethod.WeekWithTimezone))
             {
-                var dateExpression = arguments[0];
-                var dateTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateExpression);
-
-                TranslatedExpression timezoneTranslation = null;
-                if (method.Is(DateTimeMethod.WeekWithTimezone))
-                {
-                    var timezoneExpression = arguments[1];
-                    timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
-                }
-
-                var ast = AstExpression.DatePart(AstDatePart.Week, dateTranslation.Ast, timezoneTranslation?.Ast);
-                return new TranslatedExpression(expression, ast, Int32Serializer.Instance);
+                var timezoneExpression = arguments[1];
+                timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
             }
-            throw new ExpressionNotSupportedException(expression);
+
+            var ast = AstExpression.DatePart(AstDatePart.Week, dateTranslation.Ast, timezoneTranslation?.Ast);
+            return new TranslatedExpression(expression, ast, Int32Serializer.Instance);
         }
+        throw new ExpressionNotSupportedException(expression);
     }
 }

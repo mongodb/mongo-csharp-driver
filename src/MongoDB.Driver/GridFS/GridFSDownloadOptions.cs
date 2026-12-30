@@ -13,25 +13,24 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.GridFS
-{
-    /// <summary>
-    /// Represents options for a GridFS download operation.
-    /// </summary>
-    public class GridFSDownloadOptions
-    {
-        private bool? _seekable;
+namespace MongoDB.Driver.GridFS;
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the returned Stream supports seeking.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if the returned Stream supports seeking; otherwise, <c>false</c>.
-        /// </value>
-        public bool? Seekable
-        {
-            get { return _seekable; }
-            set { _seekable = value; }
-        }
+/// <summary>
+/// Represents options for a GridFS download operation.
+/// </summary>
+public class GridFSDownloadOptions
+{
+    private bool? _seekable;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the returned Stream supports seeking.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the returned Stream supports seeking; otherwise, <c>false</c>.
+    /// </value>
+    public bool? Seekable
+    {
+        get { return _seekable; }
+        set { _seekable = value; }
     }
 }

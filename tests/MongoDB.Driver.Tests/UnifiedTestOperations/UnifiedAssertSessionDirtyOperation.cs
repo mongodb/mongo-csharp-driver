@@ -17,49 +17,48 @@ using System;
 using FluentAssertions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertSessionDirtyOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertSessionDirtyOperation : IUnifiedSpecialTestOperation
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedAssertSessionDirtyOperation(IClientSessionHandle session)
     {
-        private readonly IClientSessionHandle _session;
-
-        public UnifiedAssertSessionDirtyOperation(IClientSessionHandle session)
-        {
-            _session = session;
-        }
-
-        public void Execute()
-        {
-            _session.WrappedCoreSession.IsDirty.Should().BeTrue();
-        }
+        _session = session;
     }
 
-    public class UnifiedAssertSessionDirtyOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _session.WrappedCoreSession.IsDirty.Should().BeTrue();
+    }
+}
 
-        public UnifiedAssertSessionDirtyOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedAssertSessionDirtyOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertSessionDirtyOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertSessionDirtyOperation Build(BsonDocument arguments)
+    {
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertSessionDirtyOperation Build(BsonDocument arguments)
-        {
-            IClientSessionHandle session = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertSessionDirtyOperation argument name: '{argument.Name}'.");
-                }
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertSessionDirtyOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertSessionDirtyOperation(session);
         }
+
+        return new UnifiedAssertSessionDirtyOperation(session);
     }
 }

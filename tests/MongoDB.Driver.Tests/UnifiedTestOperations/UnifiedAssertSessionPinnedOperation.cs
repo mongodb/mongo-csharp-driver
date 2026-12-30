@@ -17,49 +17,48 @@ using System;
 using FluentAssertions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertSessionPinnedOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertSessionPinnedOperation : IUnifiedSpecialTestOperation
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedAssertSessionPinnedOperation(IClientSessionHandle session)
     {
-        private readonly IClientSessionHandle _session;
-
-        public UnifiedAssertSessionPinnedOperation(IClientSessionHandle session)
-        {
-            _session = session;
-        }
-
-        public void Execute()
-        {
-            _session.WrappedCoreSession.CurrentTransaction.PinnedServer.Should().NotBeNull();
-        }
+        _session = session;
     }
 
-    public class UnifiedAssertSessionPinnedOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _session.WrappedCoreSession.CurrentTransaction.PinnedServer.Should().NotBeNull();
+    }
+}
 
-        public UnifiedAssertSessionPinnedOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedAssertSessionPinnedOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertSessionPinnedOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertSessionPinnedOperation Build(BsonDocument arguments)
+    {
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertSessionPinnedOperation Build(BsonDocument arguments)
-        {
-            IClientSessionHandle session = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertSessionPinnedOperation argument name: '{argument.Name}'.");
-                }
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertSessionPinnedOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertSessionPinnedOperation(session);
         }
+
+        return new UnifiedAssertSessionPinnedOperation(session);
     }
 }

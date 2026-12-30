@@ -16,35 +16,34 @@
 using System;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB authentication exception.
+/// </summary>
+public class MongoAuthenticationException : MongoConnectionException
 {
     /// <summary>
-    /// Represents a MongoDB authentication exception.
+    /// Initializes a new instance of the <see cref="MongoAuthenticationException"/> class.
     /// </summary>
-    public class MongoAuthenticationException : MongoConnectionException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    public MongoAuthenticationException(ConnectionId connectionId, string message)
+        : base(connectionId, message)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoAuthenticationException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        public MongoAuthenticationException(ConnectionId connectionId, string message)
-            : base(connectionId, message)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoAuthenticationException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoAuthenticationException(ConnectionId connectionId, string message, Exception innerException)
-            : base(connectionId, message, innerException)
-        {
-        }
-
-        /// <inheritdoc/>
-        public override bool IsNetworkException => false;
     }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoAuthenticationException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoAuthenticationException(ConnectionId connectionId, string message, Exception innerException)
+        : base(connectionId, message, innerException)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override bool IsNetworkException => false;
 }

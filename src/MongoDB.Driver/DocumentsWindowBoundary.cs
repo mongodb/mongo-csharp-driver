@@ -16,64 +16,63 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a boundary for a documents window in SetWindowFields.
+/// </summary>
+public abstract class DocumentsWindowBoundary
 {
-    /// <summary>
-    /// Represents a boundary for a documents window in SetWindowFields.
-    /// </summary>
-    public abstract class DocumentsWindowBoundary
+    internal DocumentsWindowBoundary() { } // disallow user defined subclasses
+    internal abstract BsonValue Render();
+}
+
+/// <summary>
+/// Represents a keyword boundary for a document window in SetWindowFields (i.e. "unbounded" or "current").
+/// </summary>
+public sealed class KeywordDocumentsWindowBoundary : DocumentsWindowBoundary
+{
+    private readonly string _keyword;
+
+    internal KeywordDocumentsWindowBoundary(string keyword)
     {
-        internal DocumentsWindowBoundary() { } // disallow user defined subclasses
-        internal abstract BsonValue Render();
+        _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
     }
 
     /// <summary>
-    /// Represents a keyword boundary for a document window in SetWindowFields (i.e. "unbounded" or "current").
+    /// The keyword.
     /// </summary>
-    public sealed class KeywordDocumentsWindowBoundary : DocumentsWindowBoundary
+    public string Keyword => _keyword;
+
+    /// <inheritdoc/>
+    public override string ToString() => $"\"{_keyword}\"";
+
+    internal override BsonValue Render() => _keyword;
+}
+
+/// <summary>
+/// Represents a position boundary for a document window in SetWindowFields.
+/// </summary>
+public sealed class PositionDocumentsWindowBoundary : DocumentsWindowBoundary
+{
+    private readonly int _position;
+
+    /// <summary>
+    /// Initializes a new instance of PositionDocumentsWindowBoundary.
+    /// </summary>
+    /// <param name="position">The position.</param>
+    internal PositionDocumentsWindowBoundary(int position)
     {
-        private readonly string _keyword;
-
-        internal KeywordDocumentsWindowBoundary(string keyword)
-        {
-            _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
-        }
-
-        /// <summary>
-        /// The keyword.
-        /// </summary>
-        public string Keyword => _keyword;
-
-        /// <inheritdoc/>
-        public override string ToString() => $"\"{_keyword}\"";
-
-        internal override BsonValue Render() => _keyword;
+        _position = position;
     }
 
     /// <summary>
-    /// Represents a position boundary for a document window in SetWindowFields.
+    /// The position.
     /// </summary>
-    public sealed class PositionDocumentsWindowBoundary : DocumentsWindowBoundary
-    {
-        private readonly int _position;
+    public int Position => _position;
 
-        /// <summary>
-        /// Initializes a new instance of PositionDocumentsWindowBoundary.
-        /// </summary>
-        /// <param name="position">The position.</param>
-        internal PositionDocumentsWindowBoundary(int position)
-        {
-            _position = position;
-        }
+    /// <inheritdoc/>
+    public override string ToString() => _position.ToString();
 
-        /// <summary>
-        /// The position.
-        /// </summary>
-        public int Position => _position;
-
-        /// <inheritdoc/>
-        public override string ToString() => _position.ToString();
-
-        internal override BsonValue Render() => _position;
-    }
+    internal override BsonValue Render() => _position;
 }

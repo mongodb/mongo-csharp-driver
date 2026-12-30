@@ -15,27 +15,26 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents additional args provided when creating a GeoJson object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonObjectArgs<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
     /// <summary>
-    /// Represents additional args provided when creating a GeoJson object.
+    /// Gets or sets the bounding box.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonObjectArgs<TCoordinates> where TCoordinates : GeoJsonCoordinates
-    {
-        /// <summary>
-        /// Gets or sets the bounding box.
-        /// </summary>
-        public GeoJsonBoundingBox<TCoordinates> BoundingBox { get; set; }
+    public GeoJsonBoundingBox<TCoordinates> BoundingBox { get; set; }
 
-        /// <summary>
-        /// Gets or sets the coordinate reference system.
-        /// </summary>
-        public GeoJsonCoordinateReferenceSystem CoordinateReferenceSystem { get; set; }
+    /// <summary>
+    /// Gets or sets the coordinate reference system.
+    /// </summary>
+    public GeoJsonCoordinateReferenceSystem CoordinateReferenceSystem { get; set; }
 
-        /// <summary>
-        /// Gets or sets the extra members.
-        /// </summary>
-        public BsonDocument ExtraMembers { get; set; }
-    }
+    /// <summary>
+    /// Gets or sets the extra members.
+    /// </summary>
+    public BsonDocument ExtraMembers { get; set; }
 }

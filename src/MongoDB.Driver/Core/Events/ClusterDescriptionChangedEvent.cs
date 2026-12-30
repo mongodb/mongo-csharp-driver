@@ -16,61 +16,60 @@
 using System;
 using MongoDB.Driver.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs when a cluster has changed.
+/// </summary>
+public struct ClusterDescriptionChangedEvent : IEvent
 {
+    private readonly ClusterDescription _oldDescription;
+    private readonly ClusterDescription _newDescription;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs when a cluster has changed.
+    /// Initializes a new instance of the <see cref="ClusterDescriptionChangedEvent"/> struct.
     /// </summary>
-    public struct ClusterDescriptionChangedEvent : IEvent
+    /// <param name="oldDescription">The old description.</param>
+    /// <param name="newDescription">The new description.</param>
+    public ClusterDescriptionChangedEvent(ClusterDescription oldDescription, ClusterDescription newDescription)
     {
-        private readonly ClusterDescription _oldDescription;
-        private readonly ClusterDescription _newDescription;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterDescriptionChangedEvent"/> struct.
-        /// </summary>
-        /// <param name="oldDescription">The old description.</param>
-        /// <param name="newDescription">The new description.</param>
-        public ClusterDescriptionChangedEvent(ClusterDescription oldDescription, ClusterDescription newDescription)
-        {
-            _oldDescription = oldDescription;
-            _newDescription = newDescription;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return NewDescription.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the old description.
-        /// </summary>
-        public ClusterDescription OldDescription
-        {
-            get { return _oldDescription; }
-        }
-
-        /// <summary>
-        /// Gets the new description.
-        /// </summary>
-        public ClusterDescription NewDescription
-        {
-            get { return _newDescription; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ClusterDescriptionChanged;
+        _oldDescription = oldDescription;
+        _newDescription = newDescription;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return NewDescription.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the old description.
+    /// </summary>
+    public ClusterDescription OldDescription
+    {
+        get { return _oldDescription; }
+    }
+
+    /// <summary>
+    /// Gets the new description.
+    /// </summary>
+    public ClusterDescription NewDescription
+    {
+        get { return _newDescription; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterDescriptionChanged;
 }

@@ -15,90 +15,89 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a binary vector.
+/// </summary>
+public abstract class BinaryVector<TItem>
+     where TItem : struct
 {
     /// <summary>
-    /// Represents a binary vector.
+    /// Initializes a new instance of the <see cref="BinaryVector{TItem}"/> class.
     /// </summary>
-    public abstract class BinaryVector<TItem>
-         where TItem : struct
+    /// <param name="data">The vector data.</param>
+    /// <param name="dataType">Type of the vector data.</param>
+    private protected BinaryVector(ReadOnlyMemory<TItem> data, BinaryVectorDataType dataType)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BinaryVector{TItem}"/> class.
-        /// </summary>
-        /// <param name="data">The vector data.</param>
-        /// <param name="dataType">Type of the vector data.</param>
-        private protected BinaryVector(ReadOnlyMemory<TItem> data, BinaryVectorDataType dataType)
-        {
-            DataType = dataType;
-            Data = data;
-        }
-
-        /// <summary>
-        /// Gets the vector data type.
-        /// </summary>
-        public BinaryVectorDataType DataType { get; }
-
-        /// <summary>
-        /// Gets the vector data.
-        /// </summary>
-        public ReadOnlyMemory<TItem> Data { get; }
+        DataType = dataType;
+        Data = data;
     }
 
     /// <summary>
-    /// Represents a vector of <see cref="float"/> values.
+    /// Gets the vector data type.
     /// </summary>
-    public sealed class BinaryVectorFloat32 : BinaryVector<float>
+    public BinaryVectorDataType DataType { get; }
+
+    /// <summary>
+    /// Gets the vector data.
+    /// </summary>
+    public ReadOnlyMemory<TItem> Data { get; }
+}
+
+/// <summary>
+/// Represents a vector of <see cref="float"/> values.
+/// </summary>
+public sealed class BinaryVectorFloat32 : BinaryVector<float>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BinaryVectorFloat32"/> class.
+    /// </summary>
+    public BinaryVectorFloat32(ReadOnlyMemory<float> data) : base(data, BinaryVectorDataType.Float32)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BinaryVectorFloat32"/> class.
-        /// </summary>
-        public BinaryVectorFloat32(ReadOnlyMemory<float> data) : base(data, BinaryVectorDataType.Float32)
+    }
+}
+
+/// <summary>
+/// Represents a vector of <see cref="byte"/> values.
+/// </summary>
+[CLSCompliant(false)]
+public sealed class BinaryVectorInt8 : BinaryVector<sbyte>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BinaryVectorInt8"/> class.
+    /// </summary>
+    public BinaryVectorInt8(ReadOnlyMemory<sbyte> data) : base(data, BinaryVectorDataType.Int8)
+    {
+    }
+}
+
+/// <summary>
+/// Represents a vector of 0/1 values.
+/// The vector values are packed into groups of 8 (a byte).
+/// </summary>
+public sealed class BinaryVectorPackedBit : BinaryVector<byte>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BinaryVectorPackedBit"/> class.
+    /// </summary>
+    public BinaryVectorPackedBit(ReadOnlyMemory<byte> data, byte padding) : base(data, BinaryVectorDataType.PackedBit)
+    {
+        if (padding > 7)
         {
+            throw new ArgumentOutOfRangeException(nameof(padding), padding, "Padding is expected to be in the range of [0..7].");
         }
+
+        if (padding > 0 && data.Length == 0)
+        {
+            throw new ArgumentException("Can't specify non zero padding with no data.");
+        }
+
+        Padding = padding;
     }
 
     /// <summary>
-    /// Represents a vector of <see cref="byte"/> values.
+    /// Gets the bits padding.
     /// </summary>
-    [CLSCompliant(false)]
-    public sealed class BinaryVectorInt8 : BinaryVector<sbyte>
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BinaryVectorInt8"/> class.
-        /// </summary>
-        public BinaryVectorInt8(ReadOnlyMemory<sbyte> data) : base(data, BinaryVectorDataType.Int8)
-        {
-        }
-    }
-
-    /// <summary>
-    /// Represents a vector of 0/1 values.
-    /// The vector values are packed into groups of 8 (a byte).
-    /// </summary>
-    public sealed class BinaryVectorPackedBit : BinaryVector<byte>
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BinaryVectorPackedBit"/> class.
-        /// </summary>
-        public BinaryVectorPackedBit(ReadOnlyMemory<byte> data, byte padding) : base(data, BinaryVectorDataType.PackedBit)
-        {
-            if (padding > 7)
-            {
-                throw new ArgumentOutOfRangeException(nameof(padding), padding, "Padding is expected to be in the range of [0..7].");
-            }
-
-            if (padding > 0 && data.Length == 0)
-            {
-                throw new ArgumentException("Can't specify non zero padding with no data.");
-            }
-
-            Padding = padding;
-        }
-
-        /// <summary>
-        /// Gets the bits padding.
-        /// </summary>
-        public byte Padding { get; }
-    }
+    public byte Padding { get; }
 }

@@ -20,29 +20,28 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class UnionMethodToAggregationExpressionTranslator
 {
-    internal static class UnionMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.Union))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(EnumerableOrQueryableMethod.Union))
-            {
-                var firstExpression = arguments[0];
-                var firstTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, firstExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, firstTranslation);
-                var secondExpression = arguments[1];
-                var secondTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, secondExpression);
-                var ast = AstExpression.SetUnion(firstTranslation.Ast, secondTranslation.Ast);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(firstTranslation.Serializer);
-                var serializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
-                return new TranslatedExpression(expression, ast, serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var firstExpression = arguments[0];
+            var firstTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, firstExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, firstTranslation);
+            var secondExpression = arguments[1];
+            var secondTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, secondExpression);
+            var ast = AstExpression.SetUnion(firstTranslation.Ast, secondTranslation.Ast);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(firstTranslation.Serializer);
+            var serializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

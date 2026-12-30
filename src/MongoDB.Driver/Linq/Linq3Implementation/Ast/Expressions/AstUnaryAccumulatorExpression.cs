@@ -17,51 +17,50 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstUnaryAccumulatorExpression : AstAccumulatorExpression
 {
-    internal sealed class AstUnaryAccumulatorExpression : AstAccumulatorExpression
+    private readonly AstExpression _arg;
+    private readonly AstUnaryAccumulatorOperator _operator;
+
+    public AstUnaryAccumulatorExpression(AstUnaryAccumulatorOperator @operator, AstExpression arg)
     {
-        private readonly AstExpression _arg;
-        private readonly AstUnaryAccumulatorOperator _operator;
+        _operator = @operator;
+        _arg = Ensure.IsNotNull(arg, nameof(arg));
+    }
 
-        public AstUnaryAccumulatorExpression(AstUnaryAccumulatorOperator @operator, AstExpression arg)
+    public AstExpression Arg => _arg;
+    public override AstNodeType NodeType => AstNodeType.UnaryAccumulatorExpression;
+    public AstUnaryAccumulatorOperator Operator => _operator;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUnaryAccumulatorExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(_operator.Render(), RenderArg());
+    }
+
+    public AstUnaryAccumulatorExpression Update(AstExpression arg)
+    {
+        if (arg == _arg)
         {
-            _operator = @operator;
-            _arg = Ensure.IsNotNull(arg, nameof(arg));
+            return this;
         }
 
-        public AstExpression Arg => _arg;
-        public override AstNodeType NodeType => AstNodeType.UnaryAccumulatorExpression;
-        public AstUnaryAccumulatorOperator Operator => _operator;
+        return new AstUnaryAccumulatorExpression(_operator, arg);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+    private BsonValue RenderArg()
+    {
+        var rendered = _arg.Render();
+        if (rendered.IsBsonArray)
         {
-            return visitor.VisitUnaryAccumulatorExpression(this);
+            rendered = new BsonArray { rendered };
         }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(_operator.Render(), RenderArg());
-        }
-
-        public AstUnaryAccumulatorExpression Update(AstExpression arg)
-        {
-            if (arg == _arg)
-            {
-                return this;
-            }
-
-            return new AstUnaryAccumulatorExpression(_operator, arg);
-        }
-
-        private BsonValue RenderArg()
-        {
-            var rendered = _arg.Render();
-            if (rendered.IsBsonArray)
-            {
-                rendered = new BsonArray { rendered };
-            }
-            return rendered;
-        }
+        return rendered;
     }
 }

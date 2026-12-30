@@ -20,91 +20,90 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class WhereMethodToAggregationExpressionTranslator
 {
-    internal static class WhereMethodToAggregationExpressionTranslator
+    private static readonly IReadOnlyMethodInfoSet s_whereOverloads = MethodInfoSet.Create(
+    [
+        EnumerableMethod.Where,
+        MongoEnumerableMethod.WhereWithLimit,
+        QueryableMethod.Where
+    ]);
+
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly IReadOnlyMethodInfoSet __whereOverloads = MethodInfoSet.Create(
-        [
-            EnumerableMethod.Where,
-            MongoEnumerableMethod.WhereWithLimit,
-            QueryableMethod.Where
-        ]);
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (method.IsOneOf(s_whereOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(__whereOverloads))
+            var sourceAst = sourceTranslation.Ast;
+            var sourceSerializer = sourceTranslation.Serializer;
+            if (sourceSerializer is IWrappedValueSerializer wrappedValueSerializer)
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+                sourceAst = AstExpression.GetField(sourceAst, wrappedValueSerializer.FieldName);
+                sourceSerializer = wrappedValueSerializer.ValueSerializer;
+            }
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceSerializer);
 
-                var sourceAst = sourceTranslation.Ast;
-                var sourceSerializer = sourceTranslation.Serializer;
-                if (sourceSerializer is IWrappedValueSerializer wrappedValueSerializer)
-                {
-                    sourceAst = AstExpression.GetField(sourceAst, wrappedValueSerializer.FieldName);
-                    sourceSerializer = wrappedValueSerializer.ValueSerializer;
-                }
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceSerializer);
+            var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+            var predicateParameter = predicateLambda.Parameters[0];
+            var predicateSymbol = context.CreateSymbol(predicateParameter, itemSerializer);
+            var predicateContext = context.WithSymbol(predicateSymbol);
+            var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
 
-                var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                var predicateParameter = predicateLambda.Parameters[0];
-                var predicateSymbol = context.CreateSymbol(predicateParameter, itemSerializer);
-                var predicateContext = context.WithSymbol(predicateSymbol);
-                var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
-
-                TranslatedExpression limitTranslation = null;
-                if (method.Is(MongoEnumerableMethod.WhereWithLimit))
-                {
-                    var limitExpression = arguments[2];
-                    limitTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, limitExpression);
-                }
-
-                var ast = AstExpression.Filter(
-                    sourceAst,
-                    predicateTranslation.Ast,
-                    @as: predicateSymbol.Var.Name,
-                    limitTranslation?.Ast);
-
-                var resultSerializer = context.GetSerializer(expression);
-                return new TranslatedExpression(expression, ast, resultSerializer);
+            TranslatedExpression limitTranslation = null;
+            if (method.Is(MongoEnumerableMethod.WhereWithLimit))
+            {
+                var limitExpression = arguments[2];
+                limitTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, limitExpression);
             }
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.WhereWithPredicateTakingIndex))
-            {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var ast = AstExpression.Filter(
+                sourceAst,
+                predicateTranslation.Ast,
+                @as: predicateSymbol.Var.Name,
+                limitTranslation?.Ast);
 
-                var sourceAst = sourceTranslation.Ast;
-                if (sourceTranslation.Serializer is IWrappedValueSerializer wrappedValueSerializer)
-                {
-                    sourceAst = AstExpression.GetField(sourceAst, wrappedValueSerializer.FieldName);
-                }
-
-                var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                var itemParameter = predicateLambda.Parameters[0];
-                var indexParameter = predicateLambda.Parameters[1];
-                var itemSymbol = context.CreateSymbol(itemParameter, context.GetSerializer(itemParameter));
-                var indexSymbol = context.CreateSymbol(indexParameter, context.GetSerializer(indexParameter));
-                var predicateContext = context.WithSymbols(itemSymbol, indexSymbol);
-                var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
-
-                var ast = AstExpression.Filter(
-                    sourceAst,
-                    predicateTranslation.Ast,
-                    @as: itemSymbol.Var.Name,
-                    arrayIndexAs: indexSymbol.Var.Name);
-
-                var resultSerializer = context.GetSerializer(expression);
-                return new TranslatedExpression(expression, ast, resultSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var resultSerializer = context.GetSerializer(expression);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.WhereWithPredicateTakingIndex))
+        {
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+
+            var sourceAst = sourceTranslation.Ast;
+            if (sourceTranslation.Serializer is IWrappedValueSerializer wrappedValueSerializer)
+            {
+                sourceAst = AstExpression.GetField(sourceAst, wrappedValueSerializer.FieldName);
+            }
+
+            var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+            var itemParameter = predicateLambda.Parameters[0];
+            var indexParameter = predicateLambda.Parameters[1];
+            var itemSymbol = context.CreateSymbol(itemParameter, context.GetSerializer(itemParameter));
+            var indexSymbol = context.CreateSymbol(indexParameter, context.GetSerializer(indexParameter));
+            var predicateContext = context.WithSymbols(itemSymbol, indexSymbol);
+            var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
+
+            var ast = AstExpression.Filter(
+                sourceAst,
+                predicateTranslation.Ast,
+                @as: itemSymbol.Var.Name,
+                arrayIndexAs: indexSymbol.Var.Name);
+
+            var resultSerializer = context.GetSerializer(expression);
+            return new TranslatedExpression(expression, ast, resultSerializer);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

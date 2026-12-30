@@ -15,46 +15,45 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstUnaryAccumulatorOperator
-    {
-        AddToSet,
-        Avg,
-        ConcatArrays,
-        First,
-        Last,
-        Max,
-        MergeObjects,
-        Min,
-        Push,
-        SetUnion,
-        StdDevPop,
-        StdDevSamp,
-        Sum
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstUnaryAccumulatorOperatorExtensions
+internal enum AstUnaryAccumulatorOperator
+{
+    AddToSet,
+    Avg,
+    ConcatArrays,
+    First,
+    Last,
+    Max,
+    MergeObjects,
+    Min,
+    Push,
+    SetUnion,
+    StdDevPop,
+    StdDevSamp,
+    Sum
+}
+
+internal static class AstUnaryAccumulatorOperatorExtensions
+{
+    public static string Render(this AstUnaryAccumulatorOperator @operator)
     {
-        public static string Render(this AstUnaryAccumulatorOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstUnaryAccumulatorOperator.AddToSet => "$addToSet",
-                AstUnaryAccumulatorOperator.Avg => "$avg",
-                AstUnaryAccumulatorOperator.ConcatArrays => "$concatArrays",
-                AstUnaryAccumulatorOperator.First => "$first",
-                AstUnaryAccumulatorOperator.Last => "$last",
-                AstUnaryAccumulatorOperator.Max => "$max",
-                AstUnaryAccumulatorOperator.MergeObjects => "$mergeObjects",
-                AstUnaryAccumulatorOperator.Min => "$min",
-                AstUnaryAccumulatorOperator.Push => "$push",
-                AstUnaryAccumulatorOperator.SetUnion => "$setUnion",
-                AstUnaryAccumulatorOperator.StdDevPop => "$stdDevPop",
-                AstUnaryAccumulatorOperator.StdDevSamp => "$stdDevSamp",
-                AstUnaryAccumulatorOperator.Sum => "$sum",
-                _ => throw new InvalidOperationException($"Unexpected accumulator operator: {@operator}.")
-            };
-        }
+            AstUnaryAccumulatorOperator.AddToSet => "$addToSet",
+            AstUnaryAccumulatorOperator.Avg => "$avg",
+            AstUnaryAccumulatorOperator.ConcatArrays => "$concatArrays",
+            AstUnaryAccumulatorOperator.First => "$first",
+            AstUnaryAccumulatorOperator.Last => "$last",
+            AstUnaryAccumulatorOperator.Max => "$max",
+            AstUnaryAccumulatorOperator.MergeObjects => "$mergeObjects",
+            AstUnaryAccumulatorOperator.Min => "$min",
+            AstUnaryAccumulatorOperator.Push => "$push",
+            AstUnaryAccumulatorOperator.SetUnion => "$setUnion",
+            AstUnaryAccumulatorOperator.StdDevPop => "$stdDevPop",
+            AstUnaryAccumulatorOperator.StdDevSamp => "$stdDevSamp",
+            AstUnaryAccumulatorOperator.Sum => "$sum",
+            _ => throw new InvalidOperationException($"Unexpected accumulator operator: {@operator}.")
+        };
     }
 }

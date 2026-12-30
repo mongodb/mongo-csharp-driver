@@ -18,53 +18,52 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal class ChangeStreamSplitEventSerializer : SealedClassSerializerBase<ChangeStreamSplitEvent>
 {
-    internal class ChangeStreamSplitEventSerializer : SealedClassSerializerBase<ChangeStreamSplitEvent>
+    #region static
+
+    public static ChangeStreamSplitEventSerializer Instance { get; } = new ChangeStreamSplitEventSerializer();
+
+    #endregion
+
+    protected override ChangeStreamSplitEvent DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        #region static
+        var reader = context.Reader;
+        var fragment = -1;
+        var of = -1;
 
-        public static ChangeStreamSplitEventSerializer Instance { get; } = new ChangeStreamSplitEventSerializer();
-
-        #endregion
-
-        protected override ChangeStreamSplitEvent DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+        reader.ReadStartDocument();
+        while (reader.ReadBsonType() != 0)
         {
-            var reader = context.Reader;
-            var fragment = -1;
-            var of = -1;
-
-            reader.ReadStartDocument();
-            while (reader.ReadBsonType() != 0)
+            var fieldName = reader.ReadName();
+            switch (fieldName)
             {
-                var fieldName = reader.ReadName();
-                switch (fieldName)
-                {
-                    case "fragment":
-                        fragment = reader.ReadInt32();
-                        break;
+                case "fragment":
+                    fragment = reader.ReadInt32();
+                    break;
 
-                    case "of":
-                        of = reader.ReadInt32();
-                        break;
-                    default:
-                        throw new FormatException($"Invalid field name: \"{fieldName}\".");
-                }
+                case "of":
+                    of = reader.ReadInt32();
+                    break;
+                default:
+                    throw new FormatException($"Invalid field name: \"{fieldName}\".");
             }
-            reader.ReadEndDocument();
-
-            return new(fragment, of);
         }
+        reader.ReadEndDocument();
 
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, ChangeStreamSplitEvent value)
-        {
-            var writer = context.Writer;
-            writer.WriteStartDocument();
-            writer.WriteName("fragment");
-            writer.WriteInt32(value.Fragment);
-            writer.WriteName("of");
-            writer.WriteInt32(value.Of);
-            writer.WriteEndDocument();
-        }
+        return new(fragment, of);
+    }
+
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, ChangeStreamSplitEvent value)
+    {
+        var writer = context.Writer;
+        writer.WriteStartDocument();
+        writer.WriteName("fragment");
+        writer.WriteInt32(value.Fragment);
+        writer.WriteName("of");
+        writer.WriteInt32(value.Of);
+        writer.WriteEndDocument();
     }
 }

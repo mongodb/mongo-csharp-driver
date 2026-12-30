@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal enum WriteRequestType
 {
-    internal enum WriteRequestType
-    {
-        Delete,
-        Insert,
-        Update
-    }
+    Delete,
+    Insert,
+    Update
 }

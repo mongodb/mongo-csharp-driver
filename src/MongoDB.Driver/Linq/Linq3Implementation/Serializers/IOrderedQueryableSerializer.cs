@@ -18,25 +18,24 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
-{
-    internal class IOrderedQueryableSerializer<TItem> : IEnumerableSerializerBase<IOrderedQueryable<TItem>, TItem>
-    {
-        public IOrderedQueryableSerializer(IBsonSerializer<TItem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-        protected override IOrderedQueryable<TItem> CreateDeserializedValue(List<TItem> items) => (IOrderedQueryable<TItem>)items.AsQueryable();
+internal class IOrderedQueryableSerializer<TItem> : IEnumerableSerializerBase<IOrderedQueryable<TItem>, TItem>
+{
+    public IOrderedQueryableSerializer(IBsonSerializer<TItem> itemSerializer)
+        : base(itemSerializer)
+    {
     }
 
-    internal static class IOrderedQueryableSerializer
+    protected override IOrderedQueryable<TItem> CreateDeserializedValue(List<TItem> items) => (IOrderedQueryable<TItem>)items.AsQueryable();
+}
+
+internal static class IOrderedQueryableSerializer
+{
+    public static IBsonSerializer Create(IBsonSerializer itemSerializer)
     {
-        public static IBsonSerializer Create(IBsonSerializer itemSerializer)
-        {
-            var itemType = itemSerializer.ValueType;
-            var serializerType = typeof(IOrderedQueryableSerializer<>).MakeGenericType(itemType);
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
-        }
+        var itemType = itemSerializer.ValueType;
+        var serializerType = typeof(IOrderedQueryableSerializer<>).MakeGenericType(itemType);
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
     }
 }

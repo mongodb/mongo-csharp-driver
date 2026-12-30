@@ -18,39 +18,38 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-467.
+public class DefaultValueOnDeserializationTests
 {
-    // Regression test for CSHARP-467.
-    public class DefaultValueOnDeserializationTests
+    public class A
     {
-        public class A
+        public string Value1 { get; set; }
+        public string Value2 { get; set; }
+        [BsonDefaultValue("Three")]
+        public string Value3 { get; set; }
+
+        public A()
         {
-            public string Value1 { get; set; }
-            public string Value2 { get; set; }
-            [BsonDefaultValue("Three")]
-            public string Value3 { get; set; }
-
-            public A()
-            {
-                Value1 = "Default";
-                Value2 = "Default";
-            }
+            Value1 = "Default";
+            Value2 = "Default";
         }
+    }
 
-        [Fact]
-        public void TestOnlySpecifiedValuesAndSpecifiedDefaultValuesAreWrittenUponDeserialization()
+    [Fact]
+    public void TestOnlySpecifiedValuesAndSpecifiedDefaultValuesAreWrittenUponDeserialization()
+    {
+        var doc = new BsonDocument
         {
-            var doc = new BsonDocument
-            {
-                new BsonElement("Value1", "One")
-            };
+            new BsonElement("Value1", "One")
+        };
 
-            var bson = doc.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<A>(bson);
+        var bson = doc.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<A>(bson);
 
-            Assert.Equal(rehydrated.Value1, "One");
-            Assert.Equal(rehydrated.Value2, "Default");
-            Assert.Equal(rehydrated.Value3, "Three");
-        }
+        Assert.Equal(rehydrated.Value1, "One");
+        Assert.Equal(rehydrated.Value2, "Default");
+        Assert.Equal(rehydrated.Value3, "Three");
     }
 }

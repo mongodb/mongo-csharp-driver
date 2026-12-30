@@ -17,59 +17,58 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstReplaceOneExpression : AstExpression
 {
-    internal sealed class AstReplaceOneExpression : AstExpression
+    private readonly AstExpression _find;
+    private readonly AstExpression _input;
+    private readonly AstExpression _replacement;
+
+    public AstReplaceOneExpression(
+        AstExpression input,
+        AstExpression find,
+        AstExpression replacement)
     {
-        private readonly AstExpression _find;
-        private readonly AstExpression _input;
-        private readonly AstExpression _replacement;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _find = Ensure.IsNotNull(find, nameof(find));
+        _replacement = Ensure.IsNotNull(replacement, nameof(replacement));
+    }
 
-        public AstReplaceOneExpression(
-            AstExpression input,
-            AstExpression find,
-            AstExpression replacement)
+    public AstExpression Find => _find;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.ReplaceOneExpression;
+    public AstExpression Replacement => _replacement;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitReplaceOneExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _find = Ensure.IsNotNull(find, nameof(find));
-            _replacement = Ensure.IsNotNull(replacement, nameof(replacement));
-        }
-
-        public AstExpression Find => _find;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.ReplaceOneExpression;
-        public AstExpression Replacement => _replacement;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitReplaceOneExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$replaceOne", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "find", _find.Render() },
-                        { "replacement", _replacement.Render() }
-                    }
+            { "$replaceOne", new BsonDocument
+                {
+                    { "input", _input.Render() },
+                    { "find", _find.Render() },
+                    { "replacement", _replacement.Render() }
                 }
-            };
-        }
-
-        public AstReplaceOneExpression Update(
-            AstExpression input,
-            AstExpression find,
-            AstExpression replacement)
-        {
-            if (input == _input && find == _find && replacement == _replacement)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstReplaceOneExpression(input, find, replacement);
+    public AstReplaceOneExpression Update(
+        AstExpression input,
+        AstExpression find,
+        AstExpression replacement)
+    {
+        if (input == _input && find == _find && replacement == _replacement)
+        {
+            return this;
         }
+
+        return new AstReplaceOneExpression(input, find, replacement);
     }
 }

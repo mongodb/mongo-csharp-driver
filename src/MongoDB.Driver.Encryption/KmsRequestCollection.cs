@@ -16,41 +16,40 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// A collection of kms requests to make.
+/// When all requests are done, <c>MarkDone</c> must be called.
+/// </summary>
+internal class KmsRequestCollection : IReadOnlyCollection<KmsRequest>
 {
-    /// <summary>
-    /// A collection of kms requests to make.
-    /// When all requests are done, <c>MarkDone</c> must be called.
-    /// </summary>
-    internal class KmsRequestCollection : IReadOnlyCollection<KmsRequest>
+    private readonly List<KmsRequest> _requests;
+    private readonly CryptContext _parent;
+
+    internal KmsRequestCollection(List<KmsRequest> requests, CryptContext parent)
     {
-        private readonly List<KmsRequest> _requests;
-        private readonly CryptContext _parent;
+        _requests = requests;
+        _parent = parent;
+    }
 
-        internal KmsRequestCollection(List<KmsRequest> requests, CryptContext parent)
-        {
-            _requests = requests;
-            _parent = parent;
-        }
+    int IReadOnlyCollection<KmsRequest>.Count => _requests.Count;
 
-        int IReadOnlyCollection<KmsRequest>.Count => _requests.Count;
+    IEnumerator<KmsRequest> IEnumerable<KmsRequest>.GetEnumerator()
+    {
+        return _requests.GetEnumerator();
+    }
 
-        IEnumerator<KmsRequest> IEnumerable<KmsRequest>.GetEnumerator()
-        {
-            return _requests.GetEnumerator();
-        }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return _requests.GetEnumerator();
+    }
 
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return _requests.GetEnumerator();
-        }
-
-        /// <summary>
-        /// Marks alls the KMS requests as complete.
-        /// </summary>
-        public void MarkDone()
-        {
-            _parent.MarkKmsDone();
-        }
+    /// <summary>
+    /// Marks alls the KMS requests as complete.
+    /// </summary>
+    public void MarkDone()
+    {
+        _parent.MarkKmsDone();
     }
 }

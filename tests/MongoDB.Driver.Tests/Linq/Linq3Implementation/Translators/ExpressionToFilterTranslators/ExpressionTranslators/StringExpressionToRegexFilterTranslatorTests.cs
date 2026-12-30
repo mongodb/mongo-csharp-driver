@@ -31,7 +31,7 @@ public class StringExpressionToRegexFilterTranslatorTests
 {
     private const string Value = "650000000000000000000001";
 
-    private static readonly IBsonSerializer<string> __objectIdStringSerializer = new StringSerializer(BsonType.ObjectId);
+    private static readonly IBsonSerializer<string> s_objectIdStringSerializer = new StringSerializer(BsonType.ObjectId);
 
     [Theory]
     [MemberData(nameof(ComparisonsOnFieldsNotRepresentedAsString))]
@@ -51,7 +51,7 @@ public class StringExpressionToRegexFilterTranslatorTests
     {
         yield return [(Expression<Func<TestClass, bool>>)(x => x.ObjectIdString == Value)];
         yield return [(Expression<Func<TestClass, bool>>)(x => x.Child.ObjectIdString == Value)];
-        yield return [(Expression<Func<TestClass, bool>>)(x => Mql.Field(x, "Field", __objectIdStringSerializer) == Value)];
+        yield return [(Expression<Func<TestClass, bool>>)(x => Mql.Field(x, "Field", s_objectIdStringSerializer) == Value)];
         yield return [(Expression<Func<TestClass, bool>>)(x => x.SymbolString == Value)];
         yield return [(Expression<Func<TestClass, bool>>)(x => x.CustomSerializedString == Value)];
     }

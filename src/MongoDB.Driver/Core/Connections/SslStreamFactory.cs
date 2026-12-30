@@ -23,124 +23,123 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+/// <summary>
+/// Represents a factory for an ssl stream.
+/// </summary>
+public class SslStreamFactory : IStreamFactory
 {
+    private readonly SslStreamSettings _settings;
+    private readonly IStreamFactory _wrapped;
+
     /// <summary>
-    /// Represents a factory for an ssl stream.
+    /// Constructs an Ssl Stream Factory.
     /// </summary>
-    public class SslStreamFactory : IStreamFactory
+    /// <param name="settings">The SslStreamSettings.</param>
+    /// <param name="wrapped">The underlying stream factory.</param>
+    public SslStreamFactory(SslStreamSettings settings, IStreamFactory wrapped)
     {
-        private readonly SslStreamSettings _settings;
-        private readonly IStreamFactory _wrapped;
+        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+    }
 
-        /// <summary>
-        /// Constructs an Ssl Stream Factory.
-        /// </summary>
-        /// <param name="settings">The SslStreamSettings.</param>
-        /// <param name="wrapped">The underlying stream factory.</param>
-        public SslStreamFactory(SslStreamSettings settings, IStreamFactory wrapped)
+    /// <inheritdoc />
+    public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
+    {
+        var stream = _wrapped.CreateStream(endPoint, cancellationToken);
+        try
         {
-            _settings = Ensure.IsNotNull(settings, nameof(settings));
-            _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
-        }
-
-        /// <inheritdoc />
-        public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
-        {
-            var stream = _wrapped.CreateStream(endPoint, cancellationToken);
-            try
-            {
-                var sslStream = CreateSslStream(stream);
-                var targetHost = GetTargetHost(endPoint);
+            var sslStream = CreateSslStream(stream);
+            var targetHost = GetTargetHost(endPoint);
 
 #if NET6_0_OR_GREATER
-                var options = GetAuthenticationOptions(targetHost);
-                sslStream.AuthenticateAsClient(options);
+            var options = GetAuthenticationOptions(targetHost);
+            sslStream.AuthenticateAsClient(options);
 #else
-                var clientCertificates = new X509CertificateCollection(_settings.ClientCertificates.ToArray());
-                sslStream.AuthenticateAsClient(targetHost, clientCertificates, _settings.EnabledSslProtocols, _settings.CheckCertificateRevocation);
+            var clientCertificates = new X509CertificateCollection(_settings.ClientCertificates.ToArray());
+            sslStream.AuthenticateAsClient(targetHost, clientCertificates, _settings.EnabledSslProtocols, _settings.CheckCertificateRevocation);
 #endif
-                return sslStream;
-            }
-            catch
-            {
-                DisposeStreamIgnoringExceptions(stream);
-                throw;
-            }
+            return sslStream;
         }
-
-        /// <inheritdoc />
-        public async Task<Stream> CreateStreamAsync(EndPoint endPoint, CancellationToken cancellationToken)
+        catch
         {
-            var stream = await _wrapped.CreateStreamAsync(endPoint, cancellationToken).ConfigureAwait(false);
-            try
-            {
-                var sslStream = CreateSslStream(stream);
-                var targetHost = GetTargetHost(endPoint);
+            DisposeStreamIgnoringExceptions(stream);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<Stream> CreateStreamAsync(EndPoint endPoint, CancellationToken cancellationToken)
+    {
+        var stream = await _wrapped.CreateStreamAsync(endPoint, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var sslStream = CreateSslStream(stream);
+            var targetHost = GetTargetHost(endPoint);
 
 #if NET6_0_OR_GREATER
-                var options = GetAuthenticationOptions(targetHost);
-                await sslStream.AuthenticateAsClientAsync(options, cancellationToken).ConfigureAwait(false);
+            var options = GetAuthenticationOptions(targetHost);
+            await sslStream.AuthenticateAsClientAsync(options, cancellationToken).ConfigureAwait(false);
 #else
-                var clientCertificates = new X509CertificateCollection(_settings.ClientCertificates.ToArray());
-                await sslStream.AuthenticateAsClientAsync(targetHost, clientCertificates, _settings.EnabledSslProtocols, _settings.CheckCertificateRevocation).ConfigureAwait(false);
+            var clientCertificates = new X509CertificateCollection(_settings.ClientCertificates.ToArray());
+            await sslStream.AuthenticateAsClientAsync(targetHost, clientCertificates, _settings.EnabledSslProtocols, _settings.CheckCertificateRevocation).ConfigureAwait(false);
 #endif
-                return sslStream;
-            }
-            catch
-            {
-                DisposeStreamIgnoringExceptions(stream);
-                throw;
-            }
+            return sslStream;
         }
-
-        private SslStream CreateSslStream(Stream stream)
+        catch
         {
-            return new SslStream(
-                stream,
-                leaveInnerStreamOpen: false,
-                userCertificateValidationCallback: _settings.ServerCertificateValidationCallback,
-                userCertificateSelectionCallback: _settings.ClientCertificateSelectionCallback);
+            DisposeStreamIgnoringExceptions(stream);
+            throw;
         }
+    }
 
-        private void DisposeStreamIgnoringExceptions(Stream stream)
+    private SslStream CreateSslStream(Stream stream)
+    {
+        return new SslStream(
+            stream,
+            leaveInnerStreamOpen: false,
+            userCertificateValidationCallback: _settings.ServerCertificateValidationCallback,
+            userCertificateSelectionCallback: _settings.ClientCertificateSelectionCallback);
+    }
+
+    private void DisposeStreamIgnoringExceptions(Stream stream)
+    {
+        try
         {
-            try
-            {
-                stream.Dispose();
-            }
-            catch
-            {
-                // ignore exception
-            }
+            stream.Dispose();
         }
+        catch
+        {
+            // ignore exception
+        }
+    }
 
 #if NET6_0_OR_GREATER
-        private SslClientAuthenticationOptions GetAuthenticationOptions(string targetHost) => new()
-        {
-            AllowRenegotiation = false,
-            ClientCertificates = new X509CertificateCollection(_settings.ClientCertificates.ToArray()),
-            CertificateRevocationCheckMode = _settings.CheckCertificateRevocation ? X509RevocationMode.Online : X509RevocationMode.NoCheck,
-            EnabledSslProtocols = _settings.EnabledSslProtocols,
-            TargetHost = targetHost
-        };
+    private SslClientAuthenticationOptions GetAuthenticationOptions(string targetHost) => new()
+    {
+        AllowRenegotiation = false,
+        ClientCertificates = new X509CertificateCollection(_settings.ClientCertificates.ToArray()),
+        CertificateRevocationCheckMode = _settings.CheckCertificateRevocation ? X509RevocationMode.Online : X509RevocationMode.NoCheck,
+        EnabledSslProtocols = _settings.EnabledSslProtocols,
+        TargetHost = targetHost
+    };
 #endif
 
-        private string GetTargetHost(EndPoint endPoint)
+    private string GetTargetHost(EndPoint endPoint)
+    {
+        DnsEndPoint dnsEndPoint;
+        if ((dnsEndPoint = endPoint as DnsEndPoint) != null)
         {
-            DnsEndPoint dnsEndPoint;
-            if ((dnsEndPoint = endPoint as DnsEndPoint) != null)
-            {
-                return dnsEndPoint.Host;
-            }
-
-            IPEndPoint ipEndPoint;
-            if ((ipEndPoint = endPoint as IPEndPoint) != null)
-            {
-                return ipEndPoint.Address.ToString();
-            }
-
-            return endPoint.ToString();
+            return dnsEndPoint.Host;
         }
+
+        IPEndPoint ipEndPoint;
+        if ((ipEndPoint = endPoint as IPEndPoint) != null)
+        {
+            return ipEndPoint.Address.ToString();
+        }
+
+        return endPoint.ToString();
     }
 }

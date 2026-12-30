@@ -18,160 +18,159 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal interface IOidcCallbackAdapter : IDisposable
 {
-    internal interface IOidcCallbackAdapter : IDisposable
+    OidcCredentials CachedCredentials { get; }
+
+    void InvalidateCachedCredentials(OidcCredentials credentials = null);
+
+    OidcCredentials GetCredentials(OidcCallbackParameters parameters, CancellationToken cancellationToken);
+
+    ValueTask<OidcCredentials> GetCredentialsAsync(OidcCallbackParameters parameters, CancellationToken cancellationToken);
+}
+
+internal sealed class OidcCallbackAdapter : IOidcCallbackAdapter
+{
+    private const int MinTimeBetweenRequestsMs = 100;
+    private const int MinThrottleDurationMs = 10;
+
+    private readonly IClock _clock;
+    private readonly IOidcCallback _wrappedCallback;
+    private readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
+    private OidcCredentials _cachedCredentials;
+    private DateTime? _lastRequestTime;
+
+    public OidcCallbackAdapter(IOidcCallback wrappedCallback, IClock clock)
     {
-        OidcCredentials CachedCredentials { get; }
-
-        void InvalidateCachedCredentials(OidcCredentials credentials = null);
-
-        OidcCredentials GetCredentials(OidcCallbackParameters parameters, CancellationToken cancellationToken);
-
-        ValueTask<OidcCredentials> GetCredentialsAsync(OidcCallbackParameters parameters, CancellationToken cancellationToken);
+        _wrappedCallback = wrappedCallback;
+        _clock = clock;
     }
 
-    internal sealed class OidcCallbackAdapter : IOidcCallbackAdapter
+    public OidcCredentials CachedCredentials => _cachedCredentials;
+
+    public void Dispose()
     {
-        private const int MinTimeBetweenRequestsMs = 100;
-        private const int MinThrottleDurationMs = 10;
+        _lock.Dispose();
+    }
 
-        private readonly IClock _clock;
-        private readonly IOidcCallback _wrappedCallback;
-        private readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
-        private OidcCredentials _cachedCredentials;
-        private DateTime? _lastRequestTime;
-
-        public OidcCallbackAdapter(IOidcCallback wrappedCallback, IClock clock)
+    public void InvalidateCachedCredentials(OidcCredentials credentials = null)
+    {
+        _lock.Wait();
+        try
         {
-            _wrappedCallback = wrappedCallback;
-            _clock = clock;
-        }
-
-        public OidcCredentials CachedCredentials => _cachedCredentials;
-
-        public void Dispose()
-        {
-            _lock.Dispose();
-        }
-
-        public void InvalidateCachedCredentials(OidcCredentials credentials = null)
-        {
-            _lock.Wait();
-            try
+            if (credentials == null)
             {
-                if (credentials == null)
-                {
-                    _cachedCredentials = null;
-                }
-                else if (_cachedCredentials?.AccessToken == credentials.AccessToken)
-                {
-                    _cachedCredentials = null;
-                }
+                _cachedCredentials = null;
             }
-            finally
+            else if (_cachedCredentials?.AccessToken == credentials.AccessToken)
             {
-                _lock.Release();
+                _cachedCredentials = null;
             }
         }
-
-        public OidcCredentials GetCredentials(OidcCallbackParameters parameters, CancellationToken cancellationToken)
+        finally
         {
-            var credentials = _cachedCredentials;
-            if (credentials?.IsExpired == false)
+            _lock.Release();
+        }
+    }
+
+    public OidcCredentials GetCredentials(OidcCallbackParameters parameters, CancellationToken cancellationToken)
+    {
+        var credentials = _cachedCredentials;
+        if (credentials?.IsExpired == false)
+        {
+            return credentials;
+        }
+
+        _lock.Wait(cancellationToken);
+
+        try
+        {
+            if (_cachedCredentials?.IsExpired == false)
             {
-                return credentials;
-            }
-
-            _lock.Wait(cancellationToken);
-
-            try
-            {
-                if (_cachedCredentials?.IsExpired == false)
-                {
-                    return _cachedCredentials;
-                }
-
-                Throttle(cancellationToken);
-
-                var response = _wrappedCallback.GetOidcAccessToken(parameters, cancellationToken);
-                _lastRequestTime = _clock.UtcNow;
-                if (response == null)
-                {
-                    throw new InvalidOperationException("Unexpected response from OIDC Callback.");
-                }
-
-                _cachedCredentials = new OidcCredentials(response.AccessToken, response.ExpiresIn, _clock);
                 return _cachedCredentials;
             }
-            finally
+
+            Throttle(cancellationToken);
+
+            var response = _wrappedCallback.GetOidcAccessToken(parameters, cancellationToken);
+            _lastRequestTime = _clock.UtcNow;
+            if (response == null)
             {
-                _lock.Release();
+                throw new InvalidOperationException("Unexpected response from OIDC Callback.");
             }
+
+            _cachedCredentials = new OidcCredentials(response.AccessToken, response.ExpiresIn, _clock);
+            return _cachedCredentials;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    public async ValueTask<OidcCredentials> GetCredentialsAsync(OidcCallbackParameters parameters, CancellationToken cancellationToken)
+    {
+        var credentials = _cachedCredentials;
+        if (credentials?.IsExpired == false)
+        {
+            return credentials;
         }
 
-        public async ValueTask<OidcCredentials> GetCredentialsAsync(OidcCallbackParameters parameters, CancellationToken cancellationToken)
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
         {
-            var credentials = _cachedCredentials;
-            if (credentials?.IsExpired == false)
+            if (_cachedCredentials?.IsExpired == false)
             {
-                return credentials;
-            }
-
-            await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-            try
-            {
-                if (_cachedCredentials?.IsExpired == false)
-                {
-                    return _cachedCredentials;
-                }
-
-                await ThrottleAsync(cancellationToken).ConfigureAwait(false);
-
-                var response = await _wrappedCallback.GetOidcAccessTokenAsync(parameters, cancellationToken).ConfigureAwait(false);
-                _lastRequestTime = _clock.UtcNow;
-                if (response == null)
-                {
-                    throw new InvalidOperationException("Unexpected response from OIDC Callback.");
-                }
-
-                _cachedCredentials = new OidcCredentials(response.AccessToken, response.ExpiresIn, _clock);
                 return _cachedCredentials;
             }
-            finally
-            {
-                _lock.Release();
-            }
-        }
 
-        private void Throttle(CancellationToken cancellationToken)
+            await ThrottleAsync(cancellationToken).ConfigureAwait(false);
+
+            var response = await _wrappedCallback.GetOidcAccessTokenAsync(parameters, cancellationToken).ConfigureAwait(false);
+            _lastRequestTime = _clock.UtcNow;
+            if (response == null)
+            {
+                throw new InvalidOperationException("Unexpected response from OIDC Callback.");
+            }
+
+            _cachedCredentials = new OidcCredentials(response.AccessToken, response.ExpiresIn, _clock);
+            return _cachedCredentials;
+        }
+        finally
         {
-            var timeLeftMs = GetTimeToNextRequest();
-            if (timeLeftMs > MinThrottleDurationMs)
-            {
-                cancellationToken.WaitHandle.WaitOne(timeLeftMs);
-                cancellationToken.ThrowIfCancellationRequested();
-            }
+            _lock.Release();
         }
+    }
 
-        private async Task ThrottleAsync(CancellationToken cancellationToken)
+    private void Throttle(CancellationToken cancellationToken)
+    {
+        var timeLeftMs = GetTimeToNextRequest();
+        if (timeLeftMs > MinThrottleDurationMs)
         {
-            var timeLeftMs = GetTimeToNextRequest();
-            if (timeLeftMs > MinThrottleDurationMs)
-            {
-                await Task.Delay(timeLeftMs, cancellationToken).ConfigureAwait(false);
-            }
+            cancellationToken.WaitHandle.WaitOne(timeLeftMs);
+            cancellationToken.ThrowIfCancellationRequested();
         }
+    }
 
-        private int GetTimeToNextRequest()
+    private async Task ThrottleAsync(CancellationToken cancellationToken)
+    {
+        var timeLeftMs = GetTimeToNextRequest();
+        if (timeLeftMs > MinThrottleDurationMs)
         {
-            if (!_lastRequestTime.HasValue)
-            {
-                return 0;
-            }
-
-            return MinTimeBetweenRequestsMs - (int)(_clock.UtcNow - _lastRequestTime.Value).TotalMilliseconds;
+            await Task.Delay(timeLeftMs, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    private int GetTimeToNextRequest()
+    {
+        if (!_lastRequestTime.HasValue)
+        {
+            return 0;
+        }
+
+        return MinTimeBetweenRequestsMs - (int)(_clock.UtcNow - _lastRequestTime.Value).TotalMilliseconds;
     }
 }

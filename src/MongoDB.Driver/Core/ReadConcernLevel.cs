@@ -13,40 +13,39 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The level of the read concern.
+/// </summary>
+public enum ReadConcernLevel
 {
     /// <summary>
-    /// The level of the read concern.
+    /// Reads available data.
     /// </summary>
-    public enum ReadConcernLevel
-    {
-        /// <summary>
-        /// Reads available data.
-        /// </summary>
-        Available,
+    Available,
 
-        /// <summary>
-        /// Reads data committed locally.
-        /// </summary>
-        Local,
+    /// <summary>
+    /// Reads data committed locally.
+    /// </summary>
+    Local,
 
-        /// <summary>
-        /// Reads data committed to a majority of nodes.
-        /// </summary>
-        Majority,
+    /// <summary>
+    /// Reads data committed to a majority of nodes.
+    /// </summary>
+    Majority,
 
-        /// <summary>
-        /// Avoids returning data from a "stale" primary
-        /// (one that has already been superseded by a new primary but doesn't know it yet).
-        /// It is important to note that readConcern level linearizable does not by itself
-        /// produce linearizable reads; they must be issued in conjunction with w:majority
-        /// writes to the same document(s) in order to be linearizable.
-        /// </summary>
-        Linearizable,
+    /// <summary>
+    /// Avoids returning data from a "stale" primary
+    /// (one that has already been superseded by a new primary but doesn't know it yet).
+    /// It is important to note that readConcern level linearizable does not by itself
+    /// produce linearizable reads; they must be issued in conjunction with w:majority
+    /// writes to the same document(s) in order to be linearizable.
+    /// </summary>
+    Linearizable,
 
-        /// <summary>
-        /// Snapshot read concern level.
-        /// </summary>
-        Snapshot
-    }
+    /// <summary>
+    /// Snapshot read concern level.
+    /// </summary>
+    Snapshot
 }

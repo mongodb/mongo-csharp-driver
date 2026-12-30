@@ -18,87 +18,86 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Driver.Core.Logging;
+
+internal static partial class StructuredLogTemplateProviders
 {
-    internal static partial class StructuredLogTemplateProviders
+    private static readonly string[] s_commandCommonParams = new[]
     {
-        private static readonly string[] __commandCommonParams = new[]
+        TopologyId,
+        DriverConnectionId,
+        ServerHost,
+        ServerPort,
+        ServerConnectionId,
+        RequestId,
+        OperationId,
+        Message,
+        CommandName
+    };
+
+    private static string[] CommandCommonParams(params string[] @params) => new[]
+    {
+        Concat(s_commandCommonParams, @params),
+        Concat(s_commandCommonParams, @params.Concat(new[] { ServiceId }).ToArray())
+    };
+
+    private static void AddCommandTemplates()
+    {
+        AddTemplateProvider<CommandStartedEvent>(
+            LogLevel.Debug,
+            CommandCommonParams(DatabaseName, Command),
+            (e, o) => GetParamsOmitNull(
+                e.ConnectionId,
+                e.RequestId,
+                e.OperationId,
+                "Command started",
+                e.CommandName,
+                e.DatabaseNamespace.DatabaseName,
+                DocumentToString(e.Command, o),
+                ommitableParam: e.ServiceId),
+            (e, s) => e.ServiceId == null ? s.Templates[0] : s.Templates[1]);
+
+        AddTemplateProvider<CommandSucceededEvent>(
+            LogLevel.Debug,
+            CommandCommonParams(DatabaseName, DurationMS, Reply),
+            (e, o) => GetParamsOmitNull(
+                e.ConnectionId,
+                e.RequestId,
+                e.OperationId,
+                "Command succeeded",
+                e.CommandName,
+                e.DatabaseNamespace.DatabaseName,
+                e.Duration.TotalMilliseconds,
+                DocumentToString(e.Reply, o),
+                ommitableParam: e.ServiceId),
+            (e, s) => e.ServiceId == null ? s.Templates[0] : s.Templates[1]);
+
+        AddTemplateProvider<CommandFailedEvent>(
+            LogLevel.Debug,
+            CommandCommonParams(DatabaseName, DurationMS, Failure),
+            (e, o) => GetParamsOmitNull(
+                e.ConnectionId,
+                e.RequestId,
+                e.OperationId,
+                "Command failed",
+                e.CommandName,
+                e.DatabaseNamespace.DatabaseName,
+                e.Duration.TotalMilliseconds,
+                FormatCommandException(e.Failure, o),
+                ommitableParam: e.ServiceId),
+            (e, s) => e.ServiceId == null ? s.Templates[0] : s.Templates[1]);
+    }
+
+    private static string FormatCommandException(Exception exception, EventLogFormattingOptions eventLogFormattingOptions)
+    {
+        if (exception == null)
         {
-            TopologyId,
-            DriverConnectionId,
-            ServerHost,
-            ServerPort,
-            ServerConnectionId,
-            RequestId,
-            OperationId,
-            Message,
-            CommandName
-        };
-
-        private static string[] CommandCommonParams(params string[] @params) => new[]
-        {
-            Concat(__commandCommonParams, @params),
-            Concat(__commandCommonParams, @params.Concat(new[] { ServiceId }).ToArray())
-        };
-
-        private static void AddCommandTemplates()
-        {
-            AddTemplateProvider<CommandStartedEvent>(
-                LogLevel.Debug,
-                CommandCommonParams(DatabaseName, Command),
-                (e, o) => GetParamsOmitNull(
-                    e.ConnectionId,
-                    e.RequestId,
-                    e.OperationId,
-                    "Command started",
-                    e.CommandName,
-                    e.DatabaseNamespace.DatabaseName,
-                    DocumentToString(e.Command, o),
-                    ommitableParam: e.ServiceId),
-                (e, s) => e.ServiceId == null ? s.Templates[0] : s.Templates[1]);
-
-            AddTemplateProvider<CommandSucceededEvent>(
-                LogLevel.Debug,
-                CommandCommonParams(DatabaseName, DurationMS, Reply),
-                (e, o) => GetParamsOmitNull(
-                    e.ConnectionId,
-                    e.RequestId,
-                    e.OperationId,
-                    "Command succeeded",
-                    e.CommandName,
-                    e.DatabaseNamespace.DatabaseName,
-                    e.Duration.TotalMilliseconds,
-                    DocumentToString(e.Reply, o),
-                    ommitableParam: e.ServiceId),
-                (e, s) => e.ServiceId == null ? s.Templates[0] : s.Templates[1]);
-
-            AddTemplateProvider<CommandFailedEvent>(
-                LogLevel.Debug,
-                CommandCommonParams(DatabaseName, DurationMS, Failure),
-                (e, o) => GetParamsOmitNull(
-                    e.ConnectionId,
-                    e.RequestId,
-                    e.OperationId,
-                    "Command failed",
-                    e.CommandName,
-                    e.DatabaseNamespace.DatabaseName,
-                    e.Duration.TotalMilliseconds,
-                    FormatCommandException(e.Failure, o),
-                    ommitableParam: e.ServiceId),
-                (e, s) => e.ServiceId == null ? s.Templates[0] : s.Templates[1]);
+            return null;
         }
 
-        private static string FormatCommandException(Exception exception, EventLogFormattingOptions eventLogFormattingOptions)
-        {
-            if (exception == null)
-            {
-                return null;
-            }
+        var serverResult = (exception as MongoCommandException)?.Result;
+        var result = serverResult != null ? $"{exception} server reply: {serverResult}" : exception.ToString();
 
-            var serverResult = (exception as MongoCommandException)?.Result;
-            var result = serverResult != null ? $"{exception} server reply: {serverResult}" : exception.ToString();
-
-            return TruncateIfNeeded(result, eventLogFormattingOptions.MaxDocumentSize);
-        }
+        return TruncateIfNeeded(result, eventLogFormattingOptions.MaxDocumentSize);
     }
 }

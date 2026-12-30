@@ -19,24 +19,23 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class StrLenBytesMethodToAggregationExpressionTranslator
 {
-    internal static class StrLenBytesMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(StringMethod.StrLenBytes))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.Is(StringMethod.StrLenBytes))
-            {
-                var stringExpression = arguments[0];
-                var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
-                var ast = AstExpression.StrLenBytes(stringTranslation.Ast);
-                return new TranslatedExpression(expression, ast, new Int32Serializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var stringExpression = arguments[0];
+            var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
+            var ast = AstExpression.StrLenBytes(stringTranslation.Ast);
+            return new TranslatedExpression(expression, ast, new Int32Serializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

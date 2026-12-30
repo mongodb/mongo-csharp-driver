@@ -17,82 +17,81 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class NoCoreServerSessionTests
 {
-    public class NoCoreServerSessionTests
+    [Fact]
+    public void Instance_should_return_expected_result()
     {
-        [Fact]
-        public void Instance_should_return_expected_result()
+        var result = NoCoreServerSession.Instance;
+
+        result.Id.Should().BeNull();
+        result.LastUsedAt.Should().NotHaveValue();
+    }
+
+    [Fact]
+    public void Instance_should_return_singleton()
+    {
+        var result1 = NoCoreServerSession.Instance;
+        var result2 = NoCoreServerSession.Instance;
+
+        result2.Should().BeSameAs(result1);
+    }
+
+    [Fact]
+    public void Id_should_return_null()
+    {
+        var subject = CreateSubject();
+
+        var result = subject.Id;
+
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public void LastUsedAt_should_return_null()
+    {
+        var subject = CreateSubject();
+
+        var result = subject.LastUsedAt;
+
+        result.Should().NotHaveValue();
+    }
+
+    [Fact]
+    public void AdvanceTransactionNumber_should_return_minus_one()
+    {
+        var subject = CreateSubject();
+
+        var result = subject.AdvanceTransactionNumber();
+
+        result.Should().Be(-1);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Dispose_should_do_nothing(
+        [Values(1, 2)] int timesCalled)
+    {
+        var subject = CreateSubject();
+
+        for (var i = 0; i < timesCalled; i++)
         {
-            var result = NoCoreServerSession.Instance;
-
-            result.Id.Should().BeNull();
-            result.LastUsedAt.Should().NotHaveValue();
+            subject.Dispose();
         }
+    }
 
-        [Fact]
-        public void Instance_should_return_singleton()
-        {
-            var result1 = NoCoreServerSession.Instance;
-            var result2 = NoCoreServerSession.Instance;
+    [Fact]
+    public void WasUsedshould_do_nothing()
+    {
+        var subject = CreateSubject();
 
-            result2.Should().BeSameAs(result1);
-        }
+        subject.WasUsed();
+    }
 
-        [Fact]
-        public void Id_should_return_null()
-        {
-            var subject = CreateSubject();
-
-            var result = subject.Id;
-
-            result.Should().BeNull();
-        }
-
-        [Fact]
-        public void LastUsedAt_should_return_null()
-        {
-            var subject = CreateSubject();
-
-            var result = subject.LastUsedAt;
-
-            result.Should().NotHaveValue();
-        }
-
-        [Fact]
-        public void AdvanceTransactionNumber_should_return_minus_one()
-        {
-            var subject = CreateSubject();
-
-            var result = subject.AdvanceTransactionNumber();
-
-            result.Should().Be(-1);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Dispose_should_do_nothing(
-            [Values(1, 2)] int timesCalled)
-        {
-            var subject = CreateSubject();
-
-            for (var i = 0; i < timesCalled; i++)
-            {
-                subject.Dispose();
-            }
-        }
-
-        [Fact]
-        public void WasUsedshould_do_nothing()
-        {
-            var subject = CreateSubject();
-
-            subject.WasUsed();
-        }
-
-        private NoCoreServerSession CreateSubject()
-        {
-            return new NoCoreServerSession();
-        }
+    private NoCoreServerSession CreateSubject()
+    {
+        return new NoCoreServerSession();
     }
 }

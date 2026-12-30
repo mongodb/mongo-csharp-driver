@@ -16,11 +16,10 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public interface IUnifiedEntityTestOperation : IUnifiedTestOperation
 {
-    public interface IUnifiedEntityTestOperation : IUnifiedTestOperation
-    {
-        OperationResult Execute(CancellationToken cancellationToken);
-        Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken);
-    }
+    OperationResult Execute(CancellationToken cancellationToken);
+    Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken);
 }

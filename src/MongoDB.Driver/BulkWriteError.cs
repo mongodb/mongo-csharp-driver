@@ -17,38 +17,37 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Support;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the details of a write error for a particular request.
+/// </summary>
+public class BulkWriteError : WriteError
 {
-    /// <summary>
-    /// Represents the details of a write error for a particular request.
-    /// </summary>
-    public class BulkWriteError : WriteError
+    private readonly int _index;
+
+    internal BulkWriteError(int index, ServerErrorCategory category, int code, string message, BsonDocument details)
+        : base(category, code, message, details)
     {
-        private readonly int _index;
+        _index = index;
+    }
 
-        internal BulkWriteError(int index, ServerErrorCategory category, int code, string message, BsonDocument details)
-            : base(category, code, message, details)
-        {
-            _index = index;
-        }
+    /// <summary>
+    /// Gets the index of the request that had an error.
+    /// </summary>
+    public int Index
+    {
+        get { return _index; }
+    }
 
-        /// <summary>
-        /// Gets the index of the request that had an error.
-        /// </summary>
-        public int Index
-        {
-            get { return _index; }
-        }
+    internal static BulkWriteError FromCore(Core.Operations.BulkWriteOperationError error)
+    {
+        return new BulkWriteError(error.Index, error.Category, error.Code, error.Message, error.Details);
+    }
 
-        internal static BulkWriteError FromCore(Core.Operations.BulkWriteOperationError error)
-        {
-            return new BulkWriteError(error.Index, error.Category, error.Code, error.Message, error.Details);
-        }
-
-        internal BulkWriteError WithMappedIndex(IndexMap indexMap)
-        {
-            var mappedIndex = indexMap.Map(_index);
-            return (_index == mappedIndex) ? this : new BulkWriteError(mappedIndex, Category, Code, Message, Details);
-        }
+    internal BulkWriteError WithMappedIndex(IndexMap indexMap)
+    {
+        var mappedIndex = indexMap.Map(_index);
+        return (_index == mappedIndex) ? this : new BulkWriteError(mappedIndex, Category, Code, Message, Details);
     }
 }

@@ -18,51 +18,50 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal sealed class AstComputedField : AstNode
 {
-    internal sealed class AstComputedField : AstNode
+    private readonly string _path;
+    private readonly AstExpression _value;
+
+    public AstComputedField(string path, AstExpression value)
     {
-        private readonly string _path;
-        private readonly AstExpression _value;
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
 
-        public AstComputedField(string path, AstExpression value)
+    public override AstNodeType NodeType => AstNodeType.ComputedField;
+    public string Path => _path;
+    public AstExpression Value => _value;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitComputedField(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(RenderAsElement());
+    }
+
+    public BsonElement RenderAsElement()
+    {
+        return new BsonElement(_path, _value.Render());
+    }
+
+    public override string ToString()
+    {
+        return $"\"{_path}\" : {_value.Render().ToJson()}";
+    }
+
+    public AstComputedField Update(AstExpression value)
+    {
+        if (value == _value)
         {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _value = Ensure.IsNotNull(value, nameof(value));
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.ComputedField;
-        public string Path => _path;
-        public AstExpression Value => _value;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitComputedField(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(RenderAsElement());
-        }
-
-        public BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, _value.Render());
-        }
-
-        public override string ToString()
-        {
-            return $"\"{_path}\" : {_value.Render().ToJson()}";
-        }
-
-        public AstComputedField Update(AstExpression value)
-        {
-            if (value == _value)
-            {
-                return this;
-            }
-
-            return new AstComputedField(_path, value);
-        }
+        return new AstComputedField(_path, value);
     }
 }

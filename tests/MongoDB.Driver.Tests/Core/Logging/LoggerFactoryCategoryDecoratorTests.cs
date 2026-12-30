@@ -18,36 +18,35 @@ using MongoDB.Driver.Core.Configuration;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Logging
-{
-    public class LoggerFactoryCategoryDecoratorTests
-    {
-        [Theory]
-        [InlineData("MongoDB.Driver.Core.Logging.LogCategories.Command", "MongoDB.Command")]
-        [InlineData("MongoDB.Driver.Core.Logging.LogCategories.NewCategory", "MongoDB.NewCategory")]
-        [InlineData("MongoDB.Bson.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Bson.Namespace.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.Namespace.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.Core.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.Core.Namespace.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Bson.Tests.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Bson.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.Tests.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.Tests.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.TestHelpers.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.TestHelpers.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB", "MongoDB")]
-        [InlineData("Random", "Random")]
-        internal void DecorateCategories_should_return_correct_category(string providedCategory, string expectedCategory)
-        {
-            var underlyingFactory = new Mock<ILoggerFactory>();
-            var loggingSettings = new LoggingSettings(underlyingFactory.Object);
-            var decoratedFactory = loggingSettings.ToInternalLoggerFactory();
+namespace MongoDB.Driver.Core.Logging;
 
-            decoratedFactory.CreateLogger(providedCategory);
-            underlyingFactory.Verify(f => f.CreateLogger(expectedCategory), Times.Once);
-        }
+public class LoggerFactoryCategoryDecoratorTests
+{
+    [Theory]
+    [InlineData("MongoDB.Driver.Core.Logging.LogCategories.Command", "MongoDB.Command")]
+    [InlineData("MongoDB.Driver.Core.Logging.LogCategories.NewCategory", "MongoDB.NewCategory")]
+    [InlineData("MongoDB.Bson.SomeType", "MongoDB.Internal.SomeType")]
+    [InlineData("MongoDB.Bson.Namespace.SomeType", "MongoDB.Internal.SomeType")]
+    [InlineData("MongoDB.Driver.SomeType", "MongoDB.Internal.SomeType")]
+    [InlineData("MongoDB.Driver.Namespace.SomeType", "MongoDB.Internal.SomeType")]
+    [InlineData("MongoDB.Driver.Core.SomeType", "MongoDB.Internal.SomeType")]
+    [InlineData("MongoDB.Driver.Core.Namespace.SomeType", "MongoDB.Internal.SomeType")]
+    [InlineData("MongoDB.Bson.Tests.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB.Bson.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB.Driver.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB.Driver.Core.Tests.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB.Driver.Core.Tests.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB.Driver.Core.TestHelpers.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB.Driver.Core.TestHelpers.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
+    [InlineData("MongoDB", "MongoDB")]
+    [InlineData("Random", "Random")]
+    internal void DecorateCategories_should_return_correct_category(string providedCategory, string expectedCategory)
+    {
+        var underlyingFactory = new Mock<ILoggerFactory>();
+        var loggingSettings = new LoggingSettings(underlyingFactory.Object);
+        var decoratedFactory = loggingSettings.ToInternalLoggerFactory();
+
+        decoratedFactory.CreateLogger(providedCategory);
+        underlyingFactory.Verify(f => f.CreateLogger(expectedCategory), Times.Once);
     }
 }

@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// Flag for the AuthIdentity structure.
+/// </summary>
+internal enum AuthIdentityFlag
 {
     /// <summary>
-    /// Flag for the AuthIdentity structure.
+    /// SEC_WINNT_AUTH_IDENTITY_ANSI
     /// </summary>
-    internal enum AuthIdentityFlag
-    {
-        /// <summary>
-        /// SEC_WINNT_AUTH_IDENTITY_ANSI
-        /// </summary>
-        Ansi = 0x1,
-        /// <summary>
-        /// SEC_WINNT_AUTH_IDENTITY_UNICODE
-        /// </summary>
-        Unicode = 0x2
-    }
+    Ansi = 0x1,
+    /// <summary>
+    /// SEC_WINNT_AUTH_IDENTITY_UNICODE
+    /// </summary>
+    Unicode = 0x2
 }

@@ -17,53 +17,52 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstCondExpression : AstExpression
 {
-    internal sealed class AstCondExpression : AstExpression
+    private readonly AstExpression _else;
+    private readonly AstExpression _if;
+    private readonly AstExpression _then;
+
+    public AstCondExpression(AstExpression @if, AstExpression @then, AstExpression @else)
     {
-        private readonly AstExpression _else;
-        private readonly AstExpression _if;
-        private readonly AstExpression _then;
+        _if = Ensure.IsNotNull(@if, nameof(@if));
+        _then = Ensure.IsNotNull(@then, nameof(@then));
+        _else = Ensure.IsNotNull(@else, nameof(@else));
+    }
 
-        public AstCondExpression(AstExpression @if, AstExpression @then, AstExpression @else)
+    public AstExpression Else => _else;
+    public AstExpression If => _if;
+    public override AstNodeType NodeType => AstNodeType.CondExpression;
+    public AstExpression Then => _then;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitCondExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _if = Ensure.IsNotNull(@if, nameof(@if));
-            _then = Ensure.IsNotNull(@then, nameof(@then));
-            _else = Ensure.IsNotNull(@else, nameof(@else));
-        }
-
-        public AstExpression Else => _else;
-        public AstExpression If => _if;
-        public override AstNodeType NodeType => AstNodeType.CondExpression;
-        public AstExpression Then => _then;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitCondExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$cond", new BsonDocument
-                    {
-                        { "if", _if.Render() },
-                        { "then", _then.Render() },
-                        { "else", _else.Render() }
-                    }
+            { "$cond", new BsonDocument
+                {
+                    { "if", _if.Render() },
+                    { "then", _then.Render() },
+                    { "else", _else.Render() }
                 }
-            };
-        }
-
-        public AstCondExpression Update(AstExpression @if, AstExpression then, AstExpression @else)
-        {
-            if (@if == _if && then == _then && @else == _else)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstCondExpression(@if, then, @else);
+    public AstCondExpression Update(AstExpression @if, AstExpression then, AstExpression @else)
+    {
+        if (@if == _if && then == _then && @else == _else)
+        {
+            return this;
         }
+
+        return new AstCondExpression(@if, then, @else);
     }
 }

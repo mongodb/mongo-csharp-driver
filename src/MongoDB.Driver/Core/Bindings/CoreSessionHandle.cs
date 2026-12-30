@@ -15,54 +15,53 @@
 
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+/// <summary>
+/// A handle to a reference counted core session.
+/// </summary>
+/// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
+public sealed class CoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
 {
+    private readonly ReferenceCountedCoreSession _wrapped;
+
     /// <summary>
-    /// A handle to a reference counted core session.
+    /// Initializes a new instance of the <see cref="CoreSessionHandle"/> class.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
-    public sealed class CoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
+    /// <param name="session">The session.</param>
+    public CoreSessionHandle(ICoreSession session)
+        : this(new ReferenceCountedCoreSession(Ensure.IsNotNull(session, nameof(session))))
     {
-        private readonly ReferenceCountedCoreSession _wrapped;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CoreSessionHandle"/> class.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        public CoreSessionHandle(ICoreSession session)
-            : this(new ReferenceCountedCoreSession(Ensure.IsNotNull(session, nameof(session))))
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CoreSessionHandle"/> class.
+    /// </summary>
+    /// <param name="wrapped">The wrapped.</param>
+    internal CoreSessionHandle(ReferenceCountedCoreSession wrapped)
+        : base(Ensure.IsNotNull(wrapped, nameof(wrapped)), ownsWrapped: false)
+    {
+        _wrapped = wrapped;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CoreSessionHandle"/> class.
-        /// </summary>
-        /// <param name="wrapped">The wrapped.</param>
-        internal CoreSessionHandle(ReferenceCountedCoreSession wrapped)
-            : base(Ensure.IsNotNull(wrapped, nameof(wrapped)), ownsWrapped: false)
-        {
-            _wrapped = wrapped;
-        }
+    /// <inheritdoc />
+    public ICoreSessionHandle Fork()
+    {
+        ThrowIfDisposed();
+        _wrapped.IncrementReferenceCount();
+        return new CoreSessionHandle(_wrapped);
+    }
 
-        /// <inheritdoc />
-        public ICoreSessionHandle Fork()
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
         {
-            ThrowIfDisposed();
-            _wrapped.IncrementReferenceCount();
-            return new CoreSessionHandle(_wrapped);
-        }
-
-        /// <inheritdoc />
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
+            if (!IsDisposed())
             {
-                if (!IsDisposed())
-                {
-                    _wrapped.DecrementReferenceCount();
-                }
+                _wrapped.DecrementReferenceCount();
             }
-            base.Dispose(disposing);
         }
+        base.Dispose(disposing);
     }
 }

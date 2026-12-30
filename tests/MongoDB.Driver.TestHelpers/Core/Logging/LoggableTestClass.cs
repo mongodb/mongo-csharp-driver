@@ -26,128 +26,127 @@ using MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Driver.Core.TestHelpers.Logging;
+
+[DebuggerStepThrough]
+public abstract class LoggableTestClass : IDisposable, ILoggingService, ITestExceptionHandler
 {
-    [DebuggerStepThrough]
-    public abstract class LoggableTestClass : IDisposable, ILoggingService, ITestExceptionHandler
+    public LoggableTestClass(ITestOutputHelper output, bool includeAllCategories = false)
     {
-        public LoggableTestClass(ITestOutputHelper output, bool includeAllCategories = false)
+        var logCategoriesToExclude = includeAllCategories ? null : new[]
         {
-            var logCategoriesToExclude = includeAllCategories ? null : new[]
+            "MongoDB.Command",
+            "MongoDB.Connection"
+        };
+
+        TestOutput = Ensure.IsNotNull(output, nameof(output));
+        Accumulator = new XUnitOutputAccumulator(logCategoriesToExclude);
+        MinLogLevel = LogLevel.Warning;
+
+        LoggingSettings = new LoggingSettings(new XUnitLoggerFactory(Accumulator), 10000); // Spec test require larger truncation default
+        LoggerFactory = LoggingSettings.ToInternalLoggerFactory();
+        Logger = LoggerFactory.CreateLogger<LoggableTestClass>();
+    }
+
+    private ITestOutputHelper TestOutput { get; }
+    private XUnitOutputAccumulator Accumulator { get; }
+
+    protected ILogger<LoggableTestClass> Logger { get; }
+    protected LogLevel MinLogLevel { get; set; }
+
+    public ILoggerFactory LoggerFactory { get; }
+    public LoggingSettings LoggingSettings { get; }
+    public LogEntry[] Logs => Accumulator.Logs;
+
+    protected ILogger<TCategory> CreateLogger<TCategory>() => LoggerFactory.CreateLogger<TCategory>();
+    private protected EventLogger<TCategory> CreateEventLogger<TCategory>(IEventSubscriber eventSubscriber) where TCategory : LogCategories.EventCategory =>
+        LoggerFactory.CreateEventLogger<TCategory>(eventSubscriber);
+
+    protected virtual void DisposeInternal() { }
+
+    public void Dispose()
+    {
+        DisposeInternal();
+
+        Flush(MinLogLevel);
+    }
+
+    public void Flush(LogLevel? minLogLevel)
+    {
+        var logs = Logs;
+        var minLogLevelActual = minLogLevel ?? LogLevel.Trace;
+
+        foreach (var logEntry in logs)
+        {
+            if (logEntry.LogLevel >= minLogLevelActual)
             {
-                "MongoDB.Command",
-                "MongoDB.Connection"
-            };
+                TestOutput.WriteLine(logEntry.ToString());
+            }
+        }
+    }
 
-            TestOutput = Ensure.IsNotNull(output, nameof(output));
-            Accumulator = new XUnitOutputAccumulator(logCategoriesToExclude);
-            MinLogLevel = LogLevel.Warning;
+    private string FormatException(Exception exception)
+    {
+        var result = exception.ToString();
 
-            LoggingSettings = new LoggingSettings(new XUnitLoggerFactory(Accumulator), 10000); // Spec test require larger truncation default
-            LoggerFactory = LoggingSettings.ToInternalLoggerFactory();
-            Logger = LoggerFactory.CreateLogger<LoggableTestClass>();
+        switch (exception)
+        {
+            case MongoCommandException commandException:
+                result += $"{commandException.ConnectionId} {commandException.Command} {commandException.Result}";
+                break;
+            case MongoConnectionException connectionException:
+                result += connectionException.ConnectionId.ToString();
+                break;
+            default: break;
         }
 
-        private ITestOutputHelper TestOutput { get; }
-        private XUnitOutputAccumulator Accumulator { get; }
+        return result;
+    }
 
-        protected ILogger<LoggableTestClass> Logger { get; }
-        protected LogLevel MinLogLevel { get; set; }
+    public void HandleException(Exception ex)
+    {
+        TestOutput.WriteLine("Formatted exception: {0}", FormatException(ex));
 
-        public ILoggerFactory LoggerFactory { get; }
-        public LoggingSettings LoggingSettings { get; }
-        public LogEntry[] Logs => Accumulator.Logs;
-
-        protected ILogger<TCategory> CreateLogger<TCategory>() => LoggerFactory.CreateLogger<TCategory>();
-        private protected EventLogger<TCategory> CreateEventLogger<TCategory>(IEventSubscriber eventSubscriber) where TCategory : LogCategories.EventCategory =>
-            LoggerFactory.CreateEventLogger<TCategory>(eventSubscriber);
-
-        protected virtual void DisposeInternal() { }
-
-        public void Dispose()
+        if (ex is TestTimeoutException)
         {
-            DisposeInternal();
-
-            Flush(MinLogLevel);
-        }
-
-        public void Flush(LogLevel? minLogLevel)
-        {
-            var logs = Logs;
-            var minLogLevelActual = minLogLevel ?? LogLevel.Trace;
-
-            foreach (var logEntry in logs)
+            try
             {
-                if (logEntry.LogLevel >= minLogLevelActual)
-                {
-                    TestOutput.WriteLine(logEntry.ToString());
-                }
+                LogStackTrace();
+            }
+            catch
+            {
+                // fail silently
             }
         }
 
-        private string FormatException(Exception exception)
+        if (MinLogLevel > LogLevel.Debug)
         {
-            var result = exception.ToString();
-
-            switch (exception)
-            {
-                case MongoCommandException commandException:
-                    result += $"{commandException.ConnectionId} {commandException.Command} {commandException.Result}";
-                    break;
-                case MongoConnectionException connectionException:
-                    result += connectionException.ConnectionId.ToString();
-                    break;
-                default: break;
-            }
-
-            return result;
+            MinLogLevel = LogLevel.Debug;
         }
+    }
 
-        public void HandleException(Exception ex)
+    private void LogStackTrace()
+    {
+        var pid = Process.GetCurrentProcess().Id;
+
+        using (var dataTarget = DataTarget.CreateSnapshotAndAttach(pid))
         {
-            TestOutput.WriteLine("Formatted exception: {0}", FormatException(ex));
+            var runtimeInfo = dataTarget.ClrVersions[0];
+            var runtime = runtimeInfo.CreateRuntime();
 
-            if (ex is TestTimeoutException)
+            TestOutput.WriteLine("Found {0} threads", runtime.Threads.Length);
+
+            foreach (var clrThread in runtime.Threads)
             {
-                try
+                var methods = string.Join(",", clrThread
+                    .EnumerateStackTrace()
+                    .Where(f => f.Method != null)
+                    .Take(20)
+                    .Select(f => f.Method.Type.Name + "." + f.Method.Name));
+
+                if (!string.IsNullOrWhiteSpace(methods))
                 {
-                    LogStackTrace();
-                }
-                catch
-                {
-                    // fail silently
-                }
-            }
-
-            if (MinLogLevel > LogLevel.Debug)
-            {
-                MinLogLevel = LogLevel.Debug;
-            }
-        }
-
-        private void LogStackTrace()
-        {
-            var pid = Process.GetCurrentProcess().Id;
-
-            using (var dataTarget = DataTarget.CreateSnapshotAndAttach(pid))
-            {
-                var runtimeInfo = dataTarget.ClrVersions[0];
-                var runtime = runtimeInfo.CreateRuntime();
-
-                TestOutput.WriteLine("Found {0} threads", runtime.Threads.Length);
-
-                foreach (var clrThread in runtime.Threads)
-                {
-                    var methods = string.Join(",", clrThread
-                        .EnumerateStackTrace()
-                        .Where(f => f.Method != null)
-                        .Take(20)
-                        .Select(f => f.Method.Type.Name + "." + f.Method.Name));
-
-                    if (!string.IsNullOrWhiteSpace(methods))
-                    {
-                        TestOutput.WriteLine("Thread {0} at {1}", clrThread.ManagedThreadId, methods);
-                    }
+                    TestOutput.WriteLine("Thread {0} at {1}", clrThread.ManagedThreadId, methods);
                 }
             }
         }

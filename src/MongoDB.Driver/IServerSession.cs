@@ -16,27 +16,26 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The interface for a server session.
+/// </summary>
+public interface IServerSession : IDisposable
 {
     /// <summary>
-    /// The interface for a server session.
+    /// Gets the session Id.
     /// </summary>
-    public interface IServerSession : IDisposable
-    {
-        /// <summary>
-        /// Gets the session Id.
-        /// </summary>
-        /// <value>
-        /// The session Id.
-        /// </value>
-        BsonDocument Id { get; }
+    /// <value>
+    /// The session Id.
+    /// </value>
+    BsonDocument Id { get; }
 
-        /// <summary>
-        /// Gets the time this server session was last used (in UTC).
-        /// </summary>
-        /// <value>
-        /// The time this server session was last used (in UTC).
-        /// </value>
-        DateTime? LastUsedAt { get; }
-    }
+    /// <summary>
+    /// Gets the time this server session was last used (in UTC).
+    /// </summary>
+    /// <value>
+    /// The time this server session was last used (in UTC).
+    /// </value>
+    DateTime? LastUsedAt { get; }
 }

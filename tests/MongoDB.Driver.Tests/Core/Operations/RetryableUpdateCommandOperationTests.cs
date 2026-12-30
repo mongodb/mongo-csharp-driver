@@ -20,32 +20,31 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class RetryableUpdateCommandOperationTests : OperationTestBase
 {
-    public class RetryableUpdateCommandOperationTests : OperationTestBase
+    [Theory]
+    [ParameterAttributeData]
+    public void Let_get_and_set_should_work([Values(null, "{ name : 'name' }")] string let)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void Let_get_and_set_should_work([Values(null, "{ name : 'name' }")] string let)
+        var requests = new List<UpdateRequest>
         {
-            var requests = new List<UpdateRequest>
+            new UpdateRequest(
+                UpdateType.Update,
+                new BsonDocument("x", 1),
+                new BsonDocument("$set", new BsonDocument("x", 2)))
             {
-                new UpdateRequest(
-                    UpdateType.Update,
-                    new BsonDocument("x", 1),
-                    new BsonDocument("$set", new BsonDocument("x", 2)))
-                {
-                    Hint = new BsonDocument("_id", 1)
-                }
-            };
-            var batch = new BatchableSource<UpdateRequest>(requests);
-            var subject = new RetryableUpdateCommandOperation(_collectionNamespace, batch, _messageEncoderSettings);
-            var value = let != null ? BsonDocument.Parse(let) : null;
+                Hint = new BsonDocument("_id", 1)
+            }
+        };
+        var batch = new BatchableSource<UpdateRequest>(requests);
+        var subject = new RetryableUpdateCommandOperation(_collectionNamespace, batch, _messageEncoderSettings);
+        var value = let != null ? BsonDocument.Parse(let) : null;
 
-            subject.Let = value;
-            var result = subject.Let;
+        subject.Let = value;
+        var result = subject.Let;
 
-            result.Should().Be(value);
-        }
+        result.Should().Be(value);
     }
 }

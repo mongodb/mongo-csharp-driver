@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Which version of the document to return when executing a FindAndModify command.
+/// </summary>
+public enum ReturnDocument
 {
     /// <summary>
-    /// Which version of the document to return when executing a FindAndModify command.
+    /// Return the document before the modification.
     /// </summary>
-    public enum ReturnDocument
-    {
-        /// <summary>
-        /// Return the document before the modification.
-        /// </summary>
-        Before,
-        /// <summary>
-        /// Return the document after the modification.
-        /// </summary>
-        After
-    }
+    Before,
+    /// <summary>
+    /// Return the document after the modification.
+    /// </summary>
+    After
 }

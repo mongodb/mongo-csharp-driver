@@ -20,94 +20,93 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal class DeserializeEJsonMethodToAggregationExpressionTranslator
 {
-    internal class DeserializeEJsonMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-            if (!method.Is(MqlMethod.DeserializeEJson))
+        if (!method.Is(MqlMethod.DeserializeEJson))
+        {
+            throw new ExpressionNotSupportedException(expression);
+        }
+
+        var valueExpression = arguments[0];
+        var optionsExpression = arguments[1];
+
+        var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+        var outputSerializer = context.GetSerializer(expression);
+        var onErrorAst = TranslateOptions(context, expression, optionsExpression, outputSerializer);
+
+        var ast = AstExpression.DeserializeEJson(valueTranslation.Ast, onErrorAst);
+        return new TranslatedExpression(expression, ast, outputSerializer);
+    }
+
+    private static AstExpression TranslateOptions(
+        TranslationContext context,
+        Expression expression,
+        Expression optionsExpression,
+        IBsonSerializer outputSerializer)
+    {
+        return optionsExpression switch
+        {
+            ConstantExpression constantExpression => TranslateOptions(constantExpression, outputSerializer),
+            MemberInitExpression memberInitExpression => TranslateOptions(context, expression, memberInitExpression, outputSerializer),
+            _ => throw new ExpressionNotSupportedException(optionsExpression, containingExpression: expression, because: "the options argument must be either a constant or a member initialization expression.")
+        };
+    }
+
+    private static AstExpression TranslateOptions(
+        ConstantExpression optionsExpression,
+        IBsonSerializer outputSerializer)
+    {
+        var options = (DeserializeEJsonOptions)optionsExpression.Value;
+
+        AstExpression onErrorAst = null;
+        if (options != null)
+        {
+            if (options.OnErrorWasSet(out var onErrorValue))
             {
-                throw new ExpressionNotSupportedException(expression);
+                var serializedOnErrorValue = SerializationHelper.SerializeValue(outputSerializer, onErrorValue);
+                onErrorAst = AstExpression.Constant(serializedOnErrorValue);
+            }
+        }
+
+        return onErrorAst;
+    }
+
+    private static AstExpression TranslateOptions(
+        TranslationContext context,
+        Expression expression,
+        MemberInitExpression optionsExpression,
+        IBsonSerializer outputSerializer)
+    {
+        TranslatedExpression onErrorTranslation = null;
+
+        foreach (var binding in optionsExpression.Bindings)
+        {
+            if (binding is not MemberAssignment memberAssignment)
+            {
+                throw new ExpressionNotSupportedException(optionsExpression, containingExpression: expression, because: "only member assignment is supported");
             }
 
-            var valueExpression = arguments[0];
-            var optionsExpression = arguments[1];
+            var memberName = memberAssignment.Member.Name;
+            var memberExpression = memberAssignment.Expression;
 
-            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-            var outputSerializer = context.GetSerializer(expression);
-            var onErrorAst = TranslateOptions(context, expression, optionsExpression, outputSerializer);
-
-            var ast = AstExpression.DeserializeEJson(valueTranslation.Ast, onErrorAst);
-            return new TranslatedExpression(expression, ast, outputSerializer);
-        }
-
-        private static AstExpression TranslateOptions(
-            TranslationContext context,
-            Expression expression,
-            Expression optionsExpression,
-            IBsonSerializer outputSerializer)
-        {
-            return optionsExpression switch
+            switch (memberName)
             {
-                ConstantExpression constantExpression => TranslateOptions(constantExpression, outputSerializer),
-                MemberInitExpression memberInitExpression => TranslateOptions(context, expression, memberInitExpression, outputSerializer),
-                _ => throw new ExpressionNotSupportedException(optionsExpression, containingExpression: expression, because: "the options argument must be either a constant or a member initialization expression.")
-            };
-        }
-
-        private static AstExpression TranslateOptions(
-            ConstantExpression optionsExpression,
-            IBsonSerializer outputSerializer)
-        {
-            var options = (DeserializeEJsonOptions)optionsExpression.Value;
-
-            AstExpression onErrorAst = null;
-            if (options != null)
-            {
-                if (options.OnErrorWasSet(out var onErrorValue))
-                {
-                    var serializedOnErrorValue = SerializationHelper.SerializeValue(outputSerializer, onErrorValue);
-                    onErrorAst = AstExpression.Constant(serializedOnErrorValue);
-                }
+                case nameof(DeserializeEJsonOptions<object>.OnError):
+                    onErrorTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, memberExpression);
+                    SerializationHelper.EnsureSerializerIsCompatible(memberExpression, containingExpression: expression, onErrorTranslation.Serializer, expectedSerializer: outputSerializer);
+                    break;
+                default:
+                    throw new ExpressionNotSupportedException(memberExpression, because: $"memberName {memberName} is invalid");
             }
-
-            return onErrorAst;
         }
 
-        private static AstExpression TranslateOptions(
-            TranslationContext context,
-            Expression expression,
-            MemberInitExpression optionsExpression,
-            IBsonSerializer outputSerializer)
-        {
-            TranslatedExpression onErrorTranslation = null;
-
-            foreach (var binding in optionsExpression.Bindings)
-            {
-                if (binding is not MemberAssignment memberAssignment)
-                {
-                    throw new ExpressionNotSupportedException(optionsExpression, containingExpression: expression, because: "only member assignment is supported");
-                }
-
-                var memberName = memberAssignment.Member.Name;
-                var memberExpression = memberAssignment.Expression;
-
-                switch (memberName)
-                {
-                    case nameof(DeserializeEJsonOptions<object>.OnError):
-                        onErrorTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, memberExpression);
-                        SerializationHelper.EnsureSerializerIsCompatible(memberExpression, containingExpression: expression, onErrorTranslation.Serializer, expectedSerializer: outputSerializer);
-                        break;
-                    default:
-                        throw new ExpressionNotSupportedException(memberExpression, because: $"memberName {memberName} is invalid");
-                }
-            }
-
-            return onErrorTranslation?.Ast;
-        }
+        return onErrorTranslation?.Ast;
     }
 }

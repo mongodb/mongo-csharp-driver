@@ -20,104 +20,103 @@ using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using MongoDB.Driver.GridFS;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedGridFsUploadOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedGridFsUploadOperation : IUnifiedEntityTestOperation
+    private readonly GridFSBucket _bucket;
+    private readonly string _filename;
+    private readonly GridFSUploadOptions _options;
+    private readonly byte[] _source;
+
+    public UnifiedGridFsUploadOperation(
+        GridFSBucket bucket,
+        string filename,
+        byte[] source,
+        GridFSUploadOptions options)
     {
-        private readonly GridFSBucket _bucket;
-        private readonly string _filename;
-        private readonly GridFSUploadOptions _options;
-        private readonly byte[] _source;
+        _bucket = bucket;
+        _filename = filename;
+        _source = source;
+        _options = options;
+    }
 
-        public UnifiedGridFsUploadOperation(
-            GridFSBucket bucket,
-            string filename,
-            byte[] source,
-            GridFSUploadOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _bucket = bucket;
-            _filename = filename;
-            _source = source;
-            _options = options;
+            var result = _bucket.UploadFromBytes(_filename, _source, _options, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _bucket.UploadFromBytes(_filename, _source, _options, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _bucket.UploadFromBytesAsync(_filename, _source, _options, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedGridFsUploadOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedGridFsUploadOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _bucket.UploadFromBytesAsync(_filename, _source, _options, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedGridFsUploadOperation Build(string targetBucketId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var bucket = _entityMap.Buckets[targetBucketId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            string filename = null;
-            GridFSUploadOptions options = null;
-            byte[] source = null;
+public class UnifiedGridFsUploadOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedGridFsUploadOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedGridFsUploadOperation Build(string targetBucketId, BsonDocument arguments)
+    {
+        var bucket = _entityMap.Buckets[targetBucketId];
+
+        string filename = null;
+        GridFSUploadOptions options = null;
+        byte[] source = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "metadata":
-                        options = options ?? new GridFSUploadOptions();
-                        options.Metadata = argument.Value.AsBsonDocument;
-                        break;
-                    case "chunkSizeBytes":
-                        options = options ?? new GridFSUploadOptions();
-                        options.ChunkSizeBytes = argument.Value.AsInt32;
-                        break;
-                    case "filename":
-                        filename = argument.Value.AsString;
-                        break;
-                    case "source":
-                        var sourceDocument = argument.Value.AsBsonDocument;
-                        JsonDrivenHelper.EnsureAllFieldsAreValid(sourceDocument, "$$hexBytes");
-                        var sourceString = sourceDocument["$$hexBytes"].AsString;
-                        if (sourceString.Length % 2 != 0)
-                        {
-                            throw new FormatException("$$hexBytes must have an even number of bytes.");
-                        }
-                        source = BsonUtils.ParseHexString(sourceString);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid GridFsUploadOperation argument name: '{argument.Name}'.");
-                }
+                case "metadata":
+                    options = options ?? new GridFSUploadOptions();
+                    options.Metadata = argument.Value.AsBsonDocument;
+                    break;
+                case "chunkSizeBytes":
+                    options = options ?? new GridFSUploadOptions();
+                    options.ChunkSizeBytes = argument.Value.AsInt32;
+                    break;
+                case "filename":
+                    filename = argument.Value.AsString;
+                    break;
+                case "source":
+                    var sourceDocument = argument.Value.AsBsonDocument;
+                    JsonDrivenHelper.EnsureAllFieldsAreValid(sourceDocument, "$$hexBytes");
+                    var sourceString = sourceDocument["$$hexBytes"].AsString;
+                    if (sourceString.Length % 2 != 0)
+                    {
+                        throw new FormatException("$$hexBytes must have an even number of bytes.");
+                    }
+                    source = BsonUtils.ParseHexString(sourceString);
+                    break;
+                default:
+                    throw new FormatException($"Invalid GridFsUploadOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedGridFsUploadOperation(bucket, filename, source, options);
         }
+
+        return new UnifiedGridFsUploadOperation(bucket, filename, source, options);
     }
 }

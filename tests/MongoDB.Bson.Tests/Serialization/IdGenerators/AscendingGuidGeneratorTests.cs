@@ -19,72 +19,71 @@ using System.Linq;
 using MongoDB.Bson.Serialization.IdGenerators;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class AscendingGuidGeneratorTests
 {
-    public class AscendingGuidGeneratorTests
+    private readonly AscendingGuidGenerator _generator = new AscendingGuidGenerator();
+
+    [Fact]
+    public void TestIsEmpty()
     {
-        private readonly AscendingGuidGenerator _generator = new AscendingGuidGenerator();
+        Assert.True(_generator.IsEmpty(null));
+        Assert.True(_generator.IsEmpty(Guid.Empty));
+        var guid = _generator.GenerateId(null, null);
+        Assert.False(_generator.IsEmpty(guid));
+    }
 
-        [Fact]
-        public void TestIsEmpty()
-        {
-            Assert.True(_generator.IsEmpty(null));
-            Assert.True(_generator.IsEmpty(Guid.Empty));
-            var guid = _generator.GenerateId(null, null);
-            Assert.False(_generator.IsEmpty(guid));
-        }
+    [Fact]
+    public void TestGuid()
+    {
+        var expectedTicks = DateTime.Now.Ticks;
+        var expectedIncrement = 1000;
+        var expectedMachineProcessId = new byte[] { 1, 32, 64, 128, 255 };
+        var guid = (Guid)_generator.GenerateId(expectedTicks, expectedMachineProcessId, expectedIncrement);
+        var bytes = guid.ToByteArray();
+        var actualTicks = GetTicks(bytes);
+        var actualMachineProcessId = GetMachineProcessId(bytes);
+        var actualIncrement = GetIncrement(bytes);
+        Assert.Equal(expectedTicks, actualTicks);
+        Assert.True(expectedMachineProcessId.SequenceEqual(actualMachineProcessId));
+        Assert.Equal(expectedIncrement, actualIncrement);
+    }
 
-        [Fact]
-        public void TestGuid()
-        {
-            var expectedTicks = DateTime.Now.Ticks;
-            var expectedIncrement = 1000;
-            var expectedMachineProcessId = new byte[] { 1, 32, 64, 128, 255 };
-            var guid = (Guid)_generator.GenerateId(expectedTicks, expectedMachineProcessId, expectedIncrement);
-            var bytes = guid.ToByteArray();
-            var actualTicks = GetTicks(bytes);
-            var actualMachineProcessId = GetMachineProcessId(bytes);
-            var actualIncrement = GetIncrement(bytes);
-            Assert.Equal(expectedTicks, actualTicks);
-            Assert.True(expectedMachineProcessId.SequenceEqual(actualMachineProcessId));
-            Assert.Equal(expectedIncrement, actualIncrement);
-        }
+    [Fact]
+    public void TestGuidWithSpecifiedTicks()
+    {
+        var expectedTicks = 0x8000L;
+        var expectedIncrement = 32;
+        var expectedMachineProcessId = new byte[] { 1, 32, 64, 128, 255 };
+        var guid = (Guid)_generator.GenerateId(expectedTicks, expectedMachineProcessId, expectedIncrement);
+        var bytes = guid.ToByteArray();
+        var actualTicks = GetTicks(bytes);
+        var actualMachineProcessId = GetMachineProcessId(bytes);
+        var actualIncrement = GetIncrement(bytes);
+        Assert.Equal(expectedTicks, actualTicks);
+        Assert.True(expectedMachineProcessId.SequenceEqual(actualMachineProcessId));
+        Assert.Equal(expectedIncrement, actualIncrement);
+    }
 
-        [Fact]
-        public void TestGuidWithSpecifiedTicks()
-        {
-            var expectedTicks = 0x8000L;
-            var expectedIncrement = 32;
-            var expectedMachineProcessId = new byte[] { 1, 32, 64, 128, 255 };
-            var guid = (Guid)_generator.GenerateId(expectedTicks, expectedMachineProcessId, expectedIncrement);
-            var bytes = guid.ToByteArray();
-            var actualTicks = GetTicks(bytes);
-            var actualMachineProcessId = GetMachineProcessId(bytes);
-            var actualIncrement = GetIncrement(bytes);
-            Assert.Equal(expectedTicks, actualTicks);
-            Assert.True(expectedMachineProcessId.SequenceEqual(actualMachineProcessId));
-            Assert.Equal(expectedIncrement, actualIncrement);
-        }
+    private long GetTicks(byte[] bytes)
+    {
+        var a = (ulong)BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(bytes, 0, 4));
+        var b = (ulong)BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(bytes, 4, 2));
+        var c = (ulong)BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(bytes, 6, 2));
+        return (long)((a << 32) | (b << 16) | c);
+    }
 
-        private long GetTicks(byte[] bytes)
-        {
-            var a = (ulong)BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(bytes, 0, 4));
-            var b = (ulong)BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(bytes, 4, 2));
-            var c = (ulong)BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(bytes, 6, 2));
-            return (long)((a << 32) | (b << 16) | c);
-        }
+    private byte[] GetMachineProcessId(byte[] bytes)
+    {
+        var result = new byte[5];
+        Array.Copy(bytes, 8, result, 0, 5);
+        return result;
+    }
 
-        private byte[] GetMachineProcessId(byte[] bytes)
-        {
-            var result = new byte[5];
-            Array.Copy(bytes, 8, result, 0, 5);
-            return result;
-        }
-
-        private int GetIncrement(byte[] bytes)
-        {
-            var increment = (bytes[13] << 16) + (bytes[14] << 8) + bytes[15];
-            return increment;
-        }
+    private int GetIncrement(byte[] bytes)
+    {
+        var increment = (bytes[13] << 16) + (bytes[14] << 8) + bytes[15];
+        return increment;
     }
 }

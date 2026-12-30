@@ -26,80 +26,80 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Misc
-{
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Misc;
+
 #pragma warning disable CA1040 // Avoid empty interfaces
-    public class DocumentSerializerHelperTests
+public class DocumentSerializerHelperTests
+{
+    [Fact]
+    public void AreMembersRepresentedAsFields_with_DiscriminatedInterfaceSerializer_should_work()
     {
-        [Fact]
-        public void AreMembersRepresentedAsFields_with_DiscriminatedInterfaceSerializer_should_work()
-        {
-            var discriminatorConvention = new ScalarDiscriminatorConvention("_t");
-            var implementationSerializer = BsonSerializer.LookupSerializer<C>();
-            var interfaceSerializer = new ImpliedImplementationInterfaceSerializer<I, C>(implementationSerializer);
-            var serializer = new DiscriminatedInterfaceSerializer<I>(discriminatorConvention, interfaceSerializer);
+        var discriminatorConvention = new ScalarDiscriminatorConvention("_t");
+        var implementationSerializer = BsonSerializer.LookupSerializer<C>();
+        var interfaceSerializer = new ImpliedImplementationInterfaceSerializer<I, C>(implementationSerializer);
+        var serializer = new DiscriminatedInterfaceSerializer<I>(discriminatorConvention, interfaceSerializer);
 
-            var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
+        var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
 
-            result.Should().BeTrue();
-            documentSerializer.Should().BeSameAs(implementationSerializer);
-        }
-
-        [Fact]
-        public void AreMembersRepresentedAsFields_with_DowncastingSerializer_should_work()
-        {
-            var derivedSerializer = BsonSerializer.LookupSerializer<D>();
-            var serializer = new DowncastingSerializer<C, D>(derivedSerializer);
-
-            var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
-
-            result.Should().BeTrue();
-            documentSerializer.Should().BeSameAs(derivedSerializer);
-        }
-
-        [Fact]
-        public void AreMembersRepresentedAsFields_with_ImpliedImplementationInterfaceSerializer_should_work()
-        {
-            var implementationSerializer = BsonSerializer.LookupSerializer<C>();
-            var serializer = new ImpliedImplementationInterfaceSerializer<I, C>(implementationSerializer);
-
-            var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
-
-            result.Should().BeTrue();
-            documentSerializer.Should().BeSameAs(implementationSerializer);
-        }
-
-        [Theory]
-        [InlineData(BsonType.Array, false)]
-        [InlineData(BsonType.Document, true)]
-        public void AreMembersRepresentedAsFields_with_KeyValuePairSerializer_should_work(BsonType representation, bool expectedResult)
-        {
-            var serializer = new KeyValuePairSerializer<string, int>(representation);
-
-            var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
-
-            result.Should().Be(expectedResult);
-            documentSerializer.Should().BeSameAs(expectedResult ? serializer : null);
-        }
-
-        [Fact]
-        public void GetMemberSerializationInfo_should_throw_when_members_are_not_represented_as_fields()
-        {
-            var serializer = new DictionaryInterfaceImplementerSerializer<Dictionary<string, int>>(DictionaryRepresentation.Document);
-            var expression = Expression.Constant("dummy");
-
-            var exception = Record.Exception(() => DocumentSerializerHelper.GetMemberSerializationInfo(expression, serializer, "abc"));
-
-            exception.Should().BeOfType<ExpressionNotSupportedException>();
-            exception.Message.Should().Contain("dummy");
-            exception.Message.Should().Contain("does not represent members as fields");
-        }
-
-        public class C : I { }
-
-        public class D : C { }
-
-        public interface I { }
+        result.Should().BeTrue();
+        documentSerializer.Should().BeSameAs(implementationSerializer);
     }
-#pragma warning restore CA1040 // Avoid empty interfaces
+
+    [Fact]
+    public void AreMembersRepresentedAsFields_with_DowncastingSerializer_should_work()
+    {
+        var derivedSerializer = BsonSerializer.LookupSerializer<D>();
+        var serializer = new DowncastingSerializer<C, D>(derivedSerializer);
+
+        var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
+
+        result.Should().BeTrue();
+        documentSerializer.Should().BeSameAs(derivedSerializer);
+    }
+
+    [Fact]
+    public void AreMembersRepresentedAsFields_with_ImpliedImplementationInterfaceSerializer_should_work()
+    {
+        var implementationSerializer = BsonSerializer.LookupSerializer<C>();
+        var serializer = new ImpliedImplementationInterfaceSerializer<I, C>(implementationSerializer);
+
+        var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
+
+        result.Should().BeTrue();
+        documentSerializer.Should().BeSameAs(implementationSerializer);
+    }
+
+    [Theory]
+    [InlineData(BsonType.Array, false)]
+    [InlineData(BsonType.Document, true)]
+    public void AreMembersRepresentedAsFields_with_KeyValuePairSerializer_should_work(BsonType representation, bool expectedResult)
+    {
+        var serializer = new KeyValuePairSerializer<string, int>(representation);
+
+        var result = DocumentSerializerHelper.AreMembersRepresentedAsFields(serializer, out var documentSerializer);
+
+        result.Should().Be(expectedResult);
+        documentSerializer.Should().BeSameAs(expectedResult ? serializer : null);
+    }
+
+    [Fact]
+    public void GetMemberSerializationInfo_should_throw_when_members_are_not_represented_as_fields()
+    {
+        var serializer = new DictionaryInterfaceImplementerSerializer<Dictionary<string, int>>(DictionaryRepresentation.Document);
+        var expression = Expression.Constant("dummy");
+
+        var exception = Record.Exception(() => DocumentSerializerHelper.GetMemberSerializationInfo(expression, serializer, "abc"));
+
+        exception.Should().BeOfType<ExpressionNotSupportedException>();
+        exception.Message.Should().Contain("dummy");
+        exception.Message.Should().Contain("does not represent members as fields");
+    }
+
+    public class C : I { }
+
+    public class D : C { }
+
+    public interface I { }
 }
+#pragma warning restore CA1040 // Avoid empty interfaces
+

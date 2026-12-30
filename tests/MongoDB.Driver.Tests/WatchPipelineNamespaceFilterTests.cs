@@ -22,75 +22,74 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-4646.
+public class WatchPipelineNamespaceFilterTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4646.
-    public class WatchPipelineNamespaceFilterTests : Linq3IntegrationTest
+    [Fact]
+    public void Watch_client_filtering_on_database_name()
     {
-        [Fact]
-        public void Watch_client_filtering_on_database_name()
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
-            var client = DriverTestConfiguration.Client;
+        RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
+        var client = DriverTestConfiguration.Client;
 
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
-                .Match(x => x.DatabaseNamespace.DatabaseName.StartsWith("MyPrefix"));
+        var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
+            .Match(x => x.DatabaseNamespace.DatabaseName.StartsWith("MyPrefix"));
 
-            var stages = RenderPipeline(pipeline);
-            AssertStages(stages, "{ $match : { 'ns.db' : /^MyPrefix/s  } }");
+        var stages = RenderPipeline(pipeline);
+        AssertStages(stages, "{ $match : { 'ns.db' : /^MyPrefix/s  } }");
 
-            using var changeStream = client.Watch(pipeline);
-        }
+        using var changeStream = client.Watch(pipeline);
+    }
 
-        [Fact]
-        public void Watch_client_filtering_on_collection_name()
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
-            var client = DriverTestConfiguration.Client;
+    [Fact]
+    public void Watch_client_filtering_on_collection_name()
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
+        var client = DriverTestConfiguration.Client;
 
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
-                .Match(x => x.CollectionNamespace.CollectionName.StartsWith("MyPrefix"));
+        var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
+            .Match(x => x.CollectionNamespace.CollectionName.StartsWith("MyPrefix"));
 
-            var stages = RenderPipeline(pipeline);
-            AssertStages(stages, "{ $match : { 'ns.coll' : /^MyPrefix/s  } }");
+        var stages = RenderPipeline(pipeline);
+        AssertStages(stages, "{ $match : { 'ns.coll' : /^MyPrefix/s  } }");
 
-            using var changeStream = client.Watch(pipeline);
-        }
+        using var changeStream = client.Watch(pipeline);
+    }
 
-        [Fact]
-        public void Watch_database_filtering_on_collection_name()
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
+    [Fact]
+    public void Watch_database_filtering_on_collection_name()
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
 
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
-                .Match(x => x.CollectionNamespace.CollectionName.StartsWith("MyPrefix"));
+        var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
+            .Match(x => x.CollectionNamespace.CollectionName.StartsWith("MyPrefix"));
 
-            var stages = RenderPipeline(pipeline);
-            AssertStages(stages, "{ $match : { 'ns.coll' : /^MyPrefix/s  } }");
+        var stages = RenderPipeline(pipeline);
+        AssertStages(stages, "{ $match : { 'ns.coll' : /^MyPrefix/s  } }");
 
-            // some older versions of the server require the database to exist before you can watch it
-            CreateDatabase(database);
+        // some older versions of the server require the database to exist before you can watch it
+        CreateDatabase(database);
 
-            using var changeStream = database.Watch(pipeline);
-        }
+        using var changeStream = database.Watch(pipeline);
+    }
 
-        private void CreateDatabase(IMongoDatabase database)
-        {
-            // the easiest way to create a database is to create a collection by inserting a document
-            database.DropCollection(DriverTestConfiguration.CollectionNamespace.CollectionName);
-            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-            collection.InsertOne(new BsonDocument("_id", 1));
-        }
+    private void CreateDatabase(IMongoDatabase database)
+    {
+        // the easiest way to create a database is to create a collection by inserting a document
+        database.DropCollection(DriverTestConfiguration.CollectionNamespace.CollectionName);
+        var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+        collection.InsertOne(new BsonDocument("_id", 1));
+    }
 
-        private IList<BsonDocument> RenderPipeline(PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline)
-        {
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var changeStreamDocumentSerializer = new ChangeStreamDocumentSerializer<BsonDocument>(documentSerializer);
-            var renderedPipeline = pipeline.Render(new(changeStreamDocumentSerializer, serializerRegistry));
-            return renderedPipeline.Documents;
-        }
+    private IList<BsonDocument> RenderPipeline(PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline)
+    {
+        var serializerRegistry = BsonSerializer.SerializerRegistry;
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var changeStreamDocumentSerializer = new ChangeStreamDocumentSerializer<BsonDocument>(documentSerializer);
+        var renderedPipeline = pipeline.Render(new(changeStreamDocumentSerializer, serializerRegistry));
+        return renderedPipeline.Documents;
     }
 }

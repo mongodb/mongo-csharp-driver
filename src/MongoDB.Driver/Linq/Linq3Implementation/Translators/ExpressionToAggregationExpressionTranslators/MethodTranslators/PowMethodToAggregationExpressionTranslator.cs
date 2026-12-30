@@ -19,32 +19,31 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class PowMethodToAggregationExpressionTranslator
 {
-    internal static class PowMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MathMethod.Pow))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var xExpression = arguments[0];
+            var yExpression = arguments[1];
+            var xTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, xExpression);
+            var yTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, yExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, xExpression, xTranslation);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, yExpression, yTranslation);
 
-            if (method.Is(MathMethod.Pow))
-            {
-                var xExpression = arguments[0];
-                var yExpression = arguments[1];
-                var xTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, xExpression);
-                var yTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, yExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, xExpression, xTranslation);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, yExpression, yTranslation);
+            var xAst = ConvertHelper.RemoveWideningConvert(xTranslation);
+            var yAst = ConvertHelper.RemoveWideningConvert(yTranslation);
+            var ast = AstExpression.Pow(xAst, yAst);
 
-                var xAst = ConvertHelper.RemoveWideningConvert(xTranslation);
-                var yAst = ConvertHelper.RemoveWideningConvert(yTranslation);
-                var ast = AstExpression.Pow(xAst, yAst);
-
-                return new TranslatedExpression(expression, ast, new DoubleSerializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, new DoubleSerializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

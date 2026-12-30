@@ -18,39 +18,38 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstExprFilter : AstFilter
 {
-    internal sealed class AstExprFilter : AstFilter
+    private readonly AstExpression _expression;
+
+    public AstExprFilter(AstExpression expression)
     {
-        private readonly AstExpression _expression;
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
+    }
 
-        public AstExprFilter(AstExpression expression)
+    public AstExpression Expression => _expression;
+    public override AstNodeType NodeType => AstNodeType.ExprFilter;
+    public override bool UsesExpr => true;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitExprFilter(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$expr", _expression.Render());
+    }
+
+    public AstExprFilter Update(AstExpression expression)
+    {
+        if (expression == _expression)
         {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
+            return this;
         }
 
-        public AstExpression Expression => _expression;
-        public override AstNodeType NodeType => AstNodeType.ExprFilter;
-        public override bool UsesExpr => true;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitExprFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$expr", _expression.Render());
-        }
-
-        public AstExprFilter Update(AstExpression expression)
-        {
-            if (expression == _expression)
-            {
-                return this;
-            }
-
-            return new AstExprFilter(expression);
-        }
+        return new AstExprFilter(expression);
     }
 }

@@ -16,14 +16,13 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal interface IMongoQueryableForwarder<T>
 {
-    internal interface IMongoQueryableForwarder<T>
-    {
-        Task<bool> AnyAsync(CancellationToken cancellationToken);
-        Task<T> FirstAsync(CancellationToken cancellationToken);
-        Task<T> FirstOrDefaultAsync(CancellationToken cancellationToken);
-        Task<T> SingleAsync(CancellationToken cancellationToken);
-        Task<T> SingleOrDefaultAsync(CancellationToken cancellationToken);
-    }
+    Task<bool> AnyAsync(CancellationToken cancellationToken);
+    Task<T> FirstAsync(CancellationToken cancellationToken);
+    Task<T> FirstOrDefaultAsync(CancellationToken cancellationToken);
+    Task<T> SingleAsync(CancellationToken cancellationToken);
+    Task<T> SingleOrDefaultAsync(CancellationToken cancellationToken);
 }

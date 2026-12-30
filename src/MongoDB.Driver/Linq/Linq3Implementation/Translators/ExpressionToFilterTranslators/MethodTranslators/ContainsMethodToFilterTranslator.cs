@@ -23,55 +23,54 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class ContainsMethodToFilterTranslator
 {
-    internal static class ContainsMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        if (StringExpressionToRegexFilterTranslator.TryTranslate(context, expression, out var filter))
         {
-            if (StringExpressionToRegexFilterTranslator.TryTranslate(context, expression, out var filter))
-            {
-                return filter;
-            }
-
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (EnumerableMethod.IsContainsMethod(expression, out var fieldExpression, out var itemExpression))
-            {
-                var fieldType = fieldExpression.Type;
-                var itemType = itemExpression.Type;
-
-                if (TypeImplementsIEnumerable(fieldType, itemType))
-                {
-                    return Translate(context, expression, fieldExpression, itemExpression);
-                }
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return filter;
         }
 
-        private static AstFilter Translate(TranslationContext context, Expression expression, Expression fieldExpression, Expression itemExpression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (EnumerableMethod.IsContainsMethod(expression, out var fieldExpression, out var itemExpression))
         {
-            if (itemExpression.NodeType == ExpressionType.Constant)
+            var fieldType = fieldExpression.Type;
+            var itemType = itemExpression.Type;
+
+            if (TypeImplementsIEnumerable(fieldType, itemType))
             {
-                var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(fieldTranslation.Serializer);
-                var value = itemExpression.GetConstantValue<object>(containingExpression: expression);
-                var serializedValue = SerializationHelper.SerializeValue(itemSerializer, value);
-                return AstFilter.ElemMatch(fieldTranslation.Ast, AstFilter.Eq(AstFilter.Field("@<elem>"), serializedValue)); // @<elem> represents the implied element
+                return Translate(context, expression, fieldExpression, itemExpression);
             }
-
-            var itemTranslation = ExpressionToFilterFieldTranslator.Translate(context, itemExpression);
-            var sourceValues = fieldExpression.GetConstantValue<IEnumerable>(containingExpression: expression);
-            var serializedValues = SerializationHelper.SerializeValues(itemTranslation.Serializer, sourceValues);
-            return AstFilter.In(itemTranslation.Ast, serializedValues);
         }
 
-        private static bool TypeImplementsIEnumerable(Type type, Type itemType)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static AstFilter Translate(TranslationContext context, Expression expression, Expression fieldExpression, Expression itemExpression)
+    {
+        if (itemExpression.NodeType == ExpressionType.Constant)
         {
-            var ienumerableType = typeof(IEnumerable<>).MakeGenericType(itemType);
-            return ienumerableType.IsAssignableFrom(type);
+            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(fieldTranslation.Serializer);
+            var value = itemExpression.GetConstantValue<object>(containingExpression: expression);
+            var serializedValue = SerializationHelper.SerializeValue(itemSerializer, value);
+            return AstFilter.ElemMatch(fieldTranslation.Ast, AstFilter.Eq(AstFilter.Field("@<elem>"), serializedValue)); // @<elem> represents the implied element
         }
+
+        var itemTranslation = ExpressionToFilterFieldTranslator.Translate(context, itemExpression);
+        var sourceValues = fieldExpression.GetConstantValue<IEnumerable>(containingExpression: expression);
+        var serializedValues = SerializationHelper.SerializeValues(itemTranslation.Serializer, sourceValues);
+        return AstFilter.In(itemTranslation.Ast, serializedValues);
+    }
+
+    private static bool TypeImplementsIEnumerable(Type type, Type itemType)
+    {
+        var ienumerableType = typeof(IEnumerable<>).MakeGenericType(itemType);
+        return ienumerableType.IsAssignableFrom(type);
     }
 }

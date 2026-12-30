@@ -17,29 +17,28 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenStartThreadTest : JsonDrivenWithThreadTest
 {
-    internal sealed class JsonDrivenStartThreadTest : JsonDrivenWithThreadTest
+    public JsonDrivenStartThreadTest(JsonDrivenTestsStateHolder stateHolder, IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(stateHolder, testRunner, objectMap)
     {
-        public JsonDrivenStartThreadTest(JsonDrivenTestsStateHolder stateHolder, IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(stateHolder, testRunner, objectMap)
-        {
-        }
+    }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            _testState.Tasks.TryAdd(_name, null);
-        }
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        _testState.Tasks.TryAdd(_name, null);
+    }
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            _testState.Tasks.TryAdd(_name, null);
-            return Task.FromResult(true);
-        }
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        _testState.Tasks.TryAdd(_name, null);
+        return Task.FromResult(true);
+    }
 
-        public override void Assert()
-        {
-            // do nothing
-        }
+    public override void Assert()
+    {
+        // do nothing
     }
 }

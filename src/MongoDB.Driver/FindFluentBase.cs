@@ -18,61 +18,60 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Base class for implementors of <see cref="IFindFluent{TDocument, TProjection}" />.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+/// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+public abstract class FindFluentBase<TDocument, TProjection> : IOrderedFindFluent<TDocument, TProjection>
 {
-    /// <summary>
-    /// Base class for implementors of <see cref="IFindFluent{TDocument, TProjection}" />.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-    public abstract class FindFluentBase<TDocument, TProjection> : IOrderedFindFluent<TDocument, TProjection>
+    /// <inheritdoc />
+    public abstract FilterDefinition<TDocument> Filter { get; set; }
+
+    /// <inheritdoc />
+    public abstract FindOptions<TDocument, TProjection> Options { get; }
+
+    /// <inheritdoc />
+    public abstract IFindFluent<TDocument, TResult> As<TResult>(IBsonSerializer<TResult> resultSerializer);
+
+    /// <inheritdoc />
+    public virtual long CountDocuments(CancellationToken cancellationToken = default(CancellationToken))
     {
-        /// <inheritdoc />
-        public abstract FilterDefinition<TDocument> Filter { get; set; }
+        throw new NotImplementedException();
+    }
 
-        /// <inheritdoc />
-        public abstract FindOptions<TDocument, TProjection> Options { get; }
+    /// <inheritdoc />
+    public virtual Task<long> CountDocumentsAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
 
-        /// <inheritdoc />
-        public abstract IFindFluent<TDocument, TResult> As<TResult>(IBsonSerializer<TResult> resultSerializer);
+    /// <inheritdoc />
+    public abstract IFindFluent<TDocument, TProjection> Limit(int? limit);
 
-        /// <inheritdoc />
-        public virtual long CountDocuments(CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
+    /// <inheritdoc />
+    public abstract IFindFluent<TDocument, TNewProjection> Project<TNewProjection>(ProjectionDefinition<TDocument, TNewProjection> projection);
 
-        /// <inheritdoc />
-        public virtual Task<long> CountDocumentsAsync(CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
+    /// <inheritdoc />
+    public abstract IFindFluent<TDocument, TProjection> Skip(int? skip);
 
-        /// <inheritdoc />
-        public abstract IFindFluent<TDocument, TProjection> Limit(int? limit);
+    /// <inheritdoc />
+    public abstract IFindFluent<TDocument, TProjection> Sort(SortDefinition<TDocument> sort);
 
-        /// <inheritdoc />
-        public abstract IFindFluent<TDocument, TNewProjection> Project<TNewProjection>(ProjectionDefinition<TDocument, TNewProjection> projection);
+    /// <inheritdoc />
+    public virtual IAsyncCursor<TProjection> ToCursor(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
 
-        /// <inheritdoc />
-        public abstract IFindFluent<TDocument, TProjection> Skip(int? skip);
+    /// <inheritdoc />
+    public abstract Task<IAsyncCursor<TProjection>> ToCursorAsync(CancellationToken cancellationToken);
 
-        /// <inheritdoc />
-        public abstract IFindFluent<TDocument, TProjection> Sort(SortDefinition<TDocument> sort);
-
-        /// <inheritdoc />
-        public virtual IAsyncCursor<TProjection> ToCursor(CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public abstract Task<IAsyncCursor<TProjection>> ToCursorAsync(CancellationToken cancellationToken);
-
-        /// <inheritdoc />
-        public virtual string ToString(ExpressionTranslationOptions translationOptions)
-        {
-            throw new NotImplementedException();
-        }
+    /// <inheritdoc />
+    public virtual string ToString(ExpressionTranslationOptions translationOptions)
+    {
+        throw new NotImplementedException();
     }
 }

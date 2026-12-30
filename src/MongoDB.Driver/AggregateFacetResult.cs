@@ -17,71 +17,70 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents an abstract AggregateFacetResult with an arbitrary TOutput type.
+/// </summary>
+public abstract class AggregateFacetResult
 {
     /// <summary>
-    /// Represents an abstract AggregateFacetResult with an arbitrary TOutput type.
+    /// Initializes a new instance of the <see cref="AggregateFacetResult" /> class.
     /// </summary>
-    public abstract class AggregateFacetResult
+    /// <param name="name">The name of the facet.</param>
+    internal AggregateFacetResult(string name)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateFacetResult" /> class.
-        /// </summary>
-        /// <param name="name">The name of the facet.</param>
-        internal AggregateFacetResult(string name)
+        Name = Ensure.IsNotNull(name, nameof(name));
+    }
+
+    /// <summary>
+    /// Gets the name of the facet.
+    /// </summary>
+    public string Name { get; private set; }
+
+    /// <summary>
+    /// Gets the output of the facet.
+    /// </summary>
+    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
+    /// <returns>The output of the facet.</returns>
+    public IReadOnlyList<TOutput> Output<TOutput>()
+    {
+        return ((AggregateFacetResult<TOutput>)this).Output;
+    }
+}
+
+/// <summary>
+/// Represents the result of a single facet.
+/// </summary>
+/// <typeparam name="TOutput">The type of the output.</typeparam>
+public sealed class AggregateFacetResult<TOutput> : AggregateFacetResult
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AggregateFacetResult{TOutput}"/> class.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <param name="output">The output.</param>
+    public AggregateFacetResult(string name, IEnumerable<TOutput> output)
+        : base(name)
+    {
+        Ensure.IsNotNull(output, nameof(output));
+
+        var readOnlyList = output as IReadOnlyList<TOutput>;
+        if (readOnlyList != null)
         {
-            Name = Ensure.IsNotNull(name, nameof(name));
+            Output = readOnlyList;
         }
-
-        /// <summary>
-        /// Gets the name of the facet.
-        /// </summary>
-        public string Name { get; private set; }
-
-        /// <summary>
-        /// Gets the output of the facet.
-        /// </summary>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <returns>The output of the facet.</returns>
-        public IReadOnlyList<TOutput> Output<TOutput>()
+        else
         {
-            return ((AggregateFacetResult<TOutput>)this).Output;
+            Output = output.ToArray();
         }
     }
 
     /// <summary>
-    /// Represents the result of a single facet.
+    /// Gets or sets the output.
     /// </summary>
-    /// <typeparam name="TOutput">The type of the output.</typeparam>
-    public sealed class AggregateFacetResult<TOutput> : AggregateFacetResult
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateFacetResult{TOutput}"/> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="output">The output.</param>
-        public AggregateFacetResult(string name, IEnumerable<TOutput> output)
-            : base(name)
-        {
-            Ensure.IsNotNull(output, nameof(output));
-
-            var readOnlyList = output as IReadOnlyList<TOutput>;
-            if (readOnlyList != null)
-            {
-                Output = readOnlyList;
-            }
-            else
-            {
-                Output = output.ToArray();
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets the output.
-        /// </summary>
-        /// <value>
-        /// The output.
-        /// </value>
-        public IReadOnlyList<TOutput> Output { get; set; }
-    }
+    /// <value>
+    /// The output.
+    /// </value>
+    public IReadOnlyList<TOutput> Output { get; set; }
 }

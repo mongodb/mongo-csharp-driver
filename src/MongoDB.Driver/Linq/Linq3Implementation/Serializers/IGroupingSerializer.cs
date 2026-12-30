@@ -22,106 +22,105 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+
+internal class IGroupingSerializer<TKey, TElement> : SerializerBase<IGrouping<TKey, TElement>>, IBsonArraySerializer, IBsonDocumentSerializer, IWrappedEnumerableSerializer
 {
-    internal class IGroupingSerializer<TKey, TElement> : SerializerBase<IGrouping<TKey, TElement>>, IBsonArraySerializer, IBsonDocumentSerializer, IWrappedEnumerableSerializer
+    private readonly IBsonSerializer<TElement> _elementSerializer;
+    private readonly IBsonSerializer<TKey> _keySerializer;
+
+    public IGroupingSerializer(IBsonSerializer<TKey> keySerializer, IBsonSerializer<TElement> elementSerializer)
     {
-        private readonly IBsonSerializer<TElement> _elementSerializer;
-        private readonly IBsonSerializer<TKey> _keySerializer;
+        _keySerializer = Ensure.IsNotNull(keySerializer, nameof(keySerializer));
+        _elementSerializer = Ensure.IsNotNull(elementSerializer, nameof(elementSerializer));
+    }
 
-        public IGroupingSerializer(IBsonSerializer<TKey> keySerializer, IBsonSerializer<TElement> elementSerializer)
+    public string EnumerableFieldName => "_elements";
+
+    public IBsonSerializer EnumerableElementSerializer => _elementSerializer;
+
+    public override IGrouping<TKey, TElement> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var reader = context.Reader;
+        reader.ReadStartDocument();
+        reader.ReadName("_id");
+        var key = _keySerializer.Deserialize(context);
+        reader.ReadName("_elements");
+        reader.ReadStartArray();
+        var elements = new List<TElement>();
+        while (reader.ReadBsonType() != 0)
         {
-            _keySerializer = Ensure.IsNotNull(keySerializer, nameof(keySerializer));
-            _elementSerializer = Ensure.IsNotNull(elementSerializer, nameof(elementSerializer));
+            var element = _elementSerializer.Deserialize(context);
+            elements.Add(element);
         }
+        reader.ReadEndArray();
+        reader.ReadEndDocument();
 
-        public string EnumerableFieldName => "_elements";
+        return new Grouping<TKey, TElement>(key, elements);
+    }
 
-        public IBsonSerializer EnumerableElementSerializer => _elementSerializer;
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is IGroupingSerializer<TKey, TElement> other &&
+            object.Equals(_elementSerializer, other._elementSerializer) &&
+            object.Equals(_keySerializer, other._keySerializer);
+    }
 
-        public override IGrouping<TKey, TElement> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IGrouping<TKey, TElement> value)
+    {
+        var writer = context.Writer;
+        writer.WriteStartDocument();
+        writer.WriteName("_id");
+        _keySerializer.Serialize(context, value.Key);
+        writer.WriteName("_elements");
+        writer.WriteStartArray();
+        foreach (var element in value)
         {
-            var reader = context.Reader;
-            reader.ReadStartDocument();
-            reader.ReadName("_id");
-            var key = _keySerializer.Deserialize(context);
-            reader.ReadName("_elements");
-            reader.ReadStartArray();
-            var elements = new List<TElement>();
-            while (reader.ReadBsonType() != 0)
-            {
-                var element = _elementSerializer.Deserialize(context);
-                elements.Add(element);
-            }
-            reader.ReadEndArray();
-            reader.ReadEndDocument();
-
-            return new Grouping<TKey, TElement>(key, elements);
+            _elementSerializer.Serialize(context, element);
         }
+        writer.WriteEndArray();
+        writer.WriteEndDocument();
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        serializationInfo = new BsonSerializationInfo(elementName: null, serializer: _elementSerializer, nominalType: typeof(TElement));
+        return true;
+    }
+
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (memberName == "Key")
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is IGroupingSerializer<TKey, TElement> other &&
-                object.Equals(_elementSerializer, other._elementSerializer) &&
-                object.Equals(_keySerializer, other._keySerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IGrouping<TKey, TElement> value)
-        {
-            var writer = context.Writer;
-            writer.WriteStartDocument();
-            writer.WriteName("_id");
-            _keySerializer.Serialize(context, value.Key);
-            writer.WriteName("_elements");
-            writer.WriteStartArray();
-            foreach (var element in value)
-            {
-                _elementSerializer.Serialize(context, element);
-            }
-            writer.WriteEndArray();
-            writer.WriteEndDocument();
-        }
-
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            serializationInfo = new BsonSerializationInfo(elementName: null, serializer: _elementSerializer, nominalType: typeof(TElement));
+            serializationInfo = new BsonSerializationInfo("_id", _keySerializer, typeof(TKey));
             return true;
         }
 
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (memberName == "Key")
-            {
-                serializationInfo = new BsonSerializationInfo("_id", _keySerializer, typeof(TKey));
-                return true;
-            }
+        serializationInfo = null;
+        return false;
+    }
+}
 
-            serializationInfo = null;
-            return false;
-        }
+internal static class IGroupingSerializer
+{
+    public static IBsonSerializer Create(IBsonSerializer keySerializer, IBsonSerializer elementSerializer)
+    {
+        var keyType = keySerializer.ValueType;
+        var elementType = elementSerializer.ValueType;
+        var serializerType = typeof(IGroupingSerializer<,>).MakeGenericType(keyType, elementType);
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, keySerializer, elementSerializer);
     }
 
-    internal static class IGroupingSerializer
+    public static IBsonSerializer<IGrouping<TKey, TElement>> Create<TKey, TElement>(IBsonSerializer<TKey> keySerializer, IBsonSerializer<TElement> elementSerializer)
     {
-        public static IBsonSerializer Create(IBsonSerializer keySerializer, IBsonSerializer elementSerializer)
-        {
-            var keyType = keySerializer.ValueType;
-            var elementType = elementSerializer.ValueType;
-            var serializerType = typeof(IGroupingSerializer<,>).MakeGenericType(keyType, elementType);
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, keySerializer, elementSerializer);
-        }
-
-        public static IBsonSerializer<IGrouping<TKey, TElement>> Create<TKey, TElement>(IBsonSerializer<TKey> keySerializer, IBsonSerializer<TElement> elementSerializer)
-        {
-            return new IGroupingSerializer<TKey, TElement>(keySerializer, elementSerializer);
-        }
+        return new IGroupingSerializer<TKey, TElement>(keySerializer, elementSerializer);
     }
 }

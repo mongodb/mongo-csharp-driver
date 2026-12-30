@@ -17,35 +17,34 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal class BulkWriteOperationUpsert
 {
-    internal class BulkWriteOperationUpsert
+    private readonly BsonValue _id;
+    private readonly int _index;
+
+    internal BulkWriteOperationUpsert(
+        int index,
+        BsonValue id)
     {
-        private readonly BsonValue _id;
-        private readonly int _index;
+        _index = index;
+        _id = id;
+    }
 
-        internal BulkWriteOperationUpsert(
-            int index,
-            BsonValue id)
-        {
-            _index = index;
-            _id = id;
-        }
+    public BsonValue Id
+    {
+        get { return _id; }
+    }
 
-        public BsonValue Id
-        {
-            get { return _id; }
-        }
+    public int Index
+    {
+        get { return _index; }
+    }
 
-        public int Index
-        {
-            get { return _index; }
-        }
-
-        internal BulkWriteOperationUpsert WithMappedIndex(IndexMap indexMap)
-        {
-            var mappedIndex = indexMap.Map(_index);
-            return (_index == mappedIndex) ? this : new BulkWriteOperationUpsert(mappedIndex, _id);
-        }
+    internal BulkWriteOperationUpsert WithMappedIndex(IndexMap indexMap)
+    {
+        var mappedIndex = indexMap.Map(_index);
+        return (_index == mappedIndex) ? this : new BulkWriteOperationUpsert(mappedIndex, _id);
     }
 }

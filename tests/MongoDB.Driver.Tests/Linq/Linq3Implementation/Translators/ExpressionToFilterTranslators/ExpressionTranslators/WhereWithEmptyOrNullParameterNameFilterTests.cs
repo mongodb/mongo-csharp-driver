@@ -21,51 +21,50 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-4521.
+public class WhereWithEmptyOrNullParameterNameFilterTests : LinqIntegrationTest<WhereWithEmptyOrNullParameterNameFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4521.
-    public class WhereWithEmptyOrNullParameterNameFilterTests : LinqIntegrationTest<WhereWithEmptyOrNullParameterNameFilterTests.ClassFixture>
+    public WhereWithEmptyOrNullParameterNameFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public WhereWithEmptyOrNullParameterNameFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [InlineData("x")]
-        [InlineData("")]
-        [InlineData(null)]
-        public void Where_should_work(string paramName)
-        {
-            var collection = Fixture.Collection;
-            var param = Expression.Parameter(typeof(C), paramName);
-            var body = Expression.MakeBinary(
-                ExpressionType.Equal,
-                Expression.Property(param, "Id"),
-                Expression.Constant(1));
-            var predicate = Expression.Lambda<Func<C, bool>>(body, param);
+    [Theory]
+    [InlineData("x")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Where_should_work(string paramName)
+    {
+        var collection = Fixture.Collection;
+        var param = Expression.Parameter(typeof(C), paramName);
+        var body = Expression.MakeBinary(
+            ExpressionType.Equal,
+            Expression.Property(param, "Id"),
+            Expression.Constant(1));
+        var predicate = Expression.Lambda<Func<C, bool>>(body, param);
 
-            var queryable = collection.AsQueryable().Where(predicate);
+        var queryable = collection.AsQueryable().Where(predicate);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { _id : 1 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { _id : 1 } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(1);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(1);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1 },
-                new C { Id = 2 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1 },
+            new C { Id = 2 }
+        ];
     }
 }

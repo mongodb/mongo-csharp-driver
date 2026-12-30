@@ -15,24 +15,23 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstDerivativeOrIntegralWindowOperator
-    {
-        Derivative,
-        Integral
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstDeriviateOrIntegralWindowOperatorExtensions
+internal enum AstDerivativeOrIntegralWindowOperator
+{
+    Derivative,
+    Integral
+}
+
+internal static class AstDeriviateOrIntegralWindowOperatorExtensions
+{
+    public static string Render(this AstDerivativeOrIntegralWindowOperator @operator)
     {
-        public static string Render(this AstDerivativeOrIntegralWindowOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstDerivativeOrIntegralWindowOperator.Derivative => "$derivative",
-                AstDerivativeOrIntegralWindowOperator.Integral => "$integral",
-                _ => throw new InvalidOperationException($"Unexpected derivative or integral window operator: {@operator}.")
-            };
-        }
+            AstDerivativeOrIntegralWindowOperator.Derivative => "$derivative",
+            AstDerivativeOrIntegralWindowOperator.Integral => "$integral",
+            _ => throw new InvalidOperationException($"Unexpected derivative or integral window operator: {@operator}.")
+        };
     }
 }

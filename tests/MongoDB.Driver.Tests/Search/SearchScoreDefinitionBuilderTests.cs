@@ -20,83 +20,82 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+public class SearchScoreDefinitionBuilderTests
 {
-    public class SearchScoreDefinitionBuilderTests
+    [Fact]
+    public void Boost()
     {
-        [Fact]
-        public void Boost()
-        {
-            var subject = CreateSubject<Person>();
+        var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.Boost(1),
-                "{ boost: { value: 1 } }");
-            AssertRendered(
-                subject.Boost("x"),
-                "{ boost: { path: 'x' } }");
-            AssertRendered(
-                subject.Boost("x", 1),
-                "{ boost: { path: 'x', undefined: 1 } }");
-            AssertRendered(
-                subject.Boost(p => p.Age, 1),
-                "{ boost: { path: 'age', undefined: 1 } }");
-        }
+        AssertRendered(
+            subject.Boost(1),
+            "{ boost: { value: 1 } }");
+        AssertRendered(
+            subject.Boost("x"),
+            "{ boost: { path: 'x' } }");
+        AssertRendered(
+            subject.Boost("x", 1),
+            "{ boost: { path: 'x', undefined: 1 } }");
+        AssertRendered(
+            subject.Boost(p => p.Age, 1),
+            "{ boost: { path: 'age', undefined: 1 } }");
+    }
 
-        [Fact]
-        public void Boost_typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Boost_typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.Boost(x => x.Age),
-                "{ boost: { path: 'age' } }");
-            AssertRendered(
-                subject.Boost("age"),
-                "{ boost: { path: 'age' } }");
-        }
+        AssertRendered(
+            subject.Boost(x => x.Age),
+            "{ boost: { path: 'age' } }");
+        AssertRendered(
+            subject.Boost("age"),
+            "{ boost: { path: 'age' } }");
+    }
 
-        [Fact]
-        public void Constant()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Constant()
+    {
+        var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.Constant(1),
-                "{ constant: { value: 1 } }");
-        }
+        AssertRendered(
+            subject.Constant(1),
+            "{ constant: { value: 1 } }");
+    }
 
-        [Fact]
-        public void Function()
-        {
-            var subject = CreateSubject<Person>();
-            var functionBuilder = new SearchScoreFunctionBuilder<Person>();
+    [Fact]
+    public void Function()
+    {
+        var subject = CreateSubject<Person>();
+        var functionBuilder = new SearchScoreFunctionBuilder<Person>();
 
-            AssertRendered(
-                subject.Function(functionBuilder.Path(p => p.Age)),
-                "{ function: { path: 'age' } }");
-            AssertRendered(
-              subject.Function(functionBuilder.Path("age")),
-              "{ function: { path: 'age' } }");
-        }
+        AssertRendered(
+            subject.Function(functionBuilder.Path(p => p.Age)),
+            "{ function: { path: 'age' } }");
+        AssertRendered(
+          subject.Function(functionBuilder.Path("age")),
+          "{ function: { path: 'age' } }");
+    }
 
-        private void AssertRendered<TDocument>(SearchScoreDefinition<TDocument> score, string expected) =>
-            AssertRendered(score, BsonDocument.Parse(expected));
+    private void AssertRendered<TDocument>(SearchScoreDefinition<TDocument> score, string expected) =>
+        AssertRendered(score, BsonDocument.Parse(expected));
 
-        private void AssertRendered<TDocument>(SearchScoreDefinition<TDocument> score, BsonDocument expected)
-        {
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
-            var renderedQuery = score.Render(new RenderArgs<TDocument>(documentSerializer, BsonSerializer.SerializerRegistry));
+    private void AssertRendered<TDocument>(SearchScoreDefinition<TDocument> score, BsonDocument expected)
+    {
+        var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
+        var renderedQuery = score.Render(new RenderArgs<TDocument>(documentSerializer, BsonSerializer.SerializerRegistry));
 
-            renderedQuery.Should().BeEquivalentTo(expected);
-        }
+        renderedQuery.Should().BeEquivalentTo(expected);
+    }
 
-        private SearchScoreDefinitionBuilder<TDocument> CreateSubject<TDocument>() => new();
+    private SearchScoreDefinitionBuilder<TDocument> CreateSubject<TDocument>() => new();
 
-        private class Person
-        {
-            [BsonElement("age")]
-            public int Age { get; set; }
-        }
+    private class Person
+    {
+        [BsonElement("age")]
+        public int Age { get; set; }
     }
 }

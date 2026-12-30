@@ -18,58 +18,57 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// Extension methods for IQueryble.
+/// </summary>
+public static class IQueryableExtensions
 {
+
     /// <summary>
-    /// Extension methods for IQueryble.
+    /// Gets the client that owns the collection or database the source is querying.
     /// </summary>
-    public static class IQueryableExtensions
+    /// <param name="source">The source.</param>
+    /// <returns>The client.</returns>
+    public static IMongoClient GetClient(this IQueryable source)
     {
-
-        /// <summary>
-        /// Gets the client that owns the collection or database the source is querying.
-        /// </summary>
-        /// <param name="source">The source.</param>
-        /// <returns>The client.</returns>
-        public static IMongoClient GetClient(this IQueryable source)
+        Ensure.IsNotNull(source, nameof(source));
+        var provider = source.Provider as IMongoQueryProviderInternal;
+        if (provider == null)
         {
-            Ensure.IsNotNull(source, nameof(source));
-            var provider = source.Provider as IMongoQueryProviderInternal;
-            if (provider == null)
-            {
-                throw new ArgumentException("The source argument must be a MongoDB IQueryable.", nameof(source));
-            }
-
-            return provider.Client;
+            throw new ArgumentException("The source argument must be a MongoDB IQueryable.", nameof(source));
         }
 
-        /// <summary>
-        /// Gets the most recently logged stages.
-        /// </summary>
-        /// <typeparam name="TSource">The type of the source documents.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <returns>The logged stages.</returns>
-        public static BsonDocument[] GetLoggedStages<TSource>(this IQueryable<TSource> source)
+        return provider.Client;
+    }
+
+    /// <summary>
+    /// Gets the most recently logged stages.
+    /// </summary>
+    /// <typeparam name="TSource">The type of the source documents.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <returns>The logged stages.</returns>
+    public static BsonDocument[] GetLoggedStages<TSource>(this IQueryable<TSource> source)
+    {
+        Ensure.IsNotNull(source, nameof(source));
+        return source.GetMongoQueryProvider().LoggedStages;
+    }
+
+    /// <summary>
+    /// Gets the source's provider cast to an IMongoQueryProvider.
+    /// </summary>
+    /// <param name="source">The source.</param>
+    /// <returns>The MongoDB query provider.</returns>
+    public static IMongoQueryProvider GetMongoQueryProvider(this IQueryable source)
+    {
+        Ensure.IsNotNull(source, nameof(source));
+        var provider = source.Provider as IMongoQueryProvider;
+        if (provider == null)
         {
-            Ensure.IsNotNull(source, nameof(source));
-            return source.GetMongoQueryProvider().LoggedStages;
+            throw new ArgumentException($"The source argument must be a MongoDB IQueryable.", nameof(source));
         }
 
-        /// <summary>
-        /// Gets the source's provider cast to an IMongoQueryProvider.
-        /// </summary>
-        /// <param name="source">The source.</param>
-        /// <returns>The MongoDB query provider.</returns>
-        public static IMongoQueryProvider GetMongoQueryProvider(this IQueryable source)
-        {
-            Ensure.IsNotNull(source, nameof(source));
-            var provider = source.Provider as IMongoQueryProvider;
-            if (provider == null)
-            {
-                throw new ArgumentException($"The source argument must be a MongoDB IQueryable.", nameof(source));
-            }
-
-            return provider;
-        }
+        return provider;
     }
 }

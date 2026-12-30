@@ -22,36 +22,36 @@ using MongoDB.Driver.Linq.Linq3Implementation;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+// Regression test for CSHARP-3524.
+[Trait("Category", "Integration")]
+public class SelectManyWithResultSelectorExecutableQueryTests
 {
-    // Regression test for CSHARP-3524.
-    [Trait("Category", "Integration")]
-    public class SelectManyWithResultSelectorExecutableQueryTests
+    [Fact]
+    public void SelectMany_should_translate_correctly()
     {
-        [Fact]
-        public void SelectMany_should_translate_correctly()
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<Item>("test");
+        var queryable = collection.AsQueryable()
+            .SelectMany(
+                x => x.Meta,
+                (item, meta) =>
+                    new ProjectedItem
+                    {
+                        ItemId = item.Id.ToString(),
+                        Meta = meta,
+                        Property = item.Properties.First(p => p.Id == meta.PropertyId)
+                    });
+        var provider = (MongoQueryProvider<Item>)queryable.Provider;
+
+        var executableQuery = ExpressionToExecutableQueryTranslator.Translate<Item, ProjectedItem>(provider, queryable.Expression, translationOptions: null);
+
+        var stages = executableQuery.Pipeline.Ast.Stages.Select(s => s.Render());
+        var expectedStages = new string[]
         {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<Item>("test");
-            var queryable = collection.AsQueryable()
-                .SelectMany(
-                    x => x.Meta,
-                    (item, meta) =>
-                        new ProjectedItem
-                        {
-                            ItemId = item.Id.ToString(),
-                            Meta = meta,
-                            Property = item.Properties.First(p => p.Id == meta.PropertyId)
-                        });
-            var provider = (MongoQueryProvider<Item>)queryable.Provider;
-
-            var executableQuery = ExpressionToExecutableQueryTranslator.Translate<Item, ProjectedItem>(provider, queryable.Expression, translationOptions: null);
-
-            var stages = executableQuery.Pipeline.Ast.Stages.Select(s => s.Render());
-            var expectedStages = new string[]
-            {
-                @"
+            @"
                 { $project : {
                     _v : { $map : {
                         input : '$Meta',
@@ -68,35 +68,34 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
                         } } },
                     _id : 0
                 } }",
-                @"{ $unwind : '$_v' }"
-            };
-            stages.Should().Equal(expectedStages.Select(s => BsonDocument.Parse(s)));
-        }
+            @"{ $unwind : '$_v' }"
+        };
+        stages.Should().Equal(expectedStages.Select(s => BsonDocument.Parse(s)));
+    }
 
-        private class Item
-        {
-            public ObjectId Id { get; set; }
-            public List<ItemMeta> Meta { get; set; }
-            public List<ItemProperty> Properties { get; set; }
-        }
+    private class Item
+    {
+        public ObjectId Id { get; set; }
+        public List<ItemMeta> Meta { get; set; }
+        public List<ItemProperty> Properties { get; set; }
+    }
 
-        private class ProjectedItem
-        {
-            public String ItemId { get; set; }
-            public ItemMeta Meta { get; set; }
-            public ItemProperty Property { get; set; }
-        }
+    private class ProjectedItem
+    {
+        public String ItemId { get; set; }
+        public ItemMeta Meta { get; set; }
+        public ItemProperty Property { get; set; }
+    }
 
-        private class ItemMeta
-        {
-            public String Meta { get; set; }
-            public Int32 PropertyId { get; set; }
-        }
+    private class ItemMeta
+    {
+        public String Meta { get; set; }
+        public Int32 PropertyId { get; set; }
+    }
 
-        private class ItemProperty
-        {
-            public Int32 Id { get; set; }
-            public String Text { get; set; }
-        }
+    private class ItemProperty
+    {
+        public Int32 Id { get; set; }
+        public String Text { get; set; }
     }
 }

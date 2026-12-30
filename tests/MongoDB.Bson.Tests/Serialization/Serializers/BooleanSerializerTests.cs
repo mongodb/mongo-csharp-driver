@@ -16,71 +16,70 @@
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+public class BooleanSerializerTests
 {
-    public class BooleanSerializerTests
+    [Fact]
+    public void Equals_null_should_return_false()
     {
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new BooleanSerializer();
+        var x = new BooleanSerializer();
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new BooleanSerializer();
-            var y = new object();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new BooleanSerializer();
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new BooleanSerializer();
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new BooleanSerializer();
 
-            var result = x.Equals(x);
+        var result = x.Equals(x);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new BooleanSerializer();
-            var y = new BooleanSerializer();
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new BooleanSerializer();
+        var y = new BooleanSerializer();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = new BooleanSerializer(BsonType.Boolean);
-            var y = new BooleanSerializer(BsonType.String);
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = new BooleanSerializer(BsonType.Boolean);
+        var y = new BooleanSerializer(BsonType.String);
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new BooleanSerializer();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new BooleanSerializer();
 
-            var result = x.GetHashCode();
+        var result = x.GetHashCode();
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(0);
     }
 }

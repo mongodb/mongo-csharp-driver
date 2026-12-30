@@ -21,84 +21,83 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal abstract class CommandOperationBase<TCommandResult>
 {
-    internal abstract class CommandOperationBase<TCommandResult>
+    private readonly DatabaseNamespace _databaseNamespace;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private readonly IBsonSerializer<TCommandResult> _resultSerializer;
+
+    protected CommandOperationBase(DatabaseNamespace databaseNamespace,
+        IBsonSerializer<TCommandResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings)
     {
-        private readonly DatabaseNamespace _databaseNamespace;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private readonly IBsonSerializer<TCommandResult> _resultSerializer;
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+        _messageEncoderSettings = messageEncoderSettings;
+    }
 
-        protected CommandOperationBase(DatabaseNamespace databaseNamespace,
-            IBsonSerializer<TCommandResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings)
+    public DatabaseNamespace DatabaseNamespace
+    {
+        get { return _databaseNamespace; }
+    }
+
+    public MessageEncoderSettings MessageEncoderSettings
+    {
+        get { return _messageEncoderSettings; }
+    }
+
+    public IBsonSerializer<TCommandResult> ResultSerializer
+    {
+        get { return _resultSerializer; }
+    }
+
+    protected TCommandResult ExecuteProtocol(OperationContext operationContext, IChannelHandle channel, ReadPreference readPreference, BsonDocument command) =>
+        channel.Command(
+            operationContext,
+            readPreference,
+            _databaseNamespace,
+            command,
+            null, // commandPayloads
+            null, // postWriteAction,
+            CommandResponseHandling.Return,
+            _resultSerializer,
+            _messageEncoderSettings);
+
+    protected TCommandResult ExecuteProtocol(
+        OperationContext operationContext,
+        IChannelSource channelSource,
+        ReadPreference readPreference,
+        BsonDocument command)
+    {
+        using (var channel = channelSource.GetChannel(operationContext))
         {
-            _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-            _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
-            _messageEncoderSettings = messageEncoderSettings;
+            return ExecuteProtocol(operationContext, channel, readPreference, command);
         }
+    }
 
-        public DatabaseNamespace DatabaseNamespace
+    protected Task<TCommandResult> ExecuteProtocolAsync(OperationContext operationContext, IChannelHandle channel, ReadPreference readPreference, BsonDocument command) =>
+       channel.CommandAsync(
+            operationContext,
+            readPreference,
+            _databaseNamespace,
+            command,
+            null, // TODO: support commandPayloads
+            null, // postWriteAction,
+            CommandResponseHandling.Return,
+            _resultSerializer,
+            _messageEncoderSettings);
+
+    protected async Task<TCommandResult> ExecuteProtocolAsync(
+        OperationContext operationContext,
+        IChannelSource channelSource,
+        ReadPreference readPreference,
+        BsonDocument command)
+    {
+        using (var channel = await channelSource.GetChannelAsync(operationContext).ConfigureAwait(false))
         {
-            get { return _databaseNamespace; }
-        }
-
-        public MessageEncoderSettings MessageEncoderSettings
-        {
-            get { return _messageEncoderSettings; }
-        }
-
-        public IBsonSerializer<TCommandResult> ResultSerializer
-        {
-            get { return _resultSerializer; }
-        }
-
-        protected TCommandResult ExecuteProtocol(OperationContext operationContext, IChannelHandle channel, ReadPreference readPreference, BsonDocument command) =>
-            channel.Command(
-                operationContext,
-                readPreference,
-                _databaseNamespace,
-                command,
-                null, // commandPayloads
-                null, // postWriteAction,
-                CommandResponseHandling.Return,
-                _resultSerializer,
-                _messageEncoderSettings);
-
-        protected TCommandResult ExecuteProtocol(
-            OperationContext operationContext,
-            IChannelSource channelSource,
-            ReadPreference readPreference,
-            BsonDocument command)
-        {
-            using (var channel = channelSource.GetChannel(operationContext))
-            {
-                return ExecuteProtocol(operationContext, channel, readPreference, command);
-            }
-        }
-
-        protected Task<TCommandResult> ExecuteProtocolAsync(OperationContext operationContext, IChannelHandle channel, ReadPreference readPreference, BsonDocument command) =>
-           channel.CommandAsync(
-                operationContext,
-                readPreference,
-                _databaseNamespace,
-                command,
-                null, // TODO: support commandPayloads
-                null, // postWriteAction,
-                CommandResponseHandling.Return,
-                _resultSerializer,
-                _messageEncoderSettings);
-
-        protected async Task<TCommandResult> ExecuteProtocolAsync(
-            OperationContext operationContext,
-            IChannelSource channelSource,
-            ReadPreference readPreference,
-            BsonDocument command)
-        {
-            using (var channel = await channelSource.GetChannelAsync(operationContext).ConfigureAwait(false))
-            {
-                return await ExecuteProtocolAsync(operationContext, channel, readPreference, command).ConfigureAwait(false);
-            }
+            return await ExecuteProtocolAsync(operationContext, channel, readPreference, command).ConfigureAwait(false);
         }
     }
 }

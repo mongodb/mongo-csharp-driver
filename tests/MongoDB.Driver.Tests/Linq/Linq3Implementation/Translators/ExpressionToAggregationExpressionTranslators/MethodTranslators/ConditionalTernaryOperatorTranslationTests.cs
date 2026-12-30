@@ -16,55 +16,54 @@
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+[Trait("Category", "Integration")]
+// Regression test for CSHARP-1771.
+public class ConditionalTernaryOperatorTranslationTests
 {
-    [Trait("Category", "Integration")]
-    // Regression test for CSHARP-1771.
-    public class ConditionalTernaryOperatorTranslationTests
+    [Fact]
+    public void Ternary_operator_should_work_in_Where()
     {
-        [Fact]
-        public void Ternary_operator_should_work_in_Where()
+        var collection = GetCollection();
+
+        var queryable = collection.AsQueryable()
+            .Where(x => (x.A == 0 ? 42 : x.A) != 144);
+
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = GetCollection();
+            "{ $match : { $expr : { $ne : [{ $cond : { if : { $eq : ['$A', 0 ] }, then : 42, else : '$A' } }, 144] } } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Where(x => (x.A == 0 ? 42 : x.A) != 144);
+    [Fact]
+    public void Ternary_operator_should_work_in_Select()
+    {
+        var collection = GetCollection();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $match : { $expr : { $ne : [{ $cond : { if : { $eq : ['$A', 0 ] }, then : 42, else : '$A' } }, 144] } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = collection.AsQueryable()
+            .Select(x => new { result = (x.A == 0 ? 42 : x.A) });
 
-        [Fact]
-        public void Ternary_operator_should_work_in_Select()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = GetCollection();
+            "{ $project : { result : { $cond : { if : { $eq : ['$A', 0] }, then : 42, else : '$A' } }, _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new { result = (x.A == 0 ? 42 : x.A) });
+    private IMongoCollection<C> GetCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        return database.GetCollection<C>("test");
+    }
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $project : { result : { $cond : { if : { $eq : ['$A', 0] }, then : 42, else : '$A' } }, _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        private IMongoCollection<C> GetCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            return database.GetCollection<C>("test");
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public int A { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public int A { get; set; }
     }
 }

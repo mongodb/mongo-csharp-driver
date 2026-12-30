@@ -21,121 +21,120 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenUpdateOneTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenUpdateOneTest : JsonDrivenCollectionTest
+    private FilterDefinition<BsonDocument> _filter;
+    private readonly UpdateOptions<BsonDocument> _options = new();
+    private UpdateResult _result;
+    private IClientSessionHandle _session;
+    private UpdateDefinition<BsonDocument> _update;
+
+    public JsonDrivenUpdateOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private FilterDefinition<BsonDocument> _filter;
-        private readonly UpdateOptions<BsonDocument> _options = new();
-        private UpdateResult _result;
-        private IClientSessionHandle _session;
-        private UpdateDefinition<BsonDocument> _update;
+    }
 
-        public JsonDrivenUpdateOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        foreach (var aspect in _expectedResult.AsBsonDocument)
         {
+            AssertResultAspect(aspect.Name, aspect.Value);
+        }
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = _collection.UpdateOne(_filter, _update, _options, cancellationToken);
+        }
+        else
+        {
+            _result = _collection.UpdateOne(_session, _filter, _update, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = await _collection.UpdateOneAsync(_filter, _update, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            _result = await _collection.UpdateOneAsync(_session, _filter, _update, _options, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "arrayFilters":
+                _options.ArrayFilters = ParseArrayFilters(value.AsBsonArray);
+                return;
+
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+
+            case "update":
+                _update = new BsonDocumentUpdateDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "upsert":
+                _options.IsUpsert = value.ToBoolean();
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
+        base.SetArgument(name, value);
+    }
+
+    private void AssertResultAspect(string name, BsonValue expectedValue)
+    {
+        switch (name)
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
+            case "matchedCount":
+                _result.MatchedCount.Should().Be(expectedValue.ToInt64());
+                break;
 
-        protected override void AssertResult()
+            case "modifiedCount":
+                _result.ModifiedCount.Should().Be(expectedValue.ToInt64());
+                break;
+
+            case "upsertedCount":
+                var upsertedCount = _result.UpsertedId == null ? 0 : 1;
+                upsertedCount.Should().Be(expectedValue.ToInt32());
+                break;
+
+            case "upsertedId":
+                _result.UpsertedId.Should().Be(expectedValue);
+                break;
+
+            default:
+                throw new FormatException($"Invalid UpdateOne result aspect: {name}.");
+        }
+    }
+
+    private IEnumerable<ArrayFilterDefinition<BsonDocument>> ParseArrayFilters(BsonArray arrayFilters)
+    {
+        var arrayFilter = new List<ArrayFilterDefinition<BsonDocument>>();
+        foreach (var item in arrayFilters)
         {
-            foreach (var aspect in _expectedResult.AsBsonDocument)
-            {
-                AssertResultAspect(aspect.Name, aspect.Value);
-            }
+            arrayFilter.Add(item.AsBsonDocument);
         }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = _collection.UpdateOne(_filter, _update, _options, cancellationToken);
-            }
-            else
-            {
-                _result = _collection.UpdateOne(_session, _filter, _update, _options, cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = await _collection.UpdateOneAsync(_filter, _update, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                _result = await _collection.UpdateOneAsync(_session, _filter, _update, _options, cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "arrayFilters":
-                    _options.ArrayFilters = ParseArrayFilters(value.AsBsonArray);
-                    return;
-
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-
-                case "update":
-                    _update = new BsonDocumentUpdateDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "upsert":
-                    _options.IsUpsert = value.ToBoolean();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private void AssertResultAspect(string name, BsonValue expectedValue)
-        {
-            switch (name)
-            {
-                case "matchedCount":
-                    _result.MatchedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                case "modifiedCount":
-                    _result.ModifiedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                case "upsertedCount":
-                    var upsertedCount = _result.UpsertedId == null ? 0 : 1;
-                    upsertedCount.Should().Be(expectedValue.ToInt32());
-                    break;
-
-                case "upsertedId":
-                    _result.UpsertedId.Should().Be(expectedValue);
-                    break;
-
-                default:
-                    throw new FormatException($"Invalid UpdateOne result aspect: {name}.");
-            }
-        }
-
-        private IEnumerable<ArrayFilterDefinition<BsonDocument>> ParseArrayFilters(BsonArray arrayFilters)
-        {
-            var arrayFilter = new List<ArrayFilterDefinition<BsonDocument>>();
-            foreach (var item in arrayFilters)
-            {
-                arrayFilter.Add(item.AsBsonDocument);
-            }
-            return arrayFilter;
-        }
+        return arrayFilter;
     }
 }

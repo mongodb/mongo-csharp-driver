@@ -13,56 +13,55 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents the type of a GeoJson object.
+/// </summary>
+public enum GeoJsonObjectType
 {
     /// <summary>
-    /// Represents the type of a GeoJson object.
+    /// A Feature.
     /// </summary>
-    public enum GeoJsonObjectType
-    {
-        /// <summary>
-        /// A Feature.
-        /// </summary>
-        Feature,
+    Feature,
 
-        /// <summary>
-        /// A FeatureCollection.
-        /// </summary>
-        FeatureCollection,
+    /// <summary>
+    /// A FeatureCollection.
+    /// </summary>
+    FeatureCollection,
 
-        /// <summary>
-        /// A GeometryCollection.
-        /// </summary>
-        GeometryCollection,
+    /// <summary>
+    /// A GeometryCollection.
+    /// </summary>
+    GeometryCollection,
 
-        /// <summary>
-        /// A LineString.
-        /// </summary>
-        LineString,
+    /// <summary>
+    /// A LineString.
+    /// </summary>
+    LineString,
 
-        /// <summary>
-        /// A MultiLineString.
-        /// </summary>
-        MultiLineString,
+    /// <summary>
+    /// A MultiLineString.
+    /// </summary>
+    MultiLineString,
 
-        /// <summary>
-        /// A MultiPoint.
-        /// </summary>
-        MultiPoint,
+    /// <summary>
+    /// A MultiPoint.
+    /// </summary>
+    MultiPoint,
 
-        /// <summary>
-        /// A MultiPolygon.
-        /// </summary>
-        MultiPolygon,
+    /// <summary>
+    /// A MultiPolygon.
+    /// </summary>
+    MultiPolygon,
 
-        /// <summary>
-        /// A Point.
-        /// </summary>
-        Point,
+    /// <summary>
+    /// A Point.
+    /// </summary>
+    Point,
 
-        /// <summary>
-        /// A Polygon.
-        /// </summary>
-        Polygon
-    }
+    /// <summary>
+    /// A Polygon.
+    /// </summary>
+    Polygon
 }

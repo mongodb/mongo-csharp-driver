@@ -17,84 +17,83 @@ using System;
 using System.Reflection;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for a BsonDocument with some parts raw.
+/// </summary>
+public sealed class PartiallyRawBsonDocumentSerializer : SerializerBase<BsonDocument>
 {
+    private readonly string _name;
+    private readonly IBsonSerializer _rawSerializer;
+
     /// <summary>
-    /// Represents a serializer for a BsonDocument with some parts raw.
+    /// Initializes a new instance of the <see cref="PartiallyRawBsonDocumentSerializer"/> class.
     /// </summary>
-    public sealed class PartiallyRawBsonDocumentSerializer : SerializerBase<BsonDocument>
+    /// <param name="name">The name.</param>
+    /// <param name="rawSerializer">The raw serializer.</param>
+    public PartiallyRawBsonDocumentSerializer(string name, IBsonSerializer rawSerializer)
     {
-        private readonly string _name;
-        private readonly IBsonSerializer _rawSerializer;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="PartiallyRawBsonDocumentSerializer"/> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="rawSerializer">The raw serializer.</param>
-        public PartiallyRawBsonDocumentSerializer(string name, IBsonSerializer rawSerializer)
+        if (name == null)
         {
-            if (name == null)
-            {
-                throw new ArgumentNullException("name");
-            }
-            if (rawSerializer == null)
-            {
-                throw new ArgumentNullException("rawSerializer");
-            }
-            if (!typeof(BsonValue).GetTypeInfo().IsAssignableFrom(rawSerializer.ValueType))
-            {
-                throw new ArgumentException("RawSerializer ValueType must be a BsonValue.", "rawSerializer");
-            }
-
-            _name = name;
-            _rawSerializer = rawSerializer;
+            throw new ArgumentNullException("name");
+        }
+        if (rawSerializer == null)
+        {
+            throw new ArgumentNullException("rawSerializer");
+        }
+        if (!typeof(BsonValue).GetTypeInfo().IsAssignableFrom(rawSerializer.ValueType))
+        {
+            throw new ArgumentException("RawSerializer ValueType must be a BsonValue.", "rawSerializer");
         }
 
-        /// <inheritdoc/>
-        public override BsonDocument Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+        _name = name;
+        _rawSerializer = rawSerializer;
+    }
+
+    /// <inheritdoc/>
+    public override BsonDocument Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var document = new BsonDocument();
+
+        var reader = context.Reader;
+        reader.ReadStartDocument();
+        while (reader.ReadBsonType() != 0)
         {
-            var document = new BsonDocument();
-
-            var reader = context.Reader;
-            reader.ReadStartDocument();
-            while (reader.ReadBsonType() != 0)
-            {
-                var name = reader.ReadName();
-                var serializer = ChooseSerializer(name);
-                var value = (BsonValue)serializer.Deserialize(context);
-                document[name] = value;
-            }
-            reader.ReadEndDocument();
-
-            return document;
+            var name = reader.ReadName();
+            var serializer = ChooseSerializer(name);
+            var value = (BsonValue)serializer.Deserialize(context);
+            document[name] = value;
         }
+        reader.ReadEndDocument();
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        return document;
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is PartiallyRawBsonDocumentSerializer other &&
+            object.Equals(_name, other._name) &&
+            object.Equals(_rawSerializer, other._rawSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    private IBsonSerializer ChooseSerializer(string name)
+    {
+        if (name == _name)
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is PartiallyRawBsonDocumentSerializer other &&
-                object.Equals(_name, other._name) &&
-                object.Equals(_rawSerializer, other._rawSerializer);
+            return _rawSerializer;
         }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        private IBsonSerializer ChooseSerializer(string name)
+        else
         {
-            if (name == _name)
-            {
-                return _rawSerializer;
-            }
-            else
-            {
-                return BsonValueSerializer.Instance;
-            }
+            return BsonValueSerializer.Instance;
         }
     }
 }

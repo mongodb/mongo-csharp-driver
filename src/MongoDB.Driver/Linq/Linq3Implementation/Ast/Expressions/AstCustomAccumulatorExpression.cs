@@ -20,78 +20,77 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstCustomAccumulatorExpression : AstExpression
 {
-    internal sealed class AstCustomAccumulatorExpression : AstExpression
+    private readonly string _accumulate;
+    private readonly IReadOnlyList<AstExpression> _accumulateArgs;
+    private readonly string _finalize;
+    private readonly string _init;
+    private readonly IReadOnlyList<AstExpression> _initArgs;
+    private readonly string _lang;
+    private readonly string _merge;
+
+    public AstCustomAccumulatorExpression(
+        string lang,
+        string init,
+        IEnumerable<AstExpression> initArgs,
+        string accumulate,
+        IEnumerable<AstExpression> accumulateArgs,
+        string merge,
+        string finalize = null)
     {
-        private readonly string _accumulate;
-        private readonly IReadOnlyList<AstExpression> _accumulateArgs;
-        private readonly string _finalize;
-        private readonly string _init;
-        private readonly IReadOnlyList<AstExpression> _initArgs;
-        private readonly string _lang;
-        private readonly string _merge;
+        _lang = Ensure.IsNotNullOrEmpty(lang, nameof(lang));
+        _init = Ensure.IsNotNullOrEmpty(init, nameof(init));
+        _initArgs = initArgs?.AsReadOnlyList();
+        _accumulate = Ensure.IsNotNullOrEmpty(accumulate, nameof(accumulate));
+        _accumulateArgs = Ensure.IsNotNull(accumulateArgs, nameof(accumulateArgs)).AsReadOnlyList();
+        _merge = Ensure.IsNotNullOrEmpty(merge, nameof(merge));
+        _finalize = finalize;
+    }
 
-        public AstCustomAccumulatorExpression(
-            string lang,
-            string init,
-            IEnumerable<AstExpression> initArgs,
-            string accumulate,
-            IEnumerable<AstExpression> accumulateArgs,
-            string merge,
-            string finalize = null)
+    public string Accumulate => _accumulate;
+    public IReadOnlyList<AstExpression> AccumulateArgs => _accumulateArgs;
+    public string Finalize => _finalize;
+    public string Init => _init;
+    public IReadOnlyList<AstExpression> InitArgs => _initArgs;
+    public string Lang => _lang;
+    public string Merge => _merge;
+    public override AstNodeType NodeType => AstNodeType.CustomAccumulatorExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitCustomAccumulatorExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _lang = Ensure.IsNotNullOrEmpty(lang, nameof(lang));
-            _init = Ensure.IsNotNullOrEmpty(init, nameof(init));
-            _initArgs = initArgs?.AsReadOnlyList();
-            _accumulate = Ensure.IsNotNullOrEmpty(accumulate, nameof(accumulate));
-            _accumulateArgs = Ensure.IsNotNull(accumulateArgs, nameof(accumulateArgs)).AsReadOnlyList();
-            _merge = Ensure.IsNotNullOrEmpty(merge, nameof(merge));
-            _finalize = finalize;
-        }
-
-        public string Accumulate => _accumulate;
-        public IReadOnlyList<AstExpression> AccumulateArgs => _accumulateArgs;
-        public string Finalize => _finalize;
-        public string Init => _init;
-        public IReadOnlyList<AstExpression> InitArgs => _initArgs;
-        public string Lang => _lang;
-        public string Merge => _merge;
-        public override AstNodeType NodeType => AstNodeType.CustomAccumulatorExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitCustomAccumulatorExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$accumulator", new BsonDocument
-                    {
-                        { "init", _init },
-                        { "initArgs", () => new BsonArray(_accumulateArgs.Select(a => a.Render())), _initArgs != null },
-                        { "accumulate", _accumulate },
-                        { "accumulateArgs", new BsonArray(_initArgs.Select(a => a.Render())) },
-                        { "merge", _merge },
-                        { "finalize", _finalize, _finalize != null },
-                        { "lang", _lang }
-                    }
+            { "$accumulator", new BsonDocument
+                {
+                    { "init", _init },
+                    { "initArgs", () => new BsonArray(_accumulateArgs.Select(a => a.Render())), _initArgs != null },
+                    { "accumulate", _accumulate },
+                    { "accumulateArgs", new BsonArray(_initArgs.Select(a => a.Render())) },
+                    { "merge", _merge },
+                    { "finalize", _finalize, _finalize != null },
+                    { "lang", _lang }
                 }
-            };
-        }
-
-        public AstCustomAccumulatorExpression Update(
-            IEnumerable<AstExpression> initArgs,
-            IEnumerable<AstExpression> accumulateArgs)
-        {
-            if (initArgs == _initArgs && accumulateArgs == _accumulateArgs)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstCustomAccumulatorExpression(_lang, _init, initArgs, _accumulate, accumulateArgs, _merge, _finalize);
+    public AstCustomAccumulatorExpression Update(
+        IEnumerable<AstExpression> initArgs,
+        IEnumerable<AstExpression> accumulateArgs)
+    {
+        if (initArgs == _initArgs && accumulateArgs == _accumulateArgs)
+        {
+            return this;
         }
+
+        return new AstCustomAccumulatorExpression(_lang, _init, initArgs, _accumulate, accumulateArgs, _merge, _finalize);
     }
 }

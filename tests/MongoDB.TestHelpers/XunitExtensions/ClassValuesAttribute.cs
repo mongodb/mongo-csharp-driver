@@ -15,26 +15,25 @@
 
 using System;
 
-namespace MongoDB.TestHelpers.XunitExtensions
+namespace MongoDB.TestHelpers.XunitExtensions;
+
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+public class ClassValuesAttribute : Attribute, IValueGeneratorAttribute
 {
-    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
-    public class ClassValuesAttribute : Attribute, IValueGeneratorAttribute
+    private readonly Type _classType;
+
+    public ClassValuesAttribute(Type classType)
     {
-        private readonly Type _classType;
+        _classType = classType;
+    }
 
-        public ClassValuesAttribute(Type classType)
+    public object[] GenerateValues()
+    {
+        var generator = Activator.CreateInstance(_classType) as IValueGenerator;
+        if (generator == null)
         {
-            _classType = classType;
+            throw new ArgumentException($"The type {_classType} must implement the {nameof(IValueGenerator)} interface.");
         }
-
-        public object[] GenerateValues()
-        {
-            var generator = Activator.CreateInstance(_classType) as IValueGenerator;
-            if (generator == null)
-            {
-                throw new ArgumentException($"The type {_classType} must implement the {nameof(IValueGenerator)} interface.");
-            }
-            return generator.GenerateValues();
-        }
+        return generator.GenerateValues();
     }
 }

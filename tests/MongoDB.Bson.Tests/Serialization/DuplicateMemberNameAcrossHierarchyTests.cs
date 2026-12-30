@@ -20,40 +20,39 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-122.
+public class DuplicateMemberNameAcrossHierarchyTests
 {
-    // Regression test for CSHARP-122.
-    public class DuplicateMemberNameAcrossHierarchyTests
+    public abstract class B
     {
-        public abstract class B
-        {
-            [BsonElement("B.N")]
-            public int N { get; set; }
-            public abstract int A { get; set; }
-            public virtual int V { get; set; }
-        }
+        [BsonElement("B.N")]
+        public int N { get; set; }
+        public abstract int A { get; set; }
+        public virtual int V { get; set; }
+    }
 
-        public class C : B
-        {
-            [BsonElement("C.N")]
-            public new int N { get; set; }
-            public override int A { get; set; }
-            public override int V { get; set; }
-        }
+    public class C : B
+    {
+        [BsonElement("C.N")]
+        public new int N { get; set; }
+        public override int A { get; set; }
+        public override int V { get; set; }
+    }
 
-        [Fact]
-        public void TestTwoPropertiesWithSameName()
-        {
-            var c = new C { N = 4, A = 2, V = 3 };
-            ((B)c).N = 1;
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'B.N' : 1, 'A' : 2, 'V' : 3, 'C.N' : 4 }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestTwoPropertiesWithSameName()
+    {
+        var c = new C { N = 4, A = 2, V = 3 };
+        ((B)c).N = 1;
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'B.N' : 1, 'A' : 2, 'V' : 3, 'C.N' : 4 }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.IsType<C>(rehydrated);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.IsType<C>(rehydrated);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

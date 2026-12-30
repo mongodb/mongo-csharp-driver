@@ -15,19 +15,18 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Base class for search score functions.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class SearchScoreFunction<TDocument>
 {
     /// <summary>
-    /// Base class for search score functions.
+    /// Renders the score function to a <see cref="BsonDocument"/>.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class SearchScoreFunction<TDocument>
-    {
-        /// <summary>
-        /// Renders the score function to a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument" />.</returns>
-        public abstract BsonDocument Render(RenderArgs<TDocument> args);
-    }
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument" />.</returns>
+    public abstract BsonDocument Render(RenderArgs<TDocument> args);
 }

@@ -19,93 +19,92 @@ using MongoDB.Driver.Authentication;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Driver.Tests.Authentication;
+
+public class SaslMechanismRegistryTests
 {
-    public class SaslMechanismRegistryTests
+    [Fact]
+    public void Register_should_add_factory()
     {
-        [Fact]
-        public void Register_should_add_factory()
-        {
-            var registry = new SaslMechanismRegistry();
-            var saslContext = new SaslContext { Mechanism = "test" };
+        var registry = new SaslMechanismRegistry();
+        var saslContext = new SaslContext { Mechanism = "test" };
 
-            registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>());
-            var created = registry.TryCreate(saslContext, out var _);
+        registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>());
+        var created = registry.TryCreate(saslContext, out var _);
 
-            created.Should().BeTrue();
-        }
+        created.Should().BeTrue();
+    }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        public void Register_throws_if_name_is_null_or_empty(string mechanismName)
-        {
-            var registry = new SaslMechanismRegistry();
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void Register_throws_if_name_is_null_or_empty(string mechanismName)
+    {
+        var registry = new SaslMechanismRegistry();
 
-            var exception = Record.Exception(() => registry.Register(mechanismName, Mock.Of<Func<SaslContext, ISaslMechanism>>()));
+        var exception = Record.Exception(() => registry.Register(mechanismName, Mock.Of<Func<SaslContext, ISaslMechanism>>()));
 
-            exception.Should().BeAssignableTo<ArgumentException>();
-        }
+        exception.Should().BeAssignableTo<ArgumentException>();
+    }
 
-        [Fact]
-        public void Register_throws_if_factory_is_null()
-        {
-            var registry = new SaslMechanismRegistry();
+    [Fact]
+    public void Register_throws_if_factory_is_null()
+    {
+        var registry = new SaslMechanismRegistry();
 
-            var exception = Record.Exception(() => registry.Register("test", null));
+        var exception = Record.Exception(() => registry.Register("test", null));
 
-            exception.Should().BeOfType<ArgumentNullException>();
-        }
+        exception.Should().BeOfType<ArgumentNullException>();
+    }
 
-        [Fact]
-        public void Register_throws_if_mechanism_already_registered()
-        {
-            var registry = new SaslMechanismRegistry();
-            registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>());
+    [Fact]
+    public void Register_throws_if_mechanism_already_registered()
+    {
+        var registry = new SaslMechanismRegistry();
+        registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>());
 
-            var exception = Record.Exception(() => registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>()));
+        var exception = Record.Exception(() => registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>()));
 
-            exception.Should().BeOfType<ArgumentException>();
-        }
+        exception.Should().BeOfType<ArgumentException>();
+    }
 
-        [Fact]
-        public void TryCreate_should_call_factory()
-        {
-            var registry = new SaslMechanismRegistry();
-            var mechanismMock = Mock.Of<ISaslMechanism>();
-            var factoryMock = new Mock<Func<SaslContext, ISaslMechanism>>();
-            factoryMock.Setup(x => x(It.IsAny<SaslContext>())).Returns(mechanismMock);
-            var saslContext = new SaslContext { Mechanism = "test" };
-            registry.Register("test", factoryMock.Object);
+    [Fact]
+    public void TryCreate_should_call_factory()
+    {
+        var registry = new SaslMechanismRegistry();
+        var mechanismMock = Mock.Of<ISaslMechanism>();
+        var factoryMock = new Mock<Func<SaslContext, ISaslMechanism>>();
+        factoryMock.Setup(x => x(It.IsAny<SaslContext>())).Returns(mechanismMock);
+        var saslContext = new SaslContext { Mechanism = "test" };
+        registry.Register("test", factoryMock.Object);
 
-            var created = registry.TryCreate(saslContext, out var mechanism);
+        var created = registry.TryCreate(saslContext, out var mechanism);
 
-            created.Should().BeTrue();
-            mechanism.Should().Be(mechanismMock);
-            factoryMock.Verify(x => x(It.IsAny<SaslContext>()), Times.Once);
-        }
+        created.Should().BeTrue();
+        mechanism.Should().Be(mechanismMock);
+        factoryMock.Verify(x => x(It.IsAny<SaslContext>()), Times.Once);
+    }
 
-        [Fact]
-        public void TryCreate_throws_on_null_context()
-        {
-            var registry = new SaslMechanismRegistry();
+    [Fact]
+    public void TryCreate_throws_on_null_context()
+    {
+        var registry = new SaslMechanismRegistry();
 
-            var exception = Record.Exception(() => registry.TryCreate(null, out _));
+        var exception = Record.Exception(() => registry.TryCreate(null, out _));
 
-            exception.Should().BeOfType<ArgumentNullException>();
-        }
+        exception.Should().BeOfType<ArgumentNullException>();
+    }
 
-        [Fact]
-        public void TryCreate_returns_false_on_unknown_mechanism()
-        {
-            var registry = new SaslMechanismRegistry();
-            var saslContext = new SaslContext { Mechanism = "another" };
+    [Fact]
+    public void TryCreate_returns_false_on_unknown_mechanism()
+    {
+        var registry = new SaslMechanismRegistry();
+        var saslContext = new SaslContext { Mechanism = "another" };
 
-            registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>());
-            var created = registry.TryCreate(saslContext, out var mechanism);
+        registry.Register("test", Mock.Of<Func<SaslContext, ISaslMechanism>>());
+        var created = registry.TryCreate(saslContext, out var mechanism);
 
-            created.Should().BeFalse();
-            mechanism.Should().BeNull();
-        }
+        created.Should().BeFalse();
+        mechanism.Should().BeNull();
     }
 }

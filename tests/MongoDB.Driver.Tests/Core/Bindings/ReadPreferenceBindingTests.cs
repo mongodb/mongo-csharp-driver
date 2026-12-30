@@ -26,138 +26,137 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class ReadPreferenceBindingTests
 {
-    public class ReadPreferenceBindingTests
+    private readonly Mock<IClusterInternal> _mockCluster;
+
+    public ReadPreferenceBindingTests()
     {
-        private readonly Mock<IClusterInternal> _mockCluster;
+        _mockCluster = new Mock<IClusterInternal>();
+    }
 
-        public ReadPreferenceBindingTests()
+    [Fact]
+    public void Constructor_should_throw_if_cluster_is_null()
+    {
+        Action act = () => new ReadPreferenceBinding(null, ReadPreference.Primary);
+
+        act.ShouldThrow<ArgumentNullException>();
+    }
+
+    [Fact]
+    public void Constructor_should_throw_if_readPreference_is_null()
+    {
+        Action act = () => new ReadPreferenceBinding(_mockCluster.Object, null);
+
+        act.ShouldThrow<ArgumentNullException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_throw_if_disposed(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
+        subject.Dispose();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetReadChannelSourceAsync(operationContext)) :
+            Record.Exception(() => subject.GetReadChannelSource(operationContext));
+
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_use_a_read_preference_server_selector_to_select_the_server_from_the_cluster(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
+        var selectedServer = new Mock<IServer>().Object;
+
+        var clusterId = new ClusterId();
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var initialClusterDescription = new ClusterDescription(
+            clusterId,
+            false,
+            null,
+            ClusterType.Unknown,
+            [new ServerDescription(new ServerId(clusterId, endPoint), endPoint)]);
+
+        var finalClusterDescription = initialClusterDescription.WithType(ClusterType.Standalone);
+        _mockCluster.SetupSequence(c => c.Description).Returns(initialClusterDescription).Returns(finalClusterDescription);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            _mockCluster = new Mock<IClusterInternal>();
+            _mockCluster.Setup(c => c.SelectServerAsync(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>())).Returns(Task.FromResult(selectedServer));
+
+            await subject.GetReadChannelSourceAsync(operationContext);
+
+            _mockCluster.Verify(c => c.SelectServerAsync(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>()), Times.Once);
         }
-
-        [Fact]
-        public void Constructor_should_throw_if_cluster_is_null()
+        else
         {
-            Action act = () => new ReadPreferenceBinding(null, ReadPreference.Primary);
+            _mockCluster.Setup(c => c.SelectServer(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>())).Returns(selectedServer);
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+            subject.GetReadChannelSource(operationContext);
 
-        [Fact]
-        public void Constructor_should_throw_if_readPreference_is_null()
-        {
-            Action act = () => new ReadPreferenceBinding(_mockCluster.Object, null);
-
-            act.ShouldThrow<ArgumentNullException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_throw_if_disposed(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
-            subject.Dispose();
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetReadChannelSourceAsync(operationContext)) :
-                Record.Exception(() => subject.GetReadChannelSource(operationContext));
-
-            exception.Should().BeOfType<ObjectDisposedException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_use_a_read_preference_server_selector_to_select_the_server_from_the_cluster(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
-            var selectedServer = new Mock<IServer>().Object;
-
-            var clusterId = new ClusterId();
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var initialClusterDescription = new ClusterDescription(
-                clusterId,
-                false,
-                null,
-                ClusterType.Unknown,
-                [new ServerDescription(new ServerId(clusterId, endPoint), endPoint)]);
-
-            var finalClusterDescription = initialClusterDescription.WithType(ClusterType.Standalone);
-            _mockCluster.SetupSequence(c => c.Description).Returns(initialClusterDescription).Returns(finalClusterDescription);
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                _mockCluster.Setup(c => c.SelectServerAsync(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>())).Returns(Task.FromResult(selectedServer));
-
-                await subject.GetReadChannelSourceAsync(operationContext);
-
-                _mockCluster.Verify(c => c.SelectServerAsync(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>()), Times.Once);
-            }
-            else
-            {
-                _mockCluster.Setup(c => c.SelectServer(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>())).Returns(selectedServer);
-
-                subject.GetReadChannelSource(operationContext);
-
-                _mockCluster.Verify(c => c.SelectServer(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>()), Times.Once);
-            }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_fork_the_session(
-            [Values(false, true)] bool async)
-        {
-            var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
-            var selectedServer = new Mock<IServer>().Object;
-            _mockCluster.Setup(m => m.SelectServer(It.IsAny<OperationContext>(), It.IsAny<IServerSelector>())).Returns(selectedServer);
-            _mockCluster.Setup(m => m.SelectServerAsync(It.IsAny<OperationContext>(), It.IsAny<IServerSelector>())).Returns(Task.FromResult(selectedServer));
-
-            var clusterId = new ClusterId();
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var initialClusterDescription = new ClusterDescription(
-                clusterId,
-                false,
-                null,
-                ClusterType.Unknown,
-                [new ServerDescription(new ServerId(clusterId, endPoint), endPoint)]);
-
-            var finalClusterDescription = initialClusterDescription.WithType(ClusterType.Standalone);
-            _mockCluster.SetupSequence(c => c.Description).Returns(initialClusterDescription).Returns(finalClusterDescription);
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var result = async ?
-                await subject.GetReadChannelSourceAsync(operationContext) :
-                subject.GetReadChannelSource(operationContext);
-
-            var handle = result.Should().BeOfType<ChannelSourceHandle>().Subject;
-            handle._reference().Should().BeOfType<ReferenceCounted<IChannelSource>>();
-        }
-
-        [Fact]
-        public void Dispose_should_not_call_dispose_on_the_cluster()
-        {
-            var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
-
-            subject.Dispose();
-
-            _mockCluster.Verify(c => c.Dispose(), Times.Never);
+            _mockCluster.Verify(c => c.SelectServer(It.IsAny<OperationContext>(), It.IsAny<ReadPreferenceServerSelector>()), Times.Once);
         }
     }
 
-    internal static class ReadPreferenceBindingReflector
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_fork_the_session(
+        [Values(false, true)] bool async)
     {
-        public static IClusterInternal _cluster(this ReadPreferenceBinding obj)
-        {
-            var fieldInfo = typeof(ReadPreferenceBinding).GetField("_cluster", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (IClusterInternal)fieldInfo.GetValue(obj);
-        }
+        var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
+        var selectedServer = new Mock<IServer>().Object;
+        _mockCluster.Setup(m => m.SelectServer(It.IsAny<OperationContext>(), It.IsAny<IServerSelector>())).Returns(selectedServer);
+        _mockCluster.Setup(m => m.SelectServerAsync(It.IsAny<OperationContext>(), It.IsAny<IServerSelector>())).Returns(Task.FromResult(selectedServer));
+
+        var clusterId = new ClusterId();
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var initialClusterDescription = new ClusterDescription(
+            clusterId,
+            false,
+            null,
+            ClusterType.Unknown,
+            [new ServerDescription(new ServerId(clusterId, endPoint), endPoint)]);
+
+        var finalClusterDescription = initialClusterDescription.WithType(ClusterType.Standalone);
+        _mockCluster.SetupSequence(c => c.Description).Returns(initialClusterDescription).Returns(finalClusterDescription);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var result = async ?
+            await subject.GetReadChannelSourceAsync(operationContext) :
+            subject.GetReadChannelSource(operationContext);
+
+        var handle = result.Should().BeOfType<ChannelSourceHandle>().Subject;
+        handle._reference().Should().BeOfType<ReferenceCounted<IChannelSource>>();
+    }
+
+    [Fact]
+    public void Dispose_should_not_call_dispose_on_the_cluster()
+    {
+        var subject = new ReadPreferenceBinding(_mockCluster.Object, ReadPreference.Primary);
+
+        subject.Dispose();
+
+        _mockCluster.Verify(c => c.Dispose(), Times.Never);
+    }
+}
+
+internal static class ReadPreferenceBindingReflector
+{
+    public static IClusterInternal _cluster(this ReadPreferenceBinding obj)
+    {
+        var fieldInfo = typeof(ReadPreferenceBinding).GetField("_cluster", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (IClusterInternal)fieldInfo.GetValue(obj);
     }
 }

@@ -18,17 +18,16 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
-{
-    public class BulkInsertOperationTests : OperationTestBase
-    {
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
-        {
-            var subject = new BulkInsertOperation(_collectionNamespace, new[] { new InsertRequest(new BsonDocument("x", 1)) }, _messageEncoderSettings);
+namespace MongoDB.Driver.Core.Operations;
 
-            await VerifyOperationNameIsSet(subject, async, "insert");
-        }
+public class BulkInsertOperationTests : OperationTestBase
+{
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
+    {
+        var subject = new BulkInsertOperation(_collectionNamespace, new[] { new InsertRequest(new BsonDocument("x", 1)) }, _messageEncoderSettings);
+
+        await VerifyOperationNameIsSet(subject, async, "insert");
     }
 }

@@ -19,39 +19,38 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewTupleExpressionToAggregationExpressionTranslator
 {
-    internal static class NewTupleExpressionToAggregationExpressionTranslator
+    public static bool CanTranslate(NewExpression expression)
     {
-        public static bool CanTranslate(NewExpression expression)
-        {
-            var type = expression.Type;
-            return type.IsTuple() || type.IsValueTuple();
-        }
+        var type = expression.Type;
+        return type.IsTuple() || type.IsValueTuple();
+    }
 
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+    {
+        if (CanTranslate(expression))
         {
-            if (CanTranslate(expression))
+            var arguments = expression.Arguments;
+            var tupleType = expression.Type;
+
+            var items = new AstExpression[arguments.Count];
+            var itemSerializers = new IBsonSerializer[arguments.Count];
+            for (var i = 0; i < arguments.Count; i++)
             {
-                var arguments = expression.Arguments;
-                var tupleType = expression.Type;
-
-                var items = new AstExpression[arguments.Count];
-                var itemSerializers = new IBsonSerializer[arguments.Count];
-                for (var i = 0; i < arguments.Count; i++)
-                {
-                    var valueExpression = arguments[i];
-                    var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                    items[i] = valueTranslation.Ast;
-                    itemSerializers[i] = valueTranslation.Serializer;
-                }
-
-                var ast = AstExpression.ComputedArray(items);
-                var tupleSerializer = TupleOrValueTupleSerializer.Create(tupleType, itemSerializers);
-                return new TranslatedExpression(expression, ast, tupleSerializer);
+                var valueExpression = arguments[i];
+                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+                items[i] = valueTranslation.Ast;
+                itemSerializers[i] = valueTranslation.Serializer;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.ComputedArray(items);
+            var tupleSerializer = TupleOrValueTupleSerializer.Create(tupleType, itemSerializers);
+            return new TranslatedExpression(expression, ast, tupleSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

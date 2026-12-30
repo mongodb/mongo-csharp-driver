@@ -22,62 +22,61 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4405.
+public class WeekMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<WeekMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    // Regression test for CSHARP-4405.
-    public class WeekMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<WeekMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public WeekMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public WeekMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Week_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Week_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection
-                .AsQueryable()
-                .Select(x => x.D.Week());
+        var queryable = collection
+            .AsQueryable()
+            .Select(x => x.D.Week());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $week : '$D' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $week : '$D' }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(0, 0);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(0, 0);
+    }
 
-        [Fact]
-        public void Week_with_timezone_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Week_with_timezone_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection
-                .AsQueryable()
-                .Select(x => x.D.Week(x.TZ));
+        var queryable = collection
+            .AsQueryable()
+            .Select(x => x.D.Week(x.TZ));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $week : { date : '$D', timezone : '$TZ' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $week : { date : '$D', timezone : '$TZ' } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(0, 52);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(0, 52);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public DateTime D { get; set; }
-            public string TZ { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public DateTime D { get; set; }
+        public string TZ { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, D = DateTime.Parse("2022-01-01T00:00:00Z", null, DateTimeStyles.AdjustToUniversal), TZ = "UTC" },
-                new C { Id = 2, D = DateTime.Parse("2022-01-01T00:00:00Z", null, DateTimeStyles.AdjustToUniversal), TZ = "America/New_York" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, D = DateTime.Parse("2022-01-01T00:00:00Z", null, DateTimeStyles.AdjustToUniversal), TZ = "UTC" },
+            new C { Id = 2, D = DateTime.Parse("2022-01-01T00:00:00Z", null, DateTimeStyles.AdjustToUniversal), TZ = "America/New_York" }
+        ];
     }
 }

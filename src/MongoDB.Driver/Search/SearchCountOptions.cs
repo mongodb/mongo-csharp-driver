@@ -16,40 +16,39 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Options for counting the search results.
+/// </summary>
+public sealed class SearchCountOptions
 {
+    private int? _threshold;
+    private SearchCountType _type = SearchCountType.LowerBound;
+
     /// <summary>
-    /// Options for counting the search results.
+    /// Gets or sets the number of documents to include in the exact count if
+    /// <see cref="Type"/> is <see cref="SearchCountType.LowerBound"/>.
     /// </summary>
-    public sealed class SearchCountOptions
+    public int? Threshold
     {
-        private int? _threshold;
-        private SearchCountType _type = SearchCountType.LowerBound;
-
-        /// <summary>
-        /// Gets or sets the number of documents to include in the exact count if
-        /// <see cref="Type"/> is <see cref="SearchCountType.LowerBound"/>.
-        /// </summary>
-        public int? Threshold
-        {
-            get => _threshold;
-            set => _threshold = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
-        }
-
-        /// <summary>
-        /// Gets or sets the type of count of the documents in the result set.
-        /// </summary>
-        public SearchCountType Type
-        {
-            get => _type;
-            set => _type = value;
-        }
-
-        internal BsonDocument Render() =>
-            new()
-            {
-                { "type", _type.ToCamelCase(), _type != SearchCountType.LowerBound },
-                { "threshold", _threshold, _threshold != null }
-            };
+        get => _threshold;
+        set => _threshold = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
     }
+
+    /// <summary>
+    /// Gets or sets the type of count of the documents in the result set.
+    /// </summary>
+    public SearchCountType Type
+    {
+        get => _type;
+        set => _type = value;
+    }
+
+    internal BsonDocument Render() =>
+        new()
+        {
+            { "type", _type.ToCamelCase(), _type != SearchCountType.LowerBound },
+            { "threshold", _threshold, _threshold != null }
+        };
 }

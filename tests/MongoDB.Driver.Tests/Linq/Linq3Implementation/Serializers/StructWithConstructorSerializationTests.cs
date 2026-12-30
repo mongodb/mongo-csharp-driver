@@ -22,153 +22,152 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers;
+
+// Regression test for CSHARP-4391.
+public class StructWithConstructorSerializationTests : LinqIntegrationTest<StructWithConstructorSerializationTests.ClassFixture>
 {
-    // Regression test for CSHARP-4391.
-    public class StructWithConstructorSerializationTests : LinqIntegrationTest<StructWithConstructorSerializationTests.ClassFixture>
+    public StructWithConstructorSerializationTests(ClassFixture fixture) : base(fixture)
     {
-        public StructWithConstructorSerializationTests(ClassFixture fixture) : base(fixture)
+    }
+
+    [Fact]
+    public void Serializing_struct_with_constructor_should_work()
+    {
+        var s = new S(1, 2, 3);
+
+        var result = s.ToJson();
+
+        result.Should().Be("{ \"_id\" : 1, \"X\" : 2, \"Y\" : 3 }");
+    }
+
+    [Fact]
+    public void Serializing_struct_with_partial_constructor_should_work()
+    {
+        var t = new T(1, 2) { Y = 3 };
+
+        var result = t.ToJson();
+
+        result.Should().Be("{ \"Y\" : 3, \"_id\" : 1, \"X\" : 2 }");
+    }
+
+    [Fact]
+    public void Serializing_struct_with_no_constructor_should_work()
+    {
+        var u = new U() { Id = 1, X = 2, Y = 3 };
+
+        var result = u.ToJson();
+
+        result.Should().Be("{ \"_id\" : 1, \"X\" : 2, \"Y\" : 3 }");
+    }
+
+    [Fact]
+    public void Deserializing_struct_with_constructor_should_work()
+    {
+        var json = "{ _id : 1, X : 2, Y : 3 }";
+
+        var result = BsonSerializer.Deserialize<S>(json);
+
+        result.Should().Be(new S(1, 2, 3));
+    }
+
+    [Fact]
+    public void Deserializing_struct_with_partial_constructor_should_work()
+    {
+        var json = "{ _id : 1, X : 2, Y : 3 }";
+
+        var result = BsonSerializer.Deserialize<T>(json);
+
+        result.Id.Should().Be(1);
+        result.X.Should().Be(2);
+        result.Y.Should().Be(3);
+    }
+
+    [Fact]
+    public void Deserializing_struct_with_no_constructor_should_work()
+    {
+        var json = "{ _id : 1, X : 2, Y : 3 }";
+
+        var result = BsonSerializer.Deserialize<U>(json);
+
+        result.Id.Should().Be(1);
+        result.X.Should().Be(2);
+        result.Y.Should().Be(3);
+    }
+
+    [Fact]
+    public void Queryable_with_struct_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection
+            .AsQueryable();
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, new string[0]);
+
+        var results = queryable.ToList();
+        results.Should().Equal(new S(1, 2, 3), new S(2, 3, 4));
+    }
+
+    [Fact]
+    public void Queryable_with_projected_struct_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection
+            .AsQueryable()
+            .Select(x => new S(x.Id, x.X + 1, x.Y + 1));
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _id : '$_id', X : { $add : ['$X', 1] }, Y : { $add : ['$Y', 1] } } }");
+
+        var results = queryable.ToList();
+        results.Should().Equal(new S(1, 3, 4), new S(2, 4, 5));
+    }
+
+    public struct S
+    {
+        public S(int id, int x, int y)
         {
+            Id = id;
+            X = x;
+            Y = y;
         }
 
-        [Fact]
-        public void Serializing_struct_with_constructor_should_work()
+        public int Id { get; }
+        public int X { get; }
+        public int Y { get; }
+    }
+
+    private struct T
+    {
+        [BsonConstructor]
+        public T(int id, int x)
         {
-            var s = new S(1, 2, 3);
-
-            var result = s.ToJson();
-
-            result.Should().Be("{ \"_id\" : 1, \"X\" : 2, \"Y\" : 3 }");
+            Id = id;
+            X = x;
+            Y = 0;
         }
 
-        [Fact]
-        public void Serializing_struct_with_partial_constructor_should_work()
-        {
-            var t = new T(1, 2) { Y = 3 };
+        public int Id { get; }
+        [BsonElement("X")] public int X { get; }
+        public int Y { get; set; }
+    }
 
-            var result = t.ToJson();
+    private struct U
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+    }
 
-            result.Should().Be("{ \"Y\" : 3, \"_id\" : 1, \"X\" : 2 }");
-        }
-
-        [Fact]
-        public void Serializing_struct_with_no_constructor_should_work()
-        {
-            var u = new U() { Id = 1, X = 2, Y = 3 };
-
-            var result = u.ToJson();
-
-            result.Should().Be("{ \"_id\" : 1, \"X\" : 2, \"Y\" : 3 }");
-        }
-
-        [Fact]
-        public void Deserializing_struct_with_constructor_should_work()
-        {
-            var json = "{ _id : 1, X : 2, Y : 3 }";
-
-            var result = BsonSerializer.Deserialize<S>(json);
-
-            result.Should().Be(new S(1, 2, 3));
-        }
-
-        [Fact]
-        public void Deserializing_struct_with_partial_constructor_should_work()
-        {
-            var json = "{ _id : 1, X : 2, Y : 3 }";
-
-            var result = BsonSerializer.Deserialize<T>(json);
-
-            result.Id.Should().Be(1);
-            result.X.Should().Be(2);
-            result.Y.Should().Be(3);
-        }
-
-        [Fact]
-        public void Deserializing_struct_with_no_constructor_should_work()
-        {
-            var json = "{ _id : 1, X : 2, Y : 3 }";
-
-            var result = BsonSerializer.Deserialize<U>(json);
-
-            result.Id.Should().Be(1);
-            result.X.Should().Be(2);
-            result.Y.Should().Be(3);
-        }
-
-        [Fact]
-        public void Queryable_with_struct_should_work()
-        {
-            var collection = Fixture.Collection;
-
-            var queryable = collection
-                .AsQueryable();
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, new string[0]);
-
-            var results = queryable.ToList();
-            results.Should().Equal(new S(1, 2, 3), new S(2, 3, 4));
-        }
-
-        [Fact]
-        public void Queryable_with_projected_struct_should_work()
-        {
-            var collection = Fixture.Collection;
-
-            var queryable = collection
-                .AsQueryable()
-                .Select(x => new S(x.Id, x.X + 1, x.Y + 1));
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _id : '$_id', X : { $add : ['$X', 1] }, Y : { $add : ['$Y', 1] } } }");
-
-            var results = queryable.ToList();
-            results.Should().Equal(new S(1, 3, 4), new S(2, 4, 5));
-        }
-
-        public struct S
-        {
-            public S(int id, int x, int y)
-            {
-                Id = id;
-                X = x;
-                Y = y;
-            }
-
-            public int Id { get; }
-            public int X { get; }
-            public int Y { get; }
-        }
-
-        private struct T
-        {
-            [BsonConstructor]
-            public T(int id, int x)
-            {
-                Id = id;
-                X = x;
-                Y = 0;
-            }
-
-            public int Id { get; }
-            [BsonElement("X")] public int X { get; }
-            public int Y { get; set; }
-        }
-
-        private struct U
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-            public int Y { get; set; }
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<S>
-        {
-            protected override IEnumerable<S> InitialData =>
-            [
-                new S(1, 2, 3),
-                new S(2, 3, 4)
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<S>
+    {
+        protected override IEnumerable<S> InitialData =>
+        [
+            new S(1, 2, 3),
+            new S(2, 3, 4)
+        ];
     }
 }

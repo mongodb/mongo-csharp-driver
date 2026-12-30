@@ -25,40 +25,39 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class MongoBulkWriteOperationExceptionTests
 {
-    public class MongoBulkWriteOperationExceptionTests
+    private readonly ConnectionId _connectionId;
+    private readonly List<WriteRequest> _processedRequests;
+    private readonly BulkWriteOperationResult _result;
+    private readonly List<WriteRequest> _unprocessedRequests;
+    private readonly List<BulkWriteOperationUpsert> _upserts;
+    private readonly List<BulkWriteOperationError> _writeErrors;
+    private readonly BulkWriteConcernError _writeConcernError;
+
+    public MongoBulkWriteOperationExceptionTests()
     {
-        private readonly ConnectionId _connectionId;
-        private readonly List<WriteRequest> _processedRequests;
-        private readonly BulkWriteOperationResult _result;
-        private readonly List<WriteRequest> _unprocessedRequests;
-        private readonly List<BulkWriteOperationUpsert> _upserts;
-        private readonly List<BulkWriteOperationError> _writeErrors;
-        private readonly BulkWriteConcernError _writeConcernError;
+        _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+        _processedRequests = new List<WriteRequest>();
+        _upserts = new List<BulkWriteOperationUpsert>();
+        _result = new BulkWriteOperationResult.Acknowledged(1, 2, 3, 4, 5, _processedRequests, _upserts);
+        _writeErrors = new List<BulkWriteOperationError>();
+        _writeConcernError = new BulkWriteConcernError(1, "47", "message", new BsonDocument("x", 1), new[] { "RetryableWriteError" });
+        _unprocessedRequests = new List<WriteRequest>();
+    }
 
-        public MongoBulkWriteOperationExceptionTests()
-        {
-            _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
-            _processedRequests = new List<WriteRequest>();
-            _upserts = new List<BulkWriteOperationUpsert>();
-            _result = new BulkWriteOperationResult.Acknowledged(1, 2, 3, 4, 5, _processedRequests, _upserts);
-            _writeErrors = new List<BulkWriteOperationError>();
-            _writeConcernError = new BulkWriteConcernError(1, "47", "message", new BsonDocument("x", 1), new[] { "RetryableWriteError" });
-            _unprocessedRequests = new List<WriteRequest>();
-        }
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var subject = new MongoBulkWriteOperationException(_connectionId, _result, _writeErrors, _writeConcernError, _unprocessedRequests);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoBulkWriteOperationException(_connectionId, _result, _writeErrors, _writeConcernError, _unprocessedRequests);
-
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.ErrorLabels.Should().BeEquivalentTo(_writeConcernError.ErrorLabels);
-            subject.Result.Should().BeSameAs(_result);
-            subject.UnprocessedRequests.Should().BeSameAs(_unprocessedRequests);
-            subject.WriteConcernError.Should().BeSameAs(_writeConcernError);
-            subject.WriteErrors.Should().BeSameAs(_writeErrors);
-        }
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.ErrorLabels.Should().BeEquivalentTo(_writeConcernError.ErrorLabels);
+        subject.Result.Should().BeSameAs(_result);
+        subject.UnprocessedRequests.Should().BeSameAs(_unprocessedRequests);
+        subject.WriteConcernError.Should().BeSameAs(_writeConcernError);
+        subject.WriteErrors.Should().BeSameAs(_writeErrors);
     }
 }

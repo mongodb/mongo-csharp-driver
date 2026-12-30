@@ -16,44 +16,43 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a GridFSFileNotFound exception.
+/// </summary>
+public class GridFSFileNotFoundException : GridFSException
 {
-    /// <summary>
-    /// Represents a GridFSFileNotFound exception.
-    /// </summary>
-    public class GridFSFileNotFoundException : GridFSException
+    #region static
+    private static string FormatMessage(BsonValue id)
     {
-        #region static
-        private static string FormatMessage(BsonValue id)
-        {
-            Ensure.IsNotNull(id, nameof(id));
-            return string.Format("GridFS file not found: file id {0}.", id);
-        }
+        Ensure.IsNotNull(id, nameof(id));
+        return string.Format("GridFS file not found: file id {0}.", id);
+    }
 
-        private static string FormatMessage(string filename, int revision)
-        {
-            Ensure.IsNotNull(filename, nameof(filename));
-            return string.Format("GridFS file not found: revision {0} of filename \"{1}\".", revision, filename);
-        }
-        #endregion
+    private static string FormatMessage(string filename, int revision)
+    {
+        Ensure.IsNotNull(filename, nameof(filename));
+        return string.Format("GridFS file not found: revision {0} of filename \"{1}\".", revision, filename);
+    }
+    #endregion
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSFileNotFoundException"/> class.
-        /// </summary>
-        /// <param name="id">The file id.</param>
-        public GridFSFileNotFoundException(BsonValue id)
-            : base(FormatMessage(id))
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSFileNotFoundException"/> class.
+    /// </summary>
+    /// <param name="id">The file id.</param>
+    public GridFSFileNotFoundException(BsonValue id)
+        : base(FormatMessage(id))
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSFileNotFoundException" /> class.
-        /// </summary>
-        /// <param name="filename">The filename.</param>
-        /// <param name="revision">The revision.</param>
-        public GridFSFileNotFoundException(string filename, int revision)
-            : base(FormatMessage(filename, revision))
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSFileNotFoundException" /> class.
+    /// </summary>
+    /// <param name="filename">The filename.</param>
+    /// <param name="revision">The revision.</param>
+    public GridFSFileNotFoundException(string filename, int revision)
+        : base(FormatMessage(filename, revision))
+    {
     }
 }

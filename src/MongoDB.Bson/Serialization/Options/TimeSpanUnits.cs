@@ -13,44 +13,43 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Options
+namespace MongoDB.Bson.Serialization.Options;
+
+/// <summary>
+/// Represents the units a TimeSpan is serialized in.
+/// </summary>
+public enum TimeSpanUnits
 {
     /// <summary>
-    /// Represents the units a TimeSpan is serialized in.
+    /// Use ticks as the units.
     /// </summary>
-    public enum TimeSpanUnits
-    {
-        /// <summary>
-        /// Use ticks as the units.
-        /// </summary>
-        Ticks = 0,
-        /// <summary>
-        /// Use days as the units.
-        /// </summary>
-        Days,
-        /// <summary>
-        /// Use hours as the units.
-        /// </summary>
-        Hours,
-        /// <summary>
-        /// Use minutes as the units.
-        /// </summary>
-        Minutes,
-        /// <summary>
-        /// Use seconds as the units.
-        /// </summary>
-        Seconds,
-        /// <summary>
-        /// Use milliseconds as the units.
-        /// </summary>
-        Milliseconds,
-        /// <summary>
-        /// Use microseconds as the units.
-        /// </summary>
-        Microseconds,
-        /// <summary>
-        /// Use nanoseconds as the units.
-        /// </summary>
-        Nanoseconds
-    }
+    Ticks = 0,
+    /// <summary>
+    /// Use days as the units.
+    /// </summary>
+    Days,
+    /// <summary>
+    /// Use hours as the units.
+    /// </summary>
+    Hours,
+    /// <summary>
+    /// Use minutes as the units.
+    /// </summary>
+    Minutes,
+    /// <summary>
+    /// Use seconds as the units.
+    /// </summary>
+    Seconds,
+    /// <summary>
+    /// Use milliseconds as the units.
+    /// </summary>
+    Milliseconds,
+    /// <summary>
+    /// Use microseconds as the units.
+    /// </summary>
+    Microseconds,
+    /// <summary>
+    /// Use nanoseconds as the units.
+    /// </summary>
+    Nanoseconds
 }

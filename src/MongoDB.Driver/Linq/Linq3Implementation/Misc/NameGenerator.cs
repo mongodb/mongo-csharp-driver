@@ -16,59 +16,58 @@
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal class NameGenerator
 {
-    internal class NameGenerator
+    private int _parameterCounter;
+    private int _varCounter;
+
+    public string GetParameterName(ParameterExpression parameter)
     {
-        private int _parameterCounter;
-        private int _varCounter;
-
-        public string GetParameterName(ParameterExpression parameter)
+        if (!string.IsNullOrEmpty(parameter.Name))
         {
-            if (!string.IsNullOrEmpty(parameter.Name))
-            {
-                return parameter.Name;
-            }
-
-            return $"_p{_parameterCounter++}";
+            return parameter.Name;
         }
 
-        public string GenerateVarName()
+        return $"_p{_parameterCounter++}";
+    }
+
+    public string GenerateVarName()
+    {
+        return $"v__{_varCounter++}";
+    }
+
+    public string GetVarName(string symbolName)
+    {
+        if (IsValidVarName(symbolName))
         {
-            return $"v__{_varCounter++}";
+            return symbolName;
         }
 
-        public string GetVarName(string symbolName)
+        return GenerateVarName();
+
+        static bool IsValidVarName(string name)
         {
-            if (IsValidVarName(symbolName))
+            return
+                name != null &&
+                name.Length >= 1 &&
+                IsValidFirstChar(name[0]) &&
+                name.Skip(1).All(c => IsValidSubsequentChar(c));
+
+            static bool IsValidFirstChar(char c)
             {
-                return symbolName;
+                return IsBetween(c, 'a', 'z');
             }
 
-            return GenerateVarName();
-
-            static bool IsValidVarName(string name)
+            static bool IsValidSubsequentChar(char c)
             {
-                return
-                    name != null &&
-                    name.Length >= 1 &&
-                    IsValidFirstChar(name[0]) &&
-                    name.Skip(1).All(c => IsValidSubsequentChar(c));
+                return c == '_' || IsBetween(c, 'a', 'z') || IsBetween(c, 'A', 'Z') || IsBetween(c, '0', '9');
+            }
 
-                static bool IsValidFirstChar(char c)
-                {
-                    return IsBetween(c, 'a', 'z');
-                }
-
-                static bool IsValidSubsequentChar(char c)
-                {
-                    return c == '_' || IsBetween(c, 'a', 'z') || IsBetween(c, 'A', 'Z') || IsBetween(c, '0', '9');
-                }
-
-                static bool IsBetween(char c, char x, char y)
-                {
-                    return c >= x && c <= y;
-                }
+            static bool IsBetween(char c, char x, char y)
+            {
+                return c >= x && c <= y;
             }
         }
     }

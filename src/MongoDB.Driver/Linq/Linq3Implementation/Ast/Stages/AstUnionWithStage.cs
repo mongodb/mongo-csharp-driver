@@ -17,57 +17,56 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstUnionWithStage : AstStage
 {
-    internal sealed class AstUnionWithStage : AstStage
+    private readonly string _collection;
+    private readonly AstPipeline _pipeline;
+
+    public AstUnionWithStage(string collection, AstPipeline pipeline)
     {
-        private readonly string _collection;
-        private readonly AstPipeline _pipeline;
+        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _pipeline = pipeline;
+    }
 
-        public AstUnionWithStage(string collection, AstPipeline pipeline)
+    public string Collection => _collection;
+    public override AstNodeType NodeType => AstNodeType.UnionWithStage;
+    public AstPipeline Pipeline => _pipeline;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUnionWithStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$unionWith", RenderWith());
+    }
+
+    public AstUnionWithStage Update(AstPipeline pipeline)
+    {
+        if (pipeline == _pipeline)
         {
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
-            _pipeline = pipeline;
+            return this;
         }
 
-        public string Collection => _collection;
-        public override AstNodeType NodeType => AstNodeType.UnionWithStage;
-        public AstPipeline Pipeline => _pipeline;
+        return new AstUnionWithStage(_collection, pipeline);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+    private BsonValue RenderWith()
+    {
+        if (_pipeline == null)
         {
-            return visitor.VisitUnionWithStage(this);
+            return _collection;
         }
-
-        public override BsonValue Render()
+        else
         {
-            return new BsonDocument("$unionWith", RenderWith());
-        }
-
-        public AstUnionWithStage Update(AstPipeline pipeline)
-        {
-            if (pipeline == _pipeline)
+            return new BsonDocument
             {
-                return this;
-            }
-
-            return new AstUnionWithStage(_collection, pipeline);
-        }
-
-        private BsonValue RenderWith()
-        {
-            if (_pipeline == null)
-            {
-                return _collection;
-            }
-            else
-            {
-                return new BsonDocument
-                {
-                    { "coll", _collection },
-                    { "pipeline", _pipeline.Render() }
-                };
-            }
+                { "coll", _collection },
+                { "pipeline", _pipeline.Render() }
+            };
         }
     }
 }

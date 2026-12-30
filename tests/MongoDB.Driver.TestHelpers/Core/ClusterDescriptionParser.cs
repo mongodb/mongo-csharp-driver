@@ -19,53 +19,52 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Driver.Core.TestHelpers;
+
+public static class ClusterDescriptionParser
 {
-    public static class ClusterDescriptionParser
+    public static ClusterDescription Parse(BsonDocument args)
     {
-        public static ClusterDescription Parse(BsonDocument args)
+        var clusterId = new ClusterId(args.GetValue("clusterId", 1).ToInt32());
+
+        var directConnection = false;
+        if (args.TryGetValue("directConnection", out var directConnectionBson))
         {
-            var clusterId = new ClusterId(args.GetValue("clusterId", 1).ToInt32());
-
-            var directConnection = false;
-            if (args.TryGetValue("directConnection", out var directConnectionBson))
-            {
-                directConnection = (bool?)directConnectionBson ?? false;
-            }
-
-            var clusterType = (ClusterType)Enum.Parse(typeof(ClusterType), args["clusterType"].AsString);
-
-            var numberOfServers = args["servers"].AsBsonArray.Count;
-            var servers = new List<ServerDescription>(numberOfServers);
-            for (var index = 0; index < numberOfServers; index++)
-            {
-                var serverArgs = args["servers"].AsBsonArray[index].AsBsonDocument;
-                if (!serverArgs.Contains("clusterId"))
-                {
-                    serverArgs["clusterId"] = clusterId.Value;
-                }
-                if (!serverArgs.Contains("endPoint"))
-                {
-                    var port = 27017 + index;
-                    serverArgs["endPoint"] = $"localhost:{port}";
-                }
-
-                var server = ServerDescriptionParser.Parse(serverArgs);
-                servers.Add(server);
-            }
-
-            return new ClusterDescription(
-                clusterId,
-                directConnection,
-                dnsMonitorException: null,
-                clusterType,
-                servers);
+            directConnection = (bool?)directConnectionBson ?? false;
         }
 
-        public static ClusterDescription Parse(string json)
+        var clusterType = (ClusterType)Enum.Parse(typeof(ClusterType), args["clusterType"].AsString);
+
+        var numberOfServers = args["servers"].AsBsonArray.Count;
+        var servers = new List<ServerDescription>(numberOfServers);
+        for (var index = 0; index < numberOfServers; index++)
         {
-            var args = BsonDocument.Parse(json);
-            return Parse(args);
+            var serverArgs = args["servers"].AsBsonArray[index].AsBsonDocument;
+            if (!serverArgs.Contains("clusterId"))
+            {
+                serverArgs["clusterId"] = clusterId.Value;
+            }
+            if (!serverArgs.Contains("endPoint"))
+            {
+                var port = 27017 + index;
+                serverArgs["endPoint"] = $"localhost:{port}";
+            }
+
+            var server = ServerDescriptionParser.Parse(serverArgs);
+            servers.Add(server);
         }
+
+        return new ClusterDescription(
+            clusterId,
+            directConnection,
+            dnsMonitorException: null,
+            clusterType,
+            servers);
+    }
+
+    public static ClusterDescription Parse(string json)
+    {
+        var args = BsonDocument.Parse(json);
+        return Parse(args);
     }
 }

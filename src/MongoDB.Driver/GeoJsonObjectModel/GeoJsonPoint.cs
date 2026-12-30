@@ -17,56 +17,55 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson Point object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonPointSerializer<>))]
+public class GeoJsonPoint<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly TCoordinates _coordinates;
+
     /// <summary>
-    /// Represents a GeoJson Point object.
+    /// Initializes a new instance of the <see cref="GeoJsonPoint{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonPointSerializer<>))]
-    public class GeoJsonPoint<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonPoint(TCoordinates coordinates)
+        : this(null, coordinates)
     {
-        private readonly TCoordinates _coordinates;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPoint{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonPoint(TCoordinates coordinates)
-            : this(null, coordinates)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonPoint{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonPoint(GeoJsonObjectArgs<TCoordinates> args, TCoordinates coordinates)
+        : base(args)
+    {
+        if (coordinates == null)
         {
+            throw new ArgumentNullException("coordinates");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPoint{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonPoint(GeoJsonObjectArgs<TCoordinates> args, TCoordinates coordinates)
-            : base(args)
-        {
-            if (coordinates == null)
-            {
-                throw new ArgumentNullException("coordinates");
-            }
+        _coordinates = coordinates;
+    }
 
-            _coordinates = coordinates;
-        }
+    /// <summary>
+    /// Gets the coordinates.
+    /// </summary>
+    public TCoordinates Coordinates
+    {
+        get { return _coordinates; }
+    }
 
-        /// <summary>
-        /// Gets the coordinates.
-        /// </summary>
-        public TCoordinates Coordinates
-        {
-            get { return _coordinates; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.Point; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.Point; }
     }
 }

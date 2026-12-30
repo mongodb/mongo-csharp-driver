@@ -19,84 +19,83 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedEstimatedDocumentCountOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedEstimatedDocumentCountOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly EstimatedDocumentCountOptions _options;
+
+    public UnifiedEstimatedDocumentCountOperation(
+        IMongoCollection<BsonDocument> collection,
+        EstimatedDocumentCountOptions options)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly EstimatedDocumentCountOptions _options;
+        _collection = collection;
+        _options = options;
+    }
 
-        public UnifiedEstimatedDocumentCountOperation(
-            IMongoCollection<BsonDocument> collection,
-            EstimatedDocumentCountOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = collection;
-            _options = options;
+            var result = _collection.EstimatedDocumentCount(_options, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _collection.EstimatedDocumentCount(_options, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _collection.EstimatedDocumentCountAsync(_options, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedEstimatedDocumentCountOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedEstimatedDocumentCountOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _collection.EstimatedDocumentCountAsync(_options, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedEstimatedDocumentCountOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            var options = new EstimatedDocumentCountOptions();
-            foreach (var argument in arguments ?? Enumerable.Empty<BsonElement>())
+public class UnifiedEstimatedDocumentCountOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedEstimatedDocumentCountOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedEstimatedDocumentCountOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        var options = new EstimatedDocumentCountOptions();
+        foreach (var argument in arguments ?? Enumerable.Empty<BsonElement>())
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "comment":
-                        options.Comment = argument.Value.AsBsonValue;
-                        break;
-                    case "maxTimeMS":
-                        options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
-                        break;
-                    case "timeoutMS":
-                        options ??= new EstimatedDocumentCountOptions();
-                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedEstimatedDocumentCountOperation)} argument name: '{argument.Name}'.");
-                }
+                case "comment":
+                    options.Comment = argument.Value.AsBsonValue;
+                    break;
+                case "maxTimeMS":
+                    options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
+                    break;
+                case "timeoutMS":
+                    options ??= new EstimatedDocumentCountOptions();
+                    options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedEstimatedDocumentCountOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedEstimatedDocumentCountOperation(collection, options);
         }
+
+        return new UnifiedEstimatedDocumentCountOperation(collection, options);
     }
 }

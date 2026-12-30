@@ -17,25 +17,24 @@ using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ExistsMethodToAggregationExpressionTranslator
 {
-    internal static class ExistsMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+
+        if (method.Is(MqlMethod.Exists))
         {
-            var method = expression.Method;
-
-            if (method.Is(MqlMethod.Exists))
-            {
-                return IsMissingMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            if (method.Is(ArrayMethod.Exists) || ListMethod.IsExistsMethod(expression.Method))
-            {
-                return AnyMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return IsMissingMethodToAggregationExpressionTranslator.Translate(context, expression);
         }
+
+        if (method.Is(ArrayMethod.Exists) || ListMethod.IsExistsMethod(expression.Method))
+        {
+            return AnyMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

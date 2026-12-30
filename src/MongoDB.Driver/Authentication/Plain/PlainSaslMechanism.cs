@@ -18,79 +18,78 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Plain
+namespace MongoDB.Driver.Authentication.Plain;
+
+internal sealed class PlainSaslMechanism : ISaslMechanism
 {
-    internal sealed class PlainSaslMechanism : ISaslMechanism
+    public const string MechanismName = "PLAIN";
+
+    public static PlainSaslMechanism Create(SaslContext context)
     {
-        public const string MechanismName = "PLAIN";
-
-        public static PlainSaslMechanism Create(SaslContext context)
+        Ensure.IsNotNull(context, nameof(context));
+        if (context.Mechanism != MechanismName)
         {
-            Ensure.IsNotNull(context, nameof(context));
-            if (context.Mechanism != MechanismName)
-            {
-                throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
-            }
-
-            UsernamePasswordCredential credential;
-            if (context.IdentityEvidence is PasswordEvidence passwordEvidence)
-            {
-                var password = passwordEvidence.ToInsecureString();
-
-                EnsureNoNulCharacters(context.Identity.Username, password);
-
-                credential = new UsernamePasswordCredential(
-                    context.Identity.Source,
-                    context.Identity.Username,
-                    password);
-            }
-            else
-            {
-                throw new NotSupportedException($"{MechanismName} auth mechanism require password.");
-            }
-
-            return new PlainSaslMechanism(credential);
+            throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
         }
 
-        private readonly UsernamePasswordCredential _credential;
-
-        private PlainSaslMechanism(UsernamePasswordCredential credential)
+        UsernamePasswordCredential credential;
+        if (context.IdentityEvidence is PasswordEvidence passwordEvidence)
         {
-            _credential = Ensure.IsNotNull(credential, nameof(credential));
+            var password = passwordEvidence.ToInsecureString();
+
+            EnsureNoNulCharacters(context.Identity.Username, password);
+
+            credential = new UsernamePasswordCredential(
+                context.Identity.Source,
+                context.Identity.Username,
+                password);
+        }
+        else
+        {
+            throw new NotSupportedException($"{MechanismName} auth mechanism require password.");
         }
 
-        public string DatabaseName => _credential.Source;
+        return new PlainSaslMechanism(credential);
+    }
 
-        public string Name => MechanismName;
+    private readonly UsernamePasswordCredential _credential;
 
-        public ISaslStep CreateSpeculativeAuthenticationStep() => null;
+    private PlainSaslMechanism(UsernamePasswordCredential credential)
+    {
+        _credential = Ensure.IsNotNull(credential, nameof(credential));
+    }
 
-        public BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand) => startCommand;
+    public string DatabaseName => _credential.Source;
 
-        public ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description)
-            => new PlainSaslStep(_credential);
+    public string Name => MechanismName;
 
-        public void OnReAuthenticationRequired()
+    public ISaslStep CreateSpeculativeAuthenticationStep() => null;
+
+    public BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand) => startCommand;
+
+    public ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description)
+        => new PlainSaslStep(_credential);
+
+    public void OnReAuthenticationRequired()
+    {
+    }
+
+    public bool TryHandleAuthenticationException(
+        MongoException exception,
+        ISaslStep step,
+        SaslConversation conversation,
+        ConnectionDescription description,
+        out ISaslStep nextStep)
+    {
+        nextStep = null;
+        return false;
+    }
+
+    internal static void EnsureNoNulCharacters(string username, string password)
+    {
+        if (StringUtilities.ContainsNul(username) || StringUtilities.ContainsNul(password))
         {
-        }
-
-        public bool TryHandleAuthenticationException(
-            MongoException exception,
-            ISaslStep step,
-            SaslConversation conversation,
-            ConnectionDescription description,
-            out ISaslStep nextStep)
-        {
-            nextStep = null;
-            return false;
-        }
-
-        internal static void EnsureNoNulCharacters(string username, string password)
-        {
-            if (StringUtilities.ContainsNul(username) || StringUtilities.ContainsNul(password))
-            {
-                throw new ArgumentException("PLAIN authentication username/password cannot contain NUL characters.");
-            }
+            throw new ArgumentException("PLAIN authentication username/password cannot contain NUL characters.");
         }
     }
 }

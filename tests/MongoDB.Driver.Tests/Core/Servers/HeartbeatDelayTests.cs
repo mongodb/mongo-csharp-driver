@@ -21,56 +21,55 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+public class HeartbeatDelayTests
 {
-    public class HeartbeatDelayTests
+    [Fact]
+    public void Dispose_can_be_called_multiple_times()
     {
-        [Fact]
-        public void Dispose_can_be_called_multiple_times()
+        var subject = new HeartbeatDelay(TimeSpan.FromHours(10), TimeSpan.FromMilliseconds(1));
+
+        subject.Dispose();
+        subject.Dispose();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void RequestHeartbeat_should_respect_to_minHeartbeatInterval([Values(10, -1)] int heartbeatIntervalInMinutes)
+    {
+        var heartbeatInterval = heartbeatIntervalInMinutes == -1 ? Timeout.InfiniteTimeSpan : TimeSpan.FromMinutes(heartbeatIntervalInMinutes);
+        var minHeartbeatInterval = TimeSpan.FromSeconds(2);
+
+        var stopwatch = Stopwatch.StartNew();
+        var subject = new HeartbeatDelay(heartbeatInterval, minHeartbeatInterval);
+        subject.RequestHeartbeat();
+        var timeout = TimeSpan.FromMinutes(1);
+        var result = Task.WaitAny(subject.Task, Task.Delay(timeout));
+        if (result != 0)
         {
-            var subject = new HeartbeatDelay(TimeSpan.FromHours(10), TimeSpan.FromMilliseconds(1));
-
-            subject.Dispose();
-            subject.Dispose();
+            throw new Exception($"The test timeout {timeout} is exceeded.");
         }
+        stopwatch.Stop();
 
-        [Theory]
-        [ParameterAttributeData]
-        public void RequestHeartbeat_should_respect_to_minHeartbeatInterval([Values(10, -1)] int heartbeatIntervalInMinutes)
-        {
-            var heartbeatInterval = heartbeatIntervalInMinutes == -1 ? Timeout.InfiniteTimeSpan : TimeSpan.FromMinutes(heartbeatIntervalInMinutes);
-            var minHeartbeatInterval = TimeSpan.FromSeconds(2);
+        stopwatch.Elapsed.Should().BeGreaterOrEqualTo(minHeartbeatInterval - TimeSpan.FromMilliseconds(15));
+    }
 
-            var stopwatch = Stopwatch.StartNew();
-            var subject = new HeartbeatDelay(heartbeatInterval, minHeartbeatInterval);
-            subject.RequestHeartbeat();
-            var timeout = TimeSpan.FromMinutes(1);
-            var result = Task.WaitAny(subject.Task, Task.Delay(timeout));
-            if (result != 0)
-            {
-                throw new Exception($"The test timeout {timeout} is exceeded.");
-            }
-            stopwatch.Stop();
+    [Fact]
+    public void Task_should_complete_when_heartbeatInterval_has_expired()
+    {
+        var subject = new HeartbeatDelay(TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1));
 
-            stopwatch.Elapsed.Should().BeGreaterOrEqualTo(minHeartbeatInterval - TimeSpan.FromMilliseconds(15));
-        }
+        subject.Task.Wait(TimeSpan.FromSeconds(1)).Should().BeTrue();
+    }
 
-        [Fact]
-        public void Task_should_complete_when_heartbeatInterval_has_expired()
-        {
-            var subject = new HeartbeatDelay(TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1));
+    [Fact]
+    public void Task_should_complete_when_early_heartbeat_is_requested()
+    {
+        var subject = new HeartbeatDelay(TimeSpan.FromHours(10), TimeSpan.FromMilliseconds(1));
 
-            subject.Task.Wait(TimeSpan.FromSeconds(1)).Should().BeTrue();
-        }
+        subject.RequestHeartbeat();
 
-        [Fact]
-        public void Task_should_complete_when_early_heartbeat_is_requested()
-        {
-            var subject = new HeartbeatDelay(TimeSpan.FromHours(10), TimeSpan.FromMilliseconds(1));
-
-            subject.RequestHeartbeat();
-
-            subject.Task.Wait(TimeSpan.FromSeconds(1)).Should().BeTrue();
-        }
+        subject.Task.Wait(TimeSpan.FromSeconds(1)).Should().BeTrue();
     }
 }

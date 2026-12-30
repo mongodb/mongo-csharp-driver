@@ -20,28 +20,27 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class FieldMethodToFilterFieldTranslator
 {
-    internal static class FieldMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MqlMethod.Field))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var documentExpression = arguments[0];
+            var fieldNameExpression = arguments[1];
 
-            if (method.Is(MqlMethod.Field))
-            {
-                var documentExpression = arguments[0];
-                var fieldNameExpression = arguments[1];
+            var documentField = ExpressionToFilterFieldTranslator.Translate(context, documentExpression);
+            var fieldName = fieldNameExpression.GetConstantValue<string>(expression);
+            var fieldSerializer = context.GetSerializer(expression);
 
-                var documentField = ExpressionToFilterFieldTranslator.Translate(context, documentExpression);
-                var fieldName = fieldNameExpression.GetConstantValue<string>(expression);
-                var fieldSerializer = context.GetSerializer(expression);
-
-                return documentField.SubField(fieldName, fieldSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return documentField.SubField(fieldName, fieldSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

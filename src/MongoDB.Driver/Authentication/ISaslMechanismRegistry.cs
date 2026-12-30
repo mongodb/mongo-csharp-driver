@@ -15,27 +15,26 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// SASL Mechanism Registry.
+/// </summary>
+public interface ISaslMechanismRegistry
 {
     /// <summary>
-    /// SASL Mechanism Registry.
+    /// Registers new SASL mechanism factory.
     /// </summary>
-    public interface ISaslMechanismRegistry
-    {
-        /// <summary>
-        /// Registers new SASL mechanism factory.
-        /// </summary>
-        /// <param name="mechanismName">Mechanism name.</param>
-        /// <param name="factory">Factory method.</param>
-        void Register(string mechanismName, Func<SaslContext, ISaslMechanism> factory);
+    /// <param name="mechanismName">Mechanism name.</param>
+    /// <param name="factory">Factory method.</param>
+    void Register(string mechanismName, Func<SaslContext, ISaslMechanism> factory);
 
-        /// <summary>
-        /// Creates SASL mechanism if possible.
-        /// </summary>
-        /// <param name="context">Sasl context.</param>
-        /// <param name="mechanism">When this method succeeds contains the created mechanism, otherwise <value>null</value>.</param>
-        /// <returns><value>true</value> if the requested provider was created, otherwise <value>false</value>.</returns>
-        bool TryCreate(SaslContext context, out ISaslMechanism mechanism);
-    }
+    /// <summary>
+    /// Creates SASL mechanism if possible.
+    /// </summary>
+    /// <param name="context">Sasl context.</param>
+    /// <param name="mechanism">When this method succeeds contains the created mechanism, otherwise <value>null</value>.</param>
+    /// <returns><value>true</value> if the requested provider was created, otherwise <value>false</value>.</returns>
+    bool TryCreate(SaslContext context, out ISaslMechanism mechanism);
 }
 

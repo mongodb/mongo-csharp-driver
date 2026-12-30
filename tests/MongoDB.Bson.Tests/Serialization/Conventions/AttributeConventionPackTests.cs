@@ -21,69 +21,68 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class AttributeConventionPackTests
 {
-    public class AttributeConventionPackTests
+    [Fact]
+    public void TestOptsInMembers()
     {
-        [Fact]
-        public void TestOptsInMembers()
+        var convention = AttributeConventionPack.Instance;
+        var classMap = new BsonClassMap<TestClass>();
+        new ConventionRunner(convention).Apply(classMap);
+
+        Assert.Equal(1, classMap.DeclaredMemberMaps.Count());
+        Assert.Equal("fn", classMap.GetMemberMap("_firstName").ElementName);
+    }
+
+    [Fact]
+    public void TestThrowsWithDuplicateIds()
+    {
+        var convention = AttributeConventionPack.Instance;
+        var classMap = new BsonClassMap<TestDuplicateIds>();
+
+        Assert.Throws<DuplicateBsonMemberMapAttributeException>(() =>
+            new ConventionRunner(convention).Apply(classMap));
+    }
+
+    [Fact]
+    public void TestThrowsWithDuplicateExtraElements()
+    {
+        var convention = AttributeConventionPack.Instance;
+        var classMap = new BsonClassMap<TestDuplicateExtraElements>();
+
+        Assert.Throws<DuplicateBsonMemberMapAttributeException>(() =>
+            new ConventionRunner(convention).Apply(classMap));
+    }
+
+    private class TestClass
+    {
+        [BsonElement("fn")]
+        private string _firstName;
+
+        public string FirstName
         {
-            var convention = AttributeConventionPack.Instance;
-            var classMap = new BsonClassMap<TestClass>();
-            new ConventionRunner(convention).Apply(classMap);
-
-            Assert.Equal(1, classMap.DeclaredMemberMaps.Count());
-            Assert.Equal("fn", classMap.GetMemberMap("_firstName").ElementName);
+            get { return _firstName; }
+            set { _firstName = value; }
         }
+    }
 
-        [Fact]
-        public void TestThrowsWithDuplicateIds()
-        {
-            var convention = AttributeConventionPack.Instance;
-            var classMap = new BsonClassMap<TestDuplicateIds>();
+    private class TestDuplicateIds
+    {
+        [BsonId]
+        public int Id { get; set; }
 
-            Assert.Throws<DuplicateBsonMemberMapAttributeException>(() =>
-                new ConventionRunner(convention).Apply(classMap));
-        }
+        [BsonId]
+        public int AnotherId { get; set; }
+    }
 
-        [Fact]
-        public void TestThrowsWithDuplicateExtraElements()
-        {
-            var convention = AttributeConventionPack.Instance;
-            var classMap = new BsonClassMap<TestDuplicateExtraElements>();
+    private class TestDuplicateExtraElements
+    {
+        [BsonExtraElements]
+        public Dictionary<string, object> ExtraElements { get; set; }
 
-            Assert.Throws<DuplicateBsonMemberMapAttributeException>(() =>
-                new ConventionRunner(convention).Apply(classMap));
-        }
-
-        private class TestClass
-        {
-            [BsonElement("fn")]
-            private string _firstName;
-
-            public string FirstName
-            {
-                get { return _firstName; }
-                set { _firstName = value; }
-            }
-        }
-
-        private class TestDuplicateIds
-        {
-            [BsonId]
-            public int Id { get; set; }
-
-            [BsonId]
-            public int AnotherId { get; set; }
-        }
-
-        private class TestDuplicateExtraElements
-        {
-            [BsonExtraElements]
-            public Dictionary<string, object> ExtraElements { get; set; }
-
-            [BsonExtraElements]
-            public Dictionary<string, object> EE { get; set; }
-        }
+        [BsonExtraElements]
+        public Dictionary<string, object> EE { get; set; }
     }
 }

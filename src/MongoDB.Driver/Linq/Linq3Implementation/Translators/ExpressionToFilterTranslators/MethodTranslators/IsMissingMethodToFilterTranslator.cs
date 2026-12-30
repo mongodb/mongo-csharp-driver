@@ -20,29 +20,28 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class IsMissingMethodToFilterTranslator
 {
-    internal static class IsMissingMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MqlMethod.IsMissing, MqlMethod.IsNullOrMissing))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
 
-            if (method.IsOneOf(MqlMethod.IsMissing, MqlMethod.IsNullOrMissing))
+            return method switch
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-
-                return method switch
-                {
-                    _ when method.Is(MqlMethod.IsMissing) => AstFilter.NotExists(fieldTranslation.Ast),
-                    _ when method.Is(MqlMethod.IsNullOrMissing) => AstFilter.Eq(fieldTranslation.Ast, BsonNull.Value), // matches missing fields also
-                    _ => throw new ExpressionNotSupportedException(expression)
-                };
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+                _ when method.Is(MqlMethod.IsMissing) => AstFilter.NotExists(fieldTranslation.Ast),
+                _ when method.Is(MqlMethod.IsNullOrMissing) => AstFilter.Eq(fieldTranslation.Ast, BsonNull.Value), // matches missing fields also
+                _ => throw new ExpressionNotSupportedException(expression)
+            };
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

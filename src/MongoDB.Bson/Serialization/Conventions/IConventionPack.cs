@@ -15,16 +15,15 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a grouping of conventions.
+/// </summary>
+public interface IConventionPack
 {
     /// <summary>
-    /// Represents a grouping of conventions.
+    /// Gets the conventions.
     /// </summary>
-    public interface IConventionPack
-    {
-        /// <summary>
-        /// Gets the conventions.
-        /// </summary>
-        IEnumerable<IConvention> Conventions { get; }
-    }
+    IEnumerable<IConvention> Conventions { get; }
 }

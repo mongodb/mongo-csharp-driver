@@ -17,34 +17,33 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstGeoWithinCenterSphereFilterOperation : AstFilterOperation
 {
-    internal sealed class AstGeoWithinCenterSphereFilterOperation : AstFilterOperation
+    private readonly BsonValue _radius;
+    private readonly BsonValue _x;
+    private readonly BsonValue _y;
+
+    public AstGeoWithinCenterSphereFilterOperation(BsonValue x, BsonValue y, BsonValue radius)
     {
-        private readonly BsonValue _radius;
-        private readonly BsonValue _x;
-        private readonly BsonValue _y;
+        _x = Ensure.IsNotNull(x, nameof(x));
+        _y = Ensure.IsNotNull(y, nameof(y));
+        _radius = Ensure.IsNotNull(radius, nameof(radius));
+    }
 
-        public AstGeoWithinCenterSphereFilterOperation(BsonValue x, BsonValue y, BsonValue radius)
-        {
-            _x = Ensure.IsNotNull(x, nameof(x));
-            _y = Ensure.IsNotNull(y, nameof(y));
-            _radius = Ensure.IsNotNull(radius, nameof(radius));
-        }
+    public override AstNodeType NodeType => AstNodeType.GeoWithinCenterSphereFilterOperation;
+    public BsonValue Radius => _radius;
+    public BsonValue X => _x;
+    public BsonValue Y => _y;
 
-        public override AstNodeType NodeType => AstNodeType.GeoWithinCenterSphereFilterOperation;
-        public BsonValue Radius => _radius;
-        public BsonValue X => _x;
-        public BsonValue Y => _y;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitGeoWithinCenterSphereFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitGeoWithinCenterSphereFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$geoWithin", new BsonDocument("$centerSphere", new BsonArray { new BsonArray { _x, _y }, _radius }));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$geoWithin", new BsonDocument("$centerSphere", new BsonArray { new BsonArray { _x, _y }, _radius }));
     }
 }

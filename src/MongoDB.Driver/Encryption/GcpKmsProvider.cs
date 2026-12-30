@@ -18,18 +18,17 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Authentication.External;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal sealed class GcpKmsProvider : IKmsProvider
 {
-    internal sealed class GcpKmsProvider : IKmsProvider
+    public const string ProviderName = "gcp";
+
+    public static readonly IKmsProvider Instance = new GcpKmsProvider();
+
+    public async Task<BsonDocument> GetKmsCredentialsAsync(CancellationToken cancellationToken)
     {
-        public const string ProviderName = "gcp";
-
-        public static readonly IKmsProvider Instance = new GcpKmsProvider();
-
-        public async Task<BsonDocument> GetKmsCredentialsAsync(CancellationToken cancellationToken)
-        {
-            var credentials = await ExternalCredentialsAuthenticators.Instance.Gcp.CreateCredentialsFromExternalSourceAsync(cancellationToken).ConfigureAwait(false);
-            return new BsonDocument("accessToken", credentials.AccessToken);
-        }
+        var credentials = await ExternalCredentialsAuthenticators.Instance.Gcp.CreateCredentialsFromExternalSourceAsync(cancellationToken).ConfigureAwait(false);
+        return new BsonDocument("accessToken", credentials.AccessToken);
     }
 }

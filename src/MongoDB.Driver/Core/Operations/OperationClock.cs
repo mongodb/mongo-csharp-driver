@@ -16,47 +16,46 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class OperationClock : IOperationClock
 {
-    internal sealed class OperationClock : IOperationClock
+    #region static
+
+    public static BsonTimestamp GreaterOperationTime(BsonTimestamp x, BsonTimestamp y)
     {
-        #region static
-
-        public static BsonTimestamp GreaterOperationTime(BsonTimestamp x, BsonTimestamp y)
+        if (x == null)
         {
-            if (x == null)
-            {
-                return y;
-            }
-            else if (y == null)
-            {
-                return x;
-            }
-            else
-            {
-                return x > y ? x : y;
-            }
+            return y;
         }
-
-        #endregion
-
-        private BsonTimestamp _operationTime;
-
-        public BsonTimestamp OperationTime => _operationTime;
-
-        public void AdvanceOperationTime(BsonTimestamp newOperationTime)
+        else if (y == null)
         {
-            Ensure.IsNotNull(newOperationTime, nameof(newOperationTime));
-            _operationTime = GreaterOperationTime(_operationTime, newOperationTime);
+            return x;
+        }
+        else
+        {
+            return x > y ? x : y;
         }
     }
 
-    internal sealed class NoOperationClock : IOperationClock
-    {
-        public BsonTimestamp OperationTime => null;
+    #endregion
 
-        public void AdvanceOperationTime(BsonTimestamp newOperationTime)
-        {
-        }
+    private BsonTimestamp _operationTime;
+
+    public BsonTimestamp OperationTime => _operationTime;
+
+    public void AdvanceOperationTime(BsonTimestamp newOperationTime)
+    {
+        Ensure.IsNotNull(newOperationTime, nameof(newOperationTime));
+        _operationTime = GreaterOperationTime(_operationTime, newOperationTime);
+    }
+}
+
+internal sealed class NoOperationClock : IOperationClock
+{
+    public BsonTimestamp OperationTime => null;
+
+    public void AdvanceOperationTime(BsonTimestamp newOperationTime)
+    {
     }
 }

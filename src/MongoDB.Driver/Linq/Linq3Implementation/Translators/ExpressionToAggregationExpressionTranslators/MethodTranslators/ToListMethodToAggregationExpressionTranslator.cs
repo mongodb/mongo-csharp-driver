@@ -17,26 +17,25 @@ using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ToListMethodToAggregationExpressionTranslator
 {
-    internal static class ToListMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumerableMethod.ToList))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.Is(EnumerableMethod.ToList))
-            {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-
-                var resultSerializer = context.GetSerializer(expression);
-                return new TranslatedExpression(expression, sourceTranslation.Ast, resultSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var resultSerializer = context.GetSerializer(expression);
+            return new TranslatedExpression(expression, sourceTranslation.Ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

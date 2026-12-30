@@ -17,77 +17,76 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class DatabaseNamespaceTests
 {
-    public class DatabaseNamespaceTests
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(" ", false)]
+    [InlineData(".", false)]
+    [InlineData(".ab", false)]
+    [InlineData("ab.", false)]
+    [InlineData("a.b", false)]
+    [InlineData("\0sdf", false)]
+    [InlineData("lkjsf\0", false)]
+    [InlineData("lkjsf\0d32", false)]
+    [InlineData("test", true)]
+    [InlineData("foobar", true)]
+    public void IsValid_should_return_the_correct_result(string name, bool valid)
     {
-        [Theory]
-        [InlineData("", false)]
-        [InlineData(" ", false)]
-        [InlineData(".", false)]
-        [InlineData(".ab", false)]
-        [InlineData("ab.", false)]
-        [InlineData("a.b", false)]
-        [InlineData("\0sdf", false)]
-        [InlineData("lkjsf\0", false)]
-        [InlineData("lkjsf\0d32", false)]
-        [InlineData("test", true)]
-        [InlineData("foobar", true)]
-        public void IsValid_should_return_the_correct_result(string name, bool valid)
-        {
-            DatabaseNamespace.IsValid(name).Should().Be(valid);
-        }
+        DatabaseNamespace.IsValid(name).Should().Be(valid);
+    }
 
-        [Fact]
-        public void Constructor_should_throw_an_argument_exception_on_an_invalid_database_name()
-        {
-            Action act = () => new DatabaseNamespace("foo.bar");
+    [Fact]
+    public void Constructor_should_throw_an_argument_exception_on_an_invalid_database_name()
+    {
+        Action act = () => new DatabaseNamespace("foo.bar");
 
-            act.ShouldThrow<ArgumentException>();
-        }
+        act.ShouldThrow<ArgumentException>();
+    }
 
-        [Fact]
-        public void Admin_should_be_the_admin_database()
-        {
-            var subject = DatabaseNamespace.Admin;
+    [Fact]
+    public void Admin_should_be_the_admin_database()
+    {
+        var subject = DatabaseNamespace.Admin;
 
-            subject.DatabaseName.Should().Be("admin");
-        }
+        subject.DatabaseName.Should().Be("admin");
+    }
 
-        [Fact]
-        public void CommandCollection_should_return_the_command_collection()
-        {
-            var subject = new DatabaseNamespace("test");
+    [Fact]
+    public void CommandCollection_should_return_the_command_collection()
+    {
+        var subject = new DatabaseNamespace("test");
 
-            var commandCollection = subject.CommandCollection;
-            commandCollection.FullName.Should().Be("test.$cmd");
-        }
+        var commandCollection = subject.CommandCollection;
+        commandCollection.FullName.Should().Be("test.$cmd");
+    }
 
-        [Fact]
-        public void DatabaseName_should_report_the_provided_database_name()
-        {
-            var subject = new DatabaseNamespace("test");
+    [Fact]
+    public void DatabaseName_should_report_the_provided_database_name()
+    {
+        var subject = new DatabaseNamespace("test");
 
-            subject.DatabaseName.Should().Be("test");
-        }
+        subject.DatabaseName.Should().Be("test");
+    }
 
-        [Theory]
-        [InlineData("one", "one", true)]
-        [InlineData("one", "two", false)]
-        public void Equals_should_be_correct(string a, string b, bool equals)
-        {
-            var subject = new DatabaseNamespace(a);
-            var compared = new DatabaseNamespace(b);
+    [Theory]
+    [InlineData("one", "one", true)]
+    [InlineData("one", "two", false)]
+    public void Equals_should_be_correct(string a, string b, bool equals)
+    {
+        var subject = new DatabaseNamespace(a);
+        var compared = new DatabaseNamespace(b);
 
-            subject.Equals(compared).Should().Be(equals);
-        }
+        subject.Equals(compared).Should().Be(equals);
+    }
 
-        [Fact]
-        public void ToString_should_return_the_name()
-        {
-            var subject = new DatabaseNamespace("test");
+    [Fact]
+    public void ToString_should_return_the_name()
+    {
+        var subject = new DatabaseNamespace("test");
 
-            subject.ToString().Should().Be("test");
-        }
+        subject.ToString().Should().Be("test");
     }
 }

@@ -17,80 +17,79 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A builder for SetFieldDefinitions.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public class SetFieldDefinitionsBuilder<TDocument>
 {
     /// <summary>
-    /// A builder for SetFieldDefinitions.
+    /// Set a field to a value using a constant.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public class SetFieldDefinitionsBuilder<TDocument>
+    /// <typeparam name="TField">The type of the field.</typeparam>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>An instance of ListSetFieldDefinitions to which further set field definitions can be added.</returns>
+    public ListSetFieldDefinitions<TDocument> Set<TField>(FieldDefinition<TDocument, TField> field, TField value)
     {
-        /// <summary>
-        /// Set a field to a value using a constant.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>An instance of ListSetFieldDefinitions to which further set field definitions can be added.</returns>
-        public ListSetFieldDefinitions<TDocument> Set<TField>(FieldDefinition<TDocument, TField> field, TField value)
-        {
-            var setFieldsDefinitions = new ListSetFieldDefinitions<TDocument>(Enumerable.Empty<SetFieldDefinition<TDocument>>());
-            return setFieldsDefinitions.Set(field, value);
-        }
-
-        /// <summary>
-        /// Set a field to a value using an expression to specify the field and a constant to specify the value.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>An instance of ListSetFieldDefinitions to which further set field definitions can be added.</returns>
-        public ListSetFieldDefinitions<TDocument> Set<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            var setFieldsDefinitions = new ListSetFieldDefinitions<TDocument>(Enumerable.Empty<SetFieldDefinition<TDocument>>());
-            return setFieldsDefinitions.Set(field, value);
-        }
+        var setFieldsDefinitions = new ListSetFieldDefinitions<TDocument>(Enumerable.Empty<SetFieldDefinition<TDocument>>());
+        return setFieldsDefinitions.Set(field, value);
     }
 
     /// <summary>
-    /// Extension methods to add additional set field definitions to an existing instance of ListSetFieldDefinitions.
+    /// Set a field to a value using an expression to specify the field and a constant to specify the value.
     /// </summary>
-    public static class ListSetFieldDefinitionsExtensions
+    /// <typeparam name="TField">The type of the field.</typeparam>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>An instance of ListSetFieldDefinitions to which further set field definitions can be added.</returns>
+    public ListSetFieldDefinitions<TDocument> Set<TField>(Expression<Func<TDocument, TField>> field, TField value)
     {
-        /// <summary>
-        /// Set an additional field to value using a constant.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="fields">The existing ListSetFieldDefinitions.</param>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>The ListSetFieldDefinitions instance with a SetFieldDefinition added.</returns>
-        public static ListSetFieldDefinitions<TDocument> Set<TDocument, TField>(this ListSetFieldDefinitions<TDocument> fields, FieldDefinition<TDocument, TField> field, TField value)
-        {
-            var setFieldDefinition = new ConstantSetFieldDefinition<TDocument, TField>(field, value);
-            return fields.Set(setFieldDefinition);
-        }
+        var setFieldsDefinitions = new ListSetFieldDefinitions<TDocument>(Enumerable.Empty<SetFieldDefinition<TDocument>>());
+        return setFieldsDefinitions.Set(field, value);
+    }
+}
 
-        /// <summary>
-        /// Set an additional field to value using an Expression to specify the field and a constant to specify the value.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="fields">The existing ListSetFieldDefinitions.</param>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>The ListSetFieldDefinitions instance with a SetFieldDefinition added.</returns>
-        public static ListSetFieldDefinitions<TDocument> Set<TDocument, TField>(this ListSetFieldDefinitions<TDocument> fields, Expression<Func<TDocument, TField>> field, TField value)
-        {
-            var fieldDefinition = new ExpressionFieldDefinition<TDocument, TField>(field);
-            var setFieldDefinition = new ConstantSetFieldDefinition<TDocument, TField>(fieldDefinition, value);
-            return fields.Set(setFieldDefinition);
-        }
+/// <summary>
+/// Extension methods to add additional set field definitions to an existing instance of ListSetFieldDefinitions.
+/// </summary>
+public static class ListSetFieldDefinitionsExtensions
+{
+    /// <summary>
+    /// Set an additional field to value using a constant.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <typeparam name="TField">The type of the field.</typeparam>
+    /// <param name="fields">The existing ListSetFieldDefinitions.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The ListSetFieldDefinitions instance with a SetFieldDefinition added.</returns>
+    public static ListSetFieldDefinitions<TDocument> Set<TDocument, TField>(this ListSetFieldDefinitions<TDocument> fields, FieldDefinition<TDocument, TField> field, TField value)
+    {
+        var setFieldDefinition = new ConstantSetFieldDefinition<TDocument, TField>(field, value);
+        return fields.Set(setFieldDefinition);
+    }
 
-        internal static ListSetFieldDefinitions<TDocument> Set<TDocument>(this ListSetFieldDefinitions<TDocument> fields, SetFieldDefinition<TDocument> setFieldDefinition)
-        {
-            return new ListSetFieldDefinitions<TDocument>(fields.List.Concat(new[] { setFieldDefinition }));
-        }
+    /// <summary>
+    /// Set an additional field to value using an Expression to specify the field and a constant to specify the value.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <typeparam name="TField">The type of the field.</typeparam>
+    /// <param name="fields">The existing ListSetFieldDefinitions.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The ListSetFieldDefinitions instance with a SetFieldDefinition added.</returns>
+    public static ListSetFieldDefinitions<TDocument> Set<TDocument, TField>(this ListSetFieldDefinitions<TDocument> fields, Expression<Func<TDocument, TField>> field, TField value)
+    {
+        var fieldDefinition = new ExpressionFieldDefinition<TDocument, TField>(field);
+        var setFieldDefinition = new ConstantSetFieldDefinition<TDocument, TField>(fieldDefinition, value);
+        return fields.Set(setFieldDefinition);
+    }
+
+    internal static ListSetFieldDefinitions<TDocument> Set<TDocument>(this ListSetFieldDefinitions<TDocument> fields, SetFieldDefinition<TDocument> setFieldDefinition)
+    {
+        return new ListSetFieldDefinitions<TDocument>(fields.List.Concat(new[] { setFieldDefinition }));
     }
 }

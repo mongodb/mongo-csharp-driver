@@ -24,177 +24,176 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class ExpressionToAggregationExpressionTranslator
 {
-    internal static class ExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, Expression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, Expression expression)
+        var translatedExpression = TranslateWithoutUnwrapping(context, expression);
+        return UnwrapIfWrapped(expression, translatedExpression);
+    }
+
+    public static AstExpression TranslateAndEnsureRepresentation(TranslationContext context, Expression expression, BsonType representation)
+    {
+        var translation = Translate(context, expression);
+        SerializationHelper.EnsureSerializerRepresentation(expression, translation.Serializer, representation);
+        return translation.Ast;
+    }
+
+    public static TranslatedExpression TranslateWithoutUnwrapping(TranslationContext context, Expression expression)
+    {
+        switch (expression.NodeType)
         {
-            var translatedExpression = TranslateWithoutUnwrapping(context, expression);
-            return UnwrapIfWrapped(expression, translatedExpression);
+            case ExpressionType.Convert:
+            case ExpressionType.ConvertChecked:
+            case ExpressionType.TypeAs:
+                return ConvertExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
+
+            case ExpressionType.Not:
+                return NotExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
+
+            case ExpressionType.Add:
+            case ExpressionType.AddChecked:
+            case ExpressionType.And:
+            case ExpressionType.AndAlso:
+            case ExpressionType.Coalesce:
+            case ExpressionType.Divide:
+            case ExpressionType.Equal:
+            case ExpressionType.ExclusiveOr:
+            case ExpressionType.GreaterThan:
+            case ExpressionType.GreaterThanOrEqual:
+            case ExpressionType.LessThan:
+            case ExpressionType.LessThanOrEqual:
+            case ExpressionType.Modulo:
+            case ExpressionType.Multiply:
+            case ExpressionType.MultiplyChecked:
+            case ExpressionType.NotEqual:
+            case ExpressionType.Or:
+            case ExpressionType.OrElse:
+            case ExpressionType.Power:
+            case ExpressionType.Subtract:
+            case ExpressionType.SubtractChecked:
+                return BinaryExpressionToAggregationExpressionTranslator.Translate(context, (BinaryExpression)expression);
+
+            case ExpressionType.ArrayIndex:
+                return ArrayIndexExpressionToAggregationExpressionTranslator.Translate(context, (BinaryExpression)expression);
+            case ExpressionType.ArrayLength:
+                return ArrayLengthExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
+            case ExpressionType.Call:
+                return MethodCallExpressionToAggregationExpressionTranslator.Translate(context, (MethodCallExpression)expression);
+            case ExpressionType.Conditional:
+                return ConditionalExpressionToAggregationExpressionTranslator.Translate(context, (ConditionalExpression)expression);
+            case ExpressionType.Constant:
+                return ConstantExpressionToAggregationExpressionTranslator.Translate(context, (ConstantExpression)expression);
+            case ExpressionType.Index:
+                return IndexExpressionToAggregationExpressionTranslator.Translate(context, (IndexExpression)expression);
+            case ExpressionType.ListInit:
+                return ListInitExpressionToAggregationExpressionTranslator.Translate(context, (ListInitExpression)expression);
+            case ExpressionType.MemberAccess:
+                return MemberExpressionToAggregationExpressionTranslator.Translate(context, (MemberExpression)expression);
+            case ExpressionType.MemberInit:
+                return MemberInitExpressionToAggregationExpressionTranslator.Translate(context, (MemberInitExpression)expression);
+            case ExpressionType.Negate:
+            case ExpressionType.NegateChecked:
+                return NegateExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
+            case ExpressionType.New:
+                return NewExpressionToAggregationExpressionTranslator.Translate(context, (NewExpression)expression);
+            case ExpressionType.NewArrayInit:
+                return NewArrayInitExpressionToAggregationExpressionTranslator.Translate(context, (NewArrayExpression)expression);
+            case ExpressionType.Parameter:
+                return ParameterExpressionToAggregationExpressionTranslator.Translate(context, (ParameterExpression)expression);
+            case ExpressionType.TypeIs:
+                return TypeIsExpressionToAggregationExpressionTranslator.Translate(context, (TypeBinaryExpression)expression);
         }
 
-        public static AstExpression TranslateAndEnsureRepresentation(TranslationContext context, Expression expression, BsonType representation)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    public static TranslatedExpression TranslateEnumerable(TranslationContext context, Expression expression)
+    {
+        var aggregateExpression = Translate(context, expression);
+
+        if (aggregateExpression.Serializer is IWrappedEnumerableSerializer wrappedEnumerableSerializer)
         {
-            var translation = Translate(context, expression);
-            SerializationHelper.EnsureSerializerRepresentation(expression, translation.Serializer, representation);
-            return translation.Ast;
+            var enumerableFieldName = wrappedEnumerableSerializer.EnumerableFieldName;
+            var enumerableElementSerializer = wrappedEnumerableSerializer.EnumerableElementSerializer;
+
+            var ast = AstExpression.GetField(aggregateExpression.Ast, enumerableFieldName);
+            var ienumerableSerializer = IEnumerableSerializer.Create(enumerableElementSerializer);
+
+            aggregateExpression = new TranslatedExpression(expression, ast, ienumerableSerializer);
         }
 
-        public static TranslatedExpression TranslateWithoutUnwrapping(TranslationContext context, Expression expression)
+        if (aggregateExpression.Serializer is IBsonDictionarySerializer dictionarySerializer &&
+            dictionarySerializer.DictionaryRepresentation == DictionaryRepresentation.Document)
         {
-            switch (expression.NodeType)
+            var keySerializer = dictionarySerializer.KeySerializer;
+            var valueSerializer = dictionarySerializer.ValueSerializer;
+
+            var ast = AstExpression.ObjectToArray(aggregateExpression.Ast);
+            var arrayOfDocumentsDictionarySerializer = DictionarySerializer.Create(DictionaryRepresentation.ArrayOfDocuments, keySerializer, valueSerializer);
+
+            aggregateExpression = new TranslatedExpression(expression, ast, arrayOfDocumentsDictionarySerializer);
+        }
+
+        return aggregateExpression;
+    }
+
+    public static TranslatedExpression TranslateLambdaBody(
+        TranslationContext context,
+        LambdaExpression lambdaExpression,
+        IBsonSerializer parameterSerializer,
+        bool asRoot)
+    {
+        var parameterExpression = lambdaExpression.Parameters.Single();
+        if (parameterSerializer.ValueType != parameterExpression.Type)
+        {
+            throw new ArgumentException($"ValueType '{parameterSerializer.ValueType.FullName}' of parameterSerializer does not match parameter type '{parameterExpression.Type.FullName}'.", nameof(parameterSerializer));
+        }
+        var parameterSymbol =
+            asRoot ?
+                context.CreateRootSymbol(parameterExpression, parameterSerializer) :
+                context.CreateSymbol(parameterExpression, parameterSerializer, isCurrent: false);
+
+        return TranslateLambdaBody(context, lambdaExpression, parameterSymbol);
+    }
+
+    public static TranslatedExpression TranslateLambdaBody(
+        TranslationContext context,
+        LambdaExpression lambdaExpression,
+        params Symbol[] parameterSymbols)
+    {
+        var lambdaContext = context.WithSymbols(parameterSymbols);
+        var translatedBody = Translate(lambdaContext, lambdaExpression.Body);
+
+        var lambdaReturnType = lambdaExpression.ReturnType;
+        var bodySerializer = translatedBody.Serializer;
+        var bodyType = bodySerializer.ValueType;
+        if (bodyType != lambdaReturnType)
+        {
+            if (lambdaReturnType.IsAssignableFrom(bodyType))
             {
-                case ExpressionType.Convert:
-                case ExpressionType.ConvertChecked:
-                case ExpressionType.TypeAs:
-                    return ConvertExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
-
-                case ExpressionType.Not:
-                    return NotExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
-
-                case ExpressionType.Add:
-                case ExpressionType.AddChecked:
-                case ExpressionType.And:
-                case ExpressionType.AndAlso:
-                case ExpressionType.Coalesce:
-                case ExpressionType.Divide:
-                case ExpressionType.Equal:
-                case ExpressionType.ExclusiveOr:
-                case ExpressionType.GreaterThan:
-                case ExpressionType.GreaterThanOrEqual:
-                case ExpressionType.LessThan:
-                case ExpressionType.LessThanOrEqual:
-                case ExpressionType.Modulo:
-                case ExpressionType.Multiply:
-                case ExpressionType.MultiplyChecked:
-                case ExpressionType.NotEqual:
-                case ExpressionType.Or:
-                case ExpressionType.OrElse:
-                case ExpressionType.Power:
-                case ExpressionType.Subtract:
-                case ExpressionType.SubtractChecked:
-                    return BinaryExpressionToAggregationExpressionTranslator.Translate(context, (BinaryExpression)expression);
-
-                case ExpressionType.ArrayIndex:
-                    return ArrayIndexExpressionToAggregationExpressionTranslator.Translate(context, (BinaryExpression)expression);
-                case ExpressionType.ArrayLength:
-                    return ArrayLengthExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
-                case ExpressionType.Call:
-                    return MethodCallExpressionToAggregationExpressionTranslator.Translate(context, (MethodCallExpression)expression);
-                case ExpressionType.Conditional:
-                    return ConditionalExpressionToAggregationExpressionTranslator.Translate(context, (ConditionalExpression)expression);
-                case ExpressionType.Constant:
-                    return ConstantExpressionToAggregationExpressionTranslator.Translate(context, (ConstantExpression)expression);
-                case ExpressionType.Index:
-                    return IndexExpressionToAggregationExpressionTranslator.Translate(context, (IndexExpression)expression);
-                case ExpressionType.ListInit:
-                    return ListInitExpressionToAggregationExpressionTranslator.Translate(context, (ListInitExpression)expression);
-                case ExpressionType.MemberAccess:
-                    return MemberExpressionToAggregationExpressionTranslator.Translate(context, (MemberExpression)expression);
-                case ExpressionType.MemberInit:
-                    return MemberInitExpressionToAggregationExpressionTranslator.Translate(context, (MemberInitExpression)expression);
-                case ExpressionType.Negate:
-                case ExpressionType.NegateChecked:
-                    return NegateExpressionToAggregationExpressionTranslator.Translate(context, (UnaryExpression)expression);
-                case ExpressionType.New:
-                    return NewExpressionToAggregationExpressionTranslator.Translate(context, (NewExpression)expression);
-                case ExpressionType.NewArrayInit:
-                    return NewArrayInitExpressionToAggregationExpressionTranslator.Translate(context, (NewArrayExpression)expression);
-                case ExpressionType.Parameter:
-                    return ParameterExpressionToAggregationExpressionTranslator.Translate(context, (ParameterExpression)expression);
-                case ExpressionType.TypeIs:
-                    return TypeIsExpressionToAggregationExpressionTranslator.Translate(context, (TypeBinaryExpression)expression);
+                var downcastingSerializer = DowncastingSerializer.Create(baseType: lambdaReturnType, derivedType: bodyType, derivedTypeSerializer: bodySerializer);
+                translatedBody = new TranslatedExpression(translatedBody.Expression, translatedBody.Ast, downcastingSerializer);
             }
-
-            throw new ExpressionNotSupportedException(expression);
+            else
+            {
+                throw new ExpressionNotSupportedException(lambdaExpression, because: "lambda body type is not convertible to lambda return type");
+            }
         }
 
-        public static TranslatedExpression TranslateEnumerable(TranslationContext context, Expression expression)
+        return translatedBody;
+    }
+
+    private static TranslatedExpression UnwrapIfWrapped(Expression expression, TranslatedExpression translatedExpression)
+    {
+        if (translatedExpression.Serializer is IWrappedValueSerializer wrappedValueSerializer)
         {
-            var aggregateExpression = Translate(context, expression);
-
-            if (aggregateExpression.Serializer is IWrappedEnumerableSerializer wrappedEnumerableSerializer)
-            {
-                var enumerableFieldName = wrappedEnumerableSerializer.EnumerableFieldName;
-                var enumerableElementSerializer = wrappedEnumerableSerializer.EnumerableElementSerializer;
-
-                var ast = AstExpression.GetField(aggregateExpression.Ast, enumerableFieldName);
-                var ienumerableSerializer = IEnumerableSerializer.Create(enumerableElementSerializer);
-
-                aggregateExpression = new TranslatedExpression(expression, ast, ienumerableSerializer);
-            }
-
-            if (aggregateExpression.Serializer is IBsonDictionarySerializer dictionarySerializer &&
-                dictionarySerializer.DictionaryRepresentation == DictionaryRepresentation.Document)
-            {
-                var keySerializer = dictionarySerializer.KeySerializer;
-                var valueSerializer = dictionarySerializer.ValueSerializer;
-
-                var ast = AstExpression.ObjectToArray(aggregateExpression.Ast);
-                var arrayOfDocumentsDictionarySerializer = DictionarySerializer.Create(DictionaryRepresentation.ArrayOfDocuments, keySerializer, valueSerializer);
-
-                aggregateExpression = new TranslatedExpression(expression, ast, arrayOfDocumentsDictionarySerializer);
-            }
-
-            return aggregateExpression;
+            var unwrappedAst = AstExpression.GetField(translatedExpression.Ast, wrappedValueSerializer.FieldName);
+            return new TranslatedExpression(expression, unwrappedAst, wrappedValueSerializer.ValueSerializer);
         }
 
-        public static TranslatedExpression TranslateLambdaBody(
-            TranslationContext context,
-            LambdaExpression lambdaExpression,
-            IBsonSerializer parameterSerializer,
-            bool asRoot)
-        {
-            var parameterExpression = lambdaExpression.Parameters.Single();
-            if (parameterSerializer.ValueType != parameterExpression.Type)
-            {
-                throw new ArgumentException($"ValueType '{parameterSerializer.ValueType.FullName}' of parameterSerializer does not match parameter type '{parameterExpression.Type.FullName}'.", nameof(parameterSerializer));
-            }
-            var parameterSymbol =
-                asRoot ?
-                    context.CreateRootSymbol(parameterExpression, parameterSerializer) :
-                    context.CreateSymbol(parameterExpression, parameterSerializer, isCurrent: false);
-
-            return TranslateLambdaBody(context, lambdaExpression, parameterSymbol);
-        }
-
-        public static TranslatedExpression TranslateLambdaBody(
-            TranslationContext context,
-            LambdaExpression lambdaExpression,
-            params Symbol[] parameterSymbols)
-        {
-            var lambdaContext = context.WithSymbols(parameterSymbols);
-            var translatedBody = Translate(lambdaContext, lambdaExpression.Body);
-
-            var lambdaReturnType = lambdaExpression.ReturnType;
-            var bodySerializer = translatedBody.Serializer;
-            var bodyType = bodySerializer.ValueType;
-            if (bodyType != lambdaReturnType)
-            {
-                if (lambdaReturnType.IsAssignableFrom(bodyType))
-                {
-                    var downcastingSerializer = DowncastingSerializer.Create(baseType: lambdaReturnType, derivedType: bodyType, derivedTypeSerializer: bodySerializer);
-                    translatedBody = new TranslatedExpression(translatedBody.Expression, translatedBody.Ast, downcastingSerializer);
-                }
-                else
-                {
-                    throw new ExpressionNotSupportedException(lambdaExpression, because: "lambda body type is not convertible to lambda return type");
-                }
-            }
-
-            return translatedBody;
-        }
-
-        private static TranslatedExpression UnwrapIfWrapped(Expression expression, TranslatedExpression translatedExpression)
-        {
-            if (translatedExpression.Serializer is IWrappedValueSerializer wrappedValueSerializer)
-            {
-                var unwrappedAst = AstExpression.GetField(translatedExpression.Ast, wrappedValueSerializer.FieldName);
-                return new TranslatedExpression(expression, unwrappedAst, wrappedValueSerializer.ValueSerializer);
-            }
-
-            return translatedExpression;
-        }
+        return translatedExpression;
     }
 }

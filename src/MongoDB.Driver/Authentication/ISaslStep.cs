@@ -16,30 +16,29 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// Represents a SASL step.
+/// </summary>
+public interface ISaslStep
 {
     /// <summary>
-    /// Represents a SASL step.
+    /// Executes the SASL step and create the next step.
     /// </summary>
-    public interface ISaslStep
-    {
-        /// <summary>
-        /// Executes the SASL step and create the next step.
-        /// </summary>
-        /// <param name="conversation">The SASL conversation.</param>
-        /// <param name="bytesReceivedFromServer">The bytes received from server.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The next SASL step.</returns>
-        (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(SaslConversation conversation, byte[] bytesReceivedFromServer, CancellationToken cancellationToken);
+    /// <param name="conversation">The SASL conversation.</param>
+    /// <param name="bytesReceivedFromServer">The bytes received from server.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The next SASL step.</returns>
+    (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(SaslConversation conversation, byte[] bytesReceivedFromServer, CancellationToken cancellationToken);
 
-        /// <summary>
-        /// Executes the SASL step and create the next step.
-        /// </summary>
-        /// <param name="conversation">The SASL conversation.</param>
-        /// <param name="bytesReceivedFromServer">The bytes received from server.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The next SASL step.</returns>
-        Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(SaslConversation conversation, byte[] bytesReceivedFromServer, CancellationToken cancellationToken);
-    }
+    /// <summary>
+    /// Executes the SASL step and create the next step.
+    /// </summary>
+    /// <param name="conversation">The SASL conversation.</param>
+    /// <param name="bytesReceivedFromServer">The bytes received from server.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The next SASL step.</returns>
+    Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(SaslConversation conversation, byte[] bytesReceivedFromServer, CancellationToken cancellationToken);
 }
 

@@ -17,69 +17,68 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for IPAddresses.
+/// </summary>
+public sealed class IPAddressSerializer : ClassSerializerBase<IPAddress>
 {
     /// <summary>
-    /// Represents a serializer for IPAddresses.
+    /// Initializes a new instance of the <see cref="IPAddressSerializer"/> class.
     /// </summary>
-    public sealed class IPAddressSerializer : ClassSerializerBase<IPAddress>
+    public IPAddressSerializer()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="IPAddressSerializer"/> class.
-        /// </summary>
-        public IPAddressSerializer()
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override IPAddress DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        EnsureBsonTypeEquals(bsonReader, BsonType.String);
+
+        var stringValue = bsonReader.ReadString();
+        IPAddress address;
+        if (IPAddress.TryParse(stringValue, out address))
         {
+            return address;
         }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override IPAddress DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+        var message = string.Format("Invalid IPAddress value '{0}'.", stringValue);
+        throw new FormatException(message);
+    }
+
+    /// <inheritdoc/>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IPAddress value)
+    {
+        args.SerializeAsNominalType = true;
+        base.Serialize(context, args, value);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, IPAddress value)
+    {
+        var bsonWriter = context.Writer;
+
+        string stringValue;
+        if (value.AddressFamily == AddressFamily.InterNetwork)
         {
-            var bsonReader = context.Reader;
-            EnsureBsonTypeEquals(bsonReader, BsonType.String);
-
-            var stringValue = bsonReader.ReadString();
-            IPAddress address;
-            if (IPAddress.TryParse(stringValue, out address))
-            {
-                return address;
-            }
-
-            var message = string.Format("Invalid IPAddress value '{0}'.", stringValue);
-            throw new FormatException(message);
+            stringValue = value.ToString();
         }
-
-        /// <inheritdoc/>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IPAddress value)
+        else
         {
-            args.SerializeAsNominalType = true;
-            base.Serialize(context, args, value);
+            stringValue = string.Format("[{0}]", value);
         }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, IPAddress value)
-        {
-            var bsonWriter = context.Writer;
-
-            string stringValue;
-            if (value.AddressFamily == AddressFamily.InterNetwork)
-            {
-                stringValue = value.ToString();
-            }
-            else
-            {
-                stringValue = string.Format("[{0}]", value);
-            }
-            bsonWriter.WriteString(stringValue);
-        }
+        bsonWriter.WriteString(stringValue);
     }
 }

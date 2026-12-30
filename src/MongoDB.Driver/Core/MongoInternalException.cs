@@ -15,30 +15,29 @@
 
 using System;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB internal exception (almost surely the result of a bug).
+/// </summary>
+public class MongoInternalException : MongoException
 {
     /// <summary>
-    /// Represents a MongoDB internal exception (almost surely the result of a bug).
+    /// Initializes a new instance of the <see cref="MongoInternalException"/> class.
     /// </summary>
-    public class MongoInternalException : MongoException
+    /// <param name="message">The error message.</param>
+    public MongoInternalException(string message)
+        : base(message)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoInternalException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public MongoInternalException(string message)
-            : base(message)
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoInternalException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoInternalException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoInternalException"/> class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoInternalException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

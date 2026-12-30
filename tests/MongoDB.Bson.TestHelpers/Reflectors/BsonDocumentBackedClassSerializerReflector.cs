@@ -16,12 +16,11 @@
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson.TestHelpers.Reflectors
+namespace MongoDB.Bson.TestHelpers.Reflectors;
+
+public static class BsonDocumentBackedClassSerializerReflector
 {
-    public static class BsonDocumentBackedClassSerializerReflector
-    {
-        public static Dictionary<string, BsonSerializationInfo> _memberSerializationInfo<TClass>(this BsonDocumentBackedClassSerializer<TClass> obj)
-            where TClass : BsonDocumentBackedClass
-            => (Dictionary<string, BsonSerializationInfo>)Reflector.GetFieldValue(obj, nameof(_memberSerializationInfo));
-    }
+    public static Dictionary<string, BsonSerializationInfo> _memberSerializationInfo<TClass>(this BsonDocumentBackedClassSerializer<TClass> obj)
+        where TClass : BsonDocumentBackedClass
+        => (Dictionary<string, BsonSerializationInfo>)Reflector.GetFieldValue(obj, nameof(_memberSerializationInfo));
 }

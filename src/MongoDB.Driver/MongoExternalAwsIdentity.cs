@@ -13,18 +13,17 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents an identity defined by AWS external credentials.
+/// </summary>
+public class MongoExternalAwsIdentity : MongoIdentity
 {
     /// <summary>
-    /// Represents an identity defined by AWS external credentials.
+    /// Initializes a new instance of the <see cref="MongoExternalAwsIdentity" /> class.
     /// </summary>
-    public class MongoExternalAwsIdentity : MongoIdentity
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoExternalAwsIdentity" /> class.
-        /// </summary>
-        public MongoExternalAwsIdentity()
-            : base("$external", null, allowNullUsername: true)
-        { }
-    }
+    public MongoExternalAwsIdentity()
+        : base("$external", null, allowNullUsername: true)
+    { }
 }

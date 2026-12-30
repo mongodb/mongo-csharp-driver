@@ -19,24 +19,23 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SetEqualsMethodToAggregationExpressionTranslator
 {
-    internal static class SetEqualsMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (ISetMethod.IsSetEqualsMethod(expression.Method))
         {
-            if (ISetMethod.IsSetEqualsMethod(expression.Method))
-            {
-                var objectExpression = expression.Object;
-                var otherExpression = expression.Arguments[0];
+            var objectExpression = expression.Object;
+            var otherExpression = expression.Arguments[0];
 
-                var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
-                var otherTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, otherExpression);
-                var ast = AstExpression.SetEquals(objectTranslation.Ast, otherTranslation.Ast);
+            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+            var otherTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, otherExpression);
+            var ast = AstExpression.SetEquals(objectTranslation.Ast, otherTranslation.Ast);
 
-                return new TranslatedExpression(expression, ast, new BooleanSerializer());
-            }
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, new BooleanSerializer());
         }
+        throw new ExpressionNotSupportedException(expression);
     }
 }

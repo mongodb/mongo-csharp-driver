@@ -18,70 +18,69 @@ using FluentAssertions;
 using MongoDB.Bson.IO;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class TrieNameDecoderTests
 {
-    public class TrieNameDecoderTests
+    [Fact]
+    public void Should_read_name_when_trie_does_not_know_about_the_name()
     {
-        [Fact]
-        public void Should_read_name_when_trie_does_not_know_about_the_name()
+        var trie = new BsonTrie<int>();
+        trie.Add("known", 10);
+
+        Assert(trie, "different", false, default);
+    }
+
+    [Fact]
+    public void Should_read_name_when_trie_holds_a_longer_version_of_the_name()
+    {
+        var trie = new BsonTrie<int>();
+        trie.Add("longer", 10);
+
+        Assert(trie, "long", false, default);
+    }
+
+    [Fact]
+    public void Should_read_name_when_trie_knows_about_the_name()
+    {
+        var trie = new BsonTrie<int>();
+        trie.Add("known", 10);
+
+        Assert(trie, "known", true, 10);
+    }
+
+    private void Assert(string name, TrieNameDecoder<int> subject, bool found, int value)
+    {
+        using (var memoryStream = new MemoryStream())
+        using (var bsonStream = new BsonStreamAdapter(memoryStream))
         {
-            var trie = new BsonTrie<int>();
-            trie.Add("known", 10);
+            bsonStream.WriteCString(name);
+            bsonStream.WriteInt32(20);
+            bsonStream.Position = 0;
 
-            Assert(trie, "different", false, default);
+            var result = subject.Decode(bsonStream, Utf8Encodings.Strict);
+
+            result.Should().Be(name);
+            subject.Found.Should().Be(found);
+            subject.Value.Should().Be(value);
         }
+    }
 
-        [Fact]
-        public void Should_read_name_when_trie_holds_a_longer_version_of_the_name()
-        {
-            var trie = new BsonTrie<int>();
-            trie.Add("longer", 10);
+    private void Assert(BsonTrie<int> trie, string name, bool found, int value)
+    {
+        // test multiple calls to the same TrieDecoder instance
+        var subject = new TrieNameDecoder<int>(trie);
 
-            Assert(trie, "long", false, default);
-        }
+        // 1st pass: assert calling test's expectation
+        Assert(name, subject, found, value);
 
-        [Fact]
-        public void Should_read_name_when_trie_knows_about_the_name()
-        {
-            var trie = new BsonTrie<int>();
-            trie.Add("known", 10);
+        // 2rd pass: assert calling test's expectation once again
+        Assert(name, subject, found, value);
 
-            Assert(trie, "known", true, 10);
-        }
+        // 3rd pass: different value in stream --> assert "found: false" and "value: default"
+        Assert("doesn't exist in trie", subject, false, default);
 
-        private void Assert(string name, TrieNameDecoder<int> subject, bool found, int value)
-        {
-            using (var memoryStream = new MemoryStream())
-            using (var bsonStream = new BsonStreamAdapter(memoryStream))
-            {
-                bsonStream.WriteCString(name);
-                bsonStream.WriteInt32(20);
-                bsonStream.Position = 0;
-
-                var result = subject.Decode(bsonStream, Utf8Encodings.Strict);
-
-                result.Should().Be(name);
-                subject.Found.Should().Be(found);
-                subject.Value.Should().Be(value);
-            }
-        }
-
-        private void Assert(BsonTrie<int> trie, string name, bool found, int value)
-        {
-            // test multiple calls to the same TrieDecoder instance
-            var subject = new TrieNameDecoder<int>(trie);
-
-            // 1st pass: assert calling test's expectation
-            Assert(name, subject, found, value);
-
-            // 2rd pass: assert calling test's expectation once again
-            Assert(name, subject, found, value);
-
-            // 3rd pass: different value in stream --> assert "found: false" and "value: default"
-            Assert("doesn't exist in trie", subject, false, default);
-
-            // 4th pass: assert calling test's expectation once again
-            Assert(name, subject, found, value);
-        }
+        // 4th pass: assert calling test's expectation once again
+        Assert(name, subject, found, value);
     }
 }

@@ -19,34 +19,33 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal sealed class ServerMonitorFactory : IServerMonitorFactory
 {
-    internal sealed class ServerMonitorFactory : IServerMonitorFactory
+    private readonly IConnectionFactory _connectionFactory;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly ILoggerFactory _loggerFactory;
+    private readonly ServerMonitorSettings _serverMonitorSettings;
+    private readonly ServerApi _serverApi;
+
+    public ServerMonitorFactory(
+        ServerMonitorSettings serverMonitorSettings,
+        IConnectionFactory connectionFactory,
+        IEventSubscriber eventSubscriber,
+        ServerApi serverApi,
+        ILoggerFactory loggerFactory)
     {
-        private readonly IConnectionFactory _connectionFactory;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly ILoggerFactory _loggerFactory;
-        private readonly ServerMonitorSettings _serverMonitorSettings;
-        private readonly ServerApi _serverApi;
+        _serverMonitorSettings = Ensure.IsNotNull(serverMonitorSettings, nameof(serverMonitorSettings));
+        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _serverApi = serverApi;
+        _loggerFactory = loggerFactory;
+    }
 
-        public ServerMonitorFactory(
-            ServerMonitorSettings serverMonitorSettings,
-            IConnectionFactory connectionFactory,
-            IEventSubscriber eventSubscriber,
-            ServerApi serverApi,
-            ILoggerFactory loggerFactory)
-        {
-            _serverMonitorSettings = Ensure.IsNotNull(serverMonitorSettings, nameof(serverMonitorSettings));
-            _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _serverApi = serverApi;
-            _loggerFactory = loggerFactory;
-        }
-
-        /// <inheritdoc/>
-        public IServerMonitor Create(ServerId serverId, EndPoint endPoint)
-        {
-            return new ServerMonitor(serverId, endPoint, _connectionFactory, _serverMonitorSettings, _eventSubscriber, _serverApi, _loggerFactory);
-        }
+    /// <inheritdoc/>
+    public IServerMonitor Create(ServerId serverId, EndPoint endPoint)
+    {
+        return new ServerMonitor(serverId, endPoint, _connectionFactory, _serverMonitorSettings, _eventSubscriber, _serverApi, _loggerFactory);
     }
 }

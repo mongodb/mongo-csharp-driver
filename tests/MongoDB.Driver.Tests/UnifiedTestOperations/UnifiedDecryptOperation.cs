@@ -20,75 +20,74 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedDecryptOperation : IUnifiedEntityTestOperation
 {
-    public sealed class UnifiedDecryptOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly BsonBinaryData _value;
+
+    public UnifiedDecryptOperation(ClientEncryption clientEncryption, BsonBinaryData value)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly BsonBinaryData _value;
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _value = value;
+    }
 
-        public UnifiedDecryptOperation(ClientEncryption clientEncryption, BsonBinaryData value)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _value = value;
+            var result = _clientEncryption.Decrypt(_value, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _clientEncryption.Decrypt(_value, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.DecryptAsync(_value, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public sealed class UnifiedDecryptOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedDecryptOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _clientEncryption.DecryptAsync(_value, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedDecryptOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
-            BsonBinaryData value = null;
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            foreach (var argument in arguments)
+public sealed class UnifiedDecryptOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedDecryptOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedDecryptOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+        BsonBinaryData value = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "value":
-                        value = argument.Value.AsBsonBinaryData;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedDecryptOperation)} argument name: '{argument.Name}'.");
-                }
+                case "value":
+                    value = argument.Value.AsBsonBinaryData;
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedDecryptOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedDecryptOperation(clientEncryption, value);
         }
+
+        return new UnifiedDecryptOperation(clientEncryption, value);
     }
 }

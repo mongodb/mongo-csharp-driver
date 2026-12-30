@@ -18,85 +18,84 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class QueryHelperTests
 {
-    public class QueryHelperTests
+    [Fact]
+    public void CreateReadPreferenceDocument_should_return_null_when_the_serverType_is_not_a_shard_router()
     {
-        [Fact]
-        public void CreateReadPreferenceDocument_should_return_null_when_the_serverType_is_not_a_shard_router()
-        {
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ReplicaSetSecondary, ReadPreference.PrimaryPreferred, out var secondaryOk);
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ReplicaSetSecondary, ReadPreference.PrimaryPreferred, out var secondaryOk);
 
-            result.Should().BeNull();
-            secondaryOk.Should().BeTrue();
-        }
+        result.Should().BeNull();
+        secondaryOk.Should().BeTrue();
+    }
 
-        [Fact]
-        public void CreateReadPreferenceDocument_should_return_null_when_the_readPreference_is_Primary_with_no_additional_options()
-        {
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, ReadPreference.Primary, out var secondaryOk);
+    [Fact]
+    public void CreateReadPreferenceDocument_should_return_null_when_the_readPreference_is_Primary_with_no_additional_options()
+    {
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, ReadPreference.Primary, out var secondaryOk);
 
-            result.Should().BeNull();
-            secondaryOk.Should().BeFalse();
-        }
+        result.Should().BeNull();
+        secondaryOk.Should().BeFalse();
+    }
 
-        [Fact]
-        public void CreateReadPreferenceDocument_should_return_null_when_the_readPreference_is_SecondaryPreferred_with_no_additional_options()
-        {
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, ReadPreference.SecondaryPreferred, out var secondaryOk);
+    [Fact]
+    public void CreateReadPreferenceDocument_should_return_null_when_the_readPreference_is_SecondaryPreferred_with_no_additional_options()
+    {
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, ReadPreference.SecondaryPreferred, out var secondaryOk);
 
-            result.Should().BeNull();
-            secondaryOk.Should().BeTrue();
-        }
+        result.Should().BeNull();
+        secondaryOk.Should().BeTrue();
+    }
 
-        [Fact]
-        public void CreateReadPreferenceDocument_should_return_a_document_when_their_are_tag_sets()
-        {
-            var rp = ReadPreference.Secondary.With(tagSets: new[] { new TagSet(new[] { new Tag("dc", "tx") }) });
+    [Fact]
+    public void CreateReadPreferenceDocument_should_return_a_document_when_their_are_tag_sets()
+    {
+        var rp = ReadPreference.Secondary.With(tagSets: new[] { new TagSet(new[] { new Tag("dc", "tx") }) });
 
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, rp, out var secondaryOk);
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, rp, out var secondaryOk);
 
-            result.Should().Be("{mode: \"secondary\", tags: [{dc: \"tx\"}]}");
-            secondaryOk.Should().BeTrue();
-        }
+        result.Should().Be("{mode: \"secondary\", tags: [{dc: \"tx\"}]}");
+        secondaryOk.Should().BeTrue();
+    }
 
-        [Fact]
-        public void CreateReadPreferenceDocument_should_return_a_document_when_maxStaleness_is_used()
-        {
-            var readPreference = ReadPreference.Secondary.With(maxStaleness: TimeSpan.FromSeconds(1));
+    [Fact]
+    public void CreateReadPreferenceDocument_should_return_a_document_when_maxStaleness_is_used()
+    {
+        var readPreference = ReadPreference.Secondary.With(maxStaleness: TimeSpan.FromSeconds(1));
 
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, readPreference, out var secondaryOk);
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, readPreference, out var secondaryOk);
 
-            result.Should().Be("{ mode : \"secondary\", maxStalenessSeconds : 1.0 }");
-            secondaryOk.Should().BeTrue();
-        }
+        result.Should().Be("{ mode : \"secondary\", maxStalenessSeconds : 1.0 }");
+        secondaryOk.Should().BeTrue();
+    }
 
-        [Fact]
-        public void CreateReadPreferenceDocument_should_return_a_document_when_the_mode_is_not_Primary_or_SecondaryPreferred()
-        {
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, ReadPreference.PrimaryPreferred, out var secondaryOk);
+    [Fact]
+    public void CreateReadPreferenceDocument_should_return_a_document_when_the_mode_is_not_Primary_or_SecondaryPreferred()
+    {
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, ReadPreference.PrimaryPreferred, out var secondaryOk);
 
-            result.Should().Be("{mode: \"primaryPreferred\"}");
-            secondaryOk.Should().BeTrue();
-        }
+        result.Should().Be("{mode: \"primaryPreferred\"}");
+        secondaryOk.Should().BeTrue();
+    }
 
-        [Theory]
-        [InlineData(null, "{ mode : 'secondary' }")]
-        [InlineData(false, "{ mode : 'secondary', hedge : { enabled : false } }")]
-        [InlineData(true, "{ mode : 'secondary', hedge : { enabled : true }  }")]
-        public void CreateReadPreferenceDocument_should_return_expected_result_when_hedge_is_used(
-            bool? isEnabled,
-            string expectedResult)
-        {
+    [Theory]
+    [InlineData(null, "{ mode : 'secondary' }")]
+    [InlineData(false, "{ mode : 'secondary', hedge : { enabled : false } }")]
+    [InlineData(true, "{ mode : 'secondary', hedge : { enabled : true }  }")]
+    public void CreateReadPreferenceDocument_should_return_expected_result_when_hedge_is_used(
+        bool? isEnabled,
+        string expectedResult)
+    {
 #pragma warning disable CS0618 // Type or member is obsolete
-            var hedge = isEnabled.HasValue ? new ReadPreferenceHedge(isEnabled.Value) : null;
-            var readPreference = ReadPreference.Secondary.With(hedge: hedge);
+        var hedge = isEnabled.HasValue ? new ReadPreferenceHedge(isEnabled.Value) : null;
+        var readPreference = ReadPreference.Secondary.With(hedge: hedge);
 #pragma warning restore CS0618 // Type or member is obsolete
 
-            var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, readPreference, out var secondaryOk);
+        var result = QueryHelper.CreateReadPreferenceDocument(ServerType.ShardRouter, readPreference, out var secondaryOk);
 
-            result.Should().Be(expectedResult);
-            secondaryOk.Should().BeTrue();
-        }
+        result.Should().Be(expectedResult);
+        secondaryOk.Should().BeTrue();
     }
 }

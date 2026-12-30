@@ -16,45 +16,44 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+internal sealed class EventPublisher
 {
-    internal sealed class EventPublisher
+    private static readonly Delegate s_eventHandlerNull = new Action(() => { });
+    private static readonly int s_eventTypesCount = Enum.GetValues(typeof(EventType)).Length;
+
+    private readonly Delegate[] _eventHandlers;
+    private readonly IEventSubscriber _eventSubscriber;
+
+    public EventPublisher(IEventSubscriber eventSubscriber)
     {
-        private static readonly Delegate __eventHandlerNull = new Action(() => { });
-        private static readonly int __eventTypesCount = Enum.GetValues(typeof(EventType)).Length;
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _eventHandlers = new Delegate[s_eventTypesCount];
+    }
 
-        private readonly Delegate[] _eventHandlers;
-        private readonly IEventSubscriber _eventSubscriber;
+    public bool IsEventTracked<TEvent>() where TEvent : IEvent
+    {
+        _eventSubscriber.TryGetEventHandler<TEvent>(out var handler);
+        return handler != null;
+    }
 
-        public EventPublisher(IEventSubscriber eventSubscriber)
+    public void Publish<TEvent>(TEvent @event) where TEvent : IEvent
+    {
+        var eventType = (int)@event.Type;
+        var eventHandler = _eventHandlers[eventType];
+
+        if (eventHandler == null)
         {
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _eventHandlers = new Delegate[__eventTypesCount];
+            _eventSubscriber.TryGetEventHandler<TEvent>(out var registeredHandler);
+            eventHandler = registeredHandler ?? s_eventHandlerNull;
+            _eventHandlers[eventType] = eventHandler;
         }
 
-        public bool IsEventTracked<TEvent>() where TEvent : IEvent
+        if (eventHandler != s_eventHandlerNull)
         {
-            _eventSubscriber.TryGetEventHandler<TEvent>(out var handler);
-            return handler != null;
-        }
-
-        public void Publish<TEvent>(TEvent @event) where TEvent : IEvent
-        {
-            var eventType = (int)@event.Type;
-            var eventHandler = _eventHandlers[eventType];
-
-            if (eventHandler == null)
-            {
-                _eventSubscriber.TryGetEventHandler<TEvent>(out var registeredHandler);
-                eventHandler = registeredHandler ?? __eventHandlerNull;
-                _eventHandlers[eventType] = eventHandler;
-            }
-
-            if (eventHandler != __eventHandlerNull)
-            {
-                var action = (Action<TEvent>)eventHandler;
-                action(@event);
-            }
+            var action = (Action<TEvent>)eventHandler;
+            action(@event);
         }
     }
 }

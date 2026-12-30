@@ -17,217 +17,205 @@ using System;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.Options;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for Int16s.
+/// </summary>
+public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentationConfigurable<Int16Serializer>, IRepresentationConverterConfigurable<Int16Serializer>
 {
+    #region static
     /// <summary>
-    /// Represents a serializer for Int16s.
+    /// Gets a cached instance of an Int16Serializer;
     /// </summary>
-    public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentationConfigurable<Int16Serializer>, IRepresentationConverterConfigurable<Int16Serializer>
+    public static Int16Serializer Instance { get; } = new();
+    #endregion
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
+    /// </summary>
+    public Int16Serializer()
+        : this(BsonType.Int32)
     {
-        #region static
-        private static readonly Int16Serializer __instance = new();
+    }
 
-        /// <summary>
-        /// Gets a cached instance of an Int16Serializer;
-        /// </summary>
-        public static Int16Serializer Instance => __instance;
-        #endregion
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public Int16Serializer(BsonType representation)
+        : this(representation, new RepresentationConverter(false, false))
+    {
+    }
 
-        private readonly BsonType _representation;
-        private readonly RepresentationConverter _converter;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
-        /// </summary>
-        public Int16Serializer()
-            : this(BsonType.Int32)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <param name="converter">The converter.</param>
+    public Int16Serializer(BsonType representation, RepresentationConverter converter)
+    {
+        switch (representation)
         {
+            case BsonType.Decimal128:
+            case BsonType.Double:
+            case BsonType.Int32:
+            case BsonType.Int64:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for an Int16Serializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public Int16Serializer(BsonType representation)
-            : this(representation, new RepresentationConverter(false, false))
+        Representation = representation;
+        Converter = converter;
+    }
+
+    /// <summary>
+    /// Gets the converter.
+    /// </summary>
+    /// <value>
+    /// The converter.
+    /// </value>
+    public RepresentationConverter Converter { get; }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation { get; }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override short Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-        }
+            case BsonType.Decimal128:
+                return Converter.ToInt16(bsonReader.ReadDecimal128());
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <param name="converter">The converter.</param>
-        public Int16Serializer(BsonType representation, RepresentationConverter converter)
+            case BsonType.Double:
+                return Converter.ToInt16(bsonReader.ReadDouble());
+
+            case BsonType.Int32:
+                return Converter.ToInt16(bsonReader.ReadInt32());
+
+            case BsonType.Int64:
+                return Converter.ToInt16(bsonReader.ReadInt64());
+
+            case BsonType.String:
+                return JsonConvert.ToInt16(bsonReader.ReadString());
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is Int16Serializer other &&
+            object.Equals(Converter, other.Converter) &&
+            Representation.Equals(other.Representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, short value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (Representation)
         {
-            switch (representation)
-            {
-                case BsonType.Decimal128:
-                case BsonType.Double:
-                case BsonType.Int32:
-                case BsonType.Int64:
-                case BsonType.String:
-                    break;
+            case BsonType.Decimal128:
+                bsonWriter.WriteDecimal128(Converter.ToDecimal128(value));
+                break;
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for an Int16Serializer.", representation);
-                    throw new ArgumentException(message);
-            }
+            case BsonType.Double:
+                bsonWriter.WriteDouble(Converter.ToDouble(value));
+                break;
 
-            _representation = representation;
-            _converter = converter;
+            case BsonType.Int32:
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
+                break;
+
+            case BsonType.Int64:
+                bsonWriter.WriteInt64(Converter.ToInt64(value));
+                break;
+
+            case BsonType.String:
+                bsonWriter.WriteString(JsonConvert.ToString(value));
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid Int16 representation.", Representation);
+                throw new BsonSerializationException(message);
         }
+    }
 
-        /// <summary>
-        /// Gets the converter.
-        /// </summary>
-        /// <value>
-        /// The converter.
-        /// </value>
-        public RepresentationConverter Converter
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified item serializer.
+    /// </summary>
+    /// <param name="converter">The converter.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public Int16Serializer WithConverter(RepresentationConverter converter)
+    {
+        if (converter == Converter)
         {
-            get { return _converter; }
+            return this;
         }
-
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
+        else
         {
-            get { return _representation; }
+            return new Int16Serializer(Representation, converter);
         }
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override short Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public Int16Serializer WithRepresentation(BsonType representation)
+    {
+        if (representation == Representation)
         {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Decimal128:
-                    return _converter.ToInt16(bsonReader.ReadDecimal128());
-
-                case BsonType.Double:
-                    return _converter.ToInt16(bsonReader.ReadDouble());
-
-                case BsonType.Int32:
-                    return _converter.ToInt16(bsonReader.ReadInt32());
-
-                case BsonType.Int64:
-                    return _converter.ToInt16(bsonReader.ReadInt64());
-
-                case BsonType.String:
-                    return JsonConvert.ToInt16(bsonReader.ReadString());
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            return this;
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        else
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is Int16Serializer other &&
-                object.Equals(_converter, other._converter) &&
-                _representation.Equals(other._representation);
+            return new Int16Serializer(representation, Converter);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
+    IBsonSerializer IRepresentationConverterConfigurable.WithConverter(RepresentationConverter converter)
+    {
+        return WithConverter(converter);
+    }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, short value)
-        {
-            var bsonWriter = context.Writer;
-
-            switch (_representation)
-            {
-                case BsonType.Decimal128:
-                    bsonWriter.WriteDecimal128(_converter.ToDecimal128(value));
-                    break;
-
-                case BsonType.Double:
-                    bsonWriter.WriteDouble(_converter.ToDouble(value));
-                    break;
-
-                case BsonType.Int32:
-                    bsonWriter.WriteInt32(_converter.ToInt32(value));
-                    break;
-
-                case BsonType.Int64:
-                    bsonWriter.WriteInt64(_converter.ToInt64(value));
-                    break;
-
-                case BsonType.String:
-                    bsonWriter.WriteString(JsonConvert.ToString(value));
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid Int16 representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified item serializer.
-        /// </summary>
-        /// <param name="converter">The converter.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public Int16Serializer WithConverter(RepresentationConverter converter)
-        {
-            if (converter == _converter)
-            {
-                return this;
-            }
-            else
-            {
-                return new Int16Serializer(_representation, converter);
-            }
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public Int16Serializer WithRepresentation(BsonType representation)
-        {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new Int16Serializer(representation, _converter);
-            }
-        }
-
-        IBsonSerializer IRepresentationConverterConfigurable.WithConverter(RepresentationConverter converter)
-        {
-            return WithConverter(converter);
-        }
-
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

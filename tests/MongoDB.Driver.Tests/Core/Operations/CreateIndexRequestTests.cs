@@ -20,835 +20,834 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class CreateIndexRequestTests
 {
-    public class CreateIndexRequestTests
+    [Theory]
+    [ParameterAttributeData]
+    public void AdditionalOptions_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")]
+        string valueString)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void AdditionalOptions_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")]
-            string valueString)
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.AdditionalOptions = value;
+        var result = subject.AdditionalOptions;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Background_get_and_set_should_work(
+        [Values(null, false, true)]
+        bool? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Background = value;
+        var result = subject.Background;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Bits_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Bits = value;
+        var result = subject.Bits;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Collation_get_and_set_should_work(
+        [Values(null, "en_US", "fr_CA")]
+        string locale)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = locale == null ? null : new Collation(locale);
+
+        subject.Collation = value;
+        var result = subject.Collation;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var keys = new BsonDocument("x", 1);
+
+        var subject = new CreateIndexRequest(keys);
+
+        subject.Keys.Should().BeSameAs(keys);
+
+        subject.AdditionalOptions.Should().BeNull();
+        subject.Background.Should().NotHaveValue();
+        subject.Bits.Should().NotHaveValue();
+        subject.Collation.Should().BeNull();
+        subject.DefaultLanguage.Should().BeNull();
+        subject.ExpireAfter.Should().NotHaveValue();
+        subject.Hidden.Should().NotHaveValue();
+        subject.LanguageOverride.Should().BeNull();
+        subject.Max.Should().NotHaveValue();
+        subject.Min.Should().NotHaveValue();
+        subject.Name.Should().BeNull();
+        subject.PartialFilterExpression.Should().BeNull();
+        subject.Sparse.Should().NotHaveValue();
+        subject.SphereIndexVersion.Should().NotHaveValue();
+        subject.TextIndexVersion.Should().NotHaveValue();
+        subject.Unique.Should().NotHaveValue();
+        subject.Version.Should().NotHaveValue();
+        subject.Weights.Should().BeNull();
+        subject.WildcardProjection.Should().BeNull();
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_keys_is_null()
+    {
+        var exception = Record.Exception(() => new CreateIndexRequest(null));
+
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("keys");
+    }
+
+    [Fact]
+    public void CreateIndexDocument_should_return_expected_result()
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys);
+
+        var result = subject.CreateIndexDocument();
+
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
+            { "key", keys },
+            { "name", "x_1" }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.AdditionalOptions = value;
-            var result = subject.AdditionalOptions;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Background_get_and_set_should_work(
-            [Values(null, false, true)]
-            bool? value)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_AdditionalOptions_is_set(
+        [Values(null, "{ x : 123 }", "{ x : 123, sparse : false }")]
+        string additionalOptionsString)
+    {
+        var keys = new BsonDocument("x", 1);
+        var additionalOptions = additionalOptionsString == null ? null : BsonDocument.Parse(additionalOptionsString);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            Sparse = true,
+            AdditionalOptions = additionalOptions
+        };
 
-            subject.Background = value;
-            var result = subject.Background;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Bits_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "x_1" },
+            { "sparse", true }, // should not be overwritten by additionalOptions
+            { "x", 123, additionalOptions != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.Bits = value;
-            var result = subject.Bits;
-
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Collation_get_and_set_should_work(
-            [Values(null, "en_US", "fr_CA")]
-            string locale)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Background_is_set(
+        [Values(null, false, true)]
+        bool? background)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = locale == null ? null : new Collation(locale);
+            Background = background
+        };
 
-            subject.Collation = value;
-            var result = subject.Collation;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().BeSameAs(value);
-        }
-
-        [Fact]
-        public void constructor_should_initialize_subject()
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
+            { "key", keys },
+            { "name", "x_1" },
+            { "background", () => background.Value, background.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var subject = new CreateIndexRequest(keys);
-
-            subject.Keys.Should().BeSameAs(keys);
-
-            subject.AdditionalOptions.Should().BeNull();
-            subject.Background.Should().NotHaveValue();
-            subject.Bits.Should().NotHaveValue();
-            subject.Collation.Should().BeNull();
-            subject.DefaultLanguage.Should().BeNull();
-            subject.ExpireAfter.Should().NotHaveValue();
-            subject.Hidden.Should().NotHaveValue();
-            subject.LanguageOverride.Should().BeNull();
-            subject.Max.Should().NotHaveValue();
-            subject.Min.Should().NotHaveValue();
-            subject.Name.Should().BeNull();
-            subject.PartialFilterExpression.Should().BeNull();
-            subject.Sparse.Should().NotHaveValue();
-            subject.SphereIndexVersion.Should().NotHaveValue();
-            subject.TextIndexVersion.Should().NotHaveValue();
-            subject.Unique.Should().NotHaveValue();
-            subject.Version.Should().NotHaveValue();
-            subject.Weights.Should().BeNull();
-            subject.WildcardProjection.Should().BeNull();
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_keys_is_null()
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Bits_is_set(
+        [Values(null, 1, 2)]
+        int? bits)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var exception = Record.Exception(() => new CreateIndexRequest(null));
+            Bits = bits
+        };
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("keys");
-        }
+        var result = subject.CreateIndexDocument();
 
-        [Fact]
-        public void CreateIndexDocument_should_return_expected_result()
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys);
+            { "key", keys },
+            { "name", "x_1" },
+            { "bits", () => bits.Value, bits.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_AdditionalOptions_is_set(
-            [Values(null, "{ x : 123 }", "{ x : 123, sparse : false }")]
-            string additionalOptionsString)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Collation_is_set(
+        [Values(null, "en_US", "fr_CA")]
+        string locale)
+    {
+        var keys = new BsonDocument("x", 1);
+        var collation = locale == null ? null : new Collation(locale);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var additionalOptions = additionalOptionsString == null ? null : BsonDocument.Parse(additionalOptionsString);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Sparse = true,
-                AdditionalOptions = additionalOptions
-            };
+            Collation = collation
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "sparse", true }, // should not be overwritten by additionalOptions
-                { "x", 123, additionalOptions != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Background_is_set(
-            [Values(null, false, true)]
-            bool? background)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Background = background
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "collation", () => collation.ToBsonDocument(), collation != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "background", () => background.Value, background.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Bits_is_set(
-            [Values(null, 1, 2)]
-            int? bits)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_DefaultLanguage_is_set(
+        [Values(null, "en", "fr")]
+        string defaultLanguage)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Bits = bits
-            };
+            DefaultLanguage = defaultLanguage
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "bits", () => bits.Value, bits.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Collation_is_set(
-            [Values(null, "en_US", "fr_CA")]
-            string locale)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var collation = locale == null ? null : new Collation(locale);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Collation = collation
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "default_language", defaultLanguage, defaultLanguage != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "collation", () => collation.ToBsonDocument(), collation != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_DefaultLanguage_is_set(
-            [Values(null, "en", "fr")]
-            string defaultLanguage)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_ExpireAfter_is_set(
+        [Values(null, 1, 2)]
+        int? seconds)
+    {
+        var keys = new BsonDocument("x", 1);
+        var expireAfter = seconds == null ? (TimeSpan?)null : TimeSpan.FromSeconds(seconds.Value);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                DefaultLanguage = defaultLanguage
-            };
+            ExpireAfter = expireAfter
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "default_language", defaultLanguage, defaultLanguage != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_ExpireAfter_is_set(
-            [Values(null, 1, 2)]
-            int? seconds)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var expireAfter = seconds == null ? (TimeSpan?)null : TimeSpan.FromSeconds(seconds.Value);
-            var subject = new CreateIndexRequest(keys)
-            {
-                ExpireAfter = expireAfter
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "expireAfterSeconds", () => expireAfter.Value.TotalSeconds, expireAfter.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "expireAfterSeconds", () => expireAfter.Value.TotalSeconds, expireAfter.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Hidden_is_set([Values(null, false, true)] bool? hidden)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Hidden_is_set([Values(null, false, true)] bool? hidden)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Hidden = hidden
-            };
+            Hidden = hidden
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "hidden", () => hidden.Value, hidden.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_LanguageOverride_is_set(
-            [Values(null, "en", "fr")]
-            string languageOverride)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                LanguageOverride = languageOverride
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "hidden", () => hidden.Value, hidden.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "language_override", () => languageOverride, languageOverride != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Max_is_set(
-            [Values(null, 1.0, 2.0)]
-            double? max)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_LanguageOverride_is_set(
+        [Values(null, "en", "fr")]
+        string languageOverride)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Max = max
-            };
+            LanguageOverride = languageOverride
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "max", () => max.Value, max.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Min_is_set(
-            [Values(null, 1.0, 2.0)]
-            double? min)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Min = min
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "language_override", () => languageOverride, languageOverride != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "min", () => min.Value, min.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Name_is_set(
-            [Values(null, "a", "b")]
-            string name,
-            [Values(null, "{ name : 'x' }", "{ name : 'y' }")]
-            string additionalOptionsString)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Max_is_set(
+        [Values(null, 1.0, 2.0)]
+        double? max)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var additionalOptions = additionalOptionsString == null ? null : BsonDocument.Parse(additionalOptionsString);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Name = name,
-                AdditionalOptions = additionalOptions // secondary source of name
-            };
+            Max = max
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", name != null ? name : additionalOptions != null ? additionalOptions["name"].AsString : "x_1" },
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_PartialFilterExpression_is_set(
-            [Values(null, "{ x : { $gt : 1 } }", "{ x : { $gt : 2 } }")]
-            string partialFilterExpressionString)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var partialFilterExpression = partialFilterExpressionString == null ? null : BsonDocument.Parse(partialFilterExpressionString);
-            var subject = new CreateIndexRequest(keys)
-            {
-                PartialFilterExpression = partialFilterExpression
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "max", () => max.Value, max.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "partialFilterExpression", partialFilterExpression, partialFilterExpression != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Sparse_is_set(
-            [Values(null, false, true)]
-            bool? sparse)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Min_is_set(
+        [Values(null, 1.0, 2.0)]
+        double? min)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Sparse = sparse
-            };
+            Min = min
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "sparse", () => sparse.Value, sparse.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_SphereIndexVersion_is_set(
-            [Values(null, 1, 2)]
-            int? sphereIndexVersion)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                SphereIndexVersion = sphereIndexVersion
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "min", () => min.Value, min.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "2dsphereIndexVersion", () => sphereIndexVersion.Value, sphereIndexVersion.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_StorageEngine_is_set(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")]
-            string storageEngineString)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Name_is_set(
+        [Values(null, "a", "b")]
+        string name,
+        [Values(null, "{ name : 'x' }", "{ name : 'y' }")]
+        string additionalOptionsString)
+    {
+        var keys = new BsonDocument("x", 1);
+        var additionalOptions = additionalOptionsString == null ? null : BsonDocument.Parse(additionalOptionsString);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var storageEngine = storageEngineString == null ? null : BsonDocument.Parse(storageEngineString);
-            var subject = new CreateIndexRequest(keys)
-            {
-                StorageEngine = storageEngine
-            };
+            Name = name,
+            AdditionalOptions = additionalOptions // secondary source of name
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "storageEngine", storageEngine, storageEngine != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_TextIndexVersion_is_set(
-            [Values(null, 1, 2)]
-            int? textIndexVersion)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                TextIndexVersion = textIndexVersion
-            };
+            { "key", keys },
+            { "name", name != null ? name : additionalOptions != null ? additionalOptions["name"].AsString : "x_1" },
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "textIndexVersion", () => textIndexVersion.Value, textIndexVersion.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Unique_is_set(
-            [Values(null, false, true)]
-            bool? unique)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_PartialFilterExpression_is_set(
+        [Values(null, "{ x : { $gt : 1 } }", "{ x : { $gt : 2 } }")]
+        string partialFilterExpressionString)
+    {
+        var keys = new BsonDocument("x", 1);
+        var partialFilterExpression = partialFilterExpressionString == null ? null : BsonDocument.Parse(partialFilterExpressionString);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Unique = unique
-            };
+            PartialFilterExpression = partialFilterExpression
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "unique", () => unique.Value, unique.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Version_is_set(
-            [Values(null, 1, 2)]
-            int? version)
+        var expectedResult = new BsonDocument
         {
-            var keys = new BsonDocument("x", 1);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Version = version
-            };
+            { "key", keys },
+            { "name", "x_1" },
+            { "partialFilterExpression", partialFilterExpression, partialFilterExpression != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "v", () => version.Value, version.HasValue }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_Weights_is_set(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")]
-            string weightsString)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Sparse_is_set(
+        [Values(null, false, true)]
+        bool? sparse)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("x", 1);
-            var weights = weightsString == null ? null : BsonDocument.Parse(weightsString);
-            var subject = new CreateIndexRequest(keys)
-            {
-                Weights = weights
-            };
+            Sparse = sparse
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "x_1" },
-                { "weights", weights, weights != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_wildcard_index_is_set(
-            [Values("{ '$**' : 1 }", "{ 'tags.$**' : 1 }")] string wildcardIndexString)
+        var expectedResult = new BsonDocument
         {
-            var wildcardIndexKey = BsonDocument.Parse(wildcardIndexString);
-            var subject = new CreateIndexRequest(wildcardIndexKey);
+            { "key", keys },
+            { "name", "x_1" },
+            { "sparse", () => sparse.Value, sparse.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateIndexDocument();
-
-            var expectedResult = new BsonDocument
-            {
-                { "key", wildcardIndexKey },
-                { "name", wildcardIndexKey.GetElement(0).Name + "_1" }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateIndexDocument_should_return_expected_result_when_wildcardProjection_is_set(
-            [Values(null, "{ x : 123 }", "{ x : 123, y : 234 }")] string wildcardProjectionString)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_SphereIndexVersion_is_set(
+        [Values(null, 1, 2)]
+        int? sphereIndexVersion)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var keys = new BsonDocument("$**", 1);
-            var wildcardProjection = wildcardProjectionString == null ? null : BsonDocument.Parse(wildcardProjectionString);
-            var subject = new CreateIndexRequest(keys)
-            {
-                WildcardProjection = wildcardProjection
-            };
+            SphereIndexVersion = sphereIndexVersion
+        };
 
-            var result = subject.CreateIndexDocument();
+        var result = subject.CreateIndexDocument();
 
-            var expectedResult = new BsonDocument
-            {
-                { "key", keys },
-                { "name", "$**_1" },
-                { "wildcardProjection", wildcardProjection, wildcardProjection != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void DefaultLanguage_get_and_set_should_work(
-            [Values(null, "x", "y")]
-            string value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "x_1" },
+            { "2dsphereIndexVersion", () => sphereIndexVersion.Value, sphereIndexVersion.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.DefaultLanguage = value;
-            var result = subject.DefaultLanguage;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void ExpireAfter_get_and_set_should_work(
-            [Values(null, 1L, 2L)]
-            long? milliseconds)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_StorageEngine_is_set(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")]
+        string storageEngineString)
+    {
+        var keys = new BsonDocument("x", 1);
+        var storageEngine = storageEngineString == null ? null : BsonDocument.Parse(storageEngineString);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = milliseconds == null ? (TimeSpan?)null : TimeSpan.FromMilliseconds(milliseconds.Value);
+            StorageEngine = storageEngine
+        };
 
-            subject.ExpireAfter = value;
-            var result = subject.ExpireAfter;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Hidden_get_and_set_should_work(
-            [Values(null, false, true)] bool? value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "x_1" },
+            { "storageEngine", storageEngine, storageEngine != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.Hidden = value;
-            var result = subject.Hidden;
-
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void LanguageOverride_get_and_set_should_work(
-            [Values(null, "en", "fr")]
-            string value)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_TextIndexVersion_is_set(
+        [Values(null, 1, 2)]
+        int? textIndexVersion)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            TextIndexVersion = textIndexVersion
+        };
 
-            subject.LanguageOverride = value;
-            var result = subject.LanguageOverride;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Max_get_and_set_should_work(
-            [Values(null, 1.0, 2.0)]
-            double? value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "x_1" },
+            { "textIndexVersion", () => textIndexVersion.Value, textIndexVersion.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.Max = value;
-            var result = subject.Max;
-
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Min_get_and_set_should_work(
-            [Values(null, 1.0, 2.0)]
-            double? value)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Unique_is_set(
+        [Values(null, false, true)]
+        bool? unique)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            Unique = unique
+        };
 
-            subject.Min = value;
-            var result = subject.Min;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Name_get_and_set_should_work(
-            [Values(null, "name")]
-            string value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "x_1" },
+            { "unique", () => unique.Value, unique.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.Name = value;
-            var result = subject.Name;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void PartialFilterExpression_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")]
-            string valueString)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Version_is_set(
+        [Values(null, 1, 2)]
+        int? version)
+    {
+        var keys = new BsonDocument("x", 1);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
+            Version = version
+        };
 
-            subject.PartialFilterExpression = value;
-            var result = subject.PartialFilterExpression;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Sparse_get_and_set_should_work(
-            [Values(null, false, true)]
-            bool? value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "x_1" },
+            { "v", () => version.Value, version.HasValue }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.Sparse = value;
-            var result = subject.Sparse;
-
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void SphereIndexVersion_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? value)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_Weights_is_set(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")]
+        string weightsString)
+    {
+        var keys = new BsonDocument("x", 1);
+        var weights = weightsString == null ? null : BsonDocument.Parse(weightsString);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            Weights = weights
+        };
 
-            subject.SphereIndexVersion = value;
-            var result = subject.SphereIndexVersion;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void StorageEngine_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")]
-            string valueString)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
+            { "key", keys },
+            { "name", "x_1" },
+            { "weights", weights, weights != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.StorageEngine = value;
-            var result = subject.StorageEngine;
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_wildcard_index_is_set(
+        [Values("{ '$**' : 1 }", "{ 'tags.$**' : 1 }")] string wildcardIndexString)
+    {
+        var wildcardIndexKey = BsonDocument.Parse(wildcardIndexString);
+        var subject = new CreateIndexRequest(wildcardIndexKey);
 
-            result.Should().BeSameAs(value);
-        }
+        var result = subject.CreateIndexDocument();
 
-        [Theory]
-        [ParameterAttributeData]
-        public void TextIndexVersion_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", wildcardIndexKey },
+            { "name", wildcardIndexKey.GetElement(0).Name + "_1" }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.TextIndexVersion = value;
-            var result = subject.TextIndexVersion;
-
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Unique_get_and_set_should_work(
-            [Values(null, false, true)]
-            bool? value)
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateIndexDocument_should_return_expected_result_when_wildcardProjection_is_set(
+        [Values(null, "{ x : 123 }", "{ x : 123, y : 234 }")] string wildcardProjectionString)
+    {
+        var keys = new BsonDocument("$**", 1);
+        var wildcardProjection = wildcardProjectionString == null ? null : BsonDocument.Parse(wildcardProjectionString);
+        var subject = new CreateIndexRequest(keys)
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            WildcardProjection = wildcardProjection
+        };
 
-            subject.Unique = value;
-            var result = subject.Unique;
+        var result = subject.CreateIndexDocument();
 
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Version_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? value)
+        var expectedResult = new BsonDocument
         {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+            { "key", keys },
+            { "name", "$**_1" },
+            { "wildcardProjection", wildcardProjection, wildcardProjection != null }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.Version = value;
-            var result = subject.Version;
+    [Theory]
+    [ParameterAttributeData]
+    public void DefaultLanguage_get_and_set_should_work(
+        [Values(null, "x", "y")]
+        string value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
 
-            result.Should().Be(value);
-        }
+        subject.DefaultLanguage = value;
+        var result = subject.DefaultLanguage;
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Weights_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")]
-            string valueString)
-        {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
+        result.Should().BeSameAs(value);
+    }
 
-            subject.Weights = value;
-            var result = subject.Weights;
+    [Theory]
+    [ParameterAttributeData]
+    public void ExpireAfter_get_and_set_should_work(
+        [Values(null, 1L, 2L)]
+        long? milliseconds)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = milliseconds == null ? (TimeSpan?)null : TimeSpan.FromMilliseconds(milliseconds.Value);
 
-            result.Should().BeSameAs(value);
-        }
+        subject.ExpireAfter = value;
+        var result = subject.ExpireAfter;
 
-        [Theory]
-        [ParameterAttributeData]
-        public void WildcardProjection_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ x : 2 }")] string valueString)
-        {
-            var subject = new CreateIndexRequest(new BsonDocument("x", 1));
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
+        result.Should().Be(value);
+    }
 
-            subject.WildcardProjection = value;
-            var result = subject.WildcardProjection;
+    [Theory]
+    [ParameterAttributeData]
+    public void Hidden_get_and_set_should_work(
+        [Values(null, false, true)] bool? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
 
-            result.Should().BeSameAs(value);
-        }
+        subject.Hidden = value;
+        var result = subject.Hidden;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void LanguageOverride_get_and_set_should_work(
+        [Values(null, "en", "fr")]
+        string value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.LanguageOverride = value;
+        var result = subject.LanguageOverride;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Max_get_and_set_should_work(
+        [Values(null, 1.0, 2.0)]
+        double? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Max = value;
+        var result = subject.Max;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Min_get_and_set_should_work(
+        [Values(null, 1.0, 2.0)]
+        double? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Min = value;
+        var result = subject.Min;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Name_get_and_set_should_work(
+        [Values(null, "name")]
+        string value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Name = value;
+        var result = subject.Name;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void PartialFilterExpression_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")]
+        string valueString)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.PartialFilterExpression = value;
+        var result = subject.PartialFilterExpression;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Sparse_get_and_set_should_work(
+        [Values(null, false, true)]
+        bool? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Sparse = value;
+        var result = subject.Sparse;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void SphereIndexVersion_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.SphereIndexVersion = value;
+        var result = subject.SphereIndexVersion;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void StorageEngine_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")]
+        string valueString)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.StorageEngine = value;
+        var result = subject.StorageEngine;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void TextIndexVersion_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.TextIndexVersion = value;
+        var result = subject.TextIndexVersion;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Unique_get_and_set_should_work(
+        [Values(null, false, true)]
+        bool? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Unique = value;
+        var result = subject.Unique;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Version_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? value)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+
+        subject.Version = value;
+        var result = subject.Version;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Weights_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")]
+        string valueString)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.Weights = value;
+        var result = subject.Weights;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void WildcardProjection_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ x : 2 }")] string valueString)
+    {
+        var subject = new CreateIndexRequest(new BsonDocument("x", 1));
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.WildcardProjection = value;
+        var result = subject.WildcardProjection;
+
+        result.Should().BeSameAs(value);
     }
 }

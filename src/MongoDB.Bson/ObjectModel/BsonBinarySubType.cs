@@ -15,57 +15,56 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents the binary data subtype of a BsonBinaryData.
+/// </summary>
+public enum BsonBinarySubType
 {
     /// <summary>
-    /// Represents the binary data subtype of a BsonBinaryData.
+    /// Binary data.
     /// </summary>
-    public enum BsonBinarySubType
-    {
-        /// <summary>
-        /// Binary data.
-        /// </summary>
-        Binary = 0x00,
-        /// <summary>
-        /// A function.
-        /// </summary>
-        Function = 0x01,
-        /// <summary>
-        /// Obsolete binary data subtype (use Binary instead).
-        /// </summary>
-        [Obsolete("Use Binary instead")]
-        OldBinary = 0x02,
-        /// <summary>
-        /// A UUID in a driver dependent legacy byte order.
-        /// </summary>
-        UuidLegacy = 0x03,
-        /// <summary>
-        /// A UUID in standard network byte order.
-        /// </summary>
-        UuidStandard = 0x04,
-        /// <summary>
-        /// An MD5 hash.
-        /// </summary>
-        MD5 = 0x05,
-        /// <summary>
-        /// Encrypted binary data.
-        /// </summary>
-        Encrypted = 0x06,
-        /// <summary>
-        /// Column data.
-        /// </summary>
-        Column = 0x07,
-        /// <summary>
-        /// Sensitive data.
-        /// </summary>
-        Sensitive = 0x08,
-        /// <summary>
-        /// Vector data.
-        /// </summary>
-        Vector = 0x09,
-        /// <summary>
-        /// User defined binary data.
-        /// </summary>
-        UserDefined = 0x80
-    }
+    Binary = 0x00,
+    /// <summary>
+    /// A function.
+    /// </summary>
+    Function = 0x01,
+    /// <summary>
+    /// Obsolete binary data subtype (use Binary instead).
+    /// </summary>
+    [Obsolete("Use Binary instead")]
+    OldBinary = 0x02,
+    /// <summary>
+    /// A UUID in a driver dependent legacy byte order.
+    /// </summary>
+    UuidLegacy = 0x03,
+    /// <summary>
+    /// A UUID in standard network byte order.
+    /// </summary>
+    UuidStandard = 0x04,
+    /// <summary>
+    /// An MD5 hash.
+    /// </summary>
+    MD5 = 0x05,
+    /// <summary>
+    /// Encrypted binary data.
+    /// </summary>
+    Encrypted = 0x06,
+    /// <summary>
+    /// Column data.
+    /// </summary>
+    Column = 0x07,
+    /// <summary>
+    /// Sensitive data.
+    /// </summary>
+    Sensitive = 0x08,
+    /// <summary>
+    /// Vector data.
+    /// </summary>
+    Vector = 0x09,
+    /// <summary>
+    /// User defined binary data.
+    /// </summary>
+    UserDefined = 0x80
 }

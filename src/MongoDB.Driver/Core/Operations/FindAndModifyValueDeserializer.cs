@@ -16,32 +16,31 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal class FindAndModifyValueDeserializer<TResult> : SerializerBase<TResult>
 {
-    internal class FindAndModifyValueDeserializer<TResult> : SerializerBase<TResult>
+    private readonly IBsonSerializer<TResult> _resultSerializer;
+
+    public FindAndModifyValueDeserializer(IBsonSerializer<TResult> valueSerializer)
     {
-        private readonly IBsonSerializer<TResult> _resultSerializer;
-
-        public FindAndModifyValueDeserializer(IBsonSerializer<TResult> valueSerializer)
-        {
-            _resultSerializer = new ElementDeserializer<TResult>("value", valueSerializer, deserializeNull: false);
-        }
-
-        public override TResult Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            return _resultSerializer.Deserialize(context);
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is FindAndModifyValueDeserializer<TResult> other &&
-                object.Equals(_resultSerializer, other._resultSerializer);
-        }
-
-        public override int GetHashCode() => 0;
+        _resultSerializer = new ElementDeserializer<TResult>("value", valueSerializer, deserializeNull: false);
     }
+
+    public override TResult Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        return _resultSerializer.Deserialize(context);
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is FindAndModifyValueDeserializer<TResult> other &&
+            object.Equals(_resultSerializer, other._resultSerializer);
+    }
+
+    public override int GetHashCode() => 0;
 }

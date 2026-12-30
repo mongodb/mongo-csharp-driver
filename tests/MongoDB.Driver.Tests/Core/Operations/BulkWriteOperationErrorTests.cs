@@ -22,20 +22,19 @@ using FluentAssertions;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class BulkWriteOperationErrorTests
 {
-    public class BulkWriteOperationErrorTests
+    [Theory]
+    [InlineData(0, ServerErrorCategory.Uncategorized)]
+    [InlineData(50, ServerErrorCategory.ExecutionTimeout)]
+    [InlineData(11000, ServerErrorCategory.DuplicateKey)]
+    [InlineData(11001, ServerErrorCategory.DuplicateKey)]
+    [InlineData(12582, ServerErrorCategory.DuplicateKey)]
+    public void Should_return_correct_error_category(int code, ServerErrorCategory expectedCategory)
     {
-        [Theory]
-        [InlineData(0, ServerErrorCategory.Uncategorized)]
-        [InlineData(50, ServerErrorCategory.ExecutionTimeout)]
-        [InlineData(11000, ServerErrorCategory.DuplicateKey)]
-        [InlineData(11001, ServerErrorCategory.DuplicateKey)]
-        [InlineData(12582, ServerErrorCategory.DuplicateKey)]
-        public void Should_return_correct_error_category(int code, ServerErrorCategory expectedCategory)
-        {
-            var subject = new BulkWriteOperationError(0, code, "something", new BsonDocument());
-            subject.Category.Should().Be(expectedCategory);
-        }
+        var subject = new BulkWriteOperationError(0, code, "something", new BsonDocument());
+        subject.Category.Should().Be(expectedCategory);
     }
 }

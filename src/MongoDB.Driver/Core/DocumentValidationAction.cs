@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the document validation action.
+/// </summary>
+public enum DocumentValidationAction
 {
     /// <summary>
-    /// Represents the document validation action.
+    /// Validation failures result in an error.
     /// </summary>
-    public enum DocumentValidationAction
-    {
-        /// <summary>
-        /// Validation failures result in an error.
-        /// </summary>
-        Error = 0, // the default
-        /// <summary>
-        /// Validation failures result in a warning.
-        /// </summary>
-        Warn
-    }
+    Error = 0, // the default
+    /// <summary>
+    /// Validation failures result in a warning.
+    /// </summary>
+    Warn
 }

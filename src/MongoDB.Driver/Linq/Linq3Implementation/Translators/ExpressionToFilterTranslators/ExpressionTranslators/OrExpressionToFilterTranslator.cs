@@ -16,23 +16,22 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class OrExpressionToFilterTranslator
 {
-    internal static class OrExpressionToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, BinaryExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, BinaryExpression expression)
+        var leftExpression = expression.Left;
+        var rightExpression = expression.Right;
+
+        if (leftExpression.Type == typeof(bool) && rightExpression.Type == typeof(bool))
         {
-            var leftExpression = expression.Left;
-            var rightExpression = expression.Right;
-
-            if (leftExpression.Type == typeof(bool) && rightExpression.Type == typeof(bool))
-            {
-                var leftTranslation = ExpressionToFilterTranslator.Translate(context, leftExpression);
-                var rightTranslation = ExpressionToFilterTranslator.Translate(context, rightExpression);
-                return AstFilter.Or(leftTranslation, rightTranslation);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var leftTranslation = ExpressionToFilterTranslator.Translate(context, leftExpression);
+            var rightTranslation = ExpressionToFilterTranslator.Translate(context, rightExpression);
+            return AstFilter.Or(leftTranslation, rightTranslation);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

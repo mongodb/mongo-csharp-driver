@@ -27,287 +27,286 @@ using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class LookupMethodToPipelineTranslator
 {
-    internal static class LookupMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MongoQueryableMethod.LookupOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
+            var localSerializer = pipeline.OutputSerializer;
 
-            if (method.IsOneOf(MongoQueryableMethod.LookupOverloads))
+            var wrapLocalStage = AstStage.Project(
+                AstProject.Set("_local", AstExpression.RootVar),
+                AstProject.Exclude("_id"));
+            var wrappedLocalSerializer = WrappedValueSerializer.Create("_local", localSerializer);
+
+            IMongoCollection foreignCollection = null;
+            string foreignCollectionName = null;
+            IBsonSerializer foreignSerializer = null;
+            if (method.IsOneOf(MongoQueryableMethod.LookupWithFromOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-                var localSerializer = pipeline.OutputSerializer;
-
-                var wrapLocalStage = AstStage.Project(
-                    AstProject.Set("_local", AstExpression.RootVar),
-                    AstProject.Exclude("_id"));
-                var wrappedLocalSerializer = WrappedValueSerializer.Create("_local", localSerializer);
-
-                IMongoCollection foreignCollection = null;
-                string foreignCollectionName = null;
-                IBsonSerializer foreignSerializer = null;
-                if (method.IsOneOf(MongoQueryableMethod.LookupWithFromOverloads))
-                {
-                    var fromExpression = arguments[1];
-                    foreignCollection = fromExpression.GetConstantValue<IMongoCollection>(expression);
-                    foreignCollectionName = foreignCollection.CollectionNamespace.CollectionName;
-                    foreignSerializer = foreignCollection.DocumentSerializer;
-                }
-
-                TranslatedPipeline lookupPipeline = null;
-                var isCorrelatedSubquery = false;
-                if (method.IsOneOf(MongoQueryableMethod.LookupWithDocumentsOverloads))
-                {
-                    var documentsLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var documentsPipeline = TranslateDocuments(context, documentsLambda, localSerializer);
-                    var documentSerializer = documentsPipeline.OutputSerializer;
-
-                    if (method.IsOneOf(MongoQueryableMethod.LookupWithDocumentsAndPipelineOverloads))
-                    {
-                        var pipelineLambda = ExpressionHelper.UnquoteLambda(arguments.Last());
-                        var localParameter = pipelineLambda.Parameters.First();
-                        lookupPipeline = TranslateDocumentsPipeline(context, pipelineLambda, localSerializer, documentSerializer);
-                        isCorrelatedSubquery |= pipelineLambda.LambdaBodyReferencesParameter(localParameter);
-
-                        lookupPipeline = new TranslatedPipeline(
-                            new AstPipeline(documentsPipeline.Ast.Stages.Concat(lookupPipeline.Ast.Stages)), // splice in the $documents stage
-                            lookupPipeline.OutputSerializer);
-                    }
-                    else
-                    {
-                        lookupPipeline = documentsPipeline;
-                    }
-
-                    foreignSerializer = documentSerializer;
-                }
-
-                string localField = null;
-                string foreignField = null;
-                if (method.IsOneOf(MongoQueryableMethod.LookupWithLocalFieldAndForeignFieldOverloads))
-                {
-                    var localFieldExpression = ExpressionHelper.UnquoteLambda(arguments[2]);
-                    var foreignFieldExpression = ExpressionHelper.UnquoteLambda(arguments[3]);
-                    localField = localFieldExpression.TranslateToDottedFieldName(context, wrappedLocalSerializer);
-                    foreignField = foreignFieldExpression.TranslateToDottedFieldName(context, foreignSerializer);
-                }
-
-                if (method.IsOneOf(MongoQueryableMethod.LookupWithFromAndPipelineOverloads))
-                {
-                    var pipelineLamda = ExpressionHelper.UnquoteLambda(arguments.Last());
-                    var localParameter = pipelineLamda.Parameters[0];
-                    lookupPipeline = TranslateLookupPipeline(context, pipelineLamda, localSerializer, foreignCollection);
-                    isCorrelatedSubquery |= pipelineLamda.LambdaBodyReferencesParameter(localParameter);
-                }
-
-                AstComputedField[] let = null;
-                if (isCorrelatedSubquery)
-                {
-                    var localAst = AstExpression.GetField(AstExpression.RootVar, "_local");
-                    let = new[] { AstExpression.ComputedField("local", localAst) };
-                }
-
-                AstStage lookupStage = null;
-                IBsonSerializer resultSerializer = null;
-                if (method.Is(MongoQueryableMethod.LookupWithFromAndLocalFieldAndForeignField))
-                {
-                    lookupStage = AstStage.Lookup(
-                        foreignCollectionName,
-                        localField,
-                        foreignField,
-                        @as: "_results");
-
-                    resultSerializer = foreignSerializer;
-                }
-                else if (method.Is(MongoQueryableMethod.LookupWithFromAndLocalFieldAndForeignFieldAndPipeline))
-                {
-                    lookupStage = AstStage.Lookup(
-                        foreignCollectionName,
-                        localField,
-                        foreignField,
-                        let, // will be null if subquery is uncorrelated
-                        lookupPipeline.Ast,
-                        @as: "_results");
-
-                    resultSerializer = lookupPipeline.OutputSerializer;
-                }
-                else if (method.Is(MongoQueryableMethod.LookupWithFromAndPipeline))
-                {
-                    lookupStage = AstStage.Lookup(
-                        foreignCollectionName,
-                        let, // will be null if subquery is uncorrelated
-                        lookupPipeline.Ast,
-                        @as: "_results");
-
-                    resultSerializer = lookupPipeline.OutputSerializer;
-                }
-                else if (method.Is(MongoQueryableMethod.LookupWithDocumentsAndLocalFieldAndForeignField))
-                {
-                    lookupStage = AstStage.Lookup(
-                        localField,
-                        foreignField,
-                        let, // will be null if subquery is uncorrelated
-                        lookupPipeline.Ast,
-                        @as: "_results");
-
-                    resultSerializer = lookupPipeline.OutputSerializer;
-                }
-                else if (method.Is(MongoQueryableMethod.LookupWithDocumentsAndLocalFieldAndForeignFieldAndPipeline))
-                {
-                    lookupStage = AstStage.Lookup(
-                        localField,
-                        foreignField,
-                        let, // will be null if subquery is uncorrelated
-                        lookupPipeline.Ast,
-                        @as: "_results");
-
-                    resultSerializer = lookupPipeline.OutputSerializer;
-                }
-                else if (method.Is(MongoQueryableMethod.LookupWithDocumentsAndPipeline))
-                {
-                    lookupStage = AstStage.Lookup(
-                        let, // will be null if subquery is uncorrelated
-                        lookupPipeline.Ast,
-                        @as: "_results");
-
-                    resultSerializer = lookupPipeline.OutputSerializer;
-                }
-
-                if (lookupStage != null)
-                {
-                    var lookupResultSerializer = LookupResultSerializer.Create(localSerializer, resultSerializer);
-
-                    pipeline = pipeline.AddStages(
-                        wrapLocalStage,
-                        lookupStage,
-                        lookupResultSerializer);
-
-                    return pipeline;
-                }
+                var fromExpression = arguments[1];
+                foreignCollection = fromExpression.GetConstantValue<IMongoCollection>(expression);
+                foreignCollectionName = foreignCollection.CollectionNamespace.CollectionName;
+                foreignSerializer = foreignCollection.DocumentSerializer;
             }
 
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        private static TranslatedPipeline TranslateDocuments(
-            TranslationContext context,
-            LambdaExpression documentsLambda,
-            IBsonSerializer localSerializer)
-        {
-            var localParameter = documentsLambda.Parameters.Single();
-            var localAst = AstExpression.GetField(AstExpression.RootVar, "_local");
-            var localSymbol = context.CreateSymbol(localParameter, localAst, localSerializer);
-            context = context.WithSymbol(localSymbol);
-            var documentsTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, documentsLambda.Body);
-            var documentSerializer = ArraySerializerHelper.GetItemSerializer(documentsTranslation.Serializer);
-            var documentsStage = AstStage.Documents(documentsTranslation.Ast);
-            return new TranslatedPipeline(new AstPipeline([documentsStage]), documentSerializer);
-        }
-
-        private static TranslatedPipeline TranslateDocumentsPipeline(
-            TranslationContext context,
-            LambdaExpression pipelineLambda,
-            IBsonSerializer localSerializer,
-            IBsonSerializer documentsSerializer)
-        {
-            var funcType = pipelineLambda.GetType().GetGenericArguments().Single();
-            var funcTypeGenericArguments = funcType.GetGenericArguments();
-            var localType = funcTypeGenericArguments[0];
-            var documentType = funcTypeGenericArguments[1].GetGenericArguments()[0]; // IQueryable<TDocument>
-            var resultType = funcTypeGenericArguments[2].GetGenericArguments()[0]; // IQueryable<TResult>
-            var methodInfo = typeof(LookupMethodToPipelineTranslator).GetMethod(nameof(TranslateDocumentsPipelineGeneric), BindingFlags.Static | BindingFlags.NonPublic);
-            var genericMethodInfo = methodInfo.MakeGenericMethod(localType, documentType, resultType);
-            return (TranslatedPipeline)genericMethodInfo.Invoke(null, [context, pipelineLambda, localSerializer, documentsSerializer]);
-        }
-
-        private static TranslatedPipeline TranslateDocumentsPipelineGeneric<TLocal, TDocument, TResult>(
-            TranslationContext context,
-            Expression<Func<TLocal, IQueryable<TDocument>, IQueryable<TResult>>> pipelineLambda,
-            IBsonSerializer<TLocal> localSerializer,
-            IBsonSerializer<TDocument> documentSerializer)
-        {
-            var parameters = pipelineLambda.Parameters;
-            var localParameter = parameters[0];
-            var queryableParameter = parameters[1];
-            var body = pipelineLambda.Body;
-
-            var initialNodeSerializers = new (Expression, IBsonSerializer)[]
+            TranslatedPipeline lookupPipeline = null;
+            var isCorrelatedSubquery = false;
+            if (method.IsOneOf(MongoQueryableMethod.LookupWithDocumentsOverloads))
             {
-                (localParameter, localSerializer),
-                (queryableParameter, IQueryableSerializer.Create(documentSerializer)),
-            };
+                var documentsLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var documentsPipeline = TranslateDocuments(context, documentsLambda, localSerializer);
+                var documentSerializer = documentsPipeline.OutputSerializer;
 
-            context = TranslationContext.Create(context.SerializationDomain, pipelineLambda, initialNodeSerializers, context.TranslationOptions);
-            var localAst = AstExpression.Var("local");
-            var localSymbol = context.CreateSymbol(localParameter, localAst, localSerializer);
-            context = context.WithSymbol(localSymbol);
+                if (method.IsOneOf(MongoQueryableMethod.LookupWithDocumentsAndPipelineOverloads))
+                {
+                    var pipelineLambda = ExpressionHelper.UnquoteLambda(arguments.Last());
+                    var localParameter = pipelineLambda.Parameters.First();
+                    lookupPipeline = TranslateDocumentsPipeline(context, pipelineLambda, localSerializer, documentSerializer);
+                    isCorrelatedSubquery |= pipelineLambda.LambdaBodyReferencesParameter(localParameter);
 
-            var provider = new MongoQueryProvider<TDocument>(serializationDomain: context.SerializationDomain, pipelineInputSerializer: documentSerializer, session: null, options: null);
-            var queryable = new MongoQuery<TDocument, TDocument>(provider);
+                    lookupPipeline = new TranslatedPipeline(
+                        new AstPipeline(documentsPipeline.Ast.Stages.Concat(lookupPipeline.Ast.Stages)), // splice in the $documents stage
+                        lookupPipeline.OutputSerializer);
+                }
+                else
+                {
+                    lookupPipeline = documentsPipeline;
+                }
 
-            body = ExpressionReplacer.Replace(body, queryableParameter, Expression.Constant(queryable));
-            body = LinqExpressionPreprocessor.Preprocess(body);
+                foreignSerializer = documentSerializer;
+            }
 
-            return ExpressionToPipelineTranslator.Translate(context, body);
+            string localField = null;
+            string foreignField = null;
+            if (method.IsOneOf(MongoQueryableMethod.LookupWithLocalFieldAndForeignFieldOverloads))
+            {
+                var localFieldExpression = ExpressionHelper.UnquoteLambda(arguments[2]);
+                var foreignFieldExpression = ExpressionHelper.UnquoteLambda(arguments[3]);
+                localField = localFieldExpression.TranslateToDottedFieldName(context, wrappedLocalSerializer);
+                foreignField = foreignFieldExpression.TranslateToDottedFieldName(context, foreignSerializer);
+            }
+
+            if (method.IsOneOf(MongoQueryableMethod.LookupWithFromAndPipelineOverloads))
+            {
+                var pipelineLamda = ExpressionHelper.UnquoteLambda(arguments.Last());
+                var localParameter = pipelineLamda.Parameters[0];
+                lookupPipeline = TranslateLookupPipeline(context, pipelineLamda, localSerializer, foreignCollection);
+                isCorrelatedSubquery |= pipelineLamda.LambdaBodyReferencesParameter(localParameter);
+            }
+
+            AstComputedField[] let = null;
+            if (isCorrelatedSubquery)
+            {
+                var localAst = AstExpression.GetField(AstExpression.RootVar, "_local");
+                let = new[] { AstExpression.ComputedField("local", localAst) };
+            }
+
+            AstStage lookupStage = null;
+            IBsonSerializer resultSerializer = null;
+            if (method.Is(MongoQueryableMethod.LookupWithFromAndLocalFieldAndForeignField))
+            {
+                lookupStage = AstStage.Lookup(
+                    foreignCollectionName,
+                    localField,
+                    foreignField,
+                    @as: "_results");
+
+                resultSerializer = foreignSerializer;
+            }
+            else if (method.Is(MongoQueryableMethod.LookupWithFromAndLocalFieldAndForeignFieldAndPipeline))
+            {
+                lookupStage = AstStage.Lookup(
+                    foreignCollectionName,
+                    localField,
+                    foreignField,
+                    let, // will be null if subquery is uncorrelated
+                    lookupPipeline.Ast,
+                    @as: "_results");
+
+                resultSerializer = lookupPipeline.OutputSerializer;
+            }
+            else if (method.Is(MongoQueryableMethod.LookupWithFromAndPipeline))
+            {
+                lookupStage = AstStage.Lookup(
+                    foreignCollectionName,
+                    let, // will be null if subquery is uncorrelated
+                    lookupPipeline.Ast,
+                    @as: "_results");
+
+                resultSerializer = lookupPipeline.OutputSerializer;
+            }
+            else if (method.Is(MongoQueryableMethod.LookupWithDocumentsAndLocalFieldAndForeignField))
+            {
+                lookupStage = AstStage.Lookup(
+                    localField,
+                    foreignField,
+                    let, // will be null if subquery is uncorrelated
+                    lookupPipeline.Ast,
+                    @as: "_results");
+
+                resultSerializer = lookupPipeline.OutputSerializer;
+            }
+            else if (method.Is(MongoQueryableMethod.LookupWithDocumentsAndLocalFieldAndForeignFieldAndPipeline))
+            {
+                lookupStage = AstStage.Lookup(
+                    localField,
+                    foreignField,
+                    let, // will be null if subquery is uncorrelated
+                    lookupPipeline.Ast,
+                    @as: "_results");
+
+                resultSerializer = lookupPipeline.OutputSerializer;
+            }
+            else if (method.Is(MongoQueryableMethod.LookupWithDocumentsAndPipeline))
+            {
+                lookupStage = AstStage.Lookup(
+                    let, // will be null if subquery is uncorrelated
+                    lookupPipeline.Ast,
+                    @as: "_results");
+
+                resultSerializer = lookupPipeline.OutputSerializer;
+            }
+
+            if (lookupStage != null)
+            {
+                var lookupResultSerializer = LookupResultSerializer.Create(localSerializer, resultSerializer);
+
+                pipeline = pipeline.AddStages(
+                    wrapLocalStage,
+                    lookupStage,
+                    lookupResultSerializer);
+
+                return pipeline;
+            }
         }
 
-        private static TranslatedPipeline TranslateLookupPipeline(
-            TranslationContext context,
-            LambdaExpression pipelineLambda,
-            IBsonSerializer localSerializer,
-            IMongoCollection foreignCollection)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static TranslatedPipeline TranslateDocuments(
+        TranslationContext context,
+        LambdaExpression documentsLambda,
+        IBsonSerializer localSerializer)
+    {
+        var localParameter = documentsLambda.Parameters.Single();
+        var localAst = AstExpression.GetField(AstExpression.RootVar, "_local");
+        var localSymbol = context.CreateSymbol(localParameter, localAst, localSerializer);
+        context = context.WithSymbol(localSymbol);
+        var documentsTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, documentsLambda.Body);
+        var documentSerializer = ArraySerializerHelper.GetItemSerializer(documentsTranslation.Serializer);
+        var documentsStage = AstStage.Documents(documentsTranslation.Ast);
+        return new TranslatedPipeline(new AstPipeline([documentsStage]), documentSerializer);
+    }
+
+    private static TranslatedPipeline TranslateDocumentsPipeline(
+        TranslationContext context,
+        LambdaExpression pipelineLambda,
+        IBsonSerializer localSerializer,
+        IBsonSerializer documentsSerializer)
+    {
+        var funcType = pipelineLambda.GetType().GetGenericArguments().Single();
+        var funcTypeGenericArguments = funcType.GetGenericArguments();
+        var localType = funcTypeGenericArguments[0];
+        var documentType = funcTypeGenericArguments[1].GetGenericArguments()[0]; // IQueryable<TDocument>
+        var resultType = funcTypeGenericArguments[2].GetGenericArguments()[0]; // IQueryable<TResult>
+        var methodInfo = typeof(LookupMethodToPipelineTranslator).GetMethod(nameof(TranslateDocumentsPipelineGeneric), BindingFlags.Static | BindingFlags.NonPublic);
+        var genericMethodInfo = methodInfo.MakeGenericMethod(localType, documentType, resultType);
+        return (TranslatedPipeline)genericMethodInfo.Invoke(null, [context, pipelineLambda, localSerializer, documentsSerializer]);
+    }
+
+    private static TranslatedPipeline TranslateDocumentsPipelineGeneric<TLocal, TDocument, TResult>(
+        TranslationContext context,
+        Expression<Func<TLocal, IQueryable<TDocument>, IQueryable<TResult>>> pipelineLambda,
+        IBsonSerializer<TLocal> localSerializer,
+        IBsonSerializer<TDocument> documentSerializer)
+    {
+        var parameters = pipelineLambda.Parameters;
+        var localParameter = parameters[0];
+        var queryableParameter = parameters[1];
+        var body = pipelineLambda.Body;
+
+        var initialNodeSerializers = new (Expression, IBsonSerializer)[]
         {
-            var funcType = pipelineLambda.GetType().GetGenericArguments()[0];
-            var funcParameterTypes = funcType.GetGenericArguments();
-            var localType = funcParameterTypes[0]; // TLocal
-            var foreignType = funcParameterTypes[1].GetGenericArguments()[0]; // IQueryable<TForeign>
-            var resultType = funcParameterTypes[2].GetGenericArguments()[0]; // IQueryable<TResult>
-            var methodInfo = typeof(LookupMethodToPipelineTranslator).GetMethod(nameof(TranslateLookupPipelineAgainstForeignCollection), BindingFlags.Static | BindingFlags.NonPublic);
-            var genericMethodInfo = methodInfo.MakeGenericMethod(localType, foreignType, resultType);
-            return (TranslatedPipeline)genericMethodInfo.Invoke(null, [context, pipelineLambda, localSerializer, foreignCollection]);
-        }
+            (localParameter, localSerializer),
+            (queryableParameter, IQueryableSerializer.Create(documentSerializer)),
+        };
 
-        private static TranslatedPipeline TranslateLookupPipelineAgainstForeignCollection<TLocal, TForeign, TResult>(
-            TranslationContext context,
-            Expression<Func<TLocal, IQueryable<TForeign>, IQueryable<TResult>>> pipelineLambda,
-            IBsonSerializer<TLocal> localSerializer,
-            IMongoCollection<TForeign> foreignCollection)
-        {
-            var queryable = foreignCollection.AsQueryable();
-            return TranslateLookupPipelineAgainstQueryable(context, pipelineLambda, localSerializer, queryable);
-        }
+        context = TranslationContext.Create(context.SerializationDomain, pipelineLambda, initialNodeSerializers, context.TranslationOptions);
+        var localAst = AstExpression.Var("local");
+        var localSymbol = context.CreateSymbol(localParameter, localAst, localSerializer);
+        context = context.WithSymbol(localSymbol);
 
-        private static TranslatedPipeline TranslateLookupPipelineAgainstQueryable<TLocal, TForeign, TResult>(
-            TranslationContext context,
-            Expression<Func<TLocal, IQueryable<TForeign>, IQueryable<TResult>>> pipelineLambda,
-            IBsonSerializer<TLocal> localSerializer,
-            IQueryable<TForeign> queryable)
-        {
-            var parameters = pipelineLambda.Parameters;
-            var localParameter = parameters[0];
-            var queryableParameter = parameters[1];
-            var body = pipelineLambda.Body;
+        var provider = new MongoQueryProvider<TDocument>(serializationDomain: context.SerializationDomain, pipelineInputSerializer: documentSerializer, session: null, options: null);
+        var queryable = new MongoQuery<TDocument, TDocument>(provider);
 
-            (Expression, IBsonSerializer)[] initialNodeSerializers =
-            [
-                (localParameter, context.GetSerializer(localParameter)),
-                (queryableParameter, context.GetSerializer(queryableParameter))
-            ];
+        body = ExpressionReplacer.Replace(body, queryableParameter, Expression.Constant(queryable));
+        body = LinqExpressionPreprocessor.Preprocess(body);
 
-            context = TranslationContext.Create(context.SerializationDomain, pipelineLambda, initialNodeSerializers, context.TranslationOptions);
-            var localAst = AstExpression.Var("local");
-            var localSymbol = context.CreateSymbol(localParameter, localAst, localSerializer);
-            context = context.WithSymbol(localSymbol);
+        return ExpressionToPipelineTranslator.Translate(context, body);
+    }
 
-            body = ExpressionReplacer.Replace(body, queryableParameter, Expression.Constant(queryable));
-            body = LinqExpressionPreprocessor.Preprocess(body);
+    private static TranslatedPipeline TranslateLookupPipeline(
+        TranslationContext context,
+        LambdaExpression pipelineLambda,
+        IBsonSerializer localSerializer,
+        IMongoCollection foreignCollection)
+    {
+        var funcType = pipelineLambda.GetType().GetGenericArguments()[0];
+        var funcParameterTypes = funcType.GetGenericArguments();
+        var localType = funcParameterTypes[0]; // TLocal
+        var foreignType = funcParameterTypes[1].GetGenericArguments()[0]; // IQueryable<TForeign>
+        var resultType = funcParameterTypes[2].GetGenericArguments()[0]; // IQueryable<TResult>
+        var methodInfo = typeof(LookupMethodToPipelineTranslator).GetMethod(nameof(TranslateLookupPipelineAgainstForeignCollection), BindingFlags.Static | BindingFlags.NonPublic);
+        var genericMethodInfo = methodInfo.MakeGenericMethod(localType, foreignType, resultType);
+        return (TranslatedPipeline)genericMethodInfo.Invoke(null, [context, pipelineLambda, localSerializer, foreignCollection]);
+    }
 
-            var pipeline = ExpressionToPipelineTranslator.Translate(context, body);
-            return pipeline;
-        }
+    private static TranslatedPipeline TranslateLookupPipelineAgainstForeignCollection<TLocal, TForeign, TResult>(
+        TranslationContext context,
+        Expression<Func<TLocal, IQueryable<TForeign>, IQueryable<TResult>>> pipelineLambda,
+        IBsonSerializer<TLocal> localSerializer,
+        IMongoCollection<TForeign> foreignCollection)
+    {
+        var queryable = foreignCollection.AsQueryable();
+        return TranslateLookupPipelineAgainstQueryable(context, pipelineLambda, localSerializer, queryable);
+    }
+
+    private static TranslatedPipeline TranslateLookupPipelineAgainstQueryable<TLocal, TForeign, TResult>(
+        TranslationContext context,
+        Expression<Func<TLocal, IQueryable<TForeign>, IQueryable<TResult>>> pipelineLambda,
+        IBsonSerializer<TLocal> localSerializer,
+        IQueryable<TForeign> queryable)
+    {
+        var parameters = pipelineLambda.Parameters;
+        var localParameter = parameters[0];
+        var queryableParameter = parameters[1];
+        var body = pipelineLambda.Body;
+
+        (Expression, IBsonSerializer)[] initialNodeSerializers =
+        [
+            (localParameter, context.GetSerializer(localParameter)),
+            (queryableParameter, context.GetSerializer(queryableParameter))
+        ];
+
+        context = TranslationContext.Create(context.SerializationDomain, pipelineLambda, initialNodeSerializers, context.TranslationOptions);
+        var localAst = AstExpression.Var("local");
+        var localSymbol = context.CreateSymbol(localParameter, localAst, localSerializer);
+        context = context.WithSymbol(localSymbol);
+
+        body = ExpressionReplacer.Replace(body, queryableParameter, Expression.Constant(queryable));
+        body = LinqExpressionPreprocessor.Preprocess(body);
+
+        var pipeline = ExpressionToPipelineTranslator.Translate(context, body);
+        return pipeline;
     }
 }

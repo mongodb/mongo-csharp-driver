@@ -20,121 +20,120 @@ using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Driver.Core.Configuration;
+
+/// <summary>
+/// Represents settings for an SSL stream.
+/// </summary>
+public class SslStreamSettings
 {
+    private readonly bool _checkCertificateRevocation;
+    private readonly IEnumerable<X509Certificate> _clientCertificates;
+    private readonly LocalCertificateSelectionCallback _clientCertificateSelectionCallback;
+    private readonly SslProtocols _enabledSslProtocols;
+    private readonly RemoteCertificateValidationCallback _serverCertificateValidationCallback;
+
+    // SslProtocols.Tls13 is not defined on net472, so the (framework-stable) numeric value is used instead.
+    internal const SslProtocols SslProtocolsTls13 = (SslProtocols)12288;
+
     /// <summary>
-    /// Represents settings for an SSL stream.
+    /// Initializes a new instance of the <see cref="SslStreamSettings"/> class.
     /// </summary>
-    public class SslStreamSettings
+    /// <param name="checkCertificateRevocation">Whether to check for certificate revocation.</param>
+    /// <param name="clientCertificates">The client certificates.</param>
+    /// <param name="clientCertificateSelectionCallback">The client certificate selection callback.</param>
+    /// <param name="enabledProtocols">The enabled protocols.</param>
+    /// <param name="serverCertificateValidationCallback">The server certificate validation callback.</param>
+    public SslStreamSettings(
+        Optional<bool> checkCertificateRevocation = default(Optional<bool>),
+        Optional<IEnumerable<X509Certificate>> clientCertificates = default(Optional<IEnumerable<X509Certificate>>),
+        Optional<LocalCertificateSelectionCallback> clientCertificateSelectionCallback = default(Optional<LocalCertificateSelectionCallback>),
+        Optional<SslProtocols> enabledProtocols = default(Optional<SslProtocols>),
+        Optional<RemoteCertificateValidationCallback> serverCertificateValidationCallback = default(Optional<RemoteCertificateValidationCallback>))
     {
-        private readonly bool _checkCertificateRevocation;
-        private readonly IEnumerable<X509Certificate> _clientCertificates;
-        private readonly LocalCertificateSelectionCallback _clientCertificateSelectionCallback;
-        private readonly SslProtocols _enabledSslProtocols;
-        private readonly RemoteCertificateValidationCallback _serverCertificateValidationCallback;
+        _checkCertificateRevocation = checkCertificateRevocation.WithDefault(false);
+        _clientCertificates = Ensure.IsNotNull(clientCertificates.WithDefault(Enumerable.Empty<X509Certificate>()), "clientCertificates").ToList();
+        _clientCertificateSelectionCallback = clientCertificateSelectionCallback.WithDefault(null);
+        _enabledSslProtocols = enabledProtocols.WithDefault(SslProtocolsTls13 | SslProtocols.Tls12);
+        _serverCertificateValidationCallback = serverCertificateValidationCallback.WithDefault(null);
+    }
 
-        // SslProtocols.Tls13 is not defined on net472, so the (framework-stable) numeric value is used instead.
-        internal const SslProtocols SslProtocolsTls13 = (SslProtocols)12288;
+    /// <summary>
+    /// Gets a value indicating whether to check for certificate revocation.
+    /// </summary>
+    /// <value>
+    /// <c>true</c> if certificate should be checked for revocation; otherwise, <c>false</c>.
+    /// </value>
+    public bool CheckCertificateRevocation
+    {
+        get { return _checkCertificateRevocation; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SslStreamSettings"/> class.
-        /// </summary>
-        /// <param name="checkCertificateRevocation">Whether to check for certificate revocation.</param>
-        /// <param name="clientCertificates">The client certificates.</param>
-        /// <param name="clientCertificateSelectionCallback">The client certificate selection callback.</param>
-        /// <param name="enabledProtocols">The enabled protocols.</param>
-        /// <param name="serverCertificateValidationCallback">The server certificate validation callback.</param>
-        public SslStreamSettings(
-            Optional<bool> checkCertificateRevocation = default(Optional<bool>),
-            Optional<IEnumerable<X509Certificate>> clientCertificates = default(Optional<IEnumerable<X509Certificate>>),
-            Optional<LocalCertificateSelectionCallback> clientCertificateSelectionCallback = default(Optional<LocalCertificateSelectionCallback>),
-            Optional<SslProtocols> enabledProtocols = default(Optional<SslProtocols>),
-            Optional<RemoteCertificateValidationCallback> serverCertificateValidationCallback = default(Optional<RemoteCertificateValidationCallback>))
-        {
-            _checkCertificateRevocation = checkCertificateRevocation.WithDefault(false);
-            _clientCertificates = Ensure.IsNotNull(clientCertificates.WithDefault(Enumerable.Empty<X509Certificate>()), "clientCertificates").ToList();
-            _clientCertificateSelectionCallback = clientCertificateSelectionCallback.WithDefault(null);
-            _enabledSslProtocols = enabledProtocols.WithDefault(SslProtocolsTls13 | SslProtocols.Tls12);
-            _serverCertificateValidationCallback = serverCertificateValidationCallback.WithDefault(null);
-        }
+    /// <summary>
+    /// Gets the client certificates.
+    /// </summary>
+    /// <value>
+    /// The client certificates.
+    /// </value>
+    public IEnumerable<X509Certificate> ClientCertificates
+    {
+        get { return _clientCertificates; }
+    }
 
-        /// <summary>
-        /// Gets a value indicating whether to check for certificate revocation.
-        /// </summary>
-        /// <value>
-        /// <c>true</c> if certificate should be checked for revocation; otherwise, <c>false</c>.
-        /// </value>
-        public bool CheckCertificateRevocation
-        {
-            get { return _checkCertificateRevocation; }
-        }
+    /// <summary>
+    /// Gets the client certificate selection callback.
+    /// </summary>
+    /// <value>
+    /// The client certificate selection callback.
+    /// </value>
+    public LocalCertificateSelectionCallback ClientCertificateSelectionCallback
+    {
+        get { return _clientCertificateSelectionCallback; }
+    }
 
-        /// <summary>
-        /// Gets the client certificates.
-        /// </summary>
-        /// <value>
-        /// The client certificates.
-        /// </value>
-        public IEnumerable<X509Certificate> ClientCertificates
-        {
-            get { return _clientCertificates; }
-        }
+    /// <summary>
+    /// Gets the enabled SSL protocols.
+    /// </summary>
+    /// <value>
+    /// The enabled SSL protocols.
+    /// </value>
+    public SslProtocols EnabledSslProtocols
+    {
+        get { return _enabledSslProtocols; }
+    }
 
-        /// <summary>
-        /// Gets the client certificate selection callback.
-        /// </summary>
-        /// <value>
-        /// The client certificate selection callback.
-        /// </value>
-        public LocalCertificateSelectionCallback ClientCertificateSelectionCallback
-        {
-            get { return _clientCertificateSelectionCallback; }
-        }
+    /// <summary>
+    /// Gets the server certificate validation callback.
+    /// </summary>
+    /// <value>
+    /// The server certificate validation callback.
+    /// </value>
+    public RemoteCertificateValidationCallback ServerCertificateValidationCallback
+    {
+        get { return _serverCertificateValidationCallback; }
+    }
 
-        /// <summary>
-        /// Gets the enabled SSL protocols.
-        /// </summary>
-        /// <value>
-        /// The enabled SSL protocols.
-        /// </value>
-        public SslProtocols EnabledSslProtocols
-        {
-            get { return _enabledSslProtocols; }
-        }
-
-        /// <summary>
-        /// Gets the server certificate validation callback.
-        /// </summary>
-        /// <value>
-        /// The server certificate validation callback.
-        /// </value>
-        public RemoteCertificateValidationCallback ServerCertificateValidationCallback
-        {
-            get { return _serverCertificateValidationCallback; }
-        }
-
-        /// <summary>
-        /// Returns a new SsslStreamSettings instance with some settings changed.
-        /// </summary>
-        /// <param name="checkCertificateRevocation">Whether to check certificate revocation.</param>
-        /// <param name="clientCertificates">The client certificates.</param>
-        /// <param name="clientCertificateSelectionCallback">The client certificate selection callback.</param>
-        /// <param name="enabledProtocols">The enabled protocols.</param>
-        /// <param name="serverCertificateValidationCallback">The server certificate validation callback.</param>
-        /// <returns>A new SsslStreamSettings instance.</returns>
-        public SslStreamSettings With(
-            Optional<bool> checkCertificateRevocation = default(Optional<bool>),
-            Optional<IEnumerable<X509Certificate>> clientCertificates = default(Optional<IEnumerable<X509Certificate>>),
-            Optional<LocalCertificateSelectionCallback> clientCertificateSelectionCallback = default(Optional<LocalCertificateSelectionCallback>),
-            Optional<SslProtocols> enabledProtocols = default(Optional<SslProtocols>),
-            Optional<RemoteCertificateValidationCallback> serverCertificateValidationCallback = default(Optional<RemoteCertificateValidationCallback>))
-        {
-            return new SslStreamSettings(
-                checkCertificateRevocation: checkCertificateRevocation.WithDefault(_checkCertificateRevocation),
-                clientCertificates: Optional.Enumerable(clientCertificates.WithDefault(_clientCertificates)),
-                clientCertificateSelectionCallback: clientCertificateSelectionCallback.WithDefault(_clientCertificateSelectionCallback),
-                enabledProtocols: enabledProtocols.WithDefault(_enabledSslProtocols),
-                serverCertificateValidationCallback: serverCertificateValidationCallback.WithDefault(_serverCertificateValidationCallback));
-        }
+    /// <summary>
+    /// Returns a new SsslStreamSettings instance with some settings changed.
+    /// </summary>
+    /// <param name="checkCertificateRevocation">Whether to check certificate revocation.</param>
+    /// <param name="clientCertificates">The client certificates.</param>
+    /// <param name="clientCertificateSelectionCallback">The client certificate selection callback.</param>
+    /// <param name="enabledProtocols">The enabled protocols.</param>
+    /// <param name="serverCertificateValidationCallback">The server certificate validation callback.</param>
+    /// <returns>A new SsslStreamSettings instance.</returns>
+    public SslStreamSettings With(
+        Optional<bool> checkCertificateRevocation = default(Optional<bool>),
+        Optional<IEnumerable<X509Certificate>> clientCertificates = default(Optional<IEnumerable<X509Certificate>>),
+        Optional<LocalCertificateSelectionCallback> clientCertificateSelectionCallback = default(Optional<LocalCertificateSelectionCallback>),
+        Optional<SslProtocols> enabledProtocols = default(Optional<SslProtocols>),
+        Optional<RemoteCertificateValidationCallback> serverCertificateValidationCallback = default(Optional<RemoteCertificateValidationCallback>))
+    {
+        return new SslStreamSettings(
+            checkCertificateRevocation: checkCertificateRevocation.WithDefault(_checkCertificateRevocation),
+            clientCertificates: Optional.Enumerable(clientCertificates.WithDefault(_clientCertificates)),
+            clientCertificateSelectionCallback: clientCertificateSelectionCallback.WithDefault(_clientCertificateSelectionCallback),
+            enabledProtocols: enabledProtocols.WithDefault(_enabledSslProtocols),
+            serverCertificateValidationCallback: serverCertificateValidationCallback.WithDefault(_serverCertificateValidationCallback));
     }
 }

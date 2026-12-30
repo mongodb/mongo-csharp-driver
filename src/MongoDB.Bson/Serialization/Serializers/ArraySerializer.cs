@@ -16,117 +16,116 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// A static factory class for ArraySerializers.
+/// </summary>
+public static class ArraySerializer
 {
     /// <summary>
-    /// A static factory class for ArraySerializers.
+    /// Creates an ArraySerializer.
     /// </summary>
-    public static class ArraySerializer
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <returns>An ArraySerializer.</returns>
+    public static IBsonSerializer Create(IBsonSerializer itemSerializer)
     {
-        /// <summary>
-        /// Creates an ArraySerializer.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <returns>An ArraySerializer.</returns>
-        public static IBsonSerializer Create(IBsonSerializer itemSerializer)
-        {
-            var itemType = itemSerializer.ValueType;
-            var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemType);
-            return (IBsonSerializer)Activator.CreateInstance(arraySerializerType, itemSerializer);
-        }
+        var itemType = itemSerializer.ValueType;
+        var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemType);
+        return (IBsonSerializer)Activator.CreateInstance(arraySerializerType, itemSerializer);
+    }
+}
+
+/// <summary>
+/// Represents a serializer for one-dimensional arrays.
+/// </summary>
+/// <typeparam name="TItem">The type of the elements.</typeparam>
+public sealed class ArraySerializer<TItem> :
+    EnumerableSerializerBase<TItem[], TItem>,
+    IBsonArraySerializer,
+    IChildSerializerConfigurable
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ArraySerializer{TItem}"/> class.
+    /// </summary>
+    public ArraySerializer()
+    {
     }
 
     /// <summary>
-    /// Represents a serializer for one-dimensional arrays.
+    /// Initializes a new instance of the <see cref="ArraySerializer{TItem}"/> class.
     /// </summary>
-    /// <typeparam name="TItem">The type of the elements.</typeparam>
-    public sealed class ArraySerializer<TItem> :
-        EnumerableSerializerBase<TItem[], TItem>,
-        IBsonArraySerializer,
-        IChildSerializerConfigurable
+    /// <param name="itemSerializer">The item serializer.</param>
+    public ArraySerializer(IBsonSerializer<TItem> itemSerializer)
+        : base(itemSerializer)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ArraySerializer{TItem}"/> class.
-        /// </summary>
-        public ArraySerializer()
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ArraySerializer{TItem}"/> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        public ArraySerializer(IBsonSerializer<TItem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ArraySerializer{TItem}" /> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    public ArraySerializer(IBsonSerializerRegistry serializerRegistry)
+        : base(serializerRegistry)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ArraySerializer{TItem}" /> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        public ArraySerializer(IBsonSerializerRegistry serializerRegistry)
-            : base(serializerRegistry)
-        {
-        }
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified item serializer.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public ArraySerializer<TItem> WithItemSerializer(IBsonSerializer<TItem> itemSerializer)
+    {
+        return new ArraySerializer<TItem>(itemSerializer);
+    }
 
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified item serializer.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public ArraySerializer<TItem> WithItemSerializer(IBsonSerializer<TItem> itemSerializer)
-        {
-            return new ArraySerializer<TItem>(itemSerializer);
-        }
+    /// <summary>
+    /// Adds the item.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <param name="item">The item.</param>
+    protected override void AddItem(object accumulator, TItem item)
+    {
+        ((List<TItem>)accumulator).Add(item);
+    }
 
-        /// <summary>
-        /// Adds the item.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <param name="item">The item.</param>
-        protected override void AddItem(object accumulator, TItem item)
-        {
-            ((List<TItem>)accumulator).Add(item);
-        }
+    /// <summary>
+    /// Creates the accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected override object CreateAccumulator()
+    {
+        return new List<TItem>();
+    }
 
-        /// <summary>
-        /// Creates the accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected override object CreateAccumulator()
-        {
-            return new List<TItem>();
-        }
+    /// <summary>
+    /// Enumerates the items in serialization order.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The items.</returns>
+    protected override IEnumerable<TItem> EnumerateItemsInSerializationOrder(TItem[] value)
+    {
+        return (IEnumerable<TItem>)value;
+    }
 
-        /// <summary>
-        /// Enumerates the items in serialization order.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The items.</returns>
-        protected override IEnumerable<TItem> EnumerateItemsInSerializationOrder(TItem[] value)
-        {
-            return (IEnumerable<TItem>)value;
-        }
+    /// <summary>
+    /// Finalizes the result.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <returns>The result.</returns>
+    protected override TItem[] FinalizeResult(object accumulator)
+    {
+        return ((List<TItem>)accumulator).ToArray();
+    }
 
-        /// <summary>
-        /// Finalizes the result.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <returns>The result.</returns>
-        protected override TItem[] FinalizeResult(object accumulator)
-        {
-            return ((List<TItem>)accumulator).ToArray();
-        }
+    IBsonSerializer IChildSerializerConfigurable.ChildSerializer
+    {
+        get { return ItemSerializer; }
+    }
 
-        IBsonSerializer IChildSerializerConfigurable.ChildSerializer
-        {
-            get { return ItemSerializer; }
-        }
-
-        IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
-        {
-            return WithItemSerializer((IBsonSerializer<TItem>)childSerializer);
-        }
+    IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
+    {
+        return WithItemSerializer((IBsonSerializer<TItem>)childSerializer);
     }
 }

@@ -16,38 +16,37 @@
 #if NET6_0_OR_GREATER
 using System.Collections.Immutable;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableSortedSets.
+/// </summary>
+/// <typeparam name="T">The type of element stored by the collection.</typeparam>
+public class ImmutableSortedSetSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableSortedSet<T>, T>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableSortedSets.
+    /// Initializes a new instance of the <see cref="ImmutableSortedSetSerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The type of element stored by the collection.</typeparam>
-    public class ImmutableSortedSetSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableSortedSet<T>, T>
+    public ImmutableSortedSetSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableSortedSetSerializer{T}"/> class.
-        /// </summary>
-        public ImmutableSortedSetSerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableSortedSetSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableSortedSetSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override object CreateAccumulator()
-        {
-            return ImmutableSortedSet.CreateBuilder<T>();
-        }
+    /// <inheritdoc/>
+    protected override object CreateAccumulator()
+    {
+        return ImmutableSortedSet.CreateBuilder<T>();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableSortedSet<T> FinalizeResult(object accumulator)
-        {
-            return ((ImmutableSortedSet<T>.Builder)accumulator).ToImmutable();
-        }
+    /// <inheritdoc/>
+    protected override ImmutableSortedSet<T> FinalizeResult(object accumulator)
+    {
+        return ((ImmutableSortedSet<T>.Builder)accumulator).ToImmutable();
     }
 }
 #endif

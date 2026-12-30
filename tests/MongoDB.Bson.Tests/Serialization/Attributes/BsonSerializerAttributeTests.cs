@@ -19,132 +19,131 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Attributes
+namespace MongoDB.Bson.Tests.Serialization.Attributes;
+
+public class BsonSerializerAttributeTests
 {
-    public class BsonSerializerAttributeTests
+    [BsonSerializer(typeof(ParameterlessOnlySerializer))]
+    internal class ParameterlessOnlyType { }
+
+    internal class ParameterlessOnlySerializer : SerializerBase<ParameterlessOnlyType> { }
+
+    [Fact]
+    public void Parameterless_ctor_is_used_when_no_other_ctor_is_present()
     {
-        [BsonSerializer(typeof(ParameterlessOnlySerializer))]
-        internal class ParameterlessOnlyType { }
+        var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-parameterless");
 
-        internal class ParameterlessOnlySerializer : SerializerBase<ParameterlessOnlyType> { }
+        var serializer = domain.LookupSerializer<ParameterlessOnlyType>();
 
-        [Fact]
-        public void Parameterless_ctor_is_used_when_no_other_ctor_is_present()
+        serializer.Should().BeOfType<ParameterlessOnlySerializer>();
+    }
+
+    [BsonSerializer(typeof(DomainCtorSerializer))]
+    internal class DomainCtorType { }
+
+    internal class DomainCtorSerializer : SerializerBase<DomainCtorType>, IHasSerializationDomain
+    {
+        public IBsonSerializationDomain SerializationDomain { get; }
+
+        public DomainCtorSerializer() { }
+
+        internal DomainCtorSerializer(IBsonSerializationDomain domain)
         {
-            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-parameterless");
-
-            var serializer = domain.LookupSerializer<ParameterlessOnlyType>();
-
-            serializer.Should().BeOfType<ParameterlessOnlySerializer>();
+            SerializationDomain = domain;
         }
+    }
 
-        [BsonSerializer(typeof(DomainCtorSerializer))]
-        internal class DomainCtorType { }
+    [Fact]
+    public void Domain_ctor_is_preferred_over_parameterless_and_captures_lookup_domain()
+    {
+        var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-domain");
 
-        internal class DomainCtorSerializer : SerializerBase<DomainCtorType>, IHasSerializationDomain
+        var serializer = (DomainCtorSerializer)domain.LookupSerializer<DomainCtorType>();
+
+        serializer.SerializationDomain.Should().BeSameAs(domain);
+    }
+
+    [BsonSerializer(typeof(InternalOnlyDomainCtorSerializer))]
+    internal class InternalOnlyDomainCtorType { }
+
+    internal class InternalOnlyDomainCtorSerializer : SerializerBase<InternalOnlyDomainCtorType>, IHasSerializationDomain
+    {
+        public IBsonSerializationDomain SerializationDomain { get; }
+        public InternalOnlyDomainCtorSerializer() { }
+        internal InternalOnlyDomainCtorSerializer(IBsonSerializationDomain domain)
         {
-            public IBsonSerializationDomain SerializationDomain { get; }
-
-            public DomainCtorSerializer() { }
-
-            internal DomainCtorSerializer(IBsonSerializationDomain domain)
-            {
-                SerializationDomain = domain;
-            }
+            SerializationDomain = domain;
         }
+    }
 
-        [Fact]
-        public void Domain_ctor_is_preferred_over_parameterless_and_captures_lookup_domain()
+    [Fact]
+    public void Internal_domain_ctor_is_discoverable()
+    {
+        var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-internal-ctor");
+
+        var serializer = (InternalOnlyDomainCtorSerializer)domain.LookupSerializer<InternalOnlyDomainCtorType>();
+
+        serializer.SerializationDomain.Should().BeSameAs(domain);
+    }
+
+    [BsonSerializer(typeof(GenericDomainCtorSerializer<>))]
+    internal class GenericType<T> { }
+
+    internal class GenericDomainCtorSerializer<T> : SerializerBase<GenericType<T>>, IHasSerializationDomain
+    {
+        public IBsonSerializationDomain SerializationDomain { get; }
+        public GenericDomainCtorSerializer() { }
+        internal GenericDomainCtorSerializer(IBsonSerializationDomain domain)
         {
-            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-domain");
-
-            var serializer = (DomainCtorSerializer)domain.LookupSerializer<DomainCtorType>();
-
-            serializer.SerializationDomain.Should().BeSameAs(domain);
+            SerializationDomain = domain;
         }
+    }
 
-        [BsonSerializer(typeof(InternalOnlyDomainCtorSerializer))]
-        internal class InternalOnlyDomainCtorType { }
+    [Fact]
+    public void Generic_serializer_closed_type_is_constructed_via_domain_ctor()
+    {
+        var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-generic");
 
-        internal class InternalOnlyDomainCtorSerializer : SerializerBase<InternalOnlyDomainCtorType>, IHasSerializationDomain
+        var serializer = (GenericDomainCtorSerializer<int>)domain.LookupSerializer<GenericType<int>>();
+
+        serializer.SerializationDomain.Should().BeSameAs(domain);
+    }
+
+    [Fact]
+    public void Default_domain_lookup_supplies_default_domain_to_domain_ctor()
+    {
+        var serializer = (DomainCtorSerializer)BsonSerializationDomain.Default.LookupSerializer<DomainCtorType>();
+
+        serializer.SerializationDomain.Should().BeSameAs(BsonSerializationDomain.Default);
+    }
+
+    internal class HolderType
+    {
+        [BsonSerializer(typeof(MemberDomainCtorSerializer))]
+        public string Foo { get; set; }
+    }
+
+    internal class MemberDomainCtorSerializer : SerializerBase<string>, IHasSerializationDomain
+    {
+        public IBsonSerializationDomain SerializationDomain { get; }
+        public MemberDomainCtorSerializer() { }
+        internal MemberDomainCtorSerializer(IBsonSerializationDomain domain)
         {
-            public IBsonSerializationDomain SerializationDomain { get; }
-            public InternalOnlyDomainCtorSerializer() { }
-            internal InternalOnlyDomainCtorSerializer(IBsonSerializationDomain domain)
-            {
-                SerializationDomain = domain;
-            }
+            SerializationDomain = domain;
         }
+    }
 
-        [Fact]
-        public void Internal_domain_ctor_is_discoverable()
-        {
-            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-internal-ctor");
+    [Fact]
+    public void Apply_to_member_map_threads_member_maps_domain_through_to_domain_ctor()
+    {
+        var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-member-map");
 
-            var serializer = (InternalOnlyDomainCtorSerializer)domain.LookupSerializer<InternalOnlyDomainCtorType>();
+        domain.ClassMapRegistry.RegisterClassMap<HolderType>(cm => cm.AutoMap());
 
-            serializer.SerializationDomain.Should().BeSameAs(domain);
-        }
+        var classMap = domain.ClassMapRegistry.LookupClassMap(typeof(HolderType));
+        var memberMap = classMap.GetMemberMap(nameof(HolderType.Foo));
+        var serializer = (MemberDomainCtorSerializer)memberMap.GetSerializer();
 
-        [BsonSerializer(typeof(GenericDomainCtorSerializer<>))]
-        internal class GenericType<T> { }
-
-        internal class GenericDomainCtorSerializer<T> : SerializerBase<GenericType<T>>, IHasSerializationDomain
-        {
-            public IBsonSerializationDomain SerializationDomain { get; }
-            public GenericDomainCtorSerializer() { }
-            internal GenericDomainCtorSerializer(IBsonSerializationDomain domain)
-            {
-                SerializationDomain = domain;
-            }
-        }
-
-        [Fact]
-        public void Generic_serializer_closed_type_is_constructed_via_domain_ctor()
-        {
-            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-generic");
-
-            var serializer = (GenericDomainCtorSerializer<int>)domain.LookupSerializer<GenericType<int>>();
-
-            serializer.SerializationDomain.Should().BeSameAs(domain);
-        }
-
-        [Fact]
-        public void Default_domain_lookup_supplies_default_domain_to_domain_ctor()
-        {
-            var serializer = (DomainCtorSerializer)BsonSerializationDomain.Default.LookupSerializer<DomainCtorType>();
-
-            serializer.SerializationDomain.Should().BeSameAs(BsonSerializationDomain.Default);
-        }
-
-        internal class HolderType
-        {
-            [BsonSerializer(typeof(MemberDomainCtorSerializer))]
-            public string Foo { get; set; }
-        }
-
-        internal class MemberDomainCtorSerializer : SerializerBase<string>, IHasSerializationDomain
-        {
-            public IBsonSerializationDomain SerializationDomain { get; }
-            public MemberDomainCtorSerializer() { }
-            internal MemberDomainCtorSerializer(IBsonSerializationDomain domain)
-            {
-                SerializationDomain = domain;
-            }
-        }
-
-        [Fact]
-        public void Apply_to_member_map_threads_member_maps_domain_through_to_domain_ctor()
-        {
-            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("BsonSerializerAttributeTests-member-map");
-
-            domain.ClassMapRegistry.RegisterClassMap<HolderType>(cm => cm.AutoMap());
-
-            var classMap = domain.ClassMapRegistry.LookupClassMap(typeof(HolderType));
-            var memberMap = classMap.GetMemberMap(nameof(HolderType.Foo));
-            var serializer = (MemberDomainCtorSerializer)memberMap.GetSerializer();
-
-            serializer.SerializationDomain.Should().BeSameAs(domain);
-        }
+        serializer.SerializationDomain.Should().BeSameAs(domain);
     }
 }

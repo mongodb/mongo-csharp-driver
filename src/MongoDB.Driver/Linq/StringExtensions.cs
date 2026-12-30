@@ -17,157 +17,156 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.
+/// </summary>
+public static class StringExtensions
 {
     /// <summary>
-    /// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.
+    /// Returns true if any value in s is present in values (corresponds to the $in filter operator).
     /// </summary>
-    public static class StringExtensions
+    /// <param name="s">The values to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if any value in s is present in values.</returns>
+    public static bool AnyStringIn(this IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values)
     {
-        /// <summary>
-        /// Returns true if any value in s is present in values (corresponds to the $in filter operator).
-        /// </summary>
-        /// <param name="s">The values to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if any value in s is present in values.</returns>
-        public static bool AnyStringIn(this IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if any value in s is present in values (corresponds to the $in filter operator).
-        /// </summary>
-        /// <param name="s">The values to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if any value in s is present in values.</returns>
-        public static bool AnyStringIn(this IEnumerable<string> s, params StringOrRegularExpression[] values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if any value in s is present in values (corresponds to the $in filter operator).
+    /// </summary>
+    /// <param name="s">The values to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if any value in s is present in values.</returns>
+    public static bool AnyStringIn(this IEnumerable<string> s, params StringOrRegularExpression[] values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if any value in s is not present in values (corresponds to the $nin filter operator).
-        /// </summary>
-        /// <param name="s">The values to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if any value in s is not present in values.</returns>
-        public static bool AnyStringNin(this IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if any value in s is not present in values (corresponds to the $nin filter operator).
+    /// </summary>
+    /// <param name="s">The values to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if any value in s is not present in values.</returns>
+    public static bool AnyStringNin(this IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if any value in s is not present in values (corresponds to the $nin filter operator).
-        /// </summary>
-        /// <param name="s">The values to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if any value in s is not present in values.</returns>
-        public static bool AnyStringNin(this IEnumerable<string> s, params StringOrRegularExpression[] values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if any value in s is not present in values (corresponds to the $nin filter operator).
+    /// </summary>
+    /// <param name="s">The values to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if any value in s is not present in values.</returns>
+    public static bool AnyStringNin(this IEnumerable<string> s, params StringOrRegularExpression[] values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Searches a string for an occurrence of a substring and returns the UTF-8 byte index (zero-based) of the first occurrence.
-        /// </summary>
-        /// <param name="s">The string.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>The byte index of the first occurrence, or -1 if not found.</returns>
-        public static int IndexOfBytes(this string s, string value)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Searches a string for an occurrence of a substring and returns the UTF-8 byte index (zero-based) of the first occurrence.
+    /// </summary>
+    /// <param name="s">The string.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The byte index of the first occurrence, or -1 if not found.</returns>
+    public static int IndexOfBytes(this string s, string value)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Searches a string for an occurrence of a substring and returns the UTF-8 byte index (zero-based) of the first occurrence.
-        /// </summary>
-        /// <param name="s">The string.</param>
-        /// <param name="value">The value.</param>
-        /// <param name="startIndex">The start index.</param>
-        /// <returns>The byte index of the first occurrence, or -1 if not found.</returns>
-        public static int IndexOfBytes(this string s, string value, int startIndex)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Searches a string for an occurrence of a substring and returns the UTF-8 byte index (zero-based) of the first occurrence.
+    /// </summary>
+    /// <param name="s">The string.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="startIndex">The start index.</param>
+    /// <returns>The byte index of the first occurrence, or -1 if not found.</returns>
+    public static int IndexOfBytes(this string s, string value, int startIndex)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Searches a string for an occurrence of a substring and returns the UTF-8 byte index (zero-based) of the first occurrence.
-        /// </summary>
-        /// <param name="s">The string.</param>
-        /// <param name="value">The value.</param>
-        /// <param name="startIndex">The start index.</param>
-        /// <param name="count">The count.</param>
-        /// <returns>The byte index of the first occurrence, or -1 if not found.</returns>
-        public static int IndexOfBytes(this string s, string value, int startIndex, int count)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Searches a string for an occurrence of a substring and returns the UTF-8 byte index (zero-based) of the first occurrence.
+    /// </summary>
+    /// <param name="s">The string.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="startIndex">The start index.</param>
+    /// <param name="count">The count.</param>
+    /// <returns>The byte index of the first occurrence, or -1 if not found.</returns>
+    public static int IndexOfBytes(this string s, string value, int startIndex, int count)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if s is present in values (corresponds to the $in filter operator).
-        /// </summary>
-        /// <param name="s">The value to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if s is present in values.</returns>
-        public static bool StringIn(this string s, IEnumerable<StringOrRegularExpression> values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if s is present in values (corresponds to the $in filter operator).
+    /// </summary>
+    /// <param name="s">The value to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if s is present in values.</returns>
+    public static bool StringIn(this string s, IEnumerable<StringOrRegularExpression> values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if s is present in values (corresponds to the $in filter operator).
-        /// </summary>
-        /// <param name="s">The value to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if s is present in values.</returns>
-        public static bool StringIn(this string s, params StringOrRegularExpression[] values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if s is present in values (corresponds to the $in filter operator).
+    /// </summary>
+    /// <param name="s">The value to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if s is present in values.</returns>
+    public static bool StringIn(this string s, params StringOrRegularExpression[] values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if s is not present in values (corresponds to the $nin filter operator).
-        /// </summary>
-        /// <param name="s">The value to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if s is not present in values.</returns>
-        public static bool StringNin(this string s, IEnumerable<StringOrRegularExpression> values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if s is not present in values (corresponds to the $nin filter operator).
+    /// </summary>
+    /// <param name="s">The value to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if s is not present in values.</returns>
+    public static bool StringNin(this string s, IEnumerable<StringOrRegularExpression> values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns true if s is not present in values (corresponds to the $nin filter operator).
-        /// </summary>
-        /// <param name="s">The value to test.</param>
-        /// <param name="values">The values to test against.</param>
-        /// <returns>True if s is not present in values.</returns>
-        public static bool StringNin(this string s, params StringOrRegularExpression[] values)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns true if s is not present in values (corresponds to the $nin filter operator).
+    /// </summary>
+    /// <param name="s">The value to test.</param>
+    /// <param name="values">The values to test against.</param>
+    /// <returns>True if s is not present in values.</returns>
+    public static bool StringNin(this string s, params StringOrRegularExpression[] values)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns the number of UTF-8 encoded bytes in the specified string.
-        /// </summary>
-        /// <param name="s">The string.</param>
-        /// <returns>The number of UTF-8 bytes.</returns>
-        public static int StrLenBytes(this string s)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns the number of UTF-8 encoded bytes in the specified string.
+    /// </summary>
+    /// <param name="s">The string.</param>
+    /// <returns>The number of UTF-8 bytes.</returns>
+    public static int StrLenBytes(this string s)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+    }
 
-        /// <summary>
-        /// Returns the number of UTF-8 encoded bytes in the specified string.
-        /// </summary>
-        /// <param name="s">The string.</param>
-        /// <param name="startIndex">The start index.</param>
-        /// <param name="length">The length.</param>
-        /// <returns>The number of UTF-8 bytes.</returns>
-        public static string SubstrBytes(this string s, int startIndex, int length)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+    /// <summary>
+    /// Returns the number of UTF-8 encoded bytes in the specified string.
+    /// </summary>
+    /// <param name="s">The string.</param>
+    /// <param name="startIndex">The start index.</param>
+    /// <param name="length">The length.</param>
+    /// <returns>The number of UTF-8 bytes.</returns>
+    public static string SubstrBytes(this string s, int startIndex, int length)
+    {
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
     }
 }

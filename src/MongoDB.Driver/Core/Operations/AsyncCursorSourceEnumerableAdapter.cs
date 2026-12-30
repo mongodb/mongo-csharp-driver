@@ -18,33 +18,32 @@ using System.Collections.Generic;
 using System.Threading;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class AsyncCursorSourceEnumerableAdapter<TDocument> : IEnumerable<TDocument>, IAsyncEnumerable<TDocument>
 {
-    internal sealed class AsyncCursorSourceEnumerableAdapter<TDocument> : IEnumerable<TDocument>, IAsyncEnumerable<TDocument>
+    private readonly CancellationToken _cancellationToken;
+    private readonly IAsyncCursorSource<TDocument> _source;
+
+    public AsyncCursorSourceEnumerableAdapter(IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken)
     {
-        private readonly CancellationToken _cancellationToken;
-        private readonly IAsyncCursorSource<TDocument> _source;
+        _source = Ensure.IsNotNull(source, nameof(source));
+        _cancellationToken = cancellationToken;
+    }
 
-        public AsyncCursorSourceEnumerableAdapter(IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken)
-        {
-            _source = Ensure.IsNotNull(source, nameof(source));
-            _cancellationToken = cancellationToken;
-        }
+    public IAsyncEnumerator<TDocument> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    {
+        return new AsyncCursorSourceEnumerator<TDocument>(_source, cancellationToken);
+    }
 
-        public IAsyncEnumerator<TDocument> GetAsyncEnumerator(CancellationToken cancellationToken = default)
-        {
-            return new AsyncCursorSourceEnumerator<TDocument>(_source, cancellationToken);
-        }
+    public IEnumerator<TDocument> GetEnumerator()
+    {
+        var cursor = _source.ToCursor(_cancellationToken);
+        return new AsyncCursorEnumerator<TDocument>(cursor, _cancellationToken);
+    }
 
-        public IEnumerator<TDocument> GetEnumerator()
-        {
-            var cursor = _source.ToCursor(_cancellationToken);
-            return new AsyncCursorEnumerator<TDocument>(cursor, _cancellationToken);
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 }

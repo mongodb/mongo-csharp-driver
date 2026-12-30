@@ -17,29 +17,28 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public abstract class JsonDrivenSessionTest : JsonDrivenCommandTest
 {
-    public abstract class JsonDrivenSessionTest : JsonDrivenCommandTest
+    protected IClientSessionHandle _session;
+
+    protected JsonDrivenSessionTest(Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        protected IClientSessionHandle _session;
+    }
 
-        protected JsonDrivenSessionTest(Dictionary<string, object> objectMap)
-            : base(objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        var receiver = document["object"].AsString;
+        switch (receiver)
         {
+            case "session0":
+            case "session1":
+                _session = (IClientSessionHandle)_objectMap[receiver];
+                break;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            var receiver = document["object"].AsString;
-            switch (receiver)
-            {
-                case "session0":
-                case "session1":
-                    _session = (IClientSessionHandle)_objectMap[receiver];
-                    break;
-            }
-
-            base.Arrange(document);
-        }
+        base.Arrange(document);
     }
 }

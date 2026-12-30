@@ -15,57 +15,56 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Represents an encryption algorithm.
+/// </summary>
+public enum EncryptionAlgorithm
 {
     /// <summary>
-    /// Represents an encryption algorithm.
+    /// Deterministic algorithm.
     /// </summary>
-    public enum EncryptionAlgorithm
-    {
-        /// <summary>
-        /// Deterministic algorithm.
-        /// </summary>
 #pragma warning disable CA1707
-        AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic,
+    AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic,
 #pragma warning restore CA1707
-        /// <summary>
-        /// Random algorithm.
-        /// </summary>
+    /// <summary>
+    /// Random algorithm.
+    /// </summary>
 #pragma warning disable CA1707
-        AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+    AEAD_AES_256_CBC_HMAC_SHA_512_Random,
 #pragma warning restore CA1707
-        /// <summary>
-        /// Indexed algorithm.
-        /// </summary>
-        /// <remarks>
-        /// To insert or query with an "Indexed" encrypted payload, use a MongoClient configured with AutoEncryptionOptions.
-        /// AutoEncryptionOptions.BypassQueryAnalysis may be true. AutoEncryptionOptions.BypassAutoEncryption must be false.
-        /// </remarks>
-        Indexed,
+    /// <summary>
+    /// Indexed algorithm.
+    /// </summary>
+    /// <remarks>
+    /// To insert or query with an "Indexed" encrypted payload, use a MongoClient configured with AutoEncryptionOptions.
+    /// AutoEncryptionOptions.BypassQueryAnalysis may be true. AutoEncryptionOptions.BypassAutoEncryption must be false.
+    /// </remarks>
+    Indexed,
 
-        /// <summary>
-        /// Unindexed algorithm.
-        /// </summary>
-        Unindexed,
+    /// <summary>
+    /// Unindexed algorithm.
+    /// </summary>
+    Unindexed,
 
-        /// <summary>
-        /// Range algorithm.
-        /// </summary>
-        /// <remarks>
-        /// To insert or query with a "Range" encrypted payload, use a MongoClient configured with AutoEncryptionOptions.
-        /// AutoEncryptionOptions.BypassQueryAnalysis may be true. AutoEncryptionOptions.BypassAutoEncryption must be false.
-        /// </remarks>
-        Range,
+    /// <summary>
+    /// Range algorithm.
+    /// </summary>
+    /// <remarks>
+    /// To insert or query with a "Range" encrypted payload, use a MongoClient configured with AutoEncryptionOptions.
+    /// AutoEncryptionOptions.BypassQueryAnalysis may be true. AutoEncryptionOptions.BypassAutoEncryption must be false.
+    /// </remarks>
+    Range,
 
-        /// <summary>
-        /// String algorithm.
-        /// </summary>
-        /// <remarks>
-        /// To insert or query with a "String" encrypted payload, use a MongoClient configured with AutoEncryptionOptions.
-        /// AutoEncryptionOptions.BypassQueryAnalysis may be true. AutoEncryptionOptions.BypassAutoEncryption must be false.
-        /// </remarks>
+    /// <summary>
+    /// String algorithm.
+    /// </summary>
+    /// <remarks>
+    /// To insert or query with a "String" encrypted payload, use a MongoClient configured with AutoEncryptionOptions.
+    /// AutoEncryptionOptions.BypassQueryAnalysis may be true. AutoEncryptionOptions.BypassAutoEncryption must be false.
+    /// </remarks>
 #pragma warning disable CA1720
-        String
+    String
 #pragma warning restore CA1720
-    }
 }

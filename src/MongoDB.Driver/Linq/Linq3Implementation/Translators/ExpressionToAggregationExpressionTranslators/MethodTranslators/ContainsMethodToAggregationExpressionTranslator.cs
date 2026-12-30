@@ -19,35 +19,34 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ContainsMethodToAggregationExpressionTranslator
 {
-    internal static class ContainsMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator.CanTranslate(expression))
         {
-            if (StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            if (EnumerableMethod.IsContainsMethod(expression, out var sourceExpression, out var valueExpression) &&
-                !expression.Method.Is(StringMethod.ContainsWithChar))
-            {
-                return TranslateEnumerableContains(context, expression, sourceExpression, valueExpression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator.Translate(context, expression);
         }
 
-        private static TranslatedExpression TranslateEnumerableContains(TranslationContext context, MethodCallExpression expression, Expression sourceExpression, Expression valueExpression)
+        if (EnumerableMethod.IsContainsMethod(expression, out var sourceExpression, out var valueExpression) &&
+            !expression.Method.Is(StringMethod.ContainsWithChar))
         {
-            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-
-            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-            var ast = AstExpression.In(valueTranslation.Ast, sourceTranslation.Ast);
-
-            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
+            return TranslateEnumerableContains(context, expression, sourceExpression, valueExpression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static TranslatedExpression TranslateEnumerableContains(TranslationContext context, MethodCallExpression expression, Expression sourceExpression, Expression valueExpression)
+    {
+        var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+        NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+
+        var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+        var ast = AstExpression.In(valueTranslation.Ast, sourceTranslation.Ast);
+
+        return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
     }
 }

@@ -23,41 +23,40 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+public class ConstantExpressionToFilterTranslatorTests
 {
-    public class ConstantExpressionToFilterTranslatorTests
+    [Theory]
+    [MemberData(nameof(SupportedConstantExpressions))]
+    public void Translate_should_process_supported_constants(ConstantExpression expression, BsonValue expectedFilter)
     {
-        [Theory]
-        [MemberData(nameof(SupportedConstantExpressions))]
-        public void Translate_should_process_supported_constants(ConstantExpression expression, BsonValue expectedFilter)
-        {
-            var result = ConstantExpressionToFilterTranslator.Translate(null, expression);
+        var result = ConstantExpressionToFilterTranslator.Translate(null, expression);
 
-            result.Render().Should().Be(expectedFilter);
-        }
+        result.Render().Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [MemberData(nameof(NotSupportedConstantExpressions))]
-        public void Translate_throws_on_not_supported_constants(ConstantExpression expression)
-        {
-            var ex = Record.Exception(() => ConstantExpressionToFilterTranslator.Translate(null, expression));
+    [Theory]
+    [MemberData(nameof(NotSupportedConstantExpressions))]
+    public void Translate_throws_on_not_supported_constants(ConstantExpression expression)
+    {
+        var ex = Record.Exception(() => ConstantExpressionToFilterTranslator.Translate(null, expression));
 
-            ex.Should().BeOfType<ExpressionNotSupportedException>();
-        }
+        ex.Should().BeOfType<ExpressionNotSupportedException>();
+    }
 
-        public static IEnumerable<object[]> SupportedConstantExpressions()
-        {
-            yield return new object[] { Expression.Constant(true), AstFilter.MatchesEverything().Render() };
-            yield return new object[] { Expression.Constant(false), AstFilter.MatchesNothing().Render() };
-        }
+    public static IEnumerable<object[]> SupportedConstantExpressions()
+    {
+        yield return new object[] { Expression.Constant(true), AstFilter.MatchesEverything().Render() };
+        yield return new object[] { Expression.Constant(false), AstFilter.MatchesNothing().Render() };
+    }
 
-        public static IEnumerable<object[]> NotSupportedConstantExpressions()
-        {
-            yield return new object[] { Expression.Constant(null) };
-            yield return new object[] { Expression.Constant(1) };
-            yield return new object[] { Expression.Constant(0) };
-            yield return new object[] { Expression.Constant(string.Empty) };
-            yield return new object[] { Expression.Constant("ignore") };
-        }
+    public static IEnumerable<object[]> NotSupportedConstantExpressions()
+    {
+        yield return new object[] { Expression.Constant(null) };
+        yield return new object[] { Expression.Constant(1) };
+        yield return new object[] { Expression.Constant(0) };
+        yield return new object[] { Expression.Constant(string.Empty) };
+        yield return new object[] { Expression.Constant("ignore") };
     }
 }

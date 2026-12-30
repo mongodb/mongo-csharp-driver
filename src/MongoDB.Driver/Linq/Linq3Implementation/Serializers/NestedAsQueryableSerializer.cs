@@ -17,39 +17,38 @@ using System;
 using System.Linq;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+
+internal interface INestedAsQueryableSerializer
 {
-    internal interface INestedAsQueryableSerializer
+}
+
+internal class NestedAsQueryableSerializer<TITem> : IQueryableSerializer<TITem>, INestedAsQueryableSerializer
+{
+    public NestedAsQueryableSerializer(IBsonSerializer<TITem> itemSerializer)
+        : base(itemSerializer)
     {
     }
+}
 
-    internal class NestedAsQueryableSerializer<TITem> : IQueryableSerializer<TITem>, INestedAsQueryableSerializer
+internal static class NestedAsQueryableSerializer
+{
+    public static IBsonSerializer Create(IBsonSerializer itemSerializer)
     {
-        public NestedAsQueryableSerializer(IBsonSerializer<TITem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
+        var itemType = itemSerializer.ValueType;
+        var serializerType = typeof(NestedAsQueryableSerializer<>).MakeGenericType(itemType);
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
     }
 
-    internal static class NestedAsQueryableSerializer
+    public static IBsonSerializer CreateIEnumerableOrNestedAsQueryableSerializer(Type resultType, IBsonSerializer itemSerializer)
     {
-        public static IBsonSerializer Create(IBsonSerializer itemSerializer)
+        if (resultType.IsConstructedGenericType && resultType.GetGenericTypeDefinition() == typeof(IQueryable<>))
         {
-            var itemType = itemSerializer.ValueType;
-            var serializerType = typeof(NestedAsQueryableSerializer<>).MakeGenericType(itemType);
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
+            return NestedAsQueryableSerializer.Create(itemSerializer);
         }
-
-        public static IBsonSerializer CreateIEnumerableOrNestedAsQueryableSerializer(Type resultType, IBsonSerializer itemSerializer)
+        else
         {
-            if (resultType.IsConstructedGenericType && resultType.GetGenericTypeDefinition() == typeof(IQueryable<>))
-            {
-                return NestedAsQueryableSerializer.Create(itemSerializer);
-            }
-            else
-            {
-                return IEnumerableSerializer.Create(itemSerializer);
-            }
+            return IEnumerableSerializer.Create(itemSerializer);
         }
     }
 }

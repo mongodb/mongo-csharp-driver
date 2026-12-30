@@ -15,34 +15,33 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for the aggregate $lookup stage.
+/// </summary>
+/// <typeparam name="TForeignDocument">The type of the foreign document.</typeparam>
+/// <typeparam name="TResult">The type of the result.</typeparam>
+public sealed class AggregateLookupOptions<TForeignDocument, TResult>
 {
+    private IBsonSerializer<TForeignDocument> _foreignSerializer;
+    private IBsonSerializer<TResult> _resultSerializer;
+
     /// <summary>
-    /// Options for the aggregate $lookup stage.
+    /// Gets or sets the foreign document serializer.
     /// </summary>
-    /// <typeparam name="TForeignDocument">The type of the foreign document.</typeparam>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    public sealed class AggregateLookupOptions<TForeignDocument, TResult>
+    public IBsonSerializer<TForeignDocument> ForeignSerializer
     {
-        private IBsonSerializer<TForeignDocument> _foreignSerializer;
-        private IBsonSerializer<TResult> _resultSerializer;
+        get { return _foreignSerializer; }
+        set { _foreignSerializer = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the foreign document serializer.
-        /// </summary>
-        public IBsonSerializer<TForeignDocument> ForeignSerializer
-        {
-            get { return _foreignSerializer; }
-            set { _foreignSerializer = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the result serializer.
-        /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
-        {
-            get { return _resultSerializer; }
-            set { _resultSerializer = value; }
-        }
+    /// <summary>
+    /// Gets or sets the result serializer.
+    /// </summary>
+    public IBsonSerializer<TResult> ResultSerializer
+    {
+        get { return _resultSerializer; }
+        set { _resultSerializer = value; }
     }
 }

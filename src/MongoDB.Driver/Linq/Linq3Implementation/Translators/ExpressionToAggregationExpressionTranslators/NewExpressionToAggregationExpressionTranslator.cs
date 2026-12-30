@@ -18,43 +18,42 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
-{
-    internal static class NewExpressionToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
-        {
-            var expressionType = expression.Type;
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-            if (expressionType == typeof(BsonDocument))
-            {
-                return NewBsonDocumentExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            if (expressionType == typeof(DateTime))
-            {
-                return NewDateTimeExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            if (expressionType.IsConstructedGenericType && expressionType.GetGenericTypeDefinition() == typeof(HashSet<>))
-            {
-                return NewHashSetExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            if (expressionType.IsConstructedGenericType && expressionType.GetGenericTypeDefinition() == typeof(List<>))
-            {
-                return NewListExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            if (NewTupleExpressionToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return NewTupleExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            if (NewKeyValuePairExpressionToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return NewKeyValuePairExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            if (NewDictionaryExpressionToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return NewDictionaryExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-            return MemberInitExpressionToAggregationExpressionTranslator.Translate(context, expression, expression, Array.Empty<MemberBinding>());
+internal static class NewExpressionToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+    {
+        var expressionType = expression.Type;
+
+        if (expressionType == typeof(BsonDocument))
+        {
+            return NewBsonDocumentExpressionToAggregationExpressionTranslator.Translate(context, expression);
         }
+        if (expressionType == typeof(DateTime))
+        {
+            return NewDateTimeExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        }
+        if (expressionType.IsConstructedGenericType && expressionType.GetGenericTypeDefinition() == typeof(HashSet<>))
+        {
+            return NewHashSetExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        }
+        if (expressionType.IsConstructedGenericType && expressionType.GetGenericTypeDefinition() == typeof(List<>))
+        {
+            return NewListExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        }
+        if (NewTupleExpressionToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return NewTupleExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        }
+        if (NewKeyValuePairExpressionToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return NewKeyValuePairExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        }
+        if (NewDictionaryExpressionToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return NewDictionaryExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        }
+        return MemberInitExpressionToAggregationExpressionTranslator.Translate(context, expression, expression, Array.Empty<MemberBinding>());
     }
 }

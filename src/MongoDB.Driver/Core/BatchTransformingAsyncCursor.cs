@@ -20,107 +20,106 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a cursor that wraps another cursor with a transformation function on the documents.
+/// </summary>
+/// <typeparam name="TFromDocument">The type of from document.</typeparam>
+/// <typeparam name="TToDocument">The type of to document.</typeparam>
+/// <seealso cref="MongoDB.Driver.IAsyncCursor{TToDocument}" />
+public sealed class BatchTransformingAsyncCursor<TFromDocument, TToDocument> : IAsyncCursor<TToDocument>
 {
+    private bool _disposed;
+    private readonly Func<IEnumerable<TFromDocument>, IEnumerable<TToDocument>> _transformer;
+    private readonly IAsyncCursor<TFromDocument> _wrapped;
+    private List<TToDocument> _current;
+
     /// <summary>
-    /// Represents a cursor that wraps another cursor with a transformation function on the documents.
+    /// Initializes a new instance of the <see cref="BatchTransformingAsyncCursor{TFromDocument, TToDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TFromDocument">The type of from document.</typeparam>
-    /// <typeparam name="TToDocument">The type of to document.</typeparam>
-    /// <seealso cref="MongoDB.Driver.IAsyncCursor{TToDocument}" />
-    public sealed class BatchTransformingAsyncCursor<TFromDocument, TToDocument> : IAsyncCursor<TToDocument>
+    /// <param name="wrapped">The wrapped.</param>
+    /// <param name="transformer">The transformer.</param>
+    public BatchTransformingAsyncCursor(IAsyncCursor<TFromDocument> wrapped, Func<IEnumerable<TFromDocument>, IEnumerable<TToDocument>> transformer)
     {
-        private bool _disposed;
-        private readonly Func<IEnumerable<TFromDocument>, IEnumerable<TToDocument>> _transformer;
-        private readonly IAsyncCursor<TFromDocument> _wrapped;
-        private List<TToDocument> _current;
+        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+        _transformer = Ensure.IsNotNull(transformer, nameof(transformer));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BatchTransformingAsyncCursor{TFromDocument, TToDocument}"/> class.
-        /// </summary>
-        /// <param name="wrapped">The wrapped.</param>
-        /// <param name="transformer">The transformer.</param>
-        public BatchTransformingAsyncCursor(IAsyncCursor<TFromDocument> wrapped, Func<IEnumerable<TFromDocument>, IEnumerable<TToDocument>> transformer)
-        {
-            _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
-            _transformer = Ensure.IsNotNull(transformer, nameof(transformer));
-        }
-
-        /// <inheritdoc/>
-        public IEnumerable<TToDocument> Current
-        {
-            get
-            {
-                ThrowIfDisposed();
-                if (_current == null)
-                {
-                    throw new InvalidOperationException("Must call MoveNextAsync first.");
-                }
-
-                return _current;
-            }
-        }
-
-        /// <inheritdoc/>
-        public bool MoveNext(CancellationToken cancellationToken)
+    /// <inheritdoc/>
+    public IEnumerable<TToDocument> Current
+    {
+        get
         {
             ThrowIfDisposed();
-            while (_wrapped.MoveNext(cancellationToken))
+            if (_current == null)
             {
-                _current = _transformer(_wrapped.Current).ToList();
-                if (_current.Count > 0)
-                {
-                    return true;
-                }
+                throw new InvalidOperationException("Must call MoveNextAsync first.");
             }
 
-            return false;
+            return _current;
         }
+    }
 
-        /// <inheritdoc/>
-        public async Task<bool> MoveNextAsync(CancellationToken cancellationToken)
+    /// <inheritdoc/>
+    public bool MoveNext(CancellationToken cancellationToken)
+    {
+        ThrowIfDisposed();
+        while (_wrapped.MoveNext(cancellationToken))
         {
-            ThrowIfDisposed();
-            while (await _wrapped.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+            _current = _transformer(_wrapped.Current).ToList();
+            if (_current.Count > 0)
             {
-                _current = _transformer(_wrapped.Current).ToList();
-                if (_current.Count > 0)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        /// <inheritdoc/>
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-                _current = null;
-                _wrapped.Dispose();
+                return true;
             }
         }
 
-        /// <inheritdoc/>
-        public async ValueTask DisposeAsync()
+        return false;
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> MoveNextAsync(CancellationToken cancellationToken)
+    {
+        ThrowIfDisposed();
+        while (await _wrapped.MoveNextAsync(cancellationToken).ConfigureAwait(false))
         {
-            if (!_disposed)
+            _current = _transformer(_wrapped.Current).ToList();
+            if (_current.Count > 0)
             {
-                _disposed = true;
-                _current = null;
-                await _wrapped.DisposeAsync().ConfigureAwait(false);
+                return true;
             }
         }
 
-        private void ThrowIfDisposed()
+        return false;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            _disposed = true;
+            _current = null;
+            _wrapped.Dispose();
+        }
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask DisposeAsync()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+            _current = null;
+            await _wrapped.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

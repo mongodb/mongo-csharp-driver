@@ -24,136 +24,135 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class ReadConcernTests
 {
-    public class ReadConcernTests
+    [Fact]
+    public void Available_should_return_expected_result()
     {
-        [Fact]
-        public void Available_should_return_expected_result()
-        {
-            var result = ReadConcern.Available;
+        var result = ReadConcern.Available;
 
-            result.Level.Should().Be(ReadConcernLevel.Available);
-        }
+        result.Level.Should().Be(ReadConcernLevel.Available);
+    }
 
-        [Fact]
-        public void Default_should_return_expected_result()
-        {
-            var result = ReadConcern.Default;
+    [Fact]
+    public void Default_should_return_expected_result()
+    {
+        var result = ReadConcern.Default;
 
-            result.Level.Should().BeNull();
-        }
+        result.Level.Should().BeNull();
+    }
 
-        [Fact]
-        public void Linearizable_should_return_expected_result()
-        {
-            var result = ReadConcern.Linearizable;
+    [Fact]
+    public void Linearizable_should_return_expected_result()
+    {
+        var result = ReadConcern.Linearizable;
 
-            result.Level.Should().Be(ReadConcernLevel.Linearizable);
-        }
+        result.Level.Should().Be(ReadConcernLevel.Linearizable);
+    }
 
-        [Fact]
-        public void Local_should_return_expected_result()
-        {
-            var result = ReadConcern.Local;
+    [Fact]
+    public void Local_should_return_expected_result()
+    {
+        var result = ReadConcern.Local;
 
-            result.Level.Should().Be(ReadConcernLevel.Local);
-        }
+        result.Level.Should().Be(ReadConcernLevel.Local);
+    }
 
-        [Fact]
-        public void Majority_should_return_expected_result()
-        {
-            var result = ReadConcern.Majority;
+    [Fact]
+    public void Majority_should_return_expected_result()
+    {
+        var result = ReadConcern.Majority;
 
-            result.Level.Should().Be(ReadConcernLevel.Majority);
-        }
+        result.Level.Should().Be(ReadConcernLevel.Majority);
+    }
 
-        [Fact]
-        public void Snapshot_should_return_expected_result()
-        {
-            var result = ReadConcern.Snapshot;
+    [Fact]
+    public void Snapshot_should_return_expected_result()
+    {
+        var result = ReadConcern.Snapshot;
 
-            result.Level.Should().Be(ReadConcernLevel.Snapshot);
-        }
+        result.Level.Should().Be(ReadConcernLevel.Snapshot);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Constructor_with_level_should_initialize_instance(
-            [Values(ReadConcernLevel.Local, ReadConcernLevel.Majority, null)]
-            ReadConcernLevel? level)
-        {
-            var result = new ReadConcern(level);
+    [Theory]
+    [ParameterAttributeData]
+    public void Constructor_with_level_should_initialize_instance(
+        [Values(ReadConcernLevel.Local, ReadConcernLevel.Majority, null)]
+        ReadConcernLevel? level)
+    {
+        var result = new ReadConcern(level);
 
-            result.Level.Should().Be(level);
-        }
+        result.Level.Should().Be(level);
+    }
 
-        [Fact]
-        public void Equals_should_return_false_when_level_is_not_equal()
-        {
-            ReadConcern.Default.Should().NotBe(ReadConcern.Local);
-            ReadConcern.Default.Should().NotBe(ReadConcern.Majority);
-            ReadConcern.Local.Should().NotBe(ReadConcern.Majority);
-            ReadConcern.Linearizable.Should().NotBe(ReadConcern.Local);
-            ReadConcern.Linearizable.Should().NotBe(ReadConcern.Majority);
-        }
+    [Fact]
+    public void Equals_should_return_false_when_level_is_not_equal()
+    {
+        ReadConcern.Default.Should().NotBe(ReadConcern.Local);
+        ReadConcern.Default.Should().NotBe(ReadConcern.Majority);
+        ReadConcern.Local.Should().NotBe(ReadConcern.Majority);
+        ReadConcern.Linearizable.Should().NotBe(ReadConcern.Local);
+        ReadConcern.Linearizable.Should().NotBe(ReadConcern.Majority);
+    }
 
-        [Fact]
-        public void Equals_should_return_true_when_level_is_equal()
-        {
-            ReadConcern.Default.Should().Be(ReadConcern.Default);
-            new ReadConcern().Should().Be(ReadConcern.Default);
-            ReadConcern.Linearizable.Should().Be(ReadConcern.Linearizable);
-            new ReadConcern(ReadConcernLevel.Linearizable).Should().Be(ReadConcern.Linearizable);
-            ReadConcern.Local.Should().Be(ReadConcern.Local);
-            new ReadConcern(ReadConcernLevel.Local).Should().Be(ReadConcern.Local);
-            ReadConcern.Majority.Should().Be(ReadConcern.Majority);
-            new ReadConcern(ReadConcernLevel.Majority).Should().Be(ReadConcern.Majority);
-        }
+    [Fact]
+    public void Equals_should_return_true_when_level_is_equal()
+    {
+        ReadConcern.Default.Should().Be(ReadConcern.Default);
+        new ReadConcern().Should().Be(ReadConcern.Default);
+        ReadConcern.Linearizable.Should().Be(ReadConcern.Linearizable);
+        new ReadConcern(ReadConcernLevel.Linearizable).Should().Be(ReadConcern.Linearizable);
+        ReadConcern.Local.Should().Be(ReadConcern.Local);
+        new ReadConcern(ReadConcernLevel.Local).Should().Be(ReadConcern.Local);
+        ReadConcern.Majority.Should().Be(ReadConcern.Majority);
+        new ReadConcern(ReadConcernLevel.Majority).Should().Be(ReadConcern.Majority);
+    }
 
-        [Theory]
-        [InlineData(ReadConcernLevel.Available, "{ level: 'available' }")]
-        [InlineData(ReadConcernLevel.Linearizable, "{ level: 'linearizable' }")]
-        [InlineData(ReadConcernLevel.Local, "{ level: 'local' }")]
-        [InlineData(ReadConcernLevel.Majority, "{ level: 'majority' }")]
-        [InlineData(ReadConcernLevel.Snapshot, "{ level: 'snapshot' }")]
-        [InlineData(null, "{ }")]
-        public void ToBsonDocument_should_return_expected_result(ReadConcernLevel? level, string json)
-        {
-            var subject = new ReadConcern(level);
-            var result = subject.ToBsonDocument();
+    [Theory]
+    [InlineData(ReadConcernLevel.Available, "{ level: 'available' }")]
+    [InlineData(ReadConcernLevel.Linearizable, "{ level: 'linearizable' }")]
+    [InlineData(ReadConcernLevel.Local, "{ level: 'local' }")]
+    [InlineData(ReadConcernLevel.Majority, "{ level: 'majority' }")]
+    [InlineData(ReadConcernLevel.Snapshot, "{ level: 'snapshot' }")]
+    [InlineData(null, "{ }")]
+    public void ToBsonDocument_should_return_expected_result(ReadConcernLevel? level, string json)
+    {
+        var subject = new ReadConcern(level);
+        var result = subject.ToBsonDocument();
 
-            result.Should().Be(json);
-        }
+        result.Should().Be(json);
+    }
 
-        [Fact]
-        public void With_should_return_new_instance_when_level_is_not_the_same()
-        {
-            var subject = new ReadConcern(null);
+    [Fact]
+    public void With_should_return_new_instance_when_level_is_not_the_same()
+    {
+        var subject = new ReadConcern(null);
 
-            var result = subject.With(ReadConcernLevel.Majority);
+        var result = subject.With(ReadConcernLevel.Majority);
 
-            result.Should().NotBeSameAs(subject);
-            result.Level.Should().Be(ReadConcernLevel.Majority);
-        }
+        result.Should().NotBeSameAs(subject);
+        result.Level.Should().Be(ReadConcernLevel.Majority);
+    }
 
-        [Fact]
-        public void With_should_return_same_instance_when_all_values_are_equal()
-        {
-            var subject = new ReadConcern(ReadConcernLevel.Local);
+    [Fact]
+    public void With_should_return_same_instance_when_all_values_are_equal()
+    {
+        var subject = new ReadConcern(ReadConcernLevel.Local);
 
-            var result = subject.With(ReadConcernLevel.Local);
+        var result = subject.With(ReadConcernLevel.Local);
 
-            result.Should().BeSameAs(subject);
-        }
+        result.Should().BeSameAs(subject);
+    }
 
-        [Fact]
-        public void With_should_return_same_instance_when_no_values_are_provided()
-        {
-            var subject = new ReadConcern();
+    [Fact]
+    public void With_should_return_same_instance_when_no_values_are_provided()
+    {
+        var subject = new ReadConcern();
 
-            var result = subject.With();
+        var result = subject.With();
 
-            result.Should().BeSameAs(subject);
-        }
+        result.Should().BeSameAs(subject);
     }
 }

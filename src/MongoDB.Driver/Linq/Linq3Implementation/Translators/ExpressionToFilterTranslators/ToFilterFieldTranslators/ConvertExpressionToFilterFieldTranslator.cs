@@ -22,255 +22,254 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class ConvertExpressionToFilterFieldTranslator
 {
-    internal static class ConvertExpressionToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, UnaryExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, UnaryExpression expression)
+        if (expression.NodeType == ExpressionType.Convert || expression.NodeType == ExpressionType.ConvertChecked || expression.NodeType == ExpressionType.TypeAs)
         {
-            if (expression.NodeType == ExpressionType.Convert || expression.NodeType == ExpressionType.ConvertChecked || expression.NodeType == ExpressionType.TypeAs)
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression.Operand);
+            var fieldType = fieldTranslation.Serializer.ValueType;
+            var targetType = expression.Type;
+
+            if (targetType == fieldType)
             {
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression.Operand);
-                var fieldType = fieldTranslation.Serializer.ValueType;
-                var targetType = expression.Type;
-
-                if (targetType == fieldType)
-                {
-                    return fieldTranslation;
-                }
-
-                // must check for enum conversions before numeric conversions
-                if (IsConvertEnumToIntegralType(fieldType, targetType))
-                {
-                    return TranslateConvertEnumToIntegralType(fieldTranslation, targetType);
-                }
-
-                if (IsConvertIntegralTypeToEnum(fieldType, targetType))
-                {
-                    return TranslateConvertIntegralTypeToEnum(fieldTranslation, targetType);
-                }
-
-                if (IsNumericOrCharConversion(fieldType, targetType))
-                {
-                    return TranslateNumericOrCharConversion(expression, fieldTranslation, targetType);
-                }
-
-                if (IsNullableNumericOrCharConversion(fieldType, targetType, out _, out var underlyingTargetType))
-                {
-                    return TranslateNullableNumericOrCharConversion(expression, fieldTranslation, underlyingTargetType);
-                }
-
-                if (IsConvertToNullable(fieldType, targetType))
-                {
-                    return TranslateConvertToNullable(fieldTranslation);
-                }
-
-                if (IsConvertToBaseType(fieldType, targetType))
-                {
-                    return TranslateConvertToBaseType(fieldTranslation, targetType);
-                }
-
-                if (IsConvertToDerivedType(fieldType, targetType))
-                {
-                    return TranslateConvertToDerivedType(context, fieldTranslation, targetType);
-                }
+                return fieldTranslation;
             }
 
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        private static IBsonSerializer GetConfiguredNumericTargetTypeSerializer(IBsonSerializer fieldSerializer, Type targetType)
-        {
-            var targetTypeSerializer = StandardSerializers.GetSerializer(targetType);
-
-            if (fieldSerializer is IRepresentationConfigurable representationConfigurableFieldSerializer &&
-                targetTypeSerializer is IRepresentationConfigurable representationConfigurableTargetTypeSerializer)
+            // must check for enum conversions before numeric conversions
+            if (IsConvertEnumToIntegralType(fieldType, targetType))
             {
-                var fieldRepresentation = representationConfigurableFieldSerializer.Representation;
-                if (fieldRepresentation == BsonType.String)
-                {
-                    targetTypeSerializer = representationConfigurableTargetTypeSerializer.WithRepresentation(fieldRepresentation);
-                }
-            }
-            if (fieldSerializer is IRepresentationConverterConfigurable converterConfigurableFieldSerializer &&
-                targetTypeSerializer is IRepresentationConverterConfigurable converterConfigurableTargetTypeSerializer)
-            {
-                targetTypeSerializer = converterConfigurableTargetTypeSerializer.WithConverter(converterConfigurableFieldSerializer.Converter);
+                return TranslateConvertEnumToIntegralType(fieldTranslation, targetType);
             }
 
-            return targetTypeSerializer;
-        }
-
-        private static bool IsConvertEnumToIntegralType(Type fieldType, Type targetType)
-        {
-            return
-                fieldType.IsEnumOrNullableEnum(out _, out _) &&
-                targetType.IsIntegralOrNullableIntegral();
-        }
-
-        private static bool IsConvertToBaseType(Type fieldType, Type targetType)
-        {
-            return fieldType.IsSubclassOfOrImplements(targetType);
-        }
-
-        private static bool IsConvertToDerivedType(Type fieldType, Type targetType)
-        {
-            return fieldType.IsAssignableFrom(targetType); // targetType either derives from fieldType or implements fieldType interface
-        }
-
-        private static bool IsConvertToNullable(Type fieldType, Type targetType)
-        {
-            return
-                targetType.IsConstructedGenericType &&
-                targetType.GetGenericTypeDefinition() == typeof(Nullable<>) &&
-                targetType.GetGenericArguments()[0] == fieldType;
-        }
-
-        private static bool IsConvertIntegralTypeToEnum(Type fieldType, Type targetType)
-        {
-            return
-                fieldType.IsIntegralOrNullableIntegral() &&
-                targetType.IsEnumOrNullableEnum(out _, out _);
-        }
-
-        private static bool IsNullableNumericOrCharConversion(Type fieldType, Type targetType, out Type underlyingFieldType, out Type underlyingTargetType)
-        {
-            return ConvertHelper.IsNullableNumericOrCharConversion(fieldType, targetType, out underlyingFieldType, out underlyingTargetType);
-        }
-
-        private static bool IsNumericOrCharConversion(Type fieldType, Type targetType)
-        {
-            return ConvertHelper.IsNumericOrCharConversion(fieldType, targetType);
-        }
-
-        private static bool IsStandardNumericSerializer(IBsonSerializer serializer)
-        {
-            return
-                serializer is ByteSerializer ||
-                serializer is SByteSerializer ||
-                serializer is Int16Serializer ||
-                serializer is UInt16Serializer ||
-                serializer is Int32Serializer ||
-                serializer is UInt32Serializer ||
-                serializer is Int64Serializer ||
-                serializer is UInt64Serializer ||
-                serializer is DoubleSerializer ||
-                serializer is SingleSerializer ||
-                serializer is DecimalSerializer ||
-                serializer is Decimal128Serializer;
-        }
-
-        private static bool IsStandardNumericOrCharSerializer(IBsonSerializer serializer)
-        {
-            return IsStandardNumericSerializer(serializer) || serializer is CharSerializer;
-        }
-
-        private static TranslatedFilterField TranslateConvertEnumToIntegralType(TranslatedFilterField fieldTranslation, Type targetType)
-        {
-            var fieldSerializer = fieldTranslation.Serializer;
-            var fieldType = fieldSerializer.ValueType;
-
-            IBsonSerializer enumSerializer;
-            if (fieldType.IsNullable())
+            if (IsConvertIntegralTypeToEnum(fieldType, targetType))
             {
-                var nullableSerializer = (INullableSerializer)fieldSerializer;
-                enumSerializer = nullableSerializer.ValueSerializer;
-            }
-            else
-            {
-                enumSerializer = fieldSerializer;
+                return TranslateConvertIntegralTypeToEnum(fieldTranslation, targetType);
             }
 
-            var integralType = targetType.IsNullable() ? Nullable.GetUnderlyingType(targetType) : targetType;
-
-            // the serializer converts in the opposite direction as the C# expression
-            var targetSerializer = ConvertIntegralTypeToEnumSerializer.Create(integralType, enumSerializer);
-            if (targetType.IsNullable())
+            if (IsNumericOrCharConversion(fieldType, targetType))
             {
-                targetSerializer = NullableSerializer.Create(targetSerializer);
+                return TranslateNumericOrCharConversion(expression, fieldTranslation, targetType);
             }
 
-            return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+            if (IsNullableNumericOrCharConversion(fieldType, targetType, out _, out var underlyingTargetType))
+            {
+                return TranslateNullableNumericOrCharConversion(expression, fieldTranslation, underlyingTargetType);
+            }
+
+            if (IsConvertToNullable(fieldType, targetType))
+            {
+                return TranslateConvertToNullable(fieldTranslation);
+            }
+
+            if (IsConvertToBaseType(fieldType, targetType))
+            {
+                return TranslateConvertToBaseType(fieldTranslation, targetType);
+            }
+
+            if (IsConvertToDerivedType(fieldType, targetType))
+            {
+                return TranslateConvertToDerivedType(context, fieldTranslation, targetType);
+            }
         }
 
-        private static TranslatedFilterField TranslateConvertToBaseType(TranslatedFilterField fieldTranslation, Type baseType)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static IBsonSerializer GetConfiguredNumericTargetTypeSerializer(IBsonSerializer fieldSerializer, Type targetType)
+    {
+        var targetTypeSerializer = StandardSerializers.GetSerializer(targetType);
+
+        if (fieldSerializer is IRepresentationConfigurable representationConfigurableFieldSerializer &&
+            targetTypeSerializer is IRepresentationConfigurable representationConfigurableTargetTypeSerializer)
         {
-            var derivedTypeSerializer = fieldTranslation.Serializer;
-            var derivedType = derivedTypeSerializer.ValueType;
-            var targetSerializer = DowncastingSerializer.Create(baseType, derivedType, derivedTypeSerializer);
-            return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+            var fieldRepresentation = representationConfigurableFieldSerializer.Representation;
+            if (fieldRepresentation == BsonType.String)
+            {
+                targetTypeSerializer = representationConfigurableTargetTypeSerializer.WithRepresentation(fieldRepresentation);
+            }
         }
-
-        private static TranslatedFilterField TranslateConvertToDerivedType(TranslationContext context, TranslatedFilterField fieldTranslation, Type targetType)
+        if (fieldSerializer is IRepresentationConverterConfigurable converterConfigurableFieldSerializer &&
+            targetTypeSerializer is IRepresentationConverterConfigurable converterConfigurableTargetTypeSerializer)
         {
-            var targetSerializer = context.SerializationDomain.LookupSerializer(targetType);
-            return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+            targetTypeSerializer = converterConfigurableTargetTypeSerializer.WithConverter(converterConfigurableFieldSerializer.Converter);
         }
 
-        private static TranslatedFilterField TranslateConvertToNullable(TranslatedFilterField fieldTranslation)
+        return targetTypeSerializer;
+    }
+
+    private static bool IsConvertEnumToIntegralType(Type fieldType, Type targetType)
+    {
+        return
+            fieldType.IsEnumOrNullableEnum(out _, out _) &&
+            targetType.IsIntegralOrNullableIntegral();
+    }
+
+    private static bool IsConvertToBaseType(Type fieldType, Type targetType)
+    {
+        return fieldType.IsSubclassOfOrImplements(targetType);
+    }
+
+    private static bool IsConvertToDerivedType(Type fieldType, Type targetType)
+    {
+        return fieldType.IsAssignableFrom(targetType); // targetType either derives from fieldType or implements fieldType interface
+    }
+
+    private static bool IsConvertToNullable(Type fieldType, Type targetType)
+    {
+        return
+            targetType.IsConstructedGenericType &&
+            targetType.GetGenericTypeDefinition() == typeof(Nullable<>) &&
+            targetType.GetGenericArguments()[0] == fieldType;
+    }
+
+    private static bool IsConvertIntegralTypeToEnum(Type fieldType, Type targetType)
+    {
+        return
+            fieldType.IsIntegralOrNullableIntegral() &&
+            targetType.IsEnumOrNullableEnum(out _, out _);
+    }
+
+    private static bool IsNullableNumericOrCharConversion(Type fieldType, Type targetType, out Type underlyingFieldType, out Type underlyingTargetType)
+    {
+        return ConvertHelper.IsNullableNumericOrCharConversion(fieldType, targetType, out underlyingFieldType, out underlyingTargetType);
+    }
+
+    private static bool IsNumericOrCharConversion(Type fieldType, Type targetType)
+    {
+        return ConvertHelper.IsNumericOrCharConversion(fieldType, targetType);
+    }
+
+    private static bool IsStandardNumericSerializer(IBsonSerializer serializer)
+    {
+        return
+            serializer is ByteSerializer ||
+            serializer is SByteSerializer ||
+            serializer is Int16Serializer ||
+            serializer is UInt16Serializer ||
+            serializer is Int32Serializer ||
+            serializer is UInt32Serializer ||
+            serializer is Int64Serializer ||
+            serializer is UInt64Serializer ||
+            serializer is DoubleSerializer ||
+            serializer is SingleSerializer ||
+            serializer is DecimalSerializer ||
+            serializer is Decimal128Serializer;
+    }
+
+    private static bool IsStandardNumericOrCharSerializer(IBsonSerializer serializer)
+    {
+        return IsStandardNumericSerializer(serializer) || serializer is CharSerializer;
+    }
+
+    private static TranslatedFilterField TranslateConvertEnumToIntegralType(TranslatedFilterField fieldTranslation, Type targetType)
+    {
+        var fieldSerializer = fieldTranslation.Serializer;
+        var fieldType = fieldSerializer.ValueType;
+
+        IBsonSerializer enumSerializer;
+        if (fieldType.IsNullable())
         {
-            var nullableSerializer = NullableSerializer.Create(fieldTranslation.Serializer);
-            return new TranslatedFilterField(fieldTranslation.Ast, nullableSerializer);
+            var nullableSerializer = (INullableSerializer)fieldSerializer;
+            enumSerializer = nullableSerializer.ValueSerializer;
         }
-
-        private static TranslatedFilterField TranslateConvertIntegralTypeToEnum(TranslatedFilterField fieldTranslation, Type targetType)
+        else
         {
-            var valueSerializer = fieldTranslation.Serializer;
-            if (valueSerializer is INullableSerializer nullableSerializer)
-            {
-                valueSerializer = nullableSerializer.ValueSerializer;
-            }
-
-            IBsonSerializer targetSerializer;
-            if (valueSerializer is IConvertIntegralTypeToEnumSerializer enumUnderlyingTypeSerializer)
-            {
-                targetSerializer = enumUnderlyingTypeSerializer.EnumSerializer;
-            }
-            else
-            {
-                var enumType = targetType;
-                if (targetType.IsNullable(out var wrappedType))
-                {
-                    enumType = wrappedType;
-                }
-
-                targetSerializer = EnumSerializer.Create(enumType);
-            }
-
-            if (targetType.IsNullableEnum())
-            {
-                targetSerializer = NullableSerializer.Create(targetSerializer);
-            }
-
-            return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+            enumSerializer = fieldSerializer;
         }
 
-        private static TranslatedFilterField TranslateNullableNumericOrCharConversion(Expression expression, TranslatedFilterField fieldTranslation, Type targetUnderlyingType)
+        var integralType = targetType.IsNullable() ? Nullable.GetUnderlyingType(targetType) : targetType;
+
+        // the serializer converts in the opposite direction as the C# expression
+        var targetSerializer = ConvertIntegralTypeToEnumSerializer.Create(integralType, enumSerializer);
+        if (targetType.IsNullable())
         {
-            var fieldNullableSerializer = (INullableSerializer)fieldTranslation.Serializer;
-            var fieldUnderlyingTypeSerializer = fieldNullableSerializer.ValueSerializer;
-
-            if (IsStandardNumericOrCharSerializer(fieldUnderlyingTypeSerializer))
-            {
-                var targetUnderlyingTypeSerializer = GetConfiguredNumericTargetTypeSerializer(fieldUnderlyingTypeSerializer, targetUnderlyingType);
-                var nullableTargetUnderlyingTypeSerializer = NullableSerializer.Create(targetUnderlyingTypeSerializer);
-                return new TranslatedFilterField(fieldTranslation.Ast, nullableTargetUnderlyingTypeSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            targetSerializer = NullableSerializer.Create(targetSerializer);
         }
 
-        private static TranslatedFilterField TranslateNumericOrCharConversion(Expression expression, TranslatedFilterField fieldTranslation, Type targetType)
+        return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+    }
+
+    private static TranslatedFilterField TranslateConvertToBaseType(TranslatedFilterField fieldTranslation, Type baseType)
+    {
+        var derivedTypeSerializer = fieldTranslation.Serializer;
+        var derivedType = derivedTypeSerializer.ValueType;
+        var targetSerializer = DowncastingSerializer.Create(baseType, derivedType, derivedTypeSerializer);
+        return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+    }
+
+    private static TranslatedFilterField TranslateConvertToDerivedType(TranslationContext context, TranslatedFilterField fieldTranslation, Type targetType)
+    {
+        var targetSerializer = context.SerializationDomain.LookupSerializer(targetType);
+        return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+    }
+
+    private static TranslatedFilterField TranslateConvertToNullable(TranslatedFilterField fieldTranslation)
+    {
+        var nullableSerializer = NullableSerializer.Create(fieldTranslation.Serializer);
+        return new TranslatedFilterField(fieldTranslation.Ast, nullableSerializer);
+    }
+
+    private static TranslatedFilterField TranslateConvertIntegralTypeToEnum(TranslatedFilterField fieldTranslation, Type targetType)
+    {
+        var valueSerializer = fieldTranslation.Serializer;
+        if (valueSerializer is INullableSerializer nullableSerializer)
         {
-            var fieldSerializer = fieldTranslation.Serializer;
+            valueSerializer = nullableSerializer.ValueSerializer;
+        }
 
-            if (IsStandardNumericOrCharSerializer(fieldSerializer))
+        IBsonSerializer targetSerializer;
+        if (valueSerializer is IConvertIntegralTypeToEnumSerializer enumUnderlyingTypeSerializer)
+        {
+            targetSerializer = enumUnderlyingTypeSerializer.EnumSerializer;
+        }
+        else
+        {
+            var enumType = targetType;
+            if (targetType.IsNullable(out var wrappedType))
             {
-                var targetTypeSerializer = GetConfiguredNumericTargetTypeSerializer(fieldSerializer, targetType);
-                return new TranslatedFilterField(fieldTranslation.Ast, targetTypeSerializer);
+                enumType = wrappedType;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            targetSerializer = EnumSerializer.Create(enumType);
         }
+
+        if (targetType.IsNullableEnum())
+        {
+            targetSerializer = NullableSerializer.Create(targetSerializer);
+        }
+
+        return new TranslatedFilterField(fieldTranslation.Ast, targetSerializer);
+    }
+
+    private static TranslatedFilterField TranslateNullableNumericOrCharConversion(Expression expression, TranslatedFilterField fieldTranslation, Type targetUnderlyingType)
+    {
+        var fieldNullableSerializer = (INullableSerializer)fieldTranslation.Serializer;
+        var fieldUnderlyingTypeSerializer = fieldNullableSerializer.ValueSerializer;
+
+        if (IsStandardNumericOrCharSerializer(fieldUnderlyingTypeSerializer))
+        {
+            var targetUnderlyingTypeSerializer = GetConfiguredNumericTargetTypeSerializer(fieldUnderlyingTypeSerializer, targetUnderlyingType);
+            var nullableTargetUnderlyingTypeSerializer = NullableSerializer.Create(targetUnderlyingTypeSerializer);
+            return new TranslatedFilterField(fieldTranslation.Ast, nullableTargetUnderlyingTypeSerializer);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static TranslatedFilterField TranslateNumericOrCharConversion(Expression expression, TranslatedFilterField fieldTranslation, Type targetType)
+    {
+        var fieldSerializer = fieldTranslation.Serializer;
+
+        if (IsStandardNumericOrCharSerializer(fieldSerializer))
+        {
+            var targetTypeSerializer = GetConfiguredNumericTargetTypeSerializer(fieldSerializer, targetType);
+            return new TranslatedFilterField(fieldTranslation.Ast, targetTypeSerializer);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

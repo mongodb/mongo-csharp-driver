@@ -15,30 +15,29 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
-{
-    /// <summary>
-    /// Represents an encryption exception.
-    /// </summary>
-#pragma warning disable CA1032
-    public class MongoEncryptionException : MongoClientException
-#pragma warning restore CA1032
-    {
-        #region static
-        private static string FormatErrorMessage(string errorMessage)
-        {
-            errorMessage = $"Encryption related exception: {errorMessage}";
-            return errorMessage.EndsWith(".") ? errorMessage : $"{errorMessage}.";
-        }
-        #endregion
+namespace MongoDB.Driver.Encryption;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoEncryptionException"/> class.
-        /// </summary>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoEncryptionException(Exception innerException)
-            : base(FormatErrorMessage(innerException.Message), innerException)
-        {
-        }
+/// <summary>
+/// Represents an encryption exception.
+/// </summary>
+#pragma warning disable CA1032
+public class MongoEncryptionException : MongoClientException
+#pragma warning restore CA1032
+{
+    #region static
+    private static string FormatErrorMessage(string errorMessage)
+    {
+        errorMessage = $"Encryption related exception: {errorMessage}";
+        return errorMessage.EndsWith(".") ? errorMessage : $"{errorMessage}.";
+    }
+    #endregion
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoEncryptionException"/> class.
+    /// </summary>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoEncryptionException(Exception innerException)
+        : base(FormatErrorMessage(innerException.Message), innerException)
+    {
     }
 }

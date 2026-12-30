@@ -20,83 +20,82 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAddKeyAltNameOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedAddKeyAltNameOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly Guid _id;
+    private readonly string _keyAlterName;
+
+    public UnifiedAddKeyAltNameOperation(ClientEncryption clientEncryption, Guid id, string keyAlterName)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly Guid _id;
-        private readonly string _keyAlterName;
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _id = id;
+        _keyAlterName = keyAlterName;
+    }
 
-        public UnifiedAddKeyAltNameOperation(ClientEncryption clientEncryption, Guid id, string keyAlterName)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _id = id;
-            _keyAlterName = keyAlterName;
+            var result = _clientEncryption.AddAlternateKeyName(_id, _keyAlterName, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _clientEncryption.AddAlternateKeyName(_id, _keyAlterName, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.AddAlternateKeyNameAsync(_id, _keyAlterName, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedAddKeyAltNameOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedAddKeyAltNameOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _clientEncryption.AddAlternateKeyNameAsync(_id, _keyAlterName, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedAddKeyAltNameOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            Guid? id = null;
-            string keyAlterName = null;
+public class UnifiedAddKeyAltNameOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedAddKeyAltNameOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAddKeyAltNameOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        Guid? id = null;
+        string keyAlterName = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "id":
-                        id = argument.Value.AsGuid;
-                        break;
-                    case "keyAltName":
-                        keyAlterName = argument.Value.AsString;
-                        break;
+                case "id":
+                    id = argument.Value.AsGuid;
+                    break;
+                case "keyAltName":
+                    keyAlterName = argument.Value.AsString;
+                    break;
 
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedAddKeyAltNameOperation)} argument name: '{argument.Name}'.");
-                }
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedAddKeyAltNameOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAddKeyAltNameOperation(clientEncryption, id.Value, keyAlterName);
         }
+
+        return new UnifiedAddKeyAltNameOperation(clientEncryption, id.Value, keyAlterName);
     }
 }

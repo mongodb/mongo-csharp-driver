@@ -18,52 +18,51 @@ using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class ArraySerializerHelper
 {
-    internal static class ArraySerializerHelper
+    public static IBsonSerializer CreateSerializer(IBsonSerializer itemSerializer)
     {
-        public static IBsonSerializer CreateSerializer(IBsonSerializer itemSerializer)
-        {
-            var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemSerializer.ValueType);
-            return (IBsonSerializer)Activator.CreateInstance(arraySerializerType, [itemSerializer]);
-        }
+        var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemSerializer.ValueType);
+        return (IBsonSerializer)Activator.CreateInstance(arraySerializerType, [itemSerializer]);
+    }
 
-        public static IBsonSerializer GetItemSerializer(IBsonSerializer serializer)
+    public static IBsonSerializer GetItemSerializer(IBsonSerializer serializer)
+    {
+        if (serializer is IBsonArraySerializer arraySerializer)
         {
-            if (serializer is IBsonArraySerializer arraySerializer)
+            if (arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
             {
-                if (arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
-                {
-                    return itemSerializationInfo.Serializer;
-                }
-                else
-                {
-                    throw new InvalidOperationException($"{serializer.GetType().FullName}.TryGetItemSerializationInfo returned false.");
-                }
+                return itemSerializationInfo.Serializer;
             }
             else
             {
-                throw new InvalidOperationException($"{serializer.GetType().FullName} must implement IBsonArraySerializer to be used with LINQ.");
+                throw new InvalidOperationException($"{serializer.GetType().FullName}.TryGetItemSerializationInfo returned false.");
             }
         }
-
-        public static IBsonSerializer GetItemSerializer(Expression expression, IBsonSerializer serializer)
+        else
         {
-            if (serializer is IBsonArraySerializer arraySerializer)
+            throw new InvalidOperationException($"{serializer.GetType().FullName} must implement IBsonArraySerializer to be used with LINQ.");
+        }
+    }
+
+    public static IBsonSerializer GetItemSerializer(Expression expression, IBsonSerializer serializer)
+    {
+        if (serializer is IBsonArraySerializer arraySerializer)
+        {
+            if (arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
             {
-                if (arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
-                {
-                    return itemSerializationInfo.Serializer;
-                }
-                else
-                {
-                    throw new ExpressionNotSupportedException(expression, because: $"{serializer.GetType().FullName}.TryGetItemSerializationInfo returned false");
-                }
+                return itemSerializationInfo.Serializer;
             }
             else
             {
-                throw new ExpressionNotSupportedException(expression, because: $"{serializer.GetType().FullName} must implement IBsonArraySerializer to be used with LINQ");
+                throw new ExpressionNotSupportedException(expression, because: $"{serializer.GetType().FullName}.TryGetItemSerializationInfo returned false");
             }
+        }
+        else
+        {
+            throw new ExpressionNotSupportedException(expression, because: $"{serializer.GetType().FullName} must implement IBsonArraySerializer to be used with LINQ");
         }
     }
 }

@@ -18,72 +18,71 @@ using FluentAssertions;
 using MongoDB.Bson.IO;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class BinaryPrimitivesCompatTests
 {
-    public class BinaryPrimitivesCompatTests
+    [Fact]
+    public void ReadSingleLittleEndian_should_read_correctly()
     {
-        [Fact]
-        public void ReadSingleLittleEndian_should_read_correctly()
+        var bytes = new byte[] { 0x00, 0x00, 0x80, 0x3F }; // 1.0f in little endian
+        var result = BinaryPrimitivesCompat.ReadSingleLittleEndian(bytes);
+        result.Should().Be(1.0f);
+    }
+
+    [Fact]
+    public void ReadSingleLittleEndian_should_throw_on_insufficient_length()
+    {
+        var shortBuffer = new byte[3];
+        var exception = Record.Exception(() =>
+            BinaryPrimitivesCompat.ReadSingleLittleEndian(shortBuffer));
+
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("Length");
+    }
+
+    [Fact]
+    public void WriteSingleLittleEndian_should_throw_on_insufficient_length()
+    {
+        var shortBuffer = new byte[3];
+        var exception = Record.Exception(() =>
+            BinaryPrimitivesCompat.WriteSingleLittleEndian(shortBuffer, 1.23f));
+
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("Length");
+    }
+
+    [Fact]
+    public void WriteSingleLittleEndian_should_write_correctly()
+    {
+        Span<byte> buffer = new byte[4];
+        BinaryPrimitivesCompat.WriteSingleLittleEndian(buffer, 1.0f);
+        buffer.ToArray().Should().Equal(0x00, 0x00, 0x80, 0x3F); // 1.0f little-endian
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(1.0f)]
+    [InlineData(-1.5f)]
+    [InlineData(float.MaxValue)]
+    [InlineData(float.MinValue)]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NegativeInfinity)]
+    public void WriteAndReadSingleLittleEndian_should_roundtrip_correctly(float value)
+    {
+        Span<byte> buffer = new byte[4];
+
+        BinaryPrimitivesCompat.WriteSingleLittleEndian(buffer, value);
+        float result = BinaryPrimitivesCompat.ReadSingleLittleEndian(buffer);
+
+        if (float.IsNaN(value))
         {
-            var bytes = new byte[] { 0x00, 0x00, 0x80, 0x3F }; // 1.0f in little endian
-            var result = BinaryPrimitivesCompat.ReadSingleLittleEndian(bytes);
-            result.Should().Be(1.0f);
+            Assert.True(float.IsNaN(result));
         }
-
-        [Fact]
-        public void ReadSingleLittleEndian_should_throw_on_insufficient_length()
+        else
         {
-            var shortBuffer = new byte[3];
-            var exception = Record.Exception(() =>
-                BinaryPrimitivesCompat.ReadSingleLittleEndian(shortBuffer));
-
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("Length");
-        }
-
-        [Fact]
-        public void WriteSingleLittleEndian_should_throw_on_insufficient_length()
-        {
-            var shortBuffer = new byte[3];
-            var exception = Record.Exception(() =>
-                BinaryPrimitivesCompat.WriteSingleLittleEndian(shortBuffer, 1.23f));
-
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("Length");
-        }
-
-        [Fact]
-        public void WriteSingleLittleEndian_should_write_correctly()
-        {
-            Span<byte> buffer = new byte[4];
-            BinaryPrimitivesCompat.WriteSingleLittleEndian(buffer, 1.0f);
-            buffer.ToArray().Should().Equal(0x00, 0x00, 0x80, 0x3F); // 1.0f little-endian
-        }
-
-        [Theory]
-        [InlineData(0f)]
-        [InlineData(1.0f)]
-        [InlineData(-1.5f)]
-        [InlineData(float.MaxValue)]
-        [InlineData(float.MinValue)]
-        [InlineData(float.NaN)]
-        [InlineData(float.PositiveInfinity)]
-        [InlineData(float.NegativeInfinity)]
-        public void WriteAndReadSingleLittleEndian_should_roundtrip_correctly(float value)
-        {
-            Span<byte> buffer = new byte[4];
-
-            BinaryPrimitivesCompat.WriteSingleLittleEndian(buffer, value);
-            float result = BinaryPrimitivesCompat.ReadSingleLittleEndian(buffer);
-
-            if (float.IsNaN(value))
-            {
-                Assert.True(float.IsNaN(result));
-            }
-            else
-            {
-                Assert.Equal(value, result);
-            }
+            Assert.Equal(value, result);
         }
     }
 }

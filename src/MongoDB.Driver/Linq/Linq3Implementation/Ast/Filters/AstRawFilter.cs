@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstRawFilter : AstFilter
 {
-    internal sealed class AstRawFilter : AstFilter
+    private readonly BsonDocument _filter;
+
+    public AstRawFilter(BsonDocument filter)
     {
-        private readonly BsonDocument _filter;
+        _filter = Ensure.IsNotNull(filter, nameof(filter));
+    }
 
-        public AstRawFilter(BsonDocument filter)
-        {
-            _filter = Ensure.IsNotNull(filter, nameof(filter));
-        }
+    public override AstNodeType NodeType => AstNodeType.RawFilter;
+    public BsonValue Filter => _filter;
 
-        public override AstNodeType NodeType => AstNodeType.RawFilter;
-        public BsonValue Filter => _filter;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitRawFilter(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitRawFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return _filter;
-        }
+    public override BsonValue Render()
+    {
+        return _filter;
     }
 }

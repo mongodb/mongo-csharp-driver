@@ -19,75 +19,74 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class KnownTypesTests
 {
-    public class KnownTypesTests
+    [BsonKnownTypes(typeof(B), typeof(C))]
+    private class A
     {
-        [BsonKnownTypes(typeof(B), typeof(C))]
-        private class A
+        public string P { get; set; }
+    }
+
+    [BsonKnownTypes(typeof(D))]
+    private class B : A
+    {
+    }
+
+    [BsonKnownTypes(typeof(E))]
+    private class C : A
+    {
+    }
+
+    private class D : B
+    {
+    }
+
+    private class E : C
+    {
+    }
+
+    static KnownTypesTests()
+    {
+        BsonClassMap.RegisterClassMap<A>();
+    }
+
+    [Fact]
+    public void TestDeserializeDAsA()
+    {
+        var document = new BsonDocument
         {
-            public string P { get; set; }
-        }
+            { "_t", "D" },
+            { "P", "x" }
+        };
 
-        [BsonKnownTypes(typeof(D))]
-        private class B : A
+        var bson = document.ToBson();
+        var rehydrated = (D)BsonSerializer.Deserialize<A>(bson);
+        Assert.IsType<D>(rehydrated);
+
+        var json = rehydrated.ToJson<A>();
+        var expected = "{ '_t' : 'D', 'P' : 'x' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson<A>()));
+    }
+
+    [Fact]
+    public void TestDeserializeEAsA()
+    {
+        var document = new BsonDocument
         {
-        }
+            { "_t", "E" },
+            { "P", "x" }
+        };
 
-        [BsonKnownTypes(typeof(E))]
-        private class C : A
-        {
-        }
+        var bson = document.ToBson();
+        var rehydrated = (E)BsonSerializer.Deserialize<A>(bson);
+        Assert.IsType<E>(rehydrated);
 
-        private class D : B
-        {
-        }
-
-        private class E : C
-        {
-        }
-
-        static KnownTypesTests()
-        {
-            BsonClassMap.RegisterClassMap<A>();
-        }
-
-        [Fact]
-        public void TestDeserializeDAsA()
-        {
-            var document = new BsonDocument
-            {
-                { "_t", "D" },
-                { "P", "x" }
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = (D)BsonSerializer.Deserialize<A>(bson);
-            Assert.IsType<D>(rehydrated);
-
-            var json = rehydrated.ToJson<A>();
-            var expected = "{ '_t' : 'D', 'P' : 'x' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson<A>()));
-        }
-
-        [Fact]
-        public void TestDeserializeEAsA()
-        {
-            var document = new BsonDocument
-            {
-                { "_t", "E" },
-                { "P", "x" }
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = (E)BsonSerializer.Deserialize<A>(bson);
-            Assert.IsType<E>(rehydrated);
-
-            var json = rehydrated.ToJson<A>();
-            var expected = "{ '_t' : 'E', 'P' : 'x' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson<A>()));
-        }
+        var json = rehydrated.ToJson<A>();
+        var expected = "{ '_t' : 'E', 'P' : 'x' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson<A>()));
     }
 }

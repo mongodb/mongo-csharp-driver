@@ -21,36 +21,35 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class RangeMethodToAggregationExpressionTranslator
 {
-    internal static class RangeMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumerableMethod.Range))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var startExpression = arguments[0];
+            var startTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, startExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, startExpression, startTranslation);
+            var countExpression = arguments[1];
+            var countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, countExpression, countTranslation);
 
-            if (method.Is(EnumerableMethod.Range))
-            {
-                var startExpression = arguments[0];
-                var startTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, startExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, startExpression, startTranslation);
-                var countExpression = arguments[1];
-                var countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, countExpression, countTranslation);
+            var (startVar, startAst) = AstExpression.UseVarIfNotSimple("start", startTranslation.Ast);
+            var (countVar, countAst) = AstExpression.UseVarIfNotSimple("count", countTranslation.Ast);
 
-                var (startVar, startAst) = AstExpression.UseVarIfNotSimple("start", startTranslation.Ast);
-                var (countVar, countAst) = AstExpression.UseVarIfNotSimple("count", countTranslation.Ast);
-
-                var ast = AstExpression.Let(
-                    startVar,
-                    countVar,
-                    AstExpression.Range(startAst, end: AstExpression.Add(startAst, countAst)));
-                var serializer = IEnumerableSerializer.Create(new Int32Serializer());
-                return new TranslatedExpression(expression, ast, serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.Let(
+                startVar,
+                countVar,
+                AstExpression.Range(startAst, end: AstExpression.Add(startAst, countAst)));
+            var serializer = IEnumerableSerializer.Create(new Int32Serializer());
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

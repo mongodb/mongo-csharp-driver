@@ -16,78 +16,77 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal enum AstPickAccumulatorOperator
 {
-    internal enum AstPickAccumulatorOperator
+    Bottom,
+    BottomN,
+    FirstN,
+    LastN,
+    MaxN,
+    MinN,
+    Top,
+    TopN
+}
+
+internal static class AstPickAccumulatorOperatorExtensions
+{
+    public static AstExpression EnsureNIsValid(this AstPickAccumulatorOperator @operator, AstExpression n)
     {
-        Bottom,
-        BottomN,
-        FirstN,
-        LastN,
-        MaxN,
-        MinN,
-        Top,
-        TopN
+        switch (@operator)
+        {
+            case AstPickAccumulatorOperator.Bottom:
+            case AstPickAccumulatorOperator.Top:
+                return Ensure.IsNull(n, nameof(n));
+
+            case AstPickAccumulatorOperator.BottomN:
+            case AstPickAccumulatorOperator.FirstN:
+            case AstPickAccumulatorOperator.LastN:
+            case AstPickAccumulatorOperator.MaxN:
+            case AstPickAccumulatorOperator.MinN:
+            case AstPickAccumulatorOperator.TopN:
+                return Ensure.IsNotNull(n, nameof(n));
+
+            default:
+                throw new InvalidOperationException($"Invalid operator: {@operator}.");
+        }
     }
 
-    internal static class AstPickAccumulatorOperatorExtensions
+    public static AstSortFields EnsureSortByIsValid(this AstPickAccumulatorOperator @operator, AstSortFields sortBy)
     {
-        public static AstExpression EnsureNIsValid(this AstPickAccumulatorOperator @operator, AstExpression n)
+        switch (@operator)
         {
-            switch (@operator)
-            {
-                case AstPickAccumulatorOperator.Bottom:
-                case AstPickAccumulatorOperator.Top:
-                    return Ensure.IsNull(n, nameof(n));
+            case AstPickAccumulatorOperator.Bottom:
+            case AstPickAccumulatorOperator.BottomN:
+            case AstPickAccumulatorOperator.Top:
+            case AstPickAccumulatorOperator.TopN:
+                return Ensure.IsNotNull(sortBy, nameof(sortBy));
 
-                case AstPickAccumulatorOperator.BottomN:
-                case AstPickAccumulatorOperator.FirstN:
-                case AstPickAccumulatorOperator.LastN:
-                case AstPickAccumulatorOperator.MaxN:
-                case AstPickAccumulatorOperator.MinN:
-                case AstPickAccumulatorOperator.TopN:
-                    return Ensure.IsNotNull(n, nameof(n));
+            case AstPickAccumulatorOperator.FirstN:
+            case AstPickAccumulatorOperator.LastN:
+            case AstPickAccumulatorOperator.MaxN:
+            case AstPickAccumulatorOperator.MinN:
+                return Ensure.IsNull(sortBy, nameof(sortBy));
 
-                default:
-                    throw new InvalidOperationException($"Invalid operator: {@operator}.");
-            }
+            default:
+                throw new InvalidOperationException($"Invalid operator: {@operator}.");
         }
+    }
 
-        public static AstSortFields EnsureSortByIsValid(this AstPickAccumulatorOperator @operator, AstSortFields sortBy)
+    public static string Render(this AstPickAccumulatorOperator @operator)
+    {
+        return @operator switch
         {
-            switch (@operator)
-            {
-                case AstPickAccumulatorOperator.Bottom:
-                case AstPickAccumulatorOperator.BottomN:
-                case AstPickAccumulatorOperator.Top:
-                case AstPickAccumulatorOperator.TopN:
-                    return Ensure.IsNotNull(sortBy, nameof(sortBy));
-
-                case AstPickAccumulatorOperator.FirstN:
-                case AstPickAccumulatorOperator.LastN:
-                case AstPickAccumulatorOperator.MaxN:
-                case AstPickAccumulatorOperator.MinN:
-                    return Ensure.IsNull(sortBy, nameof(sortBy));
-
-                default:
-                    throw new InvalidOperationException($"Invalid operator: {@operator}.");
-            }
-        }
-
-        public static string Render(this AstPickAccumulatorOperator @operator)
-        {
-            return @operator switch
-            {
-                AstPickAccumulatorOperator.Bottom => "$bottom",
-                AstPickAccumulatorOperator.BottomN => "$bottomN",
-                AstPickAccumulatorOperator.FirstN => "$firstN",
-                AstPickAccumulatorOperator.LastN => "$lastN",
-                AstPickAccumulatorOperator.MaxN => "$maxN",
-                AstPickAccumulatorOperator.MinN => "$minN",
-                AstPickAccumulatorOperator.Top => "$top",
-                AstPickAccumulatorOperator.TopN => "$topN",
-                _ => throw new InvalidOperationException($"Invalid operator: {@operator}.")
-            };
-        }
+            AstPickAccumulatorOperator.Bottom => "$bottom",
+            AstPickAccumulatorOperator.BottomN => "$bottomN",
+            AstPickAccumulatorOperator.FirstN => "$firstN",
+            AstPickAccumulatorOperator.LastN => "$lastN",
+            AstPickAccumulatorOperator.MaxN => "$maxN",
+            AstPickAccumulatorOperator.MinN => "$minN",
+            AstPickAccumulatorOperator.Top => "$top",
+            AstPickAccumulatorOperator.TopN => "$topN",
+            _ => throw new InvalidOperationException($"Invalid operator: {@operator}.")
+        };
     }
 }

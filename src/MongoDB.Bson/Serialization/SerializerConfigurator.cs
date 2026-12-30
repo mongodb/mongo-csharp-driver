@@ -16,44 +16,43 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+internal static class SerializerConfigurator
 {
-    internal static class SerializerConfigurator
+    // Reconfigures a serializer recursively.
+    // The reconfigure Func should return null if it does not apply to a given serializer.
+    internal static IBsonSerializer ReconfigureSerializerRecursively(
+        IBsonSerializer serializer,
+        Func<IBsonSerializer, IBsonSerializer> reconfigure)
     {
-        // Reconfigures a serializer recursively.
-        // The reconfigure Func should return null if it does not apply to a given serializer.
-        internal static IBsonSerializer ReconfigureSerializerRecursively(
-            IBsonSerializer serializer,
-            Func<IBsonSerializer, IBsonSerializer> reconfigure)
+        switch (serializer)
         {
-            switch (serializer)
-            {
-                // check IMultipleChildSerializersConfigurableSerializer first because some serializers implement both interfaces
-                case IMultipleChildSerializersConfigurable multipleChildSerializerConfigurable:
+            // check IMultipleChildSerializersConfigurableSerializer first because some serializers implement both interfaces
+            case IMultipleChildSerializersConfigurable multipleChildSerializerConfigurable:
+                {
+                    var anyChildSerializerWasReconfigured = false;
+                    var reconfiguredChildSerializers = new List<IBsonSerializer>();
+
+                    foreach (var childSerializer in multipleChildSerializerConfigurable.ChildSerializers)
                     {
-                        var anyChildSerializerWasReconfigured = false;
-                        var reconfiguredChildSerializers = new List<IBsonSerializer>();
-
-                        foreach (var childSerializer in multipleChildSerializerConfigurable.ChildSerializers)
-                        {
-                            var reconfiguredChildSerializer = ReconfigureSerializerRecursively(childSerializer, reconfigure);
-                            anyChildSerializerWasReconfigured |= reconfiguredChildSerializer != null;
-                            reconfiguredChildSerializers.Add(reconfiguredChildSerializer ?? childSerializer);
-                        }
-
-                        return anyChildSerializerWasReconfigured ? multipleChildSerializerConfigurable.WithChildSerializers(reconfiguredChildSerializers.ToArray()) : null;
-                    }
-
-                case IChildSerializerConfigurable childSerializerConfigurable:
-                    {
-                        var childSerializer = childSerializerConfigurable.ChildSerializer;
                         var reconfiguredChildSerializer = ReconfigureSerializerRecursively(childSerializer, reconfigure);
-                        return reconfiguredChildSerializer != null ? childSerializerConfigurable.WithChildSerializer(reconfiguredChildSerializer) : null;
+                        anyChildSerializerWasReconfigured |= reconfiguredChildSerializer != null;
+                        reconfiguredChildSerializers.Add(reconfiguredChildSerializer ?? childSerializer);
                     }
 
-                default:
-                    return reconfigure(serializer);
-            }
+                    return anyChildSerializerWasReconfigured ? multipleChildSerializerConfigurable.WithChildSerializers(reconfiguredChildSerializers.ToArray()) : null;
+                }
+
+            case IChildSerializerConfigurable childSerializerConfigurable:
+                {
+                    var childSerializer = childSerializerConfigurable.ChildSerializer;
+                    var reconfiguredChildSerializer = ReconfigureSerializerRecursively(childSerializer, reconfigure);
+                    return reconfiguredChildSerializer != null ? childSerializerConfigurable.WithChildSerializer(reconfiguredChildSerializer) : null;
+                }
+
+            default:
+                return reconfigure(serializer);
         }
     }
 }

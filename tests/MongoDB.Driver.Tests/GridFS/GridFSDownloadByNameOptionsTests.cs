@@ -22,37 +22,36 @@ using FluentAssertions;
 using MongoDB.Driver.GridFS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Driver.Tests.GridFS;
+
+public class GridFSDownloadByNameOptionsTests
 {
-    public class GridFSDownloadByNameOptionsTests
+    [Fact]
+    public void default_constructor_should_return_expected_result()
     {
-        [Fact]
-        public void default_constructor_should_return_expected_result()
-        {
-            var result = new GridFSDownloadByNameOptions();
+        var result = new GridFSDownloadByNameOptions();
 
-            result.Revision.Should().Be(-1);
-        }
+        result.Revision.Should().Be(-1);
+    }
 
-        [Fact]
-        public void Revision_get_should_return_expected_result()
-        {
-            var subject = new GridFSDownloadByNameOptions { Revision = 2 };
+    [Fact]
+    public void Revision_get_should_return_expected_result()
+    {
+        var subject = new GridFSDownloadByNameOptions { Revision = 2 };
 
-            var result = subject.Revision;
+        var result = subject.Revision;
 
-            result.Should().Be(2);
-        }
+        result.Should().Be(2);
+    }
 
-        [Fact]
+    [Fact]
 
-        public void Revision_set_should_have_expected_result()
-        {
-            var subject = new GridFSDownloadByNameOptions();
+    public void Revision_set_should_have_expected_result()
+    {
+        var subject = new GridFSDownloadByNameOptions();
 
-            subject.Revision = 2;
+        subject.Revision = 2;
 
-            subject.Revision.Should().Be(2);
-        }
+        subject.Revision.Should().Be(2);
     }
 }

@@ -17,24 +17,23 @@ using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
-{
-    internal static class ParameterExpressionToFilterTranslator
-    {
-        public static AstFilter Translate(TranslationContext context, ParameterExpression expression)
-        {
-            if (expression.Type == typeof(bool))
-            {
-                if (context.SymbolTable.TryGetSymbol(expression, out var symbol))
-                {
-                    var serializer = symbol.Serializer;
-                    var field = AstFilter.Field(symbol.Name);
-                    var serializedTrue = SerializationHelper.SerializeValue(serializer, true);
-                    return AstFilter.Eq(field, serializedTrue);
-                }
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class ParameterExpressionToFilterTranslator
+{
+    public static AstFilter Translate(TranslationContext context, ParameterExpression expression)
+    {
+        if (expression.Type == typeof(bool))
+        {
+            if (context.SymbolTable.TryGetSymbol(expression, out var symbol))
+            {
+                var serializer = symbol.Serializer;
+                var field = AstFilter.Field(symbol.Name);
+                var serializedTrue = SerializationHelper.SerializeValue(serializer, true);
+                return AstFilter.Eq(field, serializedTrue);
+            }
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

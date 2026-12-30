@@ -18,34 +18,33 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class FirstMethodToFilterFieldTranslator
 {
-    internal static class FirstMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsStatic &&
+            method.Name == "First" &&
+            arguments.Count == 1)
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
 
-            if (method.IsStatic &&
-                method.Name == "First" &&
-                arguments.Count == 1)
+            if (fieldTranslation.Serializer is IBsonArraySerializer arraySerializer &&
+                arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
-
-                if (fieldTranslation.Serializer is IBsonArraySerializer arraySerializer &&
-                    arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
+                var itemSerializer = itemSerializationInfo.Serializer;
+                if (method.ReturnType.IsAssignableFrom(itemSerializer.ValueType))
                 {
-                    var itemSerializer = itemSerializationInfo.Serializer;
-                    if (method.ReturnType.IsAssignableFrom(itemSerializer.ValueType))
-                    {
-                        return fieldTranslation.SubField("0", itemSerializer);
-                    }
+                    return fieldTranslation.SubField("0", itemSerializer);
                 }
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

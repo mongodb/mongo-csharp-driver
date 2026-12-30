@@ -25,75 +25,74 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertEventsCountTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertEventsCountTest : JsonDrivenTestRunnerTest
+    private readonly EventCapturer _eventCapturer;
+    private int _count;
+    private string _event;
+
+    public JsonDrivenAssertEventsCountTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap, EventCapturer eventCapturer)
+        : base(testRunner, objectMap)
     {
-        private readonly EventCapturer _eventCapturer;
-        private int _count;
-        private string _event;
+        _eventCapturer = Ensure.IsNotNull(eventCapturer, nameof(eventCapturer));
+    }
 
-        public JsonDrivenAssertEventsCountTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap, EventCapturer eventCapturer)
-            : base(testRunner, objectMap)
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
+
+    public override void Assert()
+    {
+        var eventCondition = MapEventNameToCondition(_event);
+        var actualEventsCount = _eventCapturer
+            .Events
+            .Count(eventCondition);
+
+        actualEventsCount.Should().Be(_count, $"{_event} must be triggered exactly {_count} times");
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
-            _eventCapturer = Ensure.IsNotNull(eventCapturer, nameof(eventCapturer));
+            case "count":
+                _count = value.ToInt32();
+                return;
+
+            case "event":
+                _event = value.ToString();
+                return;
         }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
+        base.SetArgument(name, value);
+    }
+
+    private Func<object, bool> MapEventNameToCondition(string eventName)
+    {
+        switch (eventName)
         {
-            // do nothing
-        }
+            case "ServerMarkedUnknownEvent":
+                return @event =>
+                    @event is ServerDescriptionChangedEvent serverDescriptionChangedEvent &&
+                    serverDescriptionChangedEvent.NewDescription.Type == ServerType.Unknown;
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
+            case "PoolClearedEvent":
+                return @event => @event is ConnectionPoolClearedEvent;
 
-        public override void Assert()
-        {
-            var eventCondition = MapEventNameToCondition(_event);
-            var actualEventsCount = _eventCapturer
-                .Events
-                .Count(eventCondition);
+            case "PoolReadyEvent":
+                return @event => @event is ConnectionPoolReadyEvent;
 
-            actualEventsCount.Should().Be(_count, $"{_event} must be triggered exactly {_count} times");
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "count":
-                    _count = value.ToInt32();
-                    return;
-
-                case "event":
-                    _event = value.ToString();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private Func<object, bool> MapEventNameToCondition(string eventName)
-        {
-            switch (eventName)
-            {
-                case "ServerMarkedUnknownEvent":
-                    return @event =>
-                        @event is ServerDescriptionChangedEvent serverDescriptionChangedEvent &&
-                        serverDescriptionChangedEvent.NewDescription.Type == ServerType.Unknown;
-
-                case "PoolClearedEvent":
-                    return @event => @event is ConnectionPoolClearedEvent;
-
-                case "PoolReadyEvent":
-                    return @event => @event is ConnectionPoolReadyEvent;
-
-                default:
-                    throw new Exception($"Unexpected event name {eventName}.");
-            }
+            default:
+                throw new Exception($"Unexpected event name {eventName}.");
         }
     }
 }

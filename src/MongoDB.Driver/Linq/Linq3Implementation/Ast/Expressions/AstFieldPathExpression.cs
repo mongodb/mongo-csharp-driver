@@ -17,31 +17,30 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstFieldPathExpression : AstExpression
 {
-    internal sealed class AstFieldPathExpression : AstExpression
+    private readonly string _path;
+
+    public AstFieldPathExpression(string path)
     {
-        private readonly string _path;
+        _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
+    }
 
-        public AstFieldPathExpression(string path)
-        {
-            _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
-        }
+    public string Path => _path;
+    public override AstNodeType NodeType => AstNodeType.FieldPathExpression;
 
-        public string Path => _path;
-        public override AstNodeType NodeType => AstNodeType.FieldPathExpression;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitFieldPathExpression(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitFieldPathExpression(this);
-        }
+    public override bool CanBeConvertedToFieldPath() => true;
+    public override string ConvertToFieldPath() => _path;
 
-        public override bool CanBeConvertedToFieldPath() => true;
-        public override string ConvertToFieldPath() => _path;
-
-        public override BsonValue Render()
-        {
-            return _path; // _path includes leading "$" or "$$"
-        }
+    public override BsonValue Render()
+    {
+        return _path; // _path includes leading "$" or "$$"
     }
 }

@@ -22,22 +22,21 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
-{
-    internal static class NewArrayInitExpressionToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, NewArrayExpression expression)
-        {
-            var items = new List<AstExpression>();
-            foreach (var itemExpression in expression.Expressions)
-            {
-                var itemTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, itemExpression);
-                items.Add(itemTranslation.Ast);
-            }
-            var ast = AstExpression.ComputedArray(items);
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-            var arraySerializer = context.GetSerializer(expression);
-            return new TranslatedExpression(expression, ast, arraySerializer);
+internal static class NewArrayInitExpressionToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, NewArrayExpression expression)
+    {
+        var items = new List<AstExpression>();
+        foreach (var itemExpression in expression.Expressions)
+        {
+            var itemTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, itemExpression);
+            items.Add(itemTranslation.Ast);
         }
+        var ast = AstExpression.ComputedArray(items);
+
+        var arraySerializer = context.GetSerializer(expression);
+        return new TranslatedExpression(expression, ast, arraySerializer);
     }
 }

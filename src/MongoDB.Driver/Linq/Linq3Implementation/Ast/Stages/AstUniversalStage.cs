@@ -17,38 +17,37 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstUniversalStage : AstStage
 {
-    internal sealed class AstUniversalStage : AstStage
+    private readonly BsonDocument _stage;
+
+    public AstUniversalStage(BsonDocument stage)
     {
-        private readonly BsonDocument _stage;
+        _stage = Ensure.IsNotNull(stage, nameof(stage));
+    }
 
-        public AstUniversalStage(BsonDocument stage)
+    public override AstNodeType NodeType => AstNodeType.UniversalStage;
+    public BsonDocument Stage => _stage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUniversalStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return _stage;
+    }
+
+    public AstUniversalStage Update(BsonDocument stage)
+    {
+        if (stage == _stage)
         {
-            _stage = Ensure.IsNotNull(stage, nameof(stage));
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.UniversalStage;
-        public BsonDocument Stage => _stage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitUniversalStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return _stage;
-        }
-
-        public AstUniversalStage Update(BsonDocument stage)
-        {
-            if (stage == _stage)
-            {
-                return this;
-            }
-
-            return new AstUniversalStage(stage);
-        }
+        return new AstUniversalStage(stage);
     }
 }

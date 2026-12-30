@@ -18,37 +18,36 @@ using System.IO;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+public class BinaryMessageEncoderFactoryTests
 {
-    public class BinaryMessageEncoderFactoryTests
+    [Fact]
+    public void Constructor_should_not_throw_if_stream_is_not_null()
     {
-        [Fact]
-        public void Constructor_should_not_throw_if_stream_is_not_null()
+        using (var stream = new MemoryStream())
         {
-            using (var stream = new MemoryStream())
-            {
-                Action action = () => new BinaryMessageEncoderFactory(stream, null);
-                action.ShouldNotThrow();
-            }
+            Action action = () => new BinaryMessageEncoderFactory(stream, null);
+            action.ShouldNotThrow();
         }
-
-        [Fact]
-        public void Constructor_should_throw_if_stream_is_null()
-        {
-            Action action = () => new BinaryMessageEncoderFactory(null, null);
-            action.ShouldThrow<ArgumentNullException>();
-        }
-
-        [Fact]
-        public void GetCommandMessageEncoder_should_return_a_CommandMessageBinaryEncoder()
-        {
-            using (var stream = new MemoryStream())
-            {
-                var encoderFactory = new BinaryMessageEncoderFactory(stream, null);
-                var encoder = encoderFactory.GetCommandMessageEncoder();
-                encoder.Should().BeOfType<CommandMessageBinaryEncoder>();
-            }
-        }
-
     }
+
+    [Fact]
+    public void Constructor_should_throw_if_stream_is_null()
+    {
+        Action action = () => new BinaryMessageEncoderFactory(null, null);
+        action.ShouldThrow<ArgumentNullException>();
+    }
+
+    [Fact]
+    public void GetCommandMessageEncoder_should_return_a_CommandMessageBinaryEncoder()
+    {
+        using (var stream = new MemoryStream())
+        {
+            var encoderFactory = new BinaryMessageEncoderFactory(stream, null);
+            var encoder = encoderFactory.GetCommandMessageEncoder();
+            encoder.Should().BeOfType<CommandMessageBinaryEncoder>();
+        }
+    }
+
 }

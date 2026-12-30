@@ -19,93 +19,92 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedIterateUntilDocumentOrErrorOperation<TDocument> : IUnifiedEntityTestOperation
 {
-    public class UnifiedIterateUntilDocumentOrErrorOperation<TDocument> : IUnifiedEntityTestOperation
+    private readonly UnifiedIterateUntilDocumentOrErrorOperationResultConverter _converter;
+    private readonly IEnumerator<TDocument> _enumerator;
+
+    public UnifiedIterateUntilDocumentOrErrorOperation(IEnumerator<TDocument> enumerator)
     {
-        private readonly UnifiedIterateUntilDocumentOrErrorOperationResultConverter _converter;
-        private readonly IEnumerator<TDocument> _enumerator;
+        _converter = new UnifiedIterateUntilDocumentOrErrorOperationResultConverter();
+        _enumerator = enumerator;
+    }
 
-        public UnifiedIterateUntilDocumentOrErrorOperation(IEnumerator<TDocument> enumerator)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _converter = new UnifiedIterateUntilDocumentOrErrorOperationResultConverter();
-            _enumerator = enumerator;
+            var hasNext = _enumerator.MoveNext();
+            if (hasNext == false)
+            {
+                throw new InvalidOperationException("Unexpected false return value from MoveNext.");
+            }
+            return OperationResult.FromResult(_converter.Convert(_enumerator.Current));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var hasNext = _enumerator.MoveNext();
-                if (hasNext == false)
-                {
-                    throw new InvalidOperationException("Unexpected false return value from MoveNext.");
-                }
-                return OperationResult.FromResult(_converter.Convert(_enumerator.Current));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var hasNext = _enumerator.MoveNext(); // TODO: Change to async counterpart when async enumeration is implemented
-                if (hasNext == false)
-                {
-                    throw new InvalidOperationException("Unexpected false return value from MoveNext.");
-                }
-                return Task.FromResult(OperationResult.FromResult(_converter.Convert(_enumerator.Current)));
-            }
-            catch (Exception exception)
-            {
-                return Task.FromResult(OperationResult.FromException(exception));
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedIterateUntilDocumentOrErrorOperationBuilder
+    public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedIterateUntilDocumentOrErrorOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var hasNext = _enumerator.MoveNext(); // TODO: Change to async counterpart when async enumeration is implemented
+            if (hasNext == false)
+            {
+                throw new InvalidOperationException("Unexpected false return value from MoveNext.");
+            }
+            return Task.FromResult(OperationResult.FromResult(_converter.Convert(_enumerator.Current)));
         }
-
-        public IUnifiedEntityTestOperation Build(string targetEnumeratorId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            if (arguments != null)
-            {
-                throw new FormatException("IterateUntilDocumentOrErrorOperation is not expected to contain arguments.");
-            }
-
-            if (_entityMap.ChangeStreams.TryGetValue(targetEnumeratorId, out var changeStreamEnumerator))
-            {
-                return new UnifiedIterateUntilDocumentOrErrorOperation<ChangeStreamDocument<BsonDocument>>(changeStreamEnumerator);
-            }
-            else if (_entityMap.Cursors.TryGetValue(targetEnumeratorId, out var enumerator))
-            {
-                return new UnifiedIterateUntilDocumentOrErrorOperation<BsonDocument>(enumerator);
-            }
-            else
-            {
-                throw new FormatException("No supported enumerator found.");
-            }
+            return Task.FromResult(OperationResult.FromException(exception));
         }
     }
+}
 
-    public class UnifiedIterateUntilDocumentOrErrorOperationResultConverter
+public class UnifiedIterateUntilDocumentOrErrorOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedIterateUntilDocumentOrErrorOperationBuilder(UnifiedEntityMap entityMap)
     {
-        public BsonDocument Convert<T>(T value) =>
-            value switch
-            {
-                ChangeStreamDocument<BsonDocument> changeStreamResult => UnifiedChangeStreamDocumentConverter.Convert(changeStreamResult),
-                BsonDocument bsonDocument => bsonDocument,
-                _ => throw new FormatException($"Unsupported enumerator document {value.GetType().Name}.")
-            };
+        _entityMap = entityMap;
     }
+
+    public IUnifiedEntityTestOperation Build(string targetEnumeratorId, BsonDocument arguments)
+    {
+        if (arguments != null)
+        {
+            throw new FormatException("IterateUntilDocumentOrErrorOperation is not expected to contain arguments.");
+        }
+
+        if (_entityMap.ChangeStreams.TryGetValue(targetEnumeratorId, out var changeStreamEnumerator))
+        {
+            return new UnifiedIterateUntilDocumentOrErrorOperation<ChangeStreamDocument<BsonDocument>>(changeStreamEnumerator);
+        }
+        else if (_entityMap.Cursors.TryGetValue(targetEnumeratorId, out var enumerator))
+        {
+            return new UnifiedIterateUntilDocumentOrErrorOperation<BsonDocument>(enumerator);
+        }
+        else
+        {
+            throw new FormatException("No supported enumerator found.");
+        }
+    }
+}
+
+public class UnifiedIterateUntilDocumentOrErrorOperationResultConverter
+{
+    public BsonDocument Convert<T>(T value) =>
+        value switch
+        {
+            ChangeStreamDocument<BsonDocument> changeStreamResult => UnifiedChangeStreamDocumentConverter.Convert(changeStreamResult),
+            BsonDocument bsonDocument => bsonDocument,
+            _ => throw new FormatException($"Unsupported enumerator document {value.GetType().Name}.")
+        };
 }

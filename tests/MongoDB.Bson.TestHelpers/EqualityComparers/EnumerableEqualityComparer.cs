@@ -17,81 +17,80 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class EnumerableEqualityComparer : IEqualityComparer
 {
-    public class EnumerableEqualityComparer : IEqualityComparer
+    private readonly IEqualityComparerSource _source;
+
+    public EnumerableEqualityComparer(IEqualityComparerSource source)
     {
-        private readonly IEqualityComparerSource _source;
+        _source = source;
+    }
 
-        public EnumerableEqualityComparer(IEqualityComparerSource source)
+    public new bool Equals(object x, object y)
+    {
+        IEnumerator xEnumerator, yEnumerator;
+        using ((xEnumerator = ((IEnumerable)x).GetEnumerator()) as IDisposable)
+        using ((yEnumerator = ((IEnumerable)y).GetEnumerator()) as IDisposable)
         {
-            _source = source;
-        }
-
-        public new bool Equals(object x, object y)
-        {
-            IEnumerator xEnumerator, yEnumerator;
-            using ((xEnumerator = ((IEnumerable)x).GetEnumerator()) as IDisposable)
-            using ((yEnumerator = ((IEnumerable)y).GetEnumerator()) as IDisposable)
+            bool xHasMore, yHasMore;
+            while ((xHasMore = xEnumerator.MoveNext()) & (yHasMore = yEnumerator.MoveNext()))
             {
-                bool xHasMore, yHasMore;
-                while ((xHasMore = xEnumerator.MoveNext()) & (yHasMore = yEnumerator.MoveNext()))
+                if (!ItemEquals(xEnumerator.Current, yEnumerator.Current))
                 {
-                    if (!ItemEquals(xEnumerator.Current, yEnumerator.Current))
-                    {
-                        return false;
-                    }
+                    return false;
                 }
-
-                return xHasMore == yHasMore;
             }
-        }
 
-        public int GetHashCode(object x)
-        {
-            return 1;
-        }
-
-        private bool ItemEquals(object xItem, object yItem)
-        {
-            if (xItem == null) { return yItem == null; }
-            var itemComparer = _source.GetComparer(xItem.GetType());
-            return itemComparer.Equals(xItem, yItem);
+            return xHasMore == yHasMore;
         }
     }
 
-    public class EnumerableEqualityComparer<TValue, TItem> : IEqualityComparer<TValue>
-        where TValue : IEnumerable<TItem>
+    public int GetHashCode(object x)
     {
-        private readonly IEqualityComparerSource _source;
+        return 1;
+    }
 
-        public EnumerableEqualityComparer(IEqualityComparerSource source)
-        {
-            _source = source;
-        }
+    private bool ItemEquals(object xItem, object yItem)
+    {
+        if (xItem == null) { return yItem == null; }
+        var itemComparer = _source.GetComparer(xItem.GetType());
+        return itemComparer.Equals(xItem, yItem);
+    }
+}
 
-        public bool Equals(TValue x, TValue y)
+public class EnumerableEqualityComparer<TValue, TItem> : IEqualityComparer<TValue>
+    where TValue : IEnumerable<TItem>
+{
+    private readonly IEqualityComparerSource _source;
+
+    public EnumerableEqualityComparer(IEqualityComparerSource source)
+    {
+        _source = source;
+    }
+
+    public bool Equals(TValue x, TValue y)
+    {
+        using (var xEnumerator = x.GetEnumerator())
+        using (var yEnumerator = y.GetEnumerator())
         {
-            using (var xEnumerator = x.GetEnumerator())
-            using (var yEnumerator = y.GetEnumerator())
+            var itemComparer = _source.GetComparer<TItem>();
+            bool xHasMore, yHasMore;
+            while ((xHasMore = xEnumerator.MoveNext()) & (yHasMore = yEnumerator.MoveNext()))
             {
-                var itemComparer = _source.GetComparer<TItem>();
-                bool xHasMore, yHasMore;
-                while ((xHasMore = xEnumerator.MoveNext()) & (yHasMore = yEnumerator.MoveNext()))
+                if (!itemComparer.Equals(xEnumerator.Current, yEnumerator.Current))
                 {
-                    if (!itemComparer.Equals(xEnumerator.Current, yEnumerator.Current))
-                    {
-                        return false;
-                    }
+                    return false;
                 }
-
-                return xHasMore == yHasMore;
             }
-        }
 
-        public int GetHashCode(TValue x)
-        {
-            return 1;
+            return xHasMore == yHasMore;
         }
+    }
+
+    public int GetHashCode(TValue x)
+    {
+        return 1;
     }
 }

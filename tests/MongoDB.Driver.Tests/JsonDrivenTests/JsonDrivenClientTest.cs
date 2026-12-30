@@ -17,22 +17,21 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal abstract class JsonDrivenClientTest : JsonDrivenCommandTest
 {
-    internal abstract class JsonDrivenClientTest : JsonDrivenCommandTest
+    protected IMongoClient _client;
+
+    protected JsonDrivenClientTest(IMongoClient client, Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        protected IMongoClient _client;
+        _client = client;
+    }
 
-        protected JsonDrivenClientTest(IMongoClient client, Dictionary<string, object> objectMap)
-            : base(objectMap)
-        {
-            _client = client;
-        }
-
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureFieldEquals(document, "object", "client");
-            base.Arrange(document);
-        }
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureFieldEquals(document, "object", "client");
+        base.Arrange(document);
     }
 }

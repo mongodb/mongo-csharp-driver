@@ -17,72 +17,71 @@ using System;
 using System.Text.RegularExpressions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a value that is either a string or a BsonRegularExpression.
+/// </summary>
+public class StringOrRegularExpression
 {
+    #region static
     /// <summary>
-    /// Represents a value that is either a string or a BsonRegularExpression.
+    /// Implicit conversion from string to StringOrRegularExpression.
     /// </summary>
-    public class StringOrRegularExpression
+    /// <param name="value">A StringOrRegularExpression.</param>
+    /// <returns>A StringOrRegularExpression.</returns>
+    public static implicit operator StringOrRegularExpression(string value) => new StringOrRegularExpression(value);
+
+    /// <summary>
+    /// Implicit conversion from BsonRegularExpression to StringOrRegularExpression.
+    /// </summary>
+    /// <param name="value">A StringOrRegularExpression.</param>
+    /// <returns>A StringOrRegularExpression.</returns>
+    public static implicit operator StringOrRegularExpression(BsonRegularExpression value) => new StringOrRegularExpression(value);
+
+    /// <summary>
+    /// Implicit conversion from Regex to StringOrRegularExpression.
+    /// </summary>
+    /// <param name="value">A StringOrRegularExpression.</param>
+    /// <returns>A StringOrRegularExpression.</returns>
+    public static implicit operator StringOrRegularExpression(Regex value) => new StringOrRegularExpression(new BsonRegularExpression(value));
+    #endregion
+
+    private readonly Type _type;
+    private readonly object _value;
+
+    /// <summary>
+    /// Initializes an instance of a StringOrRegularExpression.
+    /// </summary>
+    /// <param name="value">A string value.</param>
+    public StringOrRegularExpression(string value)
     {
-        #region static
-        /// <summary>
-        /// Implicit conversion from string to StringOrRegularExpression.
-        /// </summary>
-        /// <param name="value">A StringOrRegularExpression.</param>
-        /// <returns>A StringOrRegularExpression.</returns>
-        public static implicit operator StringOrRegularExpression(string value) => new StringOrRegularExpression(value);
-
-        /// <summary>
-        /// Implicit conversion from BsonRegularExpression to StringOrRegularExpression.
-        /// </summary>
-        /// <param name="value">A StringOrRegularExpression.</param>
-        /// <returns>A StringOrRegularExpression.</returns>
-        public static implicit operator StringOrRegularExpression(BsonRegularExpression value) => new StringOrRegularExpression(value);
-
-        /// <summary>
-        /// Implicit conversion from Regex to StringOrRegularExpression.
-        /// </summary>
-        /// <param name="value">A StringOrRegularExpression.</param>
-        /// <returns>A StringOrRegularExpression.</returns>
-        public static implicit operator StringOrRegularExpression(Regex value) => new StringOrRegularExpression(new BsonRegularExpression(value));
-        #endregion
-
-        private readonly Type _type;
-        private readonly object _value;
-
-        /// <summary>
-        /// Initializes an instance of a StringOrRegularExpression.
-        /// </summary>
-        /// <param name="value">A string value.</param>
-        public StringOrRegularExpression(string value)
-        {
-            _type = typeof(string);
-            _value = value;
-        }
-
-        /// <summary>
-        /// Initializes an instance of a StringOrRegularExpression.
-        /// </summary>
-        /// <param name="value">A BsonRegularExpression value.</param>
-        public StringOrRegularExpression(BsonRegularExpression value)
-        {
-            _type = typeof(BsonRegularExpression);
-            _value = value;
-        }
-
-        /// <summary>
-        /// Gets the BsonRegularExpression value (returns null if value is not a BsonRegularExpression).
-        /// </summary>
-        public BsonRegularExpression RegularExpression => (BsonRegularExpression)_value;
-
-        /// <summary>
-        /// Gets the string value (returns null if value is not a string).
-        /// </summary>
-        public string String => (string)_value;
-
-        /// <summary>
-        /// Gets the type of the value.
-        /// </summary>
-        public Type Type => _type;
+        _type = typeof(string);
+        _value = value;
     }
+
+    /// <summary>
+    /// Initializes an instance of a StringOrRegularExpression.
+    /// </summary>
+    /// <param name="value">A BsonRegularExpression value.</param>
+    public StringOrRegularExpression(BsonRegularExpression value)
+    {
+        _type = typeof(BsonRegularExpression);
+        _value = value;
+    }
+
+    /// <summary>
+    /// Gets the BsonRegularExpression value (returns null if value is not a BsonRegularExpression).
+    /// </summary>
+    public BsonRegularExpression RegularExpression => (BsonRegularExpression)_value;
+
+    /// <summary>
+    /// Gets the string value (returns null if value is not a string).
+    /// </summary>
+    public string String => (string)_value;
+
+    /// <summary>
+    /// Gets the type of the value.
+    /// </summary>
+    public Type Type => _type;
 }

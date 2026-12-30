@@ -24,65 +24,64 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
-{
-    public class SigmoidMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<SigmoidMethodToAggregationExpressionTranslatorTests.ClassFixture>
-    {
-        public SigmoidMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture, server => server.Supports(Feature.SigmoidOperator))
-        {
-        }
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
 
-        [Fact]
-        public void Sigmoid_should_work()
+public class SigmoidMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<SigmoidMethodToAggregationExpressionTranslatorTests.ClassFixture>
+{
+    public SigmoidMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture, server => server.Supports(Feature.SigmoidOperator))
+    {
+    }
+
+    [Fact]
+    public void Sigmoid_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection
+            .AsQueryable()
+            .Select(x => Mql.Sigmoid(x.X));
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $sigmoid : '$X' }, _id : 0 } }");
+
+        var result = queryable.ToList();
+        result.Should().BeEquivalentTo(new[] { 0.7310585786300049, 0.9933071490757153, 0.999997739675702, 0.9999999992417439 });
+    }
+
+    [Fact]
+    public void Sigmoid_with_non_numeric_representation_should_throw()
+    {
+        var exception = Record.Exception(() =>
         {
             var collection = Fixture.Collection;
 
             var queryable = collection
                 .AsQueryable()
-                .Select(x => Mql.Sigmoid(x.X));
+                .Select(x => Mql.Sigmoid(x.Y));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $sigmoid : '$X' }, _id : 0 } }");
+            Translate(collection, queryable);
+        });
 
-            var result = queryable.ToList();
-            result.Should().BeEquivalentTo(new[] { 0.7310585786300049, 0.9933071490757153, 0.999997739675702, 0.9999999992417439 });
-        }
+        exception.Should().BeOfType<ExpressionNotSupportedException>();
+        exception?.Message.Should().Contain("uses a non-numeric representation");
+    }
 
-        [Fact]
-        public void Sigmoid_with_non_numeric_representation_should_throw()
-        {
-            var exception = Record.Exception(() =>
-            {
-                var collection = Fixture.Collection;
+    public class C
+    {
+        [BsonRepresentation(BsonType.String)]
+        public double Y { get; set; }
+        public double X { get; set; }
+    }
 
-                var queryable = collection
-                    .AsQueryable()
-                    .Select(x => Mql.Sigmoid(x.Y));
-
-                Translate(collection, queryable);
-            });
-
-            exception.Should().BeOfType<ExpressionNotSupportedException>();
-            exception?.Message.Should().Contain("uses a non-numeric representation");
-        }
-
-        public class C
-        {
-            [BsonRepresentation(BsonType.String)]
-            public double Y { get; set; }
-            public double X { get; set; }
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new() { X = 1.0 },
-                new() { X = 5.0 },
-                new() { X = 13.0 },
-                new() { X = 21.0 },
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new() { X = 1.0 },
+            new() { X = 5.0 },
+            new() { X = 13.0 },
+            new() { X = 21.0 },
+        ];
     }
 }

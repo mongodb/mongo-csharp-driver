@@ -15,41 +15,40 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class BsonSerializerExtensions
 {
-    internal static class BsonSerializerExtensions
+    public static object GetDocumentId<TDocument>(this IBsonSerializer<TDocument> serializer, TDocument document)
     {
-        public static object GetDocumentId<TDocument>(this IBsonSerializer<TDocument> serializer, TDocument document)
+        if (serializer is IBsonIdProvider idProvider &&
+            idProvider.GetDocumentId(document, out var id, out _, out _))
         {
-            if (serializer is IBsonIdProvider idProvider &&
-                idProvider.GetDocumentId(document, out var id, out _, out _))
-            {
-                return id;
-            }
-
-            return null;
+            return id;
         }
 
-        public static object SetDocumentIdIfMissing<TDocument>(this IBsonSerializer<TDocument> serializer, object container, TDocument document)
+        return null;
+    }
+
+    public static object SetDocumentIdIfMissing<TDocument>(this IBsonSerializer<TDocument> serializer, object container, TDocument document)
+    {
+        var idProvider = serializer as IBsonIdProvider;
+        if (idProvider != null)
         {
-            var idProvider = serializer as IBsonIdProvider;
-            if (idProvider != null)
+            object id;
+            IIdGenerator idGenerator;
+            if (idProvider.GetDocumentId(document, out id, out _, out idGenerator))
             {
-                object id;
-                IIdGenerator idGenerator;
-                if (idProvider.GetDocumentId(document, out id, out _, out idGenerator))
+                if (idGenerator != null && idGenerator.IsEmpty(id))
                 {
-                    if (idGenerator != null && idGenerator.IsEmpty(id))
-                    {
-                        id = idGenerator.GenerateId(container, document);
-                        idProvider.SetDocumentId(document, id);
-                    }
+                    id = idGenerator.GenerateId(container, document);
+                    idProvider.SetDocumentId(document, id);
                 }
-
-                return id;
             }
 
-            return null;
+            return id;
         }
+
+        return null;
     }
 }

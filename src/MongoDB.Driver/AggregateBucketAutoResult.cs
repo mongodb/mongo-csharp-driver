@@ -15,63 +15,62 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the result of the $bucketAuto stage.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public class AggregateBucketAutoResult<TValue>
 {
     /// <summary>
-    /// Represents the result of the $bucketAuto stage.
+    /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public class AggregateBucketAutoResult<TValue>
+    /// <param name="id">The inclusive lower boundary of the bucket.</param>
+    /// <param name="count">The count.</param>
+    public AggregateBucketAutoResult(AggregateBucketAutoResultId<TValue> id, long count)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}"/> class.
-        /// </summary>
-        /// <param name="id">The inclusive lower boundary of the bucket.</param>
-        /// <param name="count">The count.</param>
-        public AggregateBucketAutoResult(AggregateBucketAutoResultId<TValue> id, long count)
-        {
-            Id = id;
-            Count = count;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}" /> class.
-        /// </summary>
-        /// <param name="min">The minimum.</param>
-        /// <param name="max">The maximum.</param>
-        /// <param name="count">The count.</param>
-        public AggregateBucketAutoResult(TValue min, TValue max, long count)
-        {
-            Id = new AggregateBucketAutoResultId<TValue>(min, max);
-            Count = count;
-        }
-
-        /// <summary>
-        /// Gets the inclusive lower boundary of the bucket.
-        /// </summary>
-        /// <value>
-        /// The inclusive lower boundary of the bucket.
-        /// </value>
-        [BsonId]
-        public AggregateBucketAutoResultId<TValue> Id { get; private set; }
-
-        /// <summary>
-        /// Gets the count.
-        /// </summary>
-        /// <value>
-        /// The count.
-        /// </value>
-        [BsonElement("count")]
-        public long Count { get; private set; }
-
-        /// <summary>
-        /// Gets the maximum.
-        /// </summary>
-        public TValue Max => Id.Max;
-
-        /// <summary>
-        /// Gets the minimum.
-        /// </summary>
-        public TValue Min => Id.Min;
+        Id = id;
+        Count = count;
     }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}" /> class.
+    /// </summary>
+    /// <param name="min">The minimum.</param>
+    /// <param name="max">The maximum.</param>
+    /// <param name="count">The count.</param>
+    public AggregateBucketAutoResult(TValue min, TValue max, long count)
+    {
+        Id = new AggregateBucketAutoResultId<TValue>(min, max);
+        Count = count;
+    }
+
+    /// <summary>
+    /// Gets the inclusive lower boundary of the bucket.
+    /// </summary>
+    /// <value>
+    /// The inclusive lower boundary of the bucket.
+    /// </value>
+    [BsonId]
+    public AggregateBucketAutoResultId<TValue> Id { get; private set; }
+
+    /// <summary>
+    /// Gets the count.
+    /// </summary>
+    /// <value>
+    /// The count.
+    /// </value>
+    [BsonElement("count")]
+    public long Count { get; private set; }
+
+    /// <summary>
+    /// Gets the maximum.
+    /// </summary>
+    public TValue Max => Id.Max;
+
+    /// <summary>
+    /// Gets the minimum.
+    /// </summary>
+    public TValue Min => Id.Min;
 }

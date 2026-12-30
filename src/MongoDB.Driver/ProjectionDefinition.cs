@@ -20,495 +20,494 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A rendered projection.
+/// </summary>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class RenderedProjectionDefinition<TProjection>
+{
+    private readonly BsonDocument _projection;
+    private readonly IBsonSerializer<TProjection> _projectionSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RenderedProjectionDefinition{TProjection}" /> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="projectionSerializer">The projection serializer.</param>
+    public RenderedProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer)
+    {
+        _projection = document;
+        _projectionSerializer = Ensure.IsNotNull(projectionSerializer, nameof(projectionSerializer));
+    }
+
+    /// <summary>
+    /// Gets the document.
+    /// </summary>
+    public BsonDocument Document
+    {
+        get { return _projection; }
+    }
+
+    /// <summary>
+    /// Gets the serializer.
+    /// </summary>
+    public IBsonSerializer<TProjection> ProjectionSerializer
+    {
+        get { return _projectionSerializer; }
+    }
+}
+
+/// <summary>
+/// Base class for projections whose projection type is not yet known.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+public abstract class ProjectionDefinition<TSource>
 {
     /// <summary>
-    /// A rendered projection.
+    /// Renders the projection to a <see cref="RenderedProjectionDefinition{TProjection}"/>.
     /// </summary>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class RenderedProjectionDefinition<TProjection>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument"/>.</returns>
+    public abstract BsonDocument Render(RenderArgs<TSource> args);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ProjectionDefinition{TSource}"/>.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ProjectionDefinition<TSource>(BsonDocument document)
     {
-        private readonly BsonDocument _projection;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RenderedProjectionDefinition{TProjection}" /> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <param name="projectionSerializer">The projection serializer.</param>
-        public RenderedProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer)
+        if (document == null)
         {
-            _projection = document;
-            _projectionSerializer = Ensure.IsNotNull(projectionSerializer, nameof(projectionSerializer));
+            return null;
         }
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public BsonDocument Document
-        {
-            get { return _projection; }
-        }
-
-        /// <summary>
-        /// Gets the serializer.
-        /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
-        {
-            get { return _projectionSerializer; }
-        }
+        return new BsonDocumentProjectionDefinition<TSource>(document);
     }
 
     /// <summary>
-    /// Base class for projections whose projection type is not yet known.
+    /// Performs an implicit conversion from <see cref="System.String" /> to <see cref="ProjectionDefinition{TSource, TProjection}" />.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    public abstract class ProjectionDefinition<TSource>
+    /// <param name="json">The JSON string.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ProjectionDefinition<TSource>(string json)
     {
-        /// <summary>
-        /// Renders the projection to a <see cref="RenderedProjectionDefinition{TProjection}"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument"/>.</returns>
-        public abstract BsonDocument Render(RenderArgs<TSource> args);
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ProjectionDefinition{TSource}"/>.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ProjectionDefinition<TSource>(BsonDocument document)
+        if (json == null)
         {
-            if (document == null)
-            {
-                return null;
-            }
-
-            return new BsonDocumentProjectionDefinition<TSource>(document);
+            return null;
         }
 
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String" /> to <see cref="ProjectionDefinition{TSource, TProjection}" />.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ProjectionDefinition<TSource>(string json)
-        {
-            if (json == null)
-            {
-                return null;
-            }
+        return new JsonProjectionDefinition<TSource>(json);
+    }
+}
 
-            return new JsonProjectionDefinition<TSource>(json);
+/// <summary>
+/// Base class for projections.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public abstract class ProjectionDefinition<TSource, TProjection>
+{
+    /// <summary>
+    /// Renders the projection to a <see cref="RenderedProjectionDefinition{TProjection}"/>.
+    /// </summary>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="RenderedProjectionDefinition{TProjection}"/>.</returns>
+    public abstract RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ProjectionDefinition{TSource, TProjection}"/>.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ProjectionDefinition<TSource, TProjection>(BsonDocument document)
+    {
+        if (document == null)
+        {
+            return null;
         }
+
+        return new BsonDocumentProjectionDefinition<TSource, TProjection>(document);
     }
 
     /// <summary>
-    /// Base class for projections.
+    /// Performs an implicit conversion from <see cref="System.String" /> to <see cref="ProjectionDefinition{TSource, TProjection}" />.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public abstract class ProjectionDefinition<TSource, TProjection>
+    /// <param name="json">The JSON string.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ProjectionDefinition<TSource, TProjection>(string json)
     {
-        /// <summary>
-        /// Renders the projection to a <see cref="RenderedProjectionDefinition{TProjection}"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="RenderedProjectionDefinition{TProjection}"/>.</returns>
-        public abstract RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args);
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ProjectionDefinition{TSource, TProjection}"/>.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ProjectionDefinition<TSource, TProjection>(BsonDocument document)
+        if (json == null)
         {
-            if (document == null)
-            {
-                return null;
-            }
-
-            return new BsonDocumentProjectionDefinition<TSource, TProjection>(document);
+            return null;
         }
 
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String" /> to <see cref="ProjectionDefinition{TSource, TProjection}" />.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ProjectionDefinition<TSource, TProjection>(string json)
-        {
-            if (json == null)
-            {
-                return null;
-            }
-
-            return new JsonProjectionDefinition<TSource, TProjection>(json);
-        }
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="ProjectionDefinition{TSource}"/> to <see cref="ProjectionDefinition{TSource, TProjection}"/>.
-        /// </summary>
-        /// <param name="projection">The projection.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ProjectionDefinition<TSource, TProjection>(ProjectionDefinition<TSource> projection)
-        {
-            return new KnownResultTypeProjectionDefinitionAdapter<TSource, TProjection>(projection);
-        }
+        return new JsonProjectionDefinition<TSource, TProjection>(json);
     }
 
     /// <summary>
-    /// A <see cref="BsonDocument" /> based projection whose projection type is not yet known.
+    /// Performs an implicit conversion from <see cref="ProjectionDefinition{TSource}"/> to <see cref="ProjectionDefinition{TSource, TProjection}"/>.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    public sealed class BsonDocumentProjectionDefinition<TSource> : ProjectionDefinition<TSource>
+    /// <param name="projection">The projection.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ProjectionDefinition<TSource, TProjection>(ProjectionDefinition<TSource> projection)
     {
-        private readonly BsonDocument _document;
+        return new KnownResultTypeProjectionDefinitionAdapter<TSource, TProjection>(projection);
+    }
+}
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentProjectionDefinition{TSource}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        public BsonDocumentProjectionDefinition(BsonDocument document)
-        {
-            _document = Ensure.IsNotNull(document, nameof(document));
-        }
+/// <summary>
+/// A <see cref="BsonDocument" /> based projection whose projection type is not yet known.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+public sealed class BsonDocumentProjectionDefinition<TSource> : ProjectionDefinition<TSource>
+{
+    private readonly BsonDocument _document;
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public BsonDocument Document
-        {
-            get { return _document; }
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TSource> args)
-        {
-            return _document;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentProjectionDefinition{TSource}"/> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    public BsonDocumentProjectionDefinition(BsonDocument document)
+    {
+        _document = Ensure.IsNotNull(document, nameof(document));
     }
 
     /// <summary>
-    /// A <see cref="BsonDocument" /> based projection.
+    /// Gets the document.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class BsonDocumentProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+    public BsonDocument Document
     {
-        private readonly BsonDocument _document;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        get { return _document; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentProjectionDefinition{TSource, TProjection}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <param name="projectionSerializer">The projection serializer.</param>
-        public BsonDocumentProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer = null)
-        {
-            _document = Ensure.IsNotNull(document, nameof(document));
-            _projectionSerializer = projectionSerializer;
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TSource> args)
+    {
+        return _document;
+    }
+}
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public BsonDocument Document
-        {
-            get { return _document; }
-        }
+/// <summary>
+/// A <see cref="BsonDocument" /> based projection.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class BsonDocumentProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+{
+    private readonly BsonDocument _document;
+    private readonly IBsonSerializer<TProjection> _projectionSerializer;
 
-        /// <summary>
-        /// Gets the projection serializer.
-        /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
-        {
-            get { return _projectionSerializer; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            return new RenderedProjectionDefinition<TProjection>(
-                _document,
-                _projectionSerializer ?? args.GetSerializer<TProjection>());
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentProjectionDefinition{TSource, TProjection}"/> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="projectionSerializer">The projection serializer.</param>
+    public BsonDocumentProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer = null)
+    {
+        _document = Ensure.IsNotNull(document, nameof(document));
+        _projectionSerializer = projectionSerializer;
     }
 
     /// <summary>
-    /// A find <see cref="Expression" /> based projection.
+    /// Gets the document.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class FindExpressionProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+    public BsonDocument Document
     {
-        private readonly Expression<Func<TSource, TProjection>> _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="FindExpressionProjectionDefinition{TSource, TProjection}" /> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public FindExpressionProjectionDefinition(Expression<Func<TSource, TProjection>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        /// <summary>
-        /// Gets the expression.
-        /// </summary>
-        public Expression<Func<TSource, TProjection>> Expression
-        {
-            get { return _expression; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            if (args.RenderForFind)
-            {
-                return LinqProviderAdapter.TranslateExpressionToFindProjection(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
-            }
-            else
-            {
-                return LinqProviderAdapter.TranslateExpressionToProjection(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
-            }
-        }
+        get { return _document; }
     }
 
     /// <summary>
-    /// A JSON <see cref="String" /> based projection whose projection type is not yet known.
+    /// Gets the projection serializer.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    public sealed class JsonProjectionDefinition<TSource> : ProjectionDefinition<TSource>
+    public IBsonSerializer<TProjection> ProjectionSerializer
     {
-        private readonly string _json;
+        get { return _projectionSerializer; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="JsonProjectionDefinition{TSource}"/> class.
-        /// </summary>
-        /// <param name="json">The json.</param>
-        public JsonProjectionDefinition(string json)
-        {
-            _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
-        }
+    /// <inheritdoc />
+    public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
+    {
+        return new RenderedProjectionDefinition<TProjection>(
+            _document,
+            _projectionSerializer ?? args.GetSerializer<TProjection>());
+    }
+}
 
-        /// <summary>
-        /// Gets the json.
-        /// </summary>
-        public string Json
-        {
-            get { return _json; }
-        }
+/// <summary>
+/// A find <see cref="Expression" /> based projection.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class FindExpressionProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+{
+    private readonly Expression<Func<TSource, TProjection>> _expression;
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TSource> args)
-        {
-            return BsonDocument.Parse(_json);
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FindExpressionProjectionDefinition{TSource, TProjection}" /> class.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    public FindExpressionProjectionDefinition(Expression<Func<TSource, TProjection>> expression)
+    {
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
     }
 
     /// <summary>
-    /// A JSON <see cref="String" /> based projection.
+    /// Gets the expression.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class JsonProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+    public Expression<Func<TSource, TProjection>> Expression
     {
-        private readonly string _json;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        get { return _expression; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentSortDefinition{TDocument}" /> class.
-        /// </summary>
-        /// <param name="json">The json.</param>
-        /// <param name="projectionSerializer">The projection serializer.</param>
-        public JsonProjectionDefinition(string json, IBsonSerializer<TProjection> projectionSerializer = null)
+    /// <inheritdoc />
+    public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
+    {
+        if (args.RenderForFind)
         {
-            _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
-            _projectionSerializer = projectionSerializer;
+            return LinqProviderAdapter.TranslateExpressionToFindProjection(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
         }
+        else
+        {
+            return LinqProviderAdapter.TranslateExpressionToProjection(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
+        }
+    }
+}
 
-        /// <summary>
-        /// Gets the json.
-        /// </summary>
-        public string Json
-        {
-            get { return _json; }
-        }
+/// <summary>
+/// A JSON <see cref="String" /> based projection whose projection type is not yet known.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+public sealed class JsonProjectionDefinition<TSource> : ProjectionDefinition<TSource>
+{
+    private readonly string _json;
 
-        /// <summary>
-        /// Gets the projection serializer.
-        /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
-        {
-            get { return _projectionSerializer; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            return new RenderedProjectionDefinition<TProjection>(
-                BsonDocument.Parse(_json),
-                _projectionSerializer ?? args.GetSerializer<TProjection>());
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="JsonProjectionDefinition{TSource}"/> class.
+    /// </summary>
+    /// <param name="json">The json.</param>
+    public JsonProjectionDefinition(string json)
+    {
+        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
     }
 
     /// <summary>
-    /// An <see cref="Object"/> based projection whose projection type is not yet known.
+    /// Gets the json.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    public sealed class ObjectProjectionDefinition<TSource> : ProjectionDefinition<TSource>
+    public string Json
     {
-        private readonly object _obj;
+        get { return _json; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectProjectionDefinition{TSource}"/> class.
-        /// </summary>
-        /// <param name="obj">The object.</param>
-        public ObjectProjectionDefinition(object obj)
-        {
-            _obj = Ensure.IsNotNull(obj, nameof(obj));
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TSource> args)
+    {
+        return BsonDocument.Parse(_json);
+    }
+}
 
-        /// <summary>
-        /// Gets the object.
-        /// </summary>
-        public object Object
-        {
-            get { return _obj; }
-        }
+/// <summary>
+/// A JSON <see cref="String" /> based projection.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class JsonProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+{
+    private readonly string _json;
+    private readonly IBsonSerializer<TProjection> _projectionSerializer;
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TSource> args)
-        {
-            var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
-            return new BsonDocumentWrapper(_obj, serializer);
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentSortDefinition{TDocument}" /> class.
+    /// </summary>
+    /// <param name="json">The json.</param>
+    /// <param name="projectionSerializer">The projection serializer.</param>
+    public JsonProjectionDefinition(string json, IBsonSerializer<TProjection> projectionSerializer = null)
+    {
+        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _projectionSerializer = projectionSerializer;
     }
 
     /// <summary>
-    /// An <see cref="Object"/> based projection.
+    /// Gets the json.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class ObjectProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+    public string Json
     {
-        private readonly object _obj;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectProjectionDefinition{TSource, TProjection}" /> class.
-        /// </summary>
-        /// <param name="obj">The object.</param>
-        /// <param name="projectionSerializer">The projection serializer.</param>
-        public ObjectProjectionDefinition(object obj, IBsonSerializer<TProjection> projectionSerializer = null)
-        {
-            _obj = Ensure.IsNotNull(obj, nameof(obj));
-            _projectionSerializer = projectionSerializer;
-        }
-
-        /// <summary>
-        /// Gets the object.
-        /// </summary>
-        public object Object
-        {
-            get { return _obj; }
-        }
-
-        /// <summary>
-        /// Gets the projection serializer.
-        /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
-        {
-            get { return _projectionSerializer; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
-            return new RenderedProjectionDefinition<TProjection>(
-                new BsonDocumentWrapper(_obj, serializer),
-                _projectionSerializer ?? args.GetSerializer<TProjection>());
-        }
-    }
-
-    internal sealed class KnownResultTypeProjectionDefinitionAdapter<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
-    {
-        private readonly ProjectionDefinition<TSource> _projection;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
-
-        public KnownResultTypeProjectionDefinitionAdapter(ProjectionDefinition<TSource> projection, IBsonSerializer<TProjection> projectionSerializer = null)
-        {
-            _projection = Ensure.IsNotNull(projection, nameof(projection));
-            _projectionSerializer = projectionSerializer;
-        }
-
-        public ProjectionDefinition<TSource> Projection
-        {
-            get { return _projection; }
-        }
-
-        public IBsonSerializer<TProjection> ResultSerializer
-        {
-            get { return _projectionSerializer; }
-        }
-
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            var renderedProjection = _projection.Render(args);
-            return new RenderedProjectionDefinition<TProjection>(
-              renderedProjection,
-              _projectionSerializer ?? args.GetSerializer<TProjection>());
-        }
+        get { return _json; }
     }
 
     /// <summary>
-    /// A client side only projection that is implemented solely by deserializing using a different serializer.
+    /// Gets the projection serializer.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class ClientSideDeserializationProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+    public IBsonSerializer<TProjection> ProjectionSerializer
     {
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        get { return _projectionSerializer; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClientSideDeserializationProjectionDefinition{TSource, TProjection}"/> class.
-        /// </summary>
-        /// <param name="projectionSerializer">The projection serializer.</param>
-        public ClientSideDeserializationProjectionDefinition(IBsonSerializer<TProjection> projectionSerializer = null)
-        {
-            _projectionSerializer = projectionSerializer;
-        }
+    /// <inheritdoc />
+    public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
+    {
+        return new RenderedProjectionDefinition<TProjection>(
+            BsonDocument.Parse(_json),
+            _projectionSerializer ?? args.GetSerializer<TProjection>());
+    }
+}
 
-        /// <summary>
-        /// Gets the result serializer.
-        /// </summary>
-        /// <value>
-        /// The result serializer.
-        /// </value>
-        public IBsonSerializer<TProjection> ResultSerializer
-        {
-            get { return _projectionSerializer; }
-        }
+/// <summary>
+/// An <see cref="Object"/> based projection whose projection type is not yet known.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+public sealed class ObjectProjectionDefinition<TSource> : ProjectionDefinition<TSource>
+{
+    private readonly object _obj;
 
-        /// <inheritdoc/>
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            return new RenderedProjectionDefinition<TProjection>(
-                null,
-                _projectionSerializer ?? args.GetSerializer<TProjection>());
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObjectProjectionDefinition{TSource}"/> class.
+    /// </summary>
+    /// <param name="obj">The object.</param>
+    public ObjectProjectionDefinition(object obj)
+    {
+        _obj = Ensure.IsNotNull(obj, nameof(obj));
+    }
+
+    /// <summary>
+    /// Gets the object.
+    /// </summary>
+    public object Object
+    {
+        get { return _obj; }
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TSource> args)
+    {
+        var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
+        return new BsonDocumentWrapper(_obj, serializer);
+    }
+}
+
+/// <summary>
+/// An <see cref="Object"/> based projection.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class ObjectProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+{
+    private readonly object _obj;
+    private readonly IBsonSerializer<TProjection> _projectionSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObjectProjectionDefinition{TSource, TProjection}" /> class.
+    /// </summary>
+    /// <param name="obj">The object.</param>
+    /// <param name="projectionSerializer">The projection serializer.</param>
+    public ObjectProjectionDefinition(object obj, IBsonSerializer<TProjection> projectionSerializer = null)
+    {
+        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _projectionSerializer = projectionSerializer;
+    }
+
+    /// <summary>
+    /// Gets the object.
+    /// </summary>
+    public object Object
+    {
+        get { return _obj; }
+    }
+
+    /// <summary>
+    /// Gets the projection serializer.
+    /// </summary>
+    public IBsonSerializer<TProjection> ProjectionSerializer
+    {
+        get { return _projectionSerializer; }
+    }
+
+    /// <inheritdoc />
+    public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
+    {
+        var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
+        return new RenderedProjectionDefinition<TProjection>(
+            new BsonDocumentWrapper(_obj, serializer),
+            _projectionSerializer ?? args.GetSerializer<TProjection>());
+    }
+}
+
+internal sealed class KnownResultTypeProjectionDefinitionAdapter<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+{
+    private readonly ProjectionDefinition<TSource> _projection;
+    private readonly IBsonSerializer<TProjection> _projectionSerializer;
+
+    public KnownResultTypeProjectionDefinitionAdapter(ProjectionDefinition<TSource> projection, IBsonSerializer<TProjection> projectionSerializer = null)
+    {
+        _projection = Ensure.IsNotNull(projection, nameof(projection));
+        _projectionSerializer = projectionSerializer;
+    }
+
+    public ProjectionDefinition<TSource> Projection
+    {
+        get { return _projection; }
+    }
+
+    public IBsonSerializer<TProjection> ResultSerializer
+    {
+        get { return _projectionSerializer; }
+    }
+
+    public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
+    {
+        var renderedProjection = _projection.Render(args);
+        return new RenderedProjectionDefinition<TProjection>(
+          renderedProjection,
+          _projectionSerializer ?? args.GetSerializer<TProjection>());
+    }
+}
+
+/// <summary>
+/// A client side only projection that is implemented solely by deserializing using a different serializer.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TProjection">The type of the projection.</typeparam>
+public sealed class ClientSideDeserializationProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
+{
+    private readonly IBsonSerializer<TProjection> _projectionSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ClientSideDeserializationProjectionDefinition{TSource, TProjection}"/> class.
+    /// </summary>
+    /// <param name="projectionSerializer">The projection serializer.</param>
+    public ClientSideDeserializationProjectionDefinition(IBsonSerializer<TProjection> projectionSerializer = null)
+    {
+        _projectionSerializer = projectionSerializer;
+    }
+
+    /// <summary>
+    /// Gets the result serializer.
+    /// </summary>
+    /// <value>
+    /// The result serializer.
+    /// </value>
+    public IBsonSerializer<TProjection> ResultSerializer
+    {
+        get { return _projectionSerializer; }
+    }
+
+    /// <inheritdoc/>
+    public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
+    {
+        return new RenderedProjectionDefinition<TProjection>(
+            null,
+            _projectionSerializer ?? args.GetSerializer<TProjection>());
     }
 }

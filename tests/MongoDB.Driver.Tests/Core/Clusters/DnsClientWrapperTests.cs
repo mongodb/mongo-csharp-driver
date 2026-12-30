@@ -25,171 +25,170 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+public class DnsClientWrapperTests
 {
-    public class DnsClientWrapperTests
+    [Fact]
+    public void constructor_should_initialize_lazy_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_lazy_instance()
-        {
-            var subject = CreateSubject();
+        var subject = CreateSubject();
 
-            subject._lookupClient().IsValueCreated.Should().BeFalse();
-        }
-
-        [Fact]
-        public void Instance_should_return_the_same_instance_each_time()
-        {
-            var instance1 = DnsClientWrapper.Instance;
-            var instance2 = DnsClientWrapper.Instance;
-            instance1.Should().BeSameAs(instance2);
-        }
-
-        [Theory]
-        [InlineData("_mongodb._tcp.test5.test.build.10gen.cc", new[] { "localhost.test.build.10gen.cc.:27017" }, false)]
-        [InlineData("_mongodb._tcp.test5.test.build.10gen.cc", new[] { "localhost.test.build.10gen.cc.:27017" }, true)]
-        public void ResolveSrvRecords_should_return_expected_result(string service, string[] expectedEndPoints, bool async)
-        {
-            RequireEnvironment.Check().NoDuplicateIpv4MappedNameServers();
-
-            var subject = CreateSubject();
-
-            List<SrvRecord> result;
-            if (async)
-            {
-                result = subject.ResolveSrvRecordsAsync(service, CancellationToken.None).GetAwaiter().GetResult();
-            }
-            else
-            {
-                result = subject.ResolveSrvRecords(service, CancellationToken.None);
-            }
-
-            var actualEndPoints = result.Select(s => EndPointHelper.ToString(s.EndPoint)).ToList();
-            actualEndPoints.Should().BeEquivalentTo(expectedEndPoints);
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ResolveSrvRecords_should_throw_when_service_is_null(bool async)
-        {
-            var subject = CreateSubject();
-
-            Exception exception;
-            if (async)
-            {
-                exception = Record.Exception(() => subject.ResolveSrvRecordsAsync(null, CancellationToken.None).GetAwaiter().GetResult());
-            }
-            else
-            {
-                exception = Record.Exception(() => subject.ResolveSrvRecords(null, CancellationToken.None));
-            }
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("service");
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ResolveSrvRecords_should_throw_when_cancellation_is_already_requested(bool async)
-        {
-            var subject = CreateSubject();
-            var service = "_mongodb._tcp.test5.test.build.10gen.cc";
-            using var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.Cancel();
-
-            Exception exception;
-            if (async)
-            {
-                exception = Record.Exception(() => subject.ResolveSrvRecordsAsync(service, cancellationTokenSource.Token).GetAwaiter().GetResult());
-            }
-            else
-            {
-                exception = Record.Exception(() => subject.ResolveSrvRecords(service, cancellationTokenSource.Token));
-            }
-
-            exception.Should().Match<Exception>(e => e is OperationCanceledException || e.InnerException is OperationCanceledException);
-        }
-
-        [Theory]
-        [InlineData("test5.test.build.10gen.cc", "replicaSet=repl0&authSource=thisDB", false)]
-        [InlineData("test5.test.build.10gen.cc", "replicaSet=repl0&authSource=thisDB", true)]
-        public void ResolveTxtRecords_should_return_expected_result(string domainName, string expectedString, bool async)
-        {
-            RequireEnvironment.Check().NoDuplicateIpv4MappedNameServers();
-
-            var subject = CreateSubject();
-
-            List<TxtRecord> result;
-            if (async)
-            {
-                result = subject.ResolveTxtRecordsAsync(domainName, CancellationToken.None).GetAwaiter().GetResult();
-            }
-            else
-            {
-                result = subject.ResolveTxtRecords(domainName, CancellationToken.None);
-            }
-
-            result.Should().HaveCount(1);
-            result[0].Strings.Should().HaveCount(1);
-            result[0].Strings[0].Should().Be(expectedString);
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ResolveTxtRecords_should_throw_when_domainName_is_null(bool async)
-        {
-            var subject = CreateSubject();
-
-            Exception exception;
-            if (async)
-            {
-                exception = Record.Exception(() => subject.ResolveTxtRecordsAsync(null, CancellationToken.None).GetAwaiter().GetResult());
-            }
-            else
-            {
-                exception = Record.Exception(() => subject.ResolveTxtRecords(null, CancellationToken.None));
-            }
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("domainName");
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ResolveTxtRecords_should_throw_when_cancellation_is_already_requested(bool async)
-        {
-            var subject = CreateSubject();
-            var domainName = "test5.test.build.10gen.cc";
-            using var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.Cancel();
-
-            Exception exception;
-            if (async)
-            {
-                exception = Record.Exception(() => subject.ResolveTxtRecordsAsync(domainName, cancellationTokenSource.Token).GetAwaiter().GetResult());
-            }
-            else
-            {
-                exception = Record.Exception(() => subject.ResolveTxtRecords(domainName, cancellationTokenSource.Token));
-            }
-
-            exception.Should().Match<Exception>(e => e is OperationCanceledException || e.InnerException is OperationCanceledException);
-        }
-
-        private DnsClientWrapper CreateSubject()
-        {
-            var constructorInfo = typeof(DnsClientWrapper).GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single();
-            var subject = (DnsClientWrapper)constructorInfo.Invoke(new object[0]);
-            return subject;
-        }
+        subject._lookupClient().IsValueCreated.Should().BeFalse();
     }
 
-    internal static class DnsClientWrapperReflector
+    [Fact]
+    public void Instance_should_return_the_same_instance_each_time()
     {
-        public static Lazy<LookupClient> _lookupClient(this IDnsResolver dnsResolver) => (Lazy<LookupClient>)Reflector.GetFieldValue(dnsResolver, nameof(_lookupClient));
+        var instance1 = DnsClientWrapper.Instance;
+        var instance2 = DnsClientWrapper.Instance;
+        instance1.Should().BeSameAs(instance2);
     }
+
+    [Theory]
+    [InlineData("_mongodb._tcp.test5.test.build.10gen.cc", new[] { "localhost.test.build.10gen.cc.:27017" }, false)]
+    [InlineData("_mongodb._tcp.test5.test.build.10gen.cc", new[] { "localhost.test.build.10gen.cc.:27017" }, true)]
+    public void ResolveSrvRecords_should_return_expected_result(string service, string[] expectedEndPoints, bool async)
+    {
+        RequireEnvironment.Check().NoDuplicateIpv4MappedNameServers();
+
+        var subject = CreateSubject();
+
+        List<SrvRecord> result;
+        if (async)
+        {
+            result = subject.ResolveSrvRecordsAsync(service, CancellationToken.None).GetAwaiter().GetResult();
+        }
+        else
+        {
+            result = subject.ResolveSrvRecords(service, CancellationToken.None);
+        }
+
+        var actualEndPoints = result.Select(s => EndPointHelper.ToString(s.EndPoint)).ToList();
+        actualEndPoints.Should().BeEquivalentTo(expectedEndPoints);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ResolveSrvRecords_should_throw_when_service_is_null(bool async)
+    {
+        var subject = CreateSubject();
+
+        Exception exception;
+        if (async)
+        {
+            exception = Record.Exception(() => subject.ResolveSrvRecordsAsync(null, CancellationToken.None).GetAwaiter().GetResult());
+        }
+        else
+        {
+            exception = Record.Exception(() => subject.ResolveSrvRecords(null, CancellationToken.None));
+        }
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("service");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ResolveSrvRecords_should_throw_when_cancellation_is_already_requested(bool async)
+    {
+        var subject = CreateSubject();
+        var service = "_mongodb._tcp.test5.test.build.10gen.cc";
+        using var cancellationTokenSource = new CancellationTokenSource();
+        cancellationTokenSource.Cancel();
+
+        Exception exception;
+        if (async)
+        {
+            exception = Record.Exception(() => subject.ResolveSrvRecordsAsync(service, cancellationTokenSource.Token).GetAwaiter().GetResult());
+        }
+        else
+        {
+            exception = Record.Exception(() => subject.ResolveSrvRecords(service, cancellationTokenSource.Token));
+        }
+
+        exception.Should().Match<Exception>(e => e is OperationCanceledException || e.InnerException is OperationCanceledException);
+    }
+
+    [Theory]
+    [InlineData("test5.test.build.10gen.cc", "replicaSet=repl0&authSource=thisDB", false)]
+    [InlineData("test5.test.build.10gen.cc", "replicaSet=repl0&authSource=thisDB", true)]
+    public void ResolveTxtRecords_should_return_expected_result(string domainName, string expectedString, bool async)
+    {
+        RequireEnvironment.Check().NoDuplicateIpv4MappedNameServers();
+
+        var subject = CreateSubject();
+
+        List<TxtRecord> result;
+        if (async)
+        {
+            result = subject.ResolveTxtRecordsAsync(domainName, CancellationToken.None).GetAwaiter().GetResult();
+        }
+        else
+        {
+            result = subject.ResolveTxtRecords(domainName, CancellationToken.None);
+        }
+
+        result.Should().HaveCount(1);
+        result[0].Strings.Should().HaveCount(1);
+        result[0].Strings[0].Should().Be(expectedString);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ResolveTxtRecords_should_throw_when_domainName_is_null(bool async)
+    {
+        var subject = CreateSubject();
+
+        Exception exception;
+        if (async)
+        {
+            exception = Record.Exception(() => subject.ResolveTxtRecordsAsync(null, CancellationToken.None).GetAwaiter().GetResult());
+        }
+        else
+        {
+            exception = Record.Exception(() => subject.ResolveTxtRecords(null, CancellationToken.None));
+        }
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("domainName");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ResolveTxtRecords_should_throw_when_cancellation_is_already_requested(bool async)
+    {
+        var subject = CreateSubject();
+        var domainName = "test5.test.build.10gen.cc";
+        using var cancellationTokenSource = new CancellationTokenSource();
+        cancellationTokenSource.Cancel();
+
+        Exception exception;
+        if (async)
+        {
+            exception = Record.Exception(() => subject.ResolveTxtRecordsAsync(domainName, cancellationTokenSource.Token).GetAwaiter().GetResult());
+        }
+        else
+        {
+            exception = Record.Exception(() => subject.ResolveTxtRecords(domainName, cancellationTokenSource.Token));
+        }
+
+        exception.Should().Match<Exception>(e => e is OperationCanceledException || e.InnerException is OperationCanceledException);
+    }
+
+    private DnsClientWrapper CreateSubject()
+    {
+        var constructorInfo = typeof(DnsClientWrapper).GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single();
+        var subject = (DnsClientWrapper)constructorInfo.Invoke(new object[0]);
+        return subject;
+    }
+}
+
+internal static class DnsClientWrapperReflector
+{
+    public static Lazy<LookupClient> _lookupClient(this IDnsResolver dnsResolver) => (Lazy<LookupClient>)Reflector.GetFieldValue(dnsResolver, nameof(_lookupClient));
 }

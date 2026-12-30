@@ -18,69 +18,68 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB server exception.
+/// </summary>
+public class MongoServerException : MongoException
 {
+    #region static
     /// <summary>
-    /// Represents a MongoDB server exception.
+    /// Adds error labels from a command result document into the top-level label list.
     /// </summary>
-    public class MongoServerException : MongoException
+    /// <param name="exception">The exception.</param>
+    /// <param name="result">The result document.</param>
+    protected static void AddErrorLabelsFromCommandResult(MongoServerException exception, BsonDocument result)
     {
-        #region static
-        /// <summary>
-        /// Adds error labels from a command result document into the top-level label list.
-        /// </summary>
-        /// <param name="exception">The exception.</param>
-        /// <param name="result">The result document.</param>
-        protected static void AddErrorLabelsFromCommandResult(MongoServerException exception, BsonDocument result)
+        // note: make a best effort to extract the error labels from the result, but never throw an exception
+        if (result != null)
         {
-            // note: make a best effort to extract the error labels from the result, but never throw an exception
-            if (result != null)
+            BsonValue errorLabels;
+            if (result.TryGetValue("errorLabels", out errorLabels) && errorLabels.IsBsonArray)
             {
-                BsonValue errorLabels;
-                if (result.TryGetValue("errorLabels", out errorLabels) && errorLabels.IsBsonArray)
+                foreach (var errorLabel in errorLabels.AsBsonArray)
                 {
-                    foreach (var errorLabel in errorLabels.AsBsonArray)
+                    if (errorLabel.IsString)
                     {
-                        if (errorLabel.IsString)
-                        {
-                            exception.AddErrorLabel(errorLabel.AsString);
-                        }
+                        exception.AddErrorLabel(errorLabel.AsString);
                     }
                 }
             }
         }
-        #endregion
+    }
+    #endregion
 
-        private readonly ConnectionId _connectionId;
+    private readonly ConnectionId _connectionId;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoServerException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        public MongoServerException(ConnectionId connectionId, string message)
-            : this(connectionId, message, null)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoServerException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    public MongoServerException(ConnectionId connectionId, string message)
+        : this(connectionId, message, null)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoServerException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoServerException(ConnectionId connectionId, string message, Exception innerException)
-            : base(message, innerException)
-        {
-            _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoServerException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoServerException(ConnectionId connectionId, string message, Exception innerException)
+        : base(message, innerException)
+    {
+        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
+    }
 
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
     }
 }

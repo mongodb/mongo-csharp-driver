@@ -17,64 +17,63 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Tests;
 
-namespace MongoDB.Driver.TestHelpers
+namespace MongoDB.Driver.TestHelpers;
+
+public abstract class MongoCollectionFixture<TDocument> : MongoCollectionFixture<TDocument, TDocument>
 {
-    public abstract class MongoCollectionFixture<TDocument> : MongoCollectionFixture<TDocument, TDocument>
+}
+
+public abstract class MongoCollectionFixture<TDocument, TInitial> : MongoDatabaseFixture
+{
+    private readonly Lazy<IMongoCollection<TDocument>> _collection;
+    private bool _dataInitialized;
+
+    protected MongoCollectionFixture()
     {
+        _collection = new Lazy<IMongoCollection<TDocument>>(CreateCollection);
     }
 
-    public abstract class MongoCollectionFixture<TDocument, TInitial> : MongoDatabaseFixture
+    public IMongoCollection<TDocument> Collection => _collection.Value;
+
+    protected abstract IEnumerable<TInitial> InitialData { get; }
+
+    public virtual bool InitializeDataBeforeEachTestCase => false;
+
+    protected override void InitializeTestCase()
     {
-        private readonly Lazy<IMongoCollection<TDocument>> _collection;
-        private bool _dataInitialized;
-
-        protected MongoCollectionFixture()
+        if (InitializeDataBeforeEachTestCase || !_dataInitialized)
         {
-            _collection = new Lazy<IMongoCollection<TDocument>>(CreateCollection);
-        }
+            Collection.Database.DropCollection(Collection.CollectionNamespace.CollectionName);
 
-        public IMongoCollection<TDocument> Collection => _collection.Value;
-
-        protected abstract IEnumerable<TInitial> InitialData { get; }
-
-        public virtual bool InitializeDataBeforeEachTestCase => false;
-
-        protected override void InitializeTestCase()
-        {
-            if (InitializeDataBeforeEachTestCase || !_dataInitialized)
+            if (InitialData == null)
             {
-                Collection.Database.DropCollection(Collection.CollectionNamespace.CollectionName);
-
-                if (InitialData == null)
-                {
-                    Collection.Database.CreateCollection(Collection.CollectionNamespace.CollectionName);
-                }
-                else
-                {
-                    var collection = Database.GetCollection<TInitial>(Collection.CollectionNamespace.CollectionName);
-                    collection.InsertMany(InitialData);
-                }
-
-                _dataInitialized = true;
+                Collection.Database.CreateCollection(Collection.CollectionNamespace.CollectionName);
             }
-        }
-
-        protected virtual string GetCollectionName()
-        {
-            var currentType = GetType();
-            var result = currentType.DeclaringType?.Name;
-
-            if (string.IsNullOrEmpty(result))
+            else
             {
-                throw new InvalidOperationException("Cannot resolve the collection name. Try to override GetCollectionName for custom collection name resolution.");
+                var collection = Database.GetCollection<TInitial>(Collection.CollectionNamespace.CollectionName);
+                collection.InsertMany(InitialData);
             }
 
-            return result;
+            _dataInitialized = true;
+        }
+    }
+
+    protected virtual string GetCollectionName()
+    {
+        var currentType = GetType();
+        var result = currentType.DeclaringType?.Name;
+
+        if (string.IsNullOrEmpty(result))
+        {
+            throw new InvalidOperationException("Cannot resolve the collection name. Try to override GetCollectionName for custom collection name resolution.");
         }
 
-        private IMongoCollection<TDocument> CreateCollection()
-        {
-            return CreateCollection<TDocument>(GetCollectionName());
-        }
+        return result;
+    }
+
+    private IMongoCollection<TDocument> CreateCollection()
+    {
+        return CreateCollection<TDocument>(GetCollectionName());
     }
 }

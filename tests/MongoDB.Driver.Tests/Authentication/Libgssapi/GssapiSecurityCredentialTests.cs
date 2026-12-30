@@ -22,55 +22,54 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication.Libgssapi
+namespace MongoDB.Driver.Tests.Authentication.Libgssapi;
+
+[Trait("Category", "Authentication")]
+[Trait("Category", "GssapiMechanism")]
+public class GssapiSecurityCredentialTests
 {
-    [Trait("Category", "Authentication")]
-    [Trait("Category", "GssapiMechanism")]
-    public class GssapiSecurityCredentialTests
+    private readonly string _username;
+    private readonly string _password;
+
+    public GssapiSecurityCredentialTests()
     {
-        private readonly string _username;
-        private readonly string _password;
+        _username = Environment.GetEnvironmentVariable("GSSAPI_PRINCIPAL");
+        _password = Environment.GetEnvironmentVariable("GSSAPI_PASS");
+    }
 
-        public GssapiSecurityCredentialTests()
-        {
-            _username = Environment.GetEnvironmentVariable("GSSAPI_PRINCIPAL");
-            _password = Environment.GetEnvironmentVariable("GSSAPI_PASS");
-        }
+    [Fact]
+    public void Should_acquire_gssapi_security_credential_with_username_and_password()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("GSSAPI_TESTS_ENABLED");
+        RequirePlatform.Check().SkipWhen(OSPlatform.Windows);
+        RequirePlatform.Check().SkipWhen(OSPlatform.OSX);
 
-        [Fact]
-        public void Should_acquire_gssapi_security_credential_with_username_and_password()
-        {
-            RequireEnvironment.Check().EnvironmentVariable("GSSAPI_TESTS_ENABLED");
-            RequirePlatform.Check().SkipWhen(OSPlatform.Windows);
-            RequirePlatform.Check().SkipWhen(OSPlatform.OSX);
+        var securePassword = SecureStringHelper.ToSecureString(_password);
+        using var credential = GssapiSecurityCredential.Acquire(_username, securePassword);
+        credential.Should().NotBeNull();
+    }
 
-            var securePassword = SecureStringHelper.ToSecureString(_password);
-            using var credential = GssapiSecurityCredential.Acquire(_username, securePassword);
-            credential.Should().NotBeNull();
-        }
+    [Fact]
+    public void Should_acquire_gssapi_security_credential_with_username_only()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("GSSAPI_TESTS_ENABLED");
+        RequirePlatform.Check().SkipWhen(OSPlatform.Windows);
+        RequirePlatform.Check().SkipWhen(OSPlatform.OSX);
 
-        [Fact]
-        public void Should_acquire_gssapi_security_credential_with_username_only()
-        {
-            RequireEnvironment.Check().EnvironmentVariable("GSSAPI_TESTS_ENABLED");
-            RequirePlatform.Check().SkipWhen(OSPlatform.Windows);
-            RequirePlatform.Check().SkipWhen(OSPlatform.OSX);
+        using var credential = GssapiSecurityCredential.Acquire(_username);
+        credential.Should().NotBeNull();
+    }
 
-            using var credential = GssapiSecurityCredential.Acquire(_username);
-            credential.Should().NotBeNull();
-        }
+    [Fact]
+    public void Should_fail_to_acquire_gssapi_security_credential_with_username_and_bad_password()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("GSSAPI_TESTS_ENABLED");
+        RequirePlatform.Check().SkipWhen(OSPlatform.Windows);
+        RequirePlatform.Check().SkipWhen(OSPlatform.OSX);
 
-        [Fact]
-        public void Should_fail_to_acquire_gssapi_security_credential_with_username_and_bad_password()
-        {
-            RequireEnvironment.Check().EnvironmentVariable("GSSAPI_TESTS_ENABLED");
-            RequirePlatform.Check().SkipWhen(OSPlatform.Windows);
-            RequirePlatform.Check().SkipWhen(OSPlatform.OSX);
+        var securePassword = SecureStringHelper.ToSecureString("BADPASSWORD");
 
-            var securePassword = SecureStringHelper.ToSecureString("BADPASSWORD");
-
-            var exception = Record.Exception(() => GssapiSecurityCredential.Acquire(_username, securePassword));
-            exception.Should().BeOfType<LibgssapiException>();
-        }
+        var exception = Record.Exception(() => GssapiSecurityCredential.Acquire(_username, securePassword));
+        exception.Should().BeOfType<LibgssapiException>();
     }
 }

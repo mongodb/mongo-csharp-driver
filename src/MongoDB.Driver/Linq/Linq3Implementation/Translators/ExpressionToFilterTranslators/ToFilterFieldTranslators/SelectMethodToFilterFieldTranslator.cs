@@ -21,40 +21,39 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class SelectMethodToFilterFieldTranslator
 {
-    internal static class SelectMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumerableMethod.Select))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
 
-            if (method.Is(EnumerableMethod.Select))
+            var selectorExpression = arguments[1];
+            if (selectorExpression is LambdaExpression lambdaExpression &&
+                lambdaExpression.Body is MemberExpression memberExpression &&
+                memberExpression.Expression == lambdaExpression.Parameters.Single())
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
-
-                var selectorExpression = arguments[1];
-                if (selectorExpression is LambdaExpression lambdaExpression &&
-                    lambdaExpression.Body is MemberExpression memberExpression &&
-                    memberExpression.Expression == lambdaExpression.Parameters.Single())
+                var itemSerializer = ArraySerializerHelper.GetItemSerializer(fieldTranslation.Serializer);
+                if (DocumentSerializerHelper.AreMembersRepresentedAsFields(itemSerializer, out var documentSerializer))
                 {
-                    var itemSerializer = ArraySerializerHelper.GetItemSerializer(fieldTranslation.Serializer);
-                    if (DocumentSerializerHelper.AreMembersRepresentedAsFields(itemSerializer, out var documentSerializer))
+                    var memberName = memberExpression.Member.Name;
+                    if (documentSerializer.TryGetMemberSerializationInfo(memberName, out var memberSerializationInfo))
                     {
-                        var memberName = memberExpression.Member.Name;
-                        if (documentSerializer.TryGetMemberSerializationInfo(memberName, out var memberSerializationInfo))
-                        {
-                            var subFieldName = memberSerializationInfo.ElementName;
-                            var subFieldSerializer = IEnumerableSerializer.Create(memberSerializationInfo.Serializer);
-                            return fieldTranslation.SubField(subFieldName, subFieldSerializer);
-                        }
+                        var subFieldName = memberSerializationInfo.ElementName;
+                        var subFieldSerializer = IEnumerableSerializer.Create(memberSerializationInfo.Serializer);
+                        return fieldTranslation.SubField(subFieldName, subFieldSerializer);
                     }
                 }
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

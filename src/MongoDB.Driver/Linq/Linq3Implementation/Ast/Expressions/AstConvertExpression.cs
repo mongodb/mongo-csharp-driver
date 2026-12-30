@@ -17,91 +17,90 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstConvertExpression : AstExpression
 {
-    internal sealed class AstConvertExpression : AstExpression
+    private readonly ConvertBase? _base;
+    private readonly ByteOrder? _byteOrder;
+    private readonly string _format;
+    private readonly AstExpression _input;
+    private readonly AstExpression _onError;
+    private readonly AstExpression _onNull;
+    private readonly BsonBinarySubType? _subType;
+    private readonly AstExpression _to;
+
+    public AstConvertExpression(
+        AstExpression input,
+        AstExpression to,
+        ConvertBase? @base = null,
+        BsonBinarySubType? subType = null,
+        ByteOrder? byteOrder = null,
+        string format = null,
+        AstExpression onError = null,
+        AstExpression onNull = null)
     {
-        private readonly ConvertBase? _base;
-        private readonly ByteOrder? _byteOrder;
-        private readonly string _format;
-        private readonly AstExpression _input;
-        private readonly AstExpression _onError;
-        private readonly AstExpression _onNull;
-        private readonly BsonBinarySubType? _subType;
-        private readonly AstExpression _to;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _to = Ensure.IsNotNull(to, nameof(to));
+        _base = @base;
+        _subType = subType;
+        _byteOrder = byteOrder;
+        _format = format;
+        _onError = onError;
+        _onNull = onNull;
+    }
 
-        public AstConvertExpression(
-            AstExpression input,
-            AstExpression to,
-            ConvertBase? @base = null,
-            BsonBinarySubType? subType = null,
-            ByteOrder? byteOrder = null,
-            string format = null,
-            AstExpression onError = null,
-            AstExpression onNull = null)
+    public ConvertBase? Base => _base;
+    public ByteOrder? ByteOrder => _byteOrder;
+    public string Format => _format;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.ConvertExpression;
+    public AstExpression OnError => _onError;
+    public AstExpression OnNull => _onNull;
+    public BsonBinarySubType? SubType => _subType;
+    public AstExpression To => _to;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitConvertExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _to = Ensure.IsNotNull(to, nameof(to));
-            _base = @base;
-            _subType = subType;
-            _byteOrder = byteOrder;
-            _format = format;
-            _onError = onError;
-            _onNull = onNull;
-        }
-
-        public ConvertBase? Base => _base;
-        public ByteOrder? ByteOrder => _byteOrder;
-        public string Format => _format;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.ConvertExpression;
-        public AstExpression OnError => _onError;
-        public AstExpression OnNull => _onNull;
-        public BsonBinarySubType? SubType => _subType;
-        public AstExpression To => _to;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitConvertExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$convert", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "to", _to.Render(), _subType == null },
-                        { "to", () => new BsonDocument
-                            {
-                                { "type", _to.Render() },
-                                { "subtype", (int)_subType!.Value},
-                            },
-                            _subType != null
+            { "$convert", new BsonDocument
+                {
+                    { "input", _input.Render() },
+                    { "to", _to.Render(), _subType == null },
+                    { "to", () => new BsonDocument
+                        {
+                            { "type", _to.Render() },
+                            { "subtype", (int)_subType!.Value},
                         },
-                        { "onError", () => _onError.Render(), _onError != null },
-                        { "onNull", () => _onNull.Render(), _onNull != null },
-                        { "base", () => (int)_base!.Value, _base != null },
-                        { "format", () => _format, _format != null },
-                        { "byteOrder", () => _byteOrder!.Value.Render(), _byteOrder != null }
-                    }
+                        _subType != null
+                    },
+                    { "onError", () => _onError.Render(), _onError != null },
+                    { "onNull", () => _onNull.Render(), _onNull != null },
+                    { "base", () => (int)_base!.Value, _base != null },
+                    { "format", () => _format, _format != null },
+                    { "byteOrder", () => _byteOrder!.Value.Render(), _byteOrder != null }
                 }
-            };
-        }
-
-        public AstConvertExpression Update(
-            AstExpression input,
-            AstExpression to,
-            AstExpression onError,
-            AstExpression onNull)
-        {
-            if (input == _input && to == _to && onError == _onError && onNull == _onNull)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstConvertExpression(input, to, _base, _subType, _byteOrder, _format, onError, onNull);
+    public AstConvertExpression Update(
+        AstExpression input,
+        AstExpression to,
+        AstExpression onError,
+        AstExpression onNull)
+    {
+        if (input == _input && to == _to && onError == _onError && onNull == _onNull)
+        {
+            return this;
         }
+
+        return new AstConvertExpression(input, to, _base, _subType, _byteOrder, _format, onError, onNull);
     }
 }

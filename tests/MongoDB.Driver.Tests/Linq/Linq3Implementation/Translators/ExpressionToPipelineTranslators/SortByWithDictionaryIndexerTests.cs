@@ -17,60 +17,59 @@ using System.Collections.Generic;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4562.
+public class SortByWithDictionaryIndexerTests : LinqIntegrationTest<SortByWithDictionaryIndexerTests.ClassFixture>
 {
-    // Regression test for CSHARP-4562.
-    public class SortByWithDictionaryIndexerTests : LinqIntegrationTest<SortByWithDictionaryIndexerTests.ClassFixture>
+    public SortByWithDictionaryIndexerTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SortByWithDictionaryIndexerTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void SortBy_using_constant_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void SortBy_using_constant_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var aggregate = GetTranslationsSortedByEnglish(collection);
+        var aggregate = GetTranslationsSortedByEnglish(collection);
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $sort : { 'Text.en' : 1 } }");
-        }
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $sort : { 'Text.en' : 1 } }");
+    }
 
-        [Fact]
-        public void SortBy_using_parameter_should_work()
-        {
-            var collection = Fixture.Collection;
-            var language = "sp";
+    [Fact]
+    public void SortBy_using_parameter_should_work()
+    {
+        var collection = Fixture.Collection;
+        var language = "sp";
 
-            var aggregate = GetSortedTranslations(collection, language);
+        var aggregate = GetSortedTranslations(collection, language);
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $sort : { 'Text.sp' : 1 } }");
-        }
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $sort : { 'Text.sp' : 1 } }");
+    }
 
-        public class Translation
-        {
-            public int Id { get; set; }
-            public Dictionary<string, string> Text { get; set; }
-        }
+    public class Translation
+    {
+        public int Id { get; set; }
+        public Dictionary<string, string> Text { get; set; }
+    }
 
-        private static IAggregateFluent<Translation> GetSortedTranslations(IMongoCollection<Translation> collection, string language)
-        {
-            return collection.Aggregate()
-                .SortBy(c => c.Text[language]);
-        }
+    private static IAggregateFluent<Translation> GetSortedTranslations(IMongoCollection<Translation> collection, string language)
+    {
+        return collection.Aggregate()
+            .SortBy(c => c.Text[language]);
+    }
 
-        private static IAggregateFluent<Translation> GetTranslationsSortedByEnglish(IMongoCollection<Translation> collection)
-        {
-            return collection.Aggregate()
-                .SortBy(c => c.Text["en"]);
-        }
+    private static IAggregateFluent<Translation> GetTranslationsSortedByEnglish(IMongoCollection<Translation> collection)
+    {
+        return collection.Aggregate()
+            .SortBy(c => c.Text["en"]);
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Translation>
-        {
-            protected override IEnumerable<Translation> InitialData => null;
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Translation>
+    {
+        protected override IEnumerable<Translation> InitialData => null;
     }
 }

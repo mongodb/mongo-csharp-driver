@@ -19,85 +19,84 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class IdMemberConventionsTests
 {
-    public class IdMemberConventionsTests
+    private class TestClassA
     {
-        private class TestClassA
-        {
-            public Guid Id { get; set; }
-            public ObjectId OtherId { get; set; }
-        }
+        public Guid Id { get; set; }
+        public ObjectId OtherId { get; set; }
+    }
 
-        private class TestClassB
-        {
-            public ObjectId OtherId { get; set; }
-        }
+    private class TestClassB
+    {
+        public ObjectId OtherId { get; set; }
+    }
 
-        private class TestClassC
-        {
-            public ObjectId id { get; set; }
-        }
+    private class TestClassC
+    {
+        public ObjectId id { get; set; }
+    }
 
-        private class TestClassD
-        {
-            public ObjectId _id { get; set; }
-        }
+    private class TestClassD
+    {
+        public ObjectId _id { get; set; }
+    }
 
-        private class TestClassNoIdGetter
+    private class TestClassNoIdGetter
+    {
+        public Object Id
         {
-            public Object Id
-            {
-                set { }
-            }
+            set { }
         }
+    }
 
-        [Fact]
-        public void TestNamedIdMemberConventionWithTestClassA()
-        {
-            var convention = new NamedIdMemberConvention("Id", "id", "_id");
-            var classMap = new BsonClassMap<TestClassA>();
-            convention.Apply(classMap);
-            Assert.NotNull(classMap.IdMemberMap);
-            Assert.Equal("Id", classMap.IdMemberMap.MemberName);
-        }
+    [Fact]
+    public void TestNamedIdMemberConventionWithTestClassA()
+    {
+        var convention = new NamedIdMemberConvention("Id", "id", "_id");
+        var classMap = new BsonClassMap<TestClassA>();
+        convention.Apply(classMap);
+        Assert.NotNull(classMap.IdMemberMap);
+        Assert.Equal("Id", classMap.IdMemberMap.MemberName);
+    }
 
-        [Fact]
-        public void TestNamedIdMemberConventionWithTestClassB()
-        {
-            var convention = new NamedIdMemberConvention("Id", "id", "_id");
-            var classMap = new BsonClassMap<TestClassB>();
-            convention.Apply(classMap);
-            Assert.Null(classMap.IdMemberMap);
-        }
+    [Fact]
+    public void TestNamedIdMemberConventionWithTestClassB()
+    {
+        var convention = new NamedIdMemberConvention("Id", "id", "_id");
+        var classMap = new BsonClassMap<TestClassB>();
+        convention.Apply(classMap);
+        Assert.Null(classMap.IdMemberMap);
+    }
 
-        [Fact]
-        public void TestNamedIdMemberConventionWithTestClassC()
-        {
-            var convention = new NamedIdMemberConvention("Id", "id", "_id");
-            var classMap = new BsonClassMap<TestClassC>();
-            convention.Apply(classMap);
-            Assert.NotNull(classMap.IdMemberMap);
-            Assert.Equal("id", classMap.IdMemberMap.MemberName);
-        }
+    [Fact]
+    public void TestNamedIdMemberConventionWithTestClassC()
+    {
+        var convention = new NamedIdMemberConvention("Id", "id", "_id");
+        var classMap = new BsonClassMap<TestClassC>();
+        convention.Apply(classMap);
+        Assert.NotNull(classMap.IdMemberMap);
+        Assert.Equal("id", classMap.IdMemberMap.MemberName);
+    }
 
-        [Fact]
-        public void TestNamedIdMemberConventionWithTestClassD()
-        {
-            var convention = new NamedIdMemberConvention("Id", "id", "_id");
-            var classMap = new BsonClassMap<TestClassD>();
-            convention.Apply(classMap);
-            Assert.NotNull(classMap.IdMemberMap);
-            Assert.Equal("_id", classMap.IdMemberMap.MemberName);
-        }
+    [Fact]
+    public void TestNamedIdMemberConventionWithTestClassD()
+    {
+        var convention = new NamedIdMemberConvention("Id", "id", "_id");
+        var classMap = new BsonClassMap<TestClassD>();
+        convention.Apply(classMap);
+        Assert.NotNull(classMap.IdMemberMap);
+        Assert.Equal("_id", classMap.IdMemberMap.MemberName);
+    }
 
-        [Fact]
-        public void TestNamedIdMemberConventionWillNotReturnIdWithoutGetter()
-        {
-            var convention = new NamedIdMemberConvention("Id", "id", "_id");
-            var classMap = new BsonClassMap<TestClassNoIdGetter>();
-            convention.Apply(classMap);
-            Assert.Null(classMap.IdMemberMap);
-        }
+    [Fact]
+    public void TestNamedIdMemberConventionWillNotReturnIdWithoutGetter()
+    {
+        var convention = new NamedIdMemberConvention("Id", "id", "_id");
+        var classMap = new BsonClassMap<TestClassNoIdGetter>();
+        convention.Apply(classMap);
+        Assert.Null(classMap.IdMemberMap);
     }
 }

@@ -20,102 +20,101 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class CountMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<CountMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class CountMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<CountMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public CountMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public CountMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Count_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void Count_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().Count()) :
-                collection.AsQueryable().Select(x => x.A.Count());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().Count()) :
+            collection.AsQueryable().Select(x => x.A.Count());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $size : '$A' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $size : '$A' }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(0, 1, 2, 3);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(0, 1, 2, 3);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Count_with_predicate_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void Count_with_predicate_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().Count(x => x > 2)) :
-                collection.AsQueryable().Select(x => x.A.Count(x => x > 2));
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().Count(x => x > 2)) :
+            collection.AsQueryable().Select(x => x.A.Count(x => x > 2));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $sum : { $map : { input : '$A', as : 'x', in : { $cond : { if : { $gt : ['$$x', 2] }, then : 1, else : 0 } } } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $sum : { $map : { input : '$A', as : 'x', in : { $cond : { if : { $gt : ['$$x', 2] }, then : 1, else : 0 } } } } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(0, 0, 0, 1);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(0, 0, 0, 1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void LongCount_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void LongCount_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().LongCount()) :
-                collection.AsQueryable().Select(x => x.A.LongCount());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().LongCount()) :
+            collection.AsQueryable().Select(x => x.A.LongCount());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $size : '$A' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $size : '$A' }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(0L, 1L, 2L, 3L);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(0L, 1L, 2L, 3L);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void LongCount_with_predicate_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void LongCount_with_predicate_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().LongCount(x => x > 2)) :
-                collection.AsQueryable().Select(x => x.A.LongCount(x => x > 2));
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().LongCount(x => x > 2)) :
+            collection.AsQueryable().Select(x => x.A.LongCount(x => x > 2));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $sum : { $map : { input : '$A', as : 'x', in : { $cond : { if : { $gt : ['$$x', 2] }, then : 1, else : 0 } } } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $sum : { $map : { input : '$A', as : 'x', in : { $cond : { if : { $gt : ['$$x', 2] }, then : 1, else : 0 } } } } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(0L, 0L, 0L, 1L);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(0L, 0L, 0L, 1L);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 0, A = new int[0] },
-                new C { Id = 1, A = new int[] { 1 } },
-                new C { Id = 2, A = new int[] { 1, 2 } },
-                new C { Id = 3, A = new int[] { 1, 2, 3 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 0, A = new int[0] },
+            new C { Id = 1, A = new int[] { 1 } },
+            new C { Id = 2, A = new int[] { 1, 2 } },
+            new C { Id = 3, A = new int[] { 1, 2, 3 } }
+        ];
     }
 }

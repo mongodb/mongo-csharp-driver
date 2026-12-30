@@ -17,33 +17,32 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+internal static class IGridFSBucketExtensions
 {
-    internal static class IGridFSBucketExtensions
+    internal static CollectionNamespace GetChunksCollectionNamespace<TFileId>(this IGridFSBucket<TFileId> bucket)
     {
-        internal static CollectionNamespace GetChunksCollectionNamespace<TFileId>(this IGridFSBucket<TFileId> bucket)
-        {
-            var databaseNamespace = bucket.Database.DatabaseNamespace;
-            var collectionName = bucket.Options.BucketName + ".chunks";
-            return new CollectionNamespace(databaseNamespace, collectionName);
-        }
+        var databaseNamespace = bucket.Database.DatabaseNamespace;
+        var collectionName = bucket.Options.BucketName + ".chunks";
+        return new CollectionNamespace(databaseNamespace, collectionName);
+    }
 
-        internal static CollectionNamespace GetFilesCollectionNamespace<TFileId>(this IGridFSBucket<TFileId> bucket)
-        {
-            var databaseNamespace = bucket.Database.DatabaseNamespace;
-            var collectionName = bucket.Options.BucketName + ".files";
-            return new CollectionNamespace(databaseNamespace, collectionName);
-        }
+    internal static CollectionNamespace GetFilesCollectionNamespace<TFileId>(this IGridFSBucket<TFileId> bucket)
+    {
+        var databaseNamespace = bucket.Database.DatabaseNamespace;
+        var collectionName = bucket.Options.BucketName + ".files";
+        return new CollectionNamespace(databaseNamespace, collectionName);
+    }
 
-        internal static MessageEncoderSettings GetMessageEncoderSettings<TFileId>(this IGridFSBucket<TFileId> bucket)
+    internal static MessageEncoderSettings GetMessageEncoderSettings<TFileId>(this IGridFSBucket<TFileId> bucket)
+    {
+        var databaseSettings = bucket.Database.Settings;
+        var messageEncoderSettings = new MessageEncoderSettings
         {
-            var databaseSettings = bucket.Database.Settings;
-            var messageEncoderSettings = new MessageEncoderSettings
-            {
-                { MessageEncoderSettingsName.ReadEncoding,  databaseSettings.ReadEncoding ?? Utf8Encodings.Strict },
-                { MessageEncoderSettingsName.WriteEncoding,  databaseSettings.WriteEncoding ?? Utf8Encodings.Strict }
-            };
-            return messageEncoderSettings;
-        }
+            { MessageEncoderSettingsName.ReadEncoding,  databaseSettings.ReadEncoding ?? Utf8Encodings.Strict },
+            { MessageEncoderSettingsName.WriteEncoding,  databaseSettings.WriteEncoding ?? Utf8Encodings.Strict }
+        };
+        return messageEncoderSettings;
     }
 }

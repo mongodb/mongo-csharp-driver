@@ -17,42 +17,41 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Driver.Core.WireProtocol;
+
+internal readonly struct CursorBatch<TDocument>
 {
-    internal readonly struct CursorBatch<TDocument>
+    private readonly long _cursorId;
+    private readonly IReadOnlyList<TDocument> _documents;
+    private readonly BsonDocument _postBatchResumeToken;
+
+    public CursorBatch(
+        long cursorId,
+        BsonDocument postBatchResumeToken,
+        IReadOnlyList<TDocument> documents)
     {
-        private readonly long _cursorId;
-        private readonly IReadOnlyList<TDocument> _documents;
-        private readonly BsonDocument _postBatchResumeToken;
+        _cursorId = cursorId;
+        _postBatchResumeToken = postBatchResumeToken;
+        _documents = Ensure.IsNotNull(documents, nameof(documents));
+    }
 
-        public CursorBatch(
-            long cursorId,
-            BsonDocument postBatchResumeToken,
-            IReadOnlyList<TDocument> documents)
-        {
-            _cursorId = cursorId;
-            _postBatchResumeToken = postBatchResumeToken;
-            _documents = Ensure.IsNotNull(documents, nameof(documents));
-        }
+    public CursorBatch(long cursorId, IReadOnlyList<TDocument> documents)
+        : this(cursorId, null, documents)
+    {
+    }
 
-        public CursorBatch(long cursorId, IReadOnlyList<TDocument> documents)
-            : this(cursorId, null, documents)
-        {
-        }
+    public long CursorId
+    {
+        get { return _cursorId; }
+    }
 
-        public long CursorId
-        {
-            get { return _cursorId; }
-        }
+    public IReadOnlyList<TDocument> Documents
+    {
+        get { return _documents; }
+    }
 
-        public IReadOnlyList<TDocument> Documents
-        {
-            get { return _documents; }
-        }
-
-        public BsonDocument PostBatchResumeToken
-        {
-            get { return _postBatchResumeToken; }
-        }
+    public BsonDocument PostBatchResumeToken
+    {
+        get { return _postBatchResumeToken; }
     }
 }

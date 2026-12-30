@@ -16,159 +16,158 @@
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-3630.
+[Trait("Category", "Integration")]
+public class GroupByFollowedBySelectFirstStageTests
 {
-    // Regression test for CSHARP-3630.
-    [Trait("Category", "Integration")]
-    public class GroupByFollowedBySelectFirstStageTests
+    [Fact]
+    public void GroupBy_with_key_selector_followed_by_Select_should_translate_as_expected()
     {
-        [Fact]
-        public void GroupBy_with_key_selector_followed_by_Select_should_translate_as_expected()
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
+
+        var queryable = subject.GroupBy(c => c.A).Select(g => new { Result = g.First() });
+
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A).Select(g => new { Result = g.First() });
+    [Fact]
+    public void GroupBy_with_key_selector_followed_by_Select_with_embedded_identity_projection_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A).Select(g => new { Result = g.Select(c => c).First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_followed_by_Select_with_embedded_identity_projection_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A).Select(g => new { Result = g.Select(c => c).First() });
+    [Fact]
+    public void GroupBy_with_key_selector_and_element_selector_followed_by_Select_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A, c => c).Select(g => new { Result = g.First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_and_element_selector_followed_by_Select_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A, c => c).Select(g => new { Result = g.First() });
+    [Fact]
+    public void GroupBy_with_key_selector_and_element_selector_followed_by_Select_with_embedded_identity_projection_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A, c => c).Select(g => new { Result = g.Select(c => c).First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_and_element_selector_followed_by_Select_with_embedded_identity_projection_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A, c => c).Select(g => new { Result = g.Select(c => c).First() });
+    [Fact]
+    public void GroupBy_with_key_selector_and_result_selector_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A, (k, g) => new { Result = g.First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_and_result_selector_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A, (k, g) => new { Result = g.First() });
+    [Fact]
+    public void GroupBy_with_key_selector_and_result_selector_with_embedded_identity_projection_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A, (k, g) => new { Result = g.Select(c => c).First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_and_result_selector_with_embedded_identity_projection_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A, (k, g) => new { Result = g.Select(c => c).First() });
+    [Fact]
+    public void GroupBy_with_key_selector_and_element_selector_and_result_selector_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A, c => c, (k, g) => new { Result = g.First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_and_element_selector_and_result_selector_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A, c => c, (k, g) => new { Result = g.First() });
+    [Fact]
+    public void GroupBy_with_key_selector_and_element_selector_and_result_selector_with_embedded_identity_projection_should_translate_as_expected()
+    {
+        var collection = CreateCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(c => c.A, c => c, (k, g) => new { Result = g.Select(c => c).First() });
 
-        [Fact]
-        public void GroupBy_with_key_selector_and_element_selector_and_result_selector_with_embedded_identity_projection_should_translate_as_expected()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = CreateCollection();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { Result : '$__agg0', _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(c => c.A, c => c, (k, g) => new { Result = g.Select(c => c).First() });
+    private IMongoCollection<C> CreateCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        return database.GetCollection<C>("test");
+    }
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$A', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { Result : '$__agg0', _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        private IMongoCollection<C> CreateCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            return database.GetCollection<C>("test");
-        }
-
-        public class C
-        {
-            public int Id { get; set; }
-            public int A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int A { get; set; }
     }
 }

@@ -19,71 +19,70 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class AsyncCursorSourceEnumerator<TDocument> : IAsyncEnumerator<TDocument>
 {
-    internal sealed class AsyncCursorSourceEnumerator<TDocument> : IAsyncEnumerator<TDocument>
+    private readonly CancellationToken _cancellationToken;
+    private AsyncCursorEnumerator<TDocument> _cursorEnumerator;
+    private readonly IAsyncCursorSource<TDocument> _cursorSource;
+    private bool _disposed;
+
+    public AsyncCursorSourceEnumerator(IAsyncCursorSource<TDocument> cursorSource, CancellationToken cancellationToken)
     {
-        private readonly CancellationToken _cancellationToken;
-        private AsyncCursorEnumerator<TDocument> _cursorEnumerator;
-        private readonly IAsyncCursorSource<TDocument> _cursorSource;
-        private bool _disposed;
+        _cursorSource = Ensure.IsNotNull(cursorSource, nameof(cursorSource));
+        _cancellationToken = cancellationToken;
+    }
 
-        public AsyncCursorSourceEnumerator(IAsyncCursorSource<TDocument> cursorSource, CancellationToken cancellationToken)
+    public TDocument Current
+    {
+        get
         {
-            _cursorSource = Ensure.IsNotNull(cursorSource, nameof(cursorSource));
-            _cancellationToken = cancellationToken;
-        }
-
-        public TDocument Current
-        {
-            get
-            {
-                if (_cursorEnumerator == null)
-                {
-                    throw new InvalidOperationException("Enumeration has not started. Call MoveNextAsync.");
-                }
-                return _cursorEnumerator.Current;
-            }
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-
-                if (_cursorEnumerator != null)
-                {
-                    await _cursorEnumerator.DisposeAsync().ConfigureAwait(false);
-                }
-            }
-        }
-
-        public async ValueTask<bool> MoveNextAsync()
-        {
-            ThrowIfDisposed();
-
             if (_cursorEnumerator == null)
             {
-                var cursor = await _cursorSource.ToCursorAsync(_cancellationToken).ConfigureAwait(false);
-                _cursorEnumerator = new AsyncCursorEnumerator<TDocument>(cursor, _cancellationToken);
+                throw new InvalidOperationException("Enumeration has not started. Call MoveNextAsync.");
             }
-
-            return await _cursorEnumerator.MoveNextAsync().ConfigureAwait(false);
+            return _cursorEnumerator.Current;
         }
+    }
 
-        public void Reset()
+    public async ValueTask DisposeAsync()
+    {
+        if (!_disposed)
         {
-            ThrowIfDisposed();
-            throw new NotSupportedException();
-        }
+            _disposed = true;
 
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
+            if (_cursorEnumerator != null)
             {
-                throw new ObjectDisposedException(GetType().Name);
+                await _cursorEnumerator.DisposeAsync().ConfigureAwait(false);
             }
+        }
+    }
+
+    public async ValueTask<bool> MoveNextAsync()
+    {
+        ThrowIfDisposed();
+
+        if (_cursorEnumerator == null)
+        {
+            var cursor = await _cursorSource.ToCursorAsync(_cancellationToken).ConfigureAwait(false);
+            _cursorEnumerator = new AsyncCursorEnumerator<TDocument>(cursor, _cancellationToken);
+        }
+
+        return await _cursorEnumerator.MoveNextAsync().ConfigureAwait(false);
+    }
+
+    public void Reset()
+    {
+        ThrowIfDisposed();
+        throw new NotSupportedException();
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

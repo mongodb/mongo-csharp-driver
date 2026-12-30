@@ -17,72 +17,71 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// Per RFC5802: https://tools.ietf.org/html/rfc5802
+/// "SCRAM is a SASL mechanism whose client response and server challenge
+/// messages are text-based messages containing one or more attribute-
+/// value pairs separated by commas. Each attribute has a one-letter
+/// name."
+/// </summary>
+internal static class SaslMapParser
 {
-    /// <summary>
-    /// Per RFC5802: https://tools.ietf.org/html/rfc5802
-    /// "SCRAM is a SASL mechanism whose client response and server challenge
-    /// messages are text-based messages containing one or more attribute-
-    /// value pairs separated by commas. Each attribute has a one-letter
-    /// name."
-    /// </summary>
-    internal static class SaslMapParser
+    private const int EOF = -1;
+
+    public static IDictionary<char, string> Parse(string text)
     {
-        private const int EOF = -1;
+        IDictionary<char, string> dict = new Dictionary<char, string>();
 
-        public static IDictionary<char, string> Parse(string text)
+        using (var reader = new StringReader(text))
         {
-            IDictionary<char, string> dict = new Dictionary<char, string>();
-
-            using (var reader = new StringReader(text))
+            while (reader.Peek() != EOF)
             {
-                while (reader.Peek() != EOF)
+                dict.Add(ReadKeyValue(reader));
+                if (reader.Peek() == ',')
                 {
-                    dict.Add(ReadKeyValue(reader));
-                    if (reader.Peek() == ',')
-                    {
-                        Read(reader, ',');
-                    }
+                    Read(reader, ',');
                 }
             }
-
-            return dict;
         }
 
-        private static KeyValuePair<char, string> ReadKeyValue(TextReader reader)
+        return dict;
+    }
+
+    private static KeyValuePair<char, string> ReadKeyValue(TextReader reader)
+    {
+        var key = ReadKey(reader);
+        Read(reader, '=');
+        var value = ReadValue(reader);
+        return new KeyValuePair<char, string>(key, value);
+    }
+
+    private static char ReadKey(TextReader reader)
+    {
+        // keys are of length 1.
+        return (char)reader.Read();
+    }
+
+    private static void Read(TextReader reader, char expected)
+    {
+        var ch = (char)reader.Read();
+        if (ch != expected)
         {
-            var key = ReadKey(reader);
-            Read(reader, '=');
-            var value = ReadValue(reader);
-            return new KeyValuePair<char, string>(key, value);
+            throw new IOException(string.Format("Expected {0} but found {1}.", expected, ch));
         }
+    }
 
-        private static char ReadKey(TextReader reader)
+    private static string ReadValue(TextReader reader)
+    {
+        var sb = new StringBuilder();
+        var ch = reader.Peek();
+        while (ch != ',' && ch != EOF)
         {
-            // keys are of length 1.
-            return (char)reader.Read();
+            sb.Append((char)reader.Read());
+            ch = reader.Peek();
         }
 
-        private static void Read(TextReader reader, char expected)
-        {
-            var ch = (char)reader.Read();
-            if (ch != expected)
-            {
-                throw new IOException(string.Format("Expected {0} but found {1}.", expected, ch));
-            }
-        }
-
-        private static string ReadValue(TextReader reader)
-        {
-            var sb = new StringBuilder();
-            var ch = reader.Peek();
-            while (ch != ',' && ch != EOF)
-            {
-                sb.Append((char)reader.Read());
-                ch = reader.Peek();
-            }
-
-            return sb.ToString();
-        }
+        return sb.ToString();
     }
 }

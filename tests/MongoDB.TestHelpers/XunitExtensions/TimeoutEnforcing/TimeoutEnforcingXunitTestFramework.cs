@@ -18,17 +18,16 @@ using System.Reflection;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
-{
-    [DebuggerStepThrough]
-    public sealed class TimeoutEnforcingXunitTestFramework : XunitTestFramework
-    {
-        public TimeoutEnforcingXunitTestFramework(IMessageSink messageSink)
-            : base(messageSink)
-        {
-        }
+namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
 
-        protected override ITestFrameworkExecutor CreateExecutor(AssemblyName assemblyName) =>
-            new TimeoutEnforcingXunitTestFrameworkExecutor(assemblyName, SourceInformationProvider, DiagnosticMessageSink);
+[DebuggerStepThrough]
+public sealed class TimeoutEnforcingXunitTestFramework : XunitTestFramework
+{
+    public TimeoutEnforcingXunitTestFramework(IMessageSink messageSink)
+        : base(messageSink)
+    {
     }
+
+    protected override ITestFrameworkExecutor CreateExecutor(AssemblyName assemblyName) =>
+        new TimeoutEnforcingXunitTestFrameworkExecutor(assemblyName, SourceInformationProvider, DiagnosticMessageSink);
 }

@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstJsonSchemaFilter : AstFilter
 {
-    internal sealed class AstJsonSchemaFilter : AstFilter
+    private readonly BsonDocument _schema;
+
+    public AstJsonSchemaFilter(BsonDocument schema)
     {
-        private readonly BsonDocument _schema;
+        _schema = Ensure.IsNotNull(schema, nameof(schema));
+    }
 
-        public AstJsonSchemaFilter(BsonDocument schema)
-        {
-            _schema = Ensure.IsNotNull(schema, nameof(schema));
-        }
+    public override AstNodeType NodeType => AstNodeType.JsonSchemaFilter;
+    public BsonDocument Schema => _schema;
 
-        public override AstNodeType NodeType => AstNodeType.JsonSchemaFilter;
-        public BsonDocument Schema => _schema;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitJsonSchemaFilter(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitJsonSchemaFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$jsonSchema", _schema);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$jsonSchema", _schema);
     }
 }

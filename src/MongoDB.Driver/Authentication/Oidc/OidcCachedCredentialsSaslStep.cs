@@ -17,27 +17,26 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class OidcCachedCredentialsSaslStep : OidcSaslStep, ISaslStep
 {
-    internal sealed class OidcCachedCredentialsSaslStep : OidcSaslStep, ISaslStep
+    private readonly OidcCredentials _credentials;
+
+    public OidcCachedCredentialsSaslStep(OidcCredentials credentials)
     {
-        private readonly OidcCredentials _credentials;
-
-        public OidcCachedCredentialsSaslStep(OidcCredentials credentials)
-        {
-            _credentials = Ensure.IsNotNull(credentials, nameof(credentials));
-        }
-
-        public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-            => PreparePayload(_credentials);
-
-        public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-            => Task.FromResult(PreparePayload(_credentials));
+        _credentials = Ensure.IsNotNull(credentials, nameof(credentials));
     }
+
+    public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+        => PreparePayload(_credentials);
+
+    public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+        => Task.FromResult(PreparePayload(_credentials));
 }

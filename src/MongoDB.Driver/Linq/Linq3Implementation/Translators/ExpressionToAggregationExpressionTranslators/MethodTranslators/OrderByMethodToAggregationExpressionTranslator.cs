@@ -23,89 +23,88 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class OrderByMethodToAggregationExpressionTranslator
 {
-    internal static class OrderByMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.OrderByOrThenByOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(EnumerableOrQueryableMethod.OrderByOrThenByOverloads))
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            if (method.IsOneOf(EnumerableOrQueryableMethod.ThenByOverloads))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                if (method.IsOneOf(EnumerableOrQueryableMethod.ThenByOverloads))
-                {
-                    NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsOrderedQueryableSource(expression, sourceTranslation);
-                }
-                else
-                {
-                    NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                }
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                var orderedEnumerableSerializer = NestedAsOrderedQueryableSerializer.CreateIOrderedEnumerableOrNestedAsOrderedQueryableSerializer(expression.Type, itemSerializer);
+                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsOrderedQueryableSource(expression, sourceTranslation);
+            }
+            else
+            {
+                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            }
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+            var orderedEnumerableSerializer = NestedAsOrderedQueryableSerializer.CreateIOrderedEnumerableOrNestedAsOrderedQueryableSerializer(expression.Type, itemSerializer);
 
-                var keySelectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                var order = GetOrder(method);
+            var keySelectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+            var order = GetOrder(method);
 
-                if (IsIdentityLambda(keySelectorLambda))
-                {
-                    if (method.IsOneOf(EnumerableOrQueryableMethod.OrderByOverloads))
-                    {
-                        var ast = AstExpression.SortArray(sourceTranslation.Ast, order);
-                        return new TranslatedExpression(expression, ast, orderedEnumerableSerializer);
-                    }
-
-                    throw new ExpressionNotSupportedException(keySelectorLambda, expression, because: "ThenBy and ThenByDescending cannot be used to sort on the entire object");
-                }
-
-                var sortFieldPath = keySelectorLambda.TranslateToDottedFieldName(context, itemSerializer);
-                var sortField = AstSort.Field(sortFieldPath, order);
-
+            if (IsIdentityLambda(keySelectorLambda))
+            {
                 if (method.IsOneOf(EnumerableOrQueryableMethod.OrderByOverloads))
                 {
-                    var ast = AstExpression.SortArray(sourceTranslation.Ast, sortField);
+                    var ast = AstExpression.SortArray(sourceTranslation.Ast, order);
                     return new TranslatedExpression(expression, ast, orderedEnumerableSerializer);
                 }
 
-                if (method.IsOneOf(EnumerableOrQueryableMethod.ThenByOverloads))
-                {
-                    if (sourceTranslation.Ast is AstSortArrayExpression originalAst)
-                    {
-                        if (originalAst.Order != null)
-                        {
-                            throw new ExpressionNotSupportedException(expression, because: "ThenBy and ThenByDescending cannot be used when OrderBy or OrderByDescending is sorting on the entire object");
-                        }
-
-                        var combinedSortFields = originalAst.Fields.AddSortField(sortField);
-                        var ast = AstExpression.SortArray(originalAst.Input, combinedSortFields);
-                        return new TranslatedExpression(expression, ast, orderedEnumerableSerializer);
-                    }
-                }
+                throw new ExpressionNotSupportedException(keySelectorLambda, expression, because: "ThenBy and ThenByDescending cannot be used to sort on the entire object");
             }
 
-            throw new ExpressionNotSupportedException(expression);
-        }
+            var sortFieldPath = keySelectorLambda.TranslateToDottedFieldName(context, itemSerializer);
+            var sortField = AstSort.Field(sortFieldPath, order);
 
-        private static AstSortOrder GetOrder(MethodInfo method)
-        {
-            return method.Name switch
+            if (method.IsOneOf(EnumerableOrQueryableMethod.OrderByOverloads))
             {
-                "OrderBy" => AstSortOrder.Ascending,
-                "OrderByDescending" => AstSortOrder.Descending,
-                "ThenBy" => AstSortOrder.Ascending,
-                "ThenByDescending" => AstSortOrder.Descending,
-                _ => throw new InvalidOperationException($"Invalid method: {method.Name}.")
-            };
+                var ast = AstExpression.SortArray(sourceTranslation.Ast, sortField);
+                return new TranslatedExpression(expression, ast, orderedEnumerableSerializer);
+            }
+
+            if (method.IsOneOf(EnumerableOrQueryableMethod.ThenByOverloads))
+            {
+                if (sourceTranslation.Ast is AstSortArrayExpression originalAst)
+                {
+                    if (originalAst.Order != null)
+                    {
+                        throw new ExpressionNotSupportedException(expression, because: "ThenBy and ThenByDescending cannot be used when OrderBy or OrderByDescending is sorting on the entire object");
+                    }
+
+                    var combinedSortFields = originalAst.Fields.AddSortField(sortField);
+                    var ast = AstExpression.SortArray(originalAst.Input, combinedSortFields);
+                    return new TranslatedExpression(expression, ast, orderedEnumerableSerializer);
+                }
+            }
         }
 
-        private static bool IsIdentityLambda(LambdaExpression lambdaExpression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static AstSortOrder GetOrder(MethodInfo method)
+    {
+        return method.Name switch
         {
-            return
-                lambdaExpression.Parameters.Count == 1 &&
-                lambdaExpression.Body == lambdaExpression.Parameters[0];
-        }
+            "OrderBy" => AstSortOrder.Ascending,
+            "OrderByDescending" => AstSortOrder.Descending,
+            "ThenBy" => AstSortOrder.Ascending,
+            "ThenByDescending" => AstSortOrder.Descending,
+            _ => throw new InvalidOperationException($"Invalid method: {method.Name}.")
+        };
+    }
+
+    private static bool IsIdentityLambda(LambdaExpression lambdaExpression)
+    {
+        return
+            lambdaExpression.Parameters.Count == 1 &&
+            lambdaExpression.Body == lambdaExpression.Parameters[0];
     }
 }

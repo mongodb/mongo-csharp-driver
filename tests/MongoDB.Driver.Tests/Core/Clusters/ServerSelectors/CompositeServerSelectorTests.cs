@@ -18,56 +18,55 @@ using MongoDB.Driver.Core.Helpers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+public class CompositeServerSelectorTests
 {
-    public class CompositeServerSelectorTests
+    private readonly ClusterDescription _description;
+
+    public CompositeServerSelectorTests()
     {
-        private readonly ClusterDescription _description;
+        var clusterId = new ClusterId();
+        _description = new ClusterDescription(
+            clusterId,
+            false,
+            null,
+            ClusterType.Unknown,
+            [
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27017)),
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27018)),
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27019)),
+            ]);
+    }
 
-        public CompositeServerSelectorTests()
-        {
-            var clusterId = new ClusterId();
-            _description = new ClusterDescription(
-                clusterId,
-                false,
-                null,
-                ClusterType.Unknown,
-                [
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27017)),
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27018)),
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27019)),
-                ]);
-        }
+    [Fact]
+    public void Should_run_all_the_selectors()
+    {
+        var mockSelector1 = new Mock<IServerSelector>();
+        var mockSelector2 = new Mock<IServerSelector>();
+        mockSelector1.Setup(s => s.SelectServers(_description, _description.Servers)).Returns(_description.Servers);
 
-        [Fact]
-        public void Should_run_all_the_selectors()
-        {
-            var mockSelector1 = new Mock<IServerSelector>();
-            var mockSelector2 = new Mock<IServerSelector>();
-            mockSelector1.Setup(s => s.SelectServers(_description, _description.Servers)).Returns(_description.Servers);
+        var subject = new CompositeServerSelector(new[] { mockSelector1.Object, mockSelector2.Object });
 
-            var subject = new CompositeServerSelector(new[] { mockSelector1.Object, mockSelector2.Object });
+        subject.SelectServers(_description, _description.Servers);
 
-            subject.SelectServers(_description, _description.Servers);
+        mockSelector1.Verify(s => s.SelectServers(_description, _description.Servers), Times.Once);
+        mockSelector2.Verify(s => s.SelectServers(_description, _description.Servers), Times.Once);
+    }
 
-            mockSelector1.Verify(s => s.SelectServers(_description, _description.Servers), Times.Once);
-            mockSelector2.Verify(s => s.SelectServers(_description, _description.Servers), Times.Once);
-        }
+    [Fact]
+    public void Should_pass_on_the_filtered_servers_to_subsequent_selectors()
+    {
+        var selector1Selected = new[] { _description.Servers[1], _description.Servers[2] };
+        var mockSelector1 = new Mock<IServerSelector>();
+        mockSelector1.Setup(s => s.SelectServers(_description, _description.Servers)).Returns(selector1Selected);
+        var mockSelector2 = new Mock<IServerSelector>();
 
-        [Fact]
-        public void Should_pass_on_the_filtered_servers_to_subsequent_selectors()
-        {
-            var selector1Selected = new[] { _description.Servers[1], _description.Servers[2] };
-            var mockSelector1 = new Mock<IServerSelector>();
-            mockSelector1.Setup(s => s.SelectServers(_description, _description.Servers)).Returns(selector1Selected);
-            var mockSelector2 = new Mock<IServerSelector>();
+        var subject = new CompositeServerSelector(new[] { mockSelector1.Object, mockSelector2.Object });
 
-            var subject = new CompositeServerSelector(new[] { mockSelector1.Object, mockSelector2.Object });
+        subject.SelectServers(_description, _description.Servers);
 
-            subject.SelectServers(_description, _description.Servers);
-
-            mockSelector1.Verify(s => s.SelectServers(_description, _description.Servers), Times.Once);
-            mockSelector2.Verify(s => s.SelectServers(_description, selector1Selected), Times.Once);
-        }
+        mockSelector1.Verify(s => s.SelectServers(_description, _description.Servers), Times.Once);
+        mockSelector2.Verify(s => s.SelectServers(_description, selector1Selected), Times.Once);
     }
 }

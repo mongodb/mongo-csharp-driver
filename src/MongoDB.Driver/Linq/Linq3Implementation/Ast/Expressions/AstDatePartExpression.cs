@@ -17,68 +17,67 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstDatePartExpression : AstExpression
 {
-    internal sealed class AstDatePartExpression : AstExpression
+    private readonly AstExpression _date;
+    private readonly AstDatePart _part;
+    private readonly AstExpression _timezone;
+
+    public AstDatePartExpression(
+        AstDatePart part,
+        AstExpression date,
+        AstExpression timezone = null)
     {
-        private readonly AstExpression _date;
-        private readonly AstDatePart _part;
-        private readonly AstExpression _timezone;
+        _part = part;
+        _date = Ensure.IsNotNull(date, nameof(date));
+        _timezone = timezone;
+    }
 
-        public AstDatePartExpression(
-            AstDatePart part,
-            AstExpression date,
-            AstExpression timezone = null)
+    public AstExpression Date => _date;
+    public override AstNodeType NodeType => AstNodeType.DatePartExpression;
+    public AstDatePart Part => _part;
+    public AstExpression Timezone => _timezone;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitDatePartExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _part = part;
-            _date = Ensure.IsNotNull(date, nameof(date));
-            _timezone = timezone;
+            { _part.Render(), RenderArgs() }
+        };
+    }
+
+    public AstDatePartExpression Update(
+        AstExpression date,
+        AstExpression timezone)
+    {
+        if (date == _date && timezone == _timezone)
+        {
+            return this;
         }
 
-        public AstExpression Date => _date;
-        public override AstNodeType NodeType => AstNodeType.DatePartExpression;
-        public AstDatePart Part => _part;
-        public AstExpression Timezone => _timezone;
+        return new AstDatePartExpression(_part, date, timezone);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+    private BsonValue RenderArgs()
+    {
+        if (_timezone == null)
         {
-            return visitor.VisitDatePartExpression(this);
+            return _date.Render();
         }
-
-        public override BsonValue Render()
+        else
         {
             return new BsonDocument
             {
-                { _part.Render(), RenderArgs() }
+                { "date", _date.Render() },
+                { "timezone", _timezone.Render() }
             };
-        }
-
-        public AstDatePartExpression Update(
-            AstExpression date,
-            AstExpression timezone)
-        {
-            if (date == _date && timezone == _timezone)
-            {
-                return this;
-            }
-
-            return new AstDatePartExpression(_part, date, timezone);
-        }
-
-        private BsonValue RenderArgs()
-        {
-            if (_timezone == null)
-            {
-                return _date.Render();
-            }
-            else
-            {
-                return new BsonDocument
-                {
-                    { "date", _date.Render() },
-                    { "timezone", _timezone.Render() }
-                };
-            }
         }
     }
 }

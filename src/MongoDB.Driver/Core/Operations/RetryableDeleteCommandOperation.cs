@@ -25,100 +25,99 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class RetryableDeleteCommandOperation : RetryableWriteCommandOperationBase
 {
-    internal sealed class RetryableDeleteCommandOperation : RetryableWriteCommandOperationBase
+    private readonly CollectionNamespace _collectionNamespace;
+    private readonly BatchableSource<DeleteRequest> _deletes;
+    private BsonDocument _let;
+
+    public RetryableDeleteCommandOperation(
+        CollectionNamespace collectionNamespace,
+        BatchableSource<DeleteRequest> deletes,
+        MessageEncoderSettings messageEncoderSettings)
+        : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
     {
-        private readonly CollectionNamespace _collectionNamespace;
-        private readonly BatchableSource<DeleteRequest> _deletes;
-        private BsonDocument _let;
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _deletes = Ensure.IsNotNull(deletes, nameof(deletes));
+    }
 
-        public RetryableDeleteCommandOperation(
-            CollectionNamespace collectionNamespace,
-            BatchableSource<DeleteRequest> deletes,
-            MessageEncoderSettings messageEncoderSettings)
-            : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
+
+    public CollectionNamespace CollectionNamespace
+    {
+        get { return _collectionNamespace; }
+    }
+
+    public override string OperationName => null;
+
+    public BatchableSource<DeleteRequest> Deletes
+    {
+        get { return _deletes; }
+    }
+
+    protected override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
+        var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
+        return new BsonDocument
         {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _deletes = Ensure.IsNotNull(deletes, nameof(deletes));
+            { "delete", _collectionNamespace.CollectionName },
+            { "ordered", IsOrdered },
+            { "comment", Comment, Comment != null },
+            { "readConcern", readConcern, readConcern != null },
+            { "writeConcern", writeConcern, writeConcern != null },
+            { "txnNumber", () => transactionNumber.Value, transactionNumber.HasValue },
+            { "let", _let, _let != null }
+        };
+    }
+
+    /// <inheritdoc />
+    protected override IEnumerable<BatchableCommandMessageSection> CreateCommandPayloads(IChannelHandle channel, int attempt)
+    {
+        BatchableSource<DeleteRequest> deletes;
+        if (attempt == 1)
+        {
+            deletes = _deletes;
         }
-
-        public BsonDocument Let
+        else
         {
-            get { return _let; }
-            set { _let = value; }
+            deletes = new BatchableSource<DeleteRequest>(_deletes.Items, _deletes.Offset, _deletes.ProcessedCount, canBeSplit: false);
         }
+        var maxBatchCount = Math.Min(MaxBatchCount ?? int.MaxValue, channel.ConnectionDescription.MaxBatchCount);
+        var maxDocumentSize = channel.ConnectionDescription.MaxWireDocumentSize;
+        var payload = new Type1CommandMessageSection<DeleteRequest>("deletes", deletes, DeleteRequestSerializer.Instance, NoOpElementNameValidator.Instance, maxBatchCount, maxDocumentSize);
+        return new Type1CommandMessageSection[] { payload };
+    }
 
-        public CollectionNamespace CollectionNamespace
+    private class DeleteRequestSerializer : SealedClassSerializerBase<DeleteRequest>
+    {
+        public static readonly IBsonSerializer<DeleteRequest> Instance = new DeleteRequestSerializer();
+
+        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, DeleteRequest value)
         {
-            get { return _collectionNamespace; }
-        }
-
-        public override string OperationName => null;
-
-        public BatchableSource<DeleteRequest> Deletes
-        {
-            get { return _deletes; }
-        }
-
-        protected override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
-            var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
-            return new BsonDocument
+            var writer = context.Writer;
+            writer.WriteStartDocument();
+            writer.WriteName("q");
+            BsonDocumentSerializer.Instance.Serialize(context, value.Filter);
+            writer.WriteName("limit");
+            writer.WriteInt32(value.Limit);
+            if (value.Collation != null)
             {
-                { "delete", _collectionNamespace.CollectionName },
-                { "ordered", IsOrdered },
-                { "comment", Comment, Comment != null },
-                { "readConcern", readConcern, readConcern != null },
-                { "writeConcern", writeConcern, writeConcern != null },
-                { "txnNumber", () => transactionNumber.Value, transactionNumber.HasValue },
-                { "let", _let, _let != null }
-            };
-        }
-
-        /// <inheritdoc />
-        protected override IEnumerable<BatchableCommandMessageSection> CreateCommandPayloads(IChannelHandle channel, int attempt)
-        {
-            BatchableSource<DeleteRequest> deletes;
-            if (attempt == 1)
-            {
-                deletes = _deletes;
+                writer.WriteName("collation");
+                BsonDocumentSerializer.Instance.Serialize(context, value.Collation.ToBsonDocument());
             }
-            else
+            if (value.Hint != null)
             {
-                deletes = new BatchableSource<DeleteRequest>(_deletes.Items, _deletes.Offset, _deletes.ProcessedCount, canBeSplit: false);
+                writer.WriteName("hint");
+                BsonValueSerializer.Instance.Serialize(context, value.Hint);
             }
-            var maxBatchCount = Math.Min(MaxBatchCount ?? int.MaxValue, channel.ConnectionDescription.MaxBatchCount);
-            var maxDocumentSize = channel.ConnectionDescription.MaxWireDocumentSize;
-            var payload = new Type1CommandMessageSection<DeleteRequest>("deletes", deletes, DeleteRequestSerializer.Instance, NoOpElementNameValidator.Instance, maxBatchCount, maxDocumentSize);
-            return new Type1CommandMessageSection[] { payload };
-        }
-
-        private class DeleteRequestSerializer : SealedClassSerializerBase<DeleteRequest>
-        {
-            public static readonly IBsonSerializer<DeleteRequest> Instance = new DeleteRequestSerializer();
-
-            protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, DeleteRequest value)
-            {
-                var writer = context.Writer;
-                writer.WriteStartDocument();
-                writer.WriteName("q");
-                BsonDocumentSerializer.Instance.Serialize(context, value.Filter);
-                writer.WriteName("limit");
-                writer.WriteInt32(value.Limit);
-                if (value.Collation != null)
-                {
-                    writer.WriteName("collation");
-                    BsonDocumentSerializer.Instance.Serialize(context, value.Collation.ToBsonDocument());
-                }
-                if (value.Hint != null)
-                {
-                    writer.WriteName("hint");
-                    BsonValueSerializer.Instance.Serialize(context, value.Hint);
-                }
-                writer.WriteEndDocument();
-            }
+            writer.WriteEndDocument();
         }
     }
 }

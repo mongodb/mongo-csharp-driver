@@ -20,65 +20,64 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-2930.
+public class GuidRepresentationAttributeSerializationTests
 {
-    // Regression test for CSHARP-2930.
-    public class GuidRepresentationAttributeSerializationTests
+    [Fact]
+    public void Deserialize_Guid_property_with_undefined_representation_should_throw()
     {
-        [Fact]
-        public void Deserialize_Guid_property_with_undefined_representation_should_throw()
-        {
-            var json = "{ \"_id\" : 1, \"G\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }";
+        var json = "{ \"_id\" : 1, \"G\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }";
 
-            var exception = Record.Exception(() => BsonSerializer.Deserialize<C1>(json));
+        var exception = Record.Exception(() => BsonSerializer.Deserialize<C1>(json));
 
-            exception.Should().BeOfType<FormatException>();
-            exception.Message.Should().Contain("GuidSerializer cannot deserialize a Guid when GuidRepresentation is Unspecified");
-        }
+        exception.Should().BeOfType<FormatException>();
+        exception.Message.Should().Contain("GuidSerializer cannot deserialize a Guid when GuidRepresentation is Unspecified");
+    }
 
-        [Fact]
-        public void Deserialize_Guid_property_with_defined_representation_should_work()
-        {
-            var json = "{ \"_id\" : 1, \"G\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }";
+    [Fact]
+    public void Deserialize_Guid_property_with_defined_representation_should_work()
+    {
+        var json = "{ \"_id\" : 1, \"G\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }";
 
-            var c = BsonSerializer.Deserialize<C2>(json);
+        var c = BsonSerializer.Deserialize<C2>(json);
 
-            c.Id.Should().Be(1);
-            c.G.Should().Be(Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10"));
-        }
+        c.Id.Should().Be(1);
+        c.G.Should().Be(Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10"));
+    }
 
-        [Fact]
-        public void Serialize_Guid_property_with_undefined_representation_should_throw()
-        {
-            var c = new C1 { Id = 1, G = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10") };
+    [Fact]
+    public void Serialize_Guid_property_with_undefined_representation_should_throw()
+    {
+        var c = new C1 { Id = 1, G = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10") };
 
-            var exception = Record.Exception(() => c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }));
+        var exception = Record.Exception(() => c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }));
 
-            exception.Should().BeOfType<BsonSerializationException>();
-            exception.Message.Should().Contain("GuidSerializer cannot serialize a Guid when GuidRepresentation is Unspecified");
-        }
+        exception.Should().BeOfType<BsonSerializationException>();
+        exception.Message.Should().Contain("GuidSerializer cannot serialize a Guid when GuidRepresentation is Unspecified");
+    }
 
-        [Fact]
-        public void Serialize_Guid_property_with_defined_representation_should_work()
-        {
-            var c = new C2 { Id = 1, G = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10") };
+    [Fact]
+    public void Serialize_Guid_property_with_defined_representation_should_work()
+    {
+        var c = new C2 { Id = 1, G = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10") };
 
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
 
-            json.Should().Be("{ \"_id\" : 1, \"G\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }");
-        }
+        json.Should().Be("{ \"_id\" : 1, \"G\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }");
+    }
 
-        public class C1
-        {
-            public int Id { get; set; }
-            public Guid G { get; set; }
-        }
+    public class C1
+    {
+        public int Id { get; set; }
+        public Guid G { get; set; }
+    }
 
-        public class C2
-        {
-            public int Id { get; set; }
-            [BsonGuidRepresentation(GuidRepresentation.Standard)]
-            public Guid G { get; set; }
-        }
+    public class C2
+    {
+        public int Id { get; set; }
+        [BsonGuidRepresentation(GuidRepresentation.Standard)]
+        public Guid G { get; set; }
     }
 }

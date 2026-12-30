@@ -20,124 +20,123 @@ using System.Net;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+/// <summary>
+/// Represents the config of a replica set (as reported by one of the members of the replica set).
+/// </summary>
+public sealed class ReplicaSetConfig : IEquatable<ReplicaSetConfig>
 {
+    #region static
     /// <summary>
-    /// Represents the config of a replica set (as reported by one of the members of the replica set).
+    /// Gets an empty replica set config.
     /// </summary>
-    public sealed class ReplicaSetConfig : IEquatable<ReplicaSetConfig>
+    /// <value>
+    /// An empty replica set config.
+    /// </value>
+    public static ReplicaSetConfig Empty
     {
-        #region static
-        /// <summary>
-        /// Gets an empty replica set config.
-        /// </summary>
-        /// <value>
-        /// An empty replica set config.
-        /// </value>
-        public static ReplicaSetConfig Empty
+        get { return new ReplicaSetConfig(Enumerable.Empty<EndPoint>(), null, null, null); }
+    }
+    #endregion
+
+    private readonly List<EndPoint> _members;
+    private readonly string _name;
+    private readonly EndPoint _primary;
+    private readonly int? _version;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReplicaSetConfig"/> class.
+    /// </summary>
+    /// <param name="members">The members.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="primary">The primary.</param>
+    /// <param name="version">The version.</param>
+    public ReplicaSetConfig(
+        IEnumerable<EndPoint> members,
+        string name,
+        EndPoint primary,
+        int? version)
+    {
+        _members = Ensure.IsNotNull(members, nameof(members)).ToList();
+        _name = name; // can be null
+        _primary = primary; // can be null
+        _version = version;
+    }
+
+    /// <summary>
+    /// Gets the members.
+    /// </summary>
+    /// <value>
+    /// The members.
+    /// </value>
+    public IReadOnlyList<EndPoint> Members
+    {
+        get { return _members; }
+    }
+
+    /// <summary>
+    /// Gets the name of the replica set.
+    /// </summary>
+    /// <value>
+    /// The name of the replica set.
+    /// </value>
+    public string Name
+    {
+        get { return _name; }
+    }
+
+    /// <summary>
+    /// Gets the primary.
+    /// </summary>
+    /// <value>
+    /// The primary.
+    /// </value>
+    public EndPoint Primary
+    {
+        get { return _primary; }
+    }
+
+    /// <summary>
+    /// Gets the replica set config version.
+    /// </summary>
+    /// <value>
+    /// The replica set config version.
+    /// </value>
+    public int? Version
+    {
+        get { return _version; }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ReplicaSetConfig);
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(ReplicaSetConfig other)
+    {
+        if (other == null)
         {
-            get { return new ReplicaSetConfig(Enumerable.Empty<EndPoint>(), null, null, null); }
-        }
-        #endregion
-
-        private readonly List<EndPoint> _members;
-        private readonly string _name;
-        private readonly EndPoint _primary;
-        private readonly int? _version;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReplicaSetConfig"/> class.
-        /// </summary>
-        /// <param name="members">The members.</param>
-        /// <param name="name">The name.</param>
-        /// <param name="primary">The primary.</param>
-        /// <param name="version">The version.</param>
-        public ReplicaSetConfig(
-            IEnumerable<EndPoint> members,
-            string name,
-            EndPoint primary,
-            int? version)
-        {
-            _members = Ensure.IsNotNull(members, nameof(members)).ToList();
-            _name = name; // can be null
-            _primary = primary; // can be null
-            _version = version;
-        }
-
-        /// <summary>
-        /// Gets the members.
-        /// </summary>
-        /// <value>
-        /// The members.
-        /// </value>
-        public IReadOnlyList<EndPoint> Members
-        {
-            get { return _members; }
-        }
-
-        /// <summary>
-        /// Gets the name of the replica set.
-        /// </summary>
-        /// <value>
-        /// The name of the replica set.
-        /// </value>
-        public string Name
-        {
-            get { return _name; }
-        }
-
-        /// <summary>
-        /// Gets the primary.
-        /// </summary>
-        /// <value>
-        /// The primary.
-        /// </value>
-        public EndPoint Primary
-        {
-            get { return _primary; }
-        }
-
-        /// <summary>
-        /// Gets the replica set config version.
-        /// </summary>
-        /// <value>
-        /// The replica set config version.
-        /// </value>
-        public int? Version
-        {
-            get { return _version; }
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ReplicaSetConfig);
-        }
-
-        /// <inheritdoc/>
-        public bool Equals(ReplicaSetConfig other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-
-            return
-                _members.SequenceEqual(other._members) &&
-                object.Equals(_name, other._name) &&
-                object.Equals(_primary, other._primary) &&
-                _version.Equals(other._version);
+            return false;
         }
 
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return new Hasher()
-                .HashElements(_members)
-                .Hash(_name)
-                .Hash(_primary)
-                .Hash(_version)
-                .GetHashCode();
-        }
+        return
+            _members.SequenceEqual(other._members) &&
+            object.Equals(_name, other._name) &&
+            object.Equals(_primary, other._primary) &&
+            _version.Equals(other._version);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .HashElements(_members)
+            .Hash(_name)
+            .Hash(_primary)
+            .Hash(_version)
+            .GetHashCode();
     }
 }

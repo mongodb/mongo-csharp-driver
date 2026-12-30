@@ -21,48 +21,47 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class TrimMethodToAggregationExpressionTranslator
 {
-    internal static class TrimMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(StringMethod.TrimOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var objectExpression = expression.Object;
+            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
 
-            if (method.IsOneOf(StringMethod.TrimOverloads))
-            {
-                var objectExpression = expression.Object;
-                var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+            var trimCharsExpression = arguments.FirstOrDefault();
+            var trimCharsValue = GetTrimCharsValue(trimCharsExpression);
 
-                var trimCharsExpression = arguments.FirstOrDefault();
-                var trimCharsValue = GetTrimCharsValue(trimCharsExpression);
-
-                AstExpression ast =
-                    method.Name switch
-                    {
-                        "Trim" => AstExpression.Trim(objectTranslation.Ast, trimCharsValue),
-                        "TrimEnd" => AstExpression.RTrim(objectTranslation.Ast, trimCharsValue),
-                        "TrimStart" => AstExpression.LTrim(objectTranslation.Ast, trimCharsValue),
-                        _ => throw new InvalidOperationException()
-                    };
-
-                var resultSerializer = context.GetSerializer(expression);
-                return new TranslatedExpression(expression, ast, resultSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-
-            AstExpression GetTrimCharsValue(Expression trimCharsExpression)
-            {
-                if (trimCharsExpression == null)
+            AstExpression ast =
+                method.Name switch
                 {
-                    return null;
-                }
+                    "Trim" => AstExpression.Trim(objectTranslation.Ast, trimCharsValue),
+                    "TrimEnd" => AstExpression.RTrim(objectTranslation.Ast, trimCharsValue),
+                    "TrimStart" => AstExpression.LTrim(objectTranslation.Ast, trimCharsValue),
+                    _ => throw new InvalidOperationException()
+                };
 
-                var trimChars = trimCharsExpression.GetConstantValue<char[]>(containingExpression: expression);
-                return trimChars.Length == 0 ? null : AstExpression.Constant(new string(trimChars));
+            var resultSerializer = context.GetSerializer(expression);
+            return new TranslatedExpression(expression, ast, resultSerializer);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+
+        AstExpression GetTrimCharsValue(Expression trimCharsExpression)
+        {
+            if (trimCharsExpression == null)
+            {
+                return null;
             }
+
+            var trimChars = trimCharsExpression.GetConstantValue<char[]>(containingExpression: expression);
+            return trimChars.Length == 0 ? null : AstExpression.Constant(new string(trimChars));
         }
     }
 }

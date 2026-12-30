@@ -13,27 +13,26 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents the data type of a binary Vector.
+/// </summary>
+/// <seealso cref="BinaryVector{TItem}"/>
+public enum BinaryVectorDataType
 {
     /// <summary>
-    /// Represents the data type of a binary Vector.
+    /// Data type is float32.
     /// </summary>
-    /// <seealso cref="BinaryVector{TItem}"/>
-    public enum BinaryVectorDataType
-    {
-        /// <summary>
-        /// Data type is float32.
-        /// </summary>
-        Float32 = 0x27,
+    Float32 = 0x27,
 
-        /// <summary>
-        /// Data type is int8.
-        /// </summary>
-        Int8 = 0x03,
+    /// <summary>
+    /// Data type is int8.
+    /// </summary>
+    Int8 = 0x03,
 
-        /// <summary>
-        /// Data type is packed bit.
-        /// </summary>
-        PackedBit = 0x10
-    }
+    /// <summary>
+    /// Data type is packed bit.
+    /// </summary>
+    PackedBit = 0x10
 }

@@ -19,65 +19,64 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenDropIndexTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenDropIndexTest : JsonDrivenCollectionTest
+    private string _indexName;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenDropIndexTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private string _indexName;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenDropIndexTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    protected override void AssertResult()
+    {
+    }
+
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments");
+        base.Arrange(document);
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
+            _collection.Indexes.DropOne(_indexName, cancellationToken);
+        }
+        else
+        {
+            _collection.Indexes.DropOne(_session, _indexName, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            await _collection.Indexes.DropOneAsync(_indexName, cancellationToken);
+        }
+        else
+        {
+            await _collection.Indexes.DropOneAsync(_session, _indexName, cancellationToken);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "name":
+                _indexName = value.ToString();
+                return;
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        protected override void AssertResult()
-        {
-        }
-
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments");
-            base.Arrange(document);
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _collection.Indexes.DropOne(_indexName, cancellationToken);
-            }
-            else
-            {
-                _collection.Indexes.DropOne(_session, _indexName, cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                await _collection.Indexes.DropOneAsync(_indexName, cancellationToken);
-            }
-            else
-            {
-                await _collection.Indexes.DropOneAsync(_session, _indexName, cancellationToken);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "name":
-                    _indexName = value.ToString();
-                    return;
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

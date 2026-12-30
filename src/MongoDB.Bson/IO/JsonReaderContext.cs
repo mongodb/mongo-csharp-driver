@@ -13,41 +13,36 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+internal class JsonReaderContext
 {
-    internal class JsonReaderContext
+    private readonly JsonReaderContext _parentContext;
+
+    // used by Clone
+    private JsonReaderContext()
     {
-        private readonly JsonReaderContext _parentContext;
-        private readonly ContextType _contextType;
+    }
 
-        // used by Clone
-        private JsonReaderContext()
-        {
-        }
+    internal JsonReaderContext(JsonReaderContext parentContext, ContextType contextType)
+    {
+        _parentContext = parentContext;
+        ContextType = contextType;
+    }
 
-        internal JsonReaderContext(JsonReaderContext parentContext, ContextType contextType)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-        }
+    internal ContextType ContextType { get; }
 
-        internal ContextType ContextType
-        {
-            get { return _contextType; }
-        }
+    /// <summary>
+    /// Creates a clone of the context.
+    /// </summary>
+    /// <returns>A clone of the context.</returns>
+    public JsonReaderContext Clone()
+    {
+        return new JsonReaderContext(_parentContext, ContextType);
+    }
 
-        /// <summary>
-        /// Creates a clone of the context.
-        /// </summary>
-        /// <returns>A clone of the context.</returns>
-        public JsonReaderContext Clone()
-        {
-            return new JsonReaderContext(_parentContext, _contextType);
-        }
-
-        public JsonReaderContext PopContext()
-        {
-            return _parentContext;
-        }
+    public JsonReaderContext PopContext()
+    {
+        return _parentContext;
     }
 }

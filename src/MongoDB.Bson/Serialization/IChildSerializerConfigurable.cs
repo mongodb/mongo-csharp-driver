@@ -13,30 +13,29 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+// this interface is public so custom serializers can choose to implement it
+// but typically you would choose to implement this interface explicitly
+// these methods support forwarding attributes to child serializers and wouldn't normally be public
+
+/// <summary>
+/// Represents a serializer that has a child serializer that configuration attributes can be forwarded to.
+/// </summary>
+public interface IChildSerializerConfigurable
 {
-    // this interface is public so custom serializers can choose to implement it
-    // but typically you would choose to implement this interface explicitly
-    // these methods support forwarding attributes to child serializers and wouldn't normally be public
+    /// <summary>
+    /// Gets the child serializer.
+    /// </summary>
+    /// <value>
+    /// The child serializer.
+    /// </value>
+    IBsonSerializer ChildSerializer { get; }
 
     /// <summary>
-    /// Represents a serializer that has a child serializer that configuration attributes can be forwarded to.
+    /// Returns a serializer that has been reconfigured with the specified child serializer.
     /// </summary>
-    public interface IChildSerializerConfigurable
-    {
-        /// <summary>
-        /// Gets the child serializer.
-        /// </summary>
-        /// <value>
-        /// The child serializer.
-        /// </value>
-        IBsonSerializer ChildSerializer { get; }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified child serializer.
-        /// </summary>
-        /// <param name="childSerializer">The child serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        IBsonSerializer WithChildSerializer(IBsonSerializer childSerializer);
-    }
+    /// <param name="childSerializer">The child serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    IBsonSerializer WithChildSerializer(IBsonSerializer childSerializer);
 }

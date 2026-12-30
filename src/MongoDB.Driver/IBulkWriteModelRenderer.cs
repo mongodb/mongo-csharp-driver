@@ -16,21 +16,20 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal interface IBulkWriteModelRenderer
 {
-    internal interface IBulkWriteModelRenderer
-    {
-        void RenderDeleteMany<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteDeleteManyModel<TDocument> deleteManyModel);
+    void RenderDeleteMany<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteDeleteManyModel<TDocument> deleteManyModel);
 
-        void RenderDeleteOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteDeleteOneModel<TDocument> deleteOneModel);
+    void RenderDeleteOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteDeleteOneModel<TDocument> deleteOneModel);
 
-        void RenderInsertOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteInsertOneModel<TDocument> insertOneModel);
+    void RenderInsertOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteInsertOneModel<TDocument> insertOneModel);
 
-        void RenderReplaceOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteReplaceOneModel<TDocument> replaceOneModel);
+    void RenderReplaceOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteReplaceOneModel<TDocument> replaceOneModel);
 
-        void RenderUpdateMany<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteUpdateManyModel<TDocument> updateOneModel);
+    void RenderUpdateMany<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteUpdateManyModel<TDocument> updateOneModel);
 
-        void RenderUpdateOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteUpdateOneModel<TDocument> updateManyModel);
-    }
+    void RenderUpdateOne<TDocument>(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, BulkWriteUpdateOneModel<TDocument> updateManyModel);
 }
 

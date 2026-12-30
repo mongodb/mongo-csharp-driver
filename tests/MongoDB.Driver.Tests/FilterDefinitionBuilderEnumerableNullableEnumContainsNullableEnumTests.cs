@@ -21,31 +21,30 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class FilterDefinitionBuilderEnumerableNullableEnumContainsNullableEnumTests
 {
-    public class FilterDefinitionBuilderEnumerableNullableEnumContainsNullableEnumTests
+    private static readonly RenderArgs<C> s_args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
+    private static readonly FilterDefinitionBuilder<C> s_subject = Builders<C>.Filter;
+
+    public enum E { A, B };
+
+    public class C
     {
-        private static readonly RenderArgs<C> __args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
-        private static readonly FilterDefinitionBuilder<C> __subject = Builders<C>.Filter;
+        public int Id;
+        [BsonRepresentation(BsonType.String)]
+        public E? P;
+    }
 
-        public enum E { A, B };
+    [Fact]
+    public void Contains_should_render_correctly()
+    {
+        var values = (IEnumerable<E?>)new E?[] { null, E.A, E.B };
+        var filter = s_subject.Where(x => values.Contains(x.P));
 
-        public class C
-        {
-            public int Id;
-            [BsonRepresentation(BsonType.String)]
-            public E? P;
-        }
+        var result = filter.Render(s_args);
 
-        [Fact]
-        public void Contains_should_render_correctly()
-        {
-            var values = (IEnumerable<E?>)new E?[] { null, E.A, E.B };
-            var filter = __subject.Where(x => values.Contains(x.P));
-
-            var result = filter.Render(__args);
-
-            result.Should().Be("{ P : { $in : [ null, 'A', 'B' ] } }");
-        }
+        result.Should().Be("{ P : { $in : [ null, 'A', 'B' ] } }");
     }
 }

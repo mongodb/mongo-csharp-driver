@@ -19,79 +19,78 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.GridFS;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedGridFsDownloadByNameOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedGridFsDownloadByNameOperation : IUnifiedEntityTestOperation
+    private readonly GridFSBucket _bucket;
+    private readonly string _fileName;
+    private readonly GridFSDownloadByNameOptions _options;
+
+    public UnifiedGridFsDownloadByNameOperation(
+        GridFSBucket bucket,
+        string fileName,
+        GridFSDownloadByNameOptions options)
     {
-        private readonly GridFSBucket _bucket;
-        private readonly string _fileName;
-        private readonly GridFSDownloadByNameOptions _options;
+        _bucket = bucket;
+        _fileName = fileName;
+        _options = options;
+    }
 
-        public UnifiedGridFsDownloadByNameOperation(
-            GridFSBucket bucket,
-            string fileName,
-            GridFSDownloadByNameOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _bucket = bucket;
-            _fileName = fileName;
-            _options = options;
+            var result = _bucket.DownloadAsBytesByName(_fileName, _options, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(BsonUtils.ToHexString(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _bucket.DownloadAsBytesByName(_fileName, _options, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(BsonUtils.ToHexString(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _bucket.DownloadAsBytesByNameAsync(_fileName, _options, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(BsonUtils.ToHexString(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedGridFsDownloadByNameOperationBuilder(UnifiedEntityMap entityMap)
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        public UnifiedGridFsDownloadByNameOperation Build(string targetBucketId, BsonDocument arguments)
+        try
         {
-            var bucket = entityMap.Buckets[targetBucketId];
+            var result = await _bucket.DownloadAsBytesByNameAsync(_fileName, _options, cancellationToken: cancellationToken);
 
-            string filename = null;
-            GridFSDownloadByNameOptions options = null;
-
-            foreach (var argument in arguments)
-            {
-                switch (argument.Name)
-                {
-                    case "filename":
-                        filename = argument.Value.AsString;
-                        break;
-                    case "revision":
-                        options = options ?? new GridFSDownloadByNameOptions();
-                        options.Revision = argument.Value.AsInt32;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid UnifiedGridFsDownloadByNameOperation argument name: '{argument.Name}'.");
-                }
-            }
-
-            return new UnifiedGridFsDownloadByNameOperation(bucket, filename, options);
+            return OperationResult.FromResult(BsonUtils.ToHexString(result));
         }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+}
+
+public class UnifiedGridFsDownloadByNameOperationBuilder(UnifiedEntityMap entityMap)
+{
+    public UnifiedGridFsDownloadByNameOperation Build(string targetBucketId, BsonDocument arguments)
+    {
+        var bucket = entityMap.Buckets[targetBucketId];
+
+        string filename = null;
+        GridFSDownloadByNameOptions options = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
+            {
+                case "filename":
+                    filename = argument.Value.AsString;
+                    break;
+                case "revision":
+                    options = options ?? new GridFSDownloadByNameOptions();
+                    options.Revision = argument.Value.AsInt32;
+                    break;
+                default:
+                    throw new FormatException($"Invalid UnifiedGridFsDownloadByNameOperation argument name: '{argument.Name}'.");
+            }
+        }
+
+        return new UnifiedGridFsDownloadByNameOperation(bucket, filename, options);
     }
 }

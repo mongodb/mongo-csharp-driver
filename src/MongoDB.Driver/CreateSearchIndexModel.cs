@@ -16,76 +16,75 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Defines a search index model using a <see cref="BsonDocument"/> definition. Consider using
+/// <see cref="CreateVectorSearchIndexModel{TDocument}"/> to build vector indexes without specifying the BSON directly.
+/// </summary>
+public class CreateSearchIndexModel
 {
+    private readonly BsonDocument _definition;
+    private readonly SearchIndexType? _type;
+    private readonly string _name;
+
+    /// <summary>Gets the index name.</summary>
+    /// <value>The index name.</value>
+    public string Name => _name;
+
+    /// <summary>Gets the index type.</summary>
+    /// <value>The index type.</value>
+    public SearchIndexType? Type => _type;
+
     /// <summary>
-    /// Defines a search index model using a <see cref="BsonDocument"/> definition. Consider using
-    /// <see cref="CreateVectorSearchIndexModel{TDocument}"/> to build vector indexes without specifying the BSON directly.
+    /// Gets the index definition, if one was passed to a constructor of this class, otherwise throws.
     /// </summary>
-    public class CreateSearchIndexModel
+    /// <value>The definition.</value>
+    public BsonDocument Definition
+        => _definition ?? throw new NotSupportedException(
+            "This method should not be called on this subtype. Instead, call 'Render' to create a BSON document for the index model.");
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CreateSearchIndexModel"/> class, passing the index
+    /// model as a <see cref="BsonDocument"/>.
+    /// </summary>
+    /// <remarks>
+    /// Consider using <see cref="CreateVectorSearchIndexModel{TDocument}"/> to build vector indexes without specifying
+    /// the BSON directly.
+    /// </remarks>
+    /// <param name="name">The index name.</param>
+    /// <param name="definition">The index definition.</param>
+    public CreateSearchIndexModel(string name, BsonDocument definition)
+        : this(name, null, definition)
     {
-        private readonly BsonDocument _definition;
-        private readonly SearchIndexType? _type;
-        private readonly string _name;
+    }
 
-        /// <summary>Gets the index name.</summary>
-        /// <value>The index name.</value>
-        public string Name => _name;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CreateSearchIndexModel"/> class, passing the index
+    /// model as a <see cref="BsonDocument"/>.
+    /// </summary>
+    /// <remarks>
+    /// Consider using <see cref="CreateVectorSearchIndexModel{TDocument}"/> to build vector indexes without specifying
+    /// the BSON directly.
+    /// </remarks>
+    /// <param name="name">The index name.</param>
+    /// <param name="type">The index type.</param>
+    /// <param name="definition">The index definition.</param>
+    public CreateSearchIndexModel(string name, SearchIndexType? type, BsonDocument definition)
+    {
+        _name = name;
+        _type = type;
+        _definition = definition;
+    }
 
-        /// <summary>Gets the index type.</summary>
-        /// <value>The index type.</value>
-        public SearchIndexType? Type => _type;
-
-        /// <summary>
-        /// Gets the index definition, if one was passed to a constructor of this class, otherwise throws.
-        /// </summary>
-        /// <value>The definition.</value>
-        public BsonDocument Definition
-            => _definition ?? throw new NotSupportedException(
-                "This method should not be called on this subtype. Instead, call 'Render' to create a BSON document for the index model.");
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateSearchIndexModel"/> class, passing the index
-        /// model as a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <remarks>
-        /// Consider using <see cref="CreateVectorSearchIndexModel{TDocument}"/> to build vector indexes without specifying
-        /// the BSON directly.
-        /// </remarks>
-        /// <param name="name">The index name.</param>
-        /// <param name="definition">The index definition.</param>
-        public CreateSearchIndexModel(string name, BsonDocument definition)
-            : this(name, null, definition)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateSearchIndexModel"/> class, passing the index
-        /// model as a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <remarks>
-        /// Consider using <see cref="CreateVectorSearchIndexModel{TDocument}"/> to build vector indexes without specifying
-        /// the BSON directly.
-        /// </remarks>
-        /// <param name="name">The index name.</param>
-        /// <param name="type">The index type.</param>
-        /// <param name="definition">The index definition.</param>
-        public CreateSearchIndexModel(string name, SearchIndexType? type, BsonDocument definition)
-        {
-            _name = name;
-            _type = type;
-            _definition = definition;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateSearchIndexModel"/> class.
-        /// </summary>
-        /// <param name="name">The index name.</param>
-        /// <param name="type">The index type.</param>
-        protected CreateSearchIndexModel(string name, SearchIndexType? type)
-        {
-            _name = name;
-            _type = type;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CreateSearchIndexModel"/> class.
+    /// </summary>
+    /// <param name="name">The index name.</param>
+    /// <param name="type">The index type.</param>
+    protected CreateSearchIndexModel(string name, SearchIndexType? type)
+    {
+        _name = name;
+        _type = type;
     }
 }

@@ -13,26 +13,25 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a serializer that has multiple child serializers that configuration attributes can be forwarded to.
+/// </summary>
+public interface IMultipleChildSerializersConfigurable
 {
     /// <summary>
-    /// Represents a serializer that has multiple child serializers that configuration attributes can be forwarded to.
+    /// Gets the child serializers.
     /// </summary>
-    public interface IMultipleChildSerializersConfigurable
-    {
-        /// <summary>
-        /// Gets the child serializers.
-        /// </summary>
-        /// <value>
-        /// The child serializers.
-        /// </value>
-        IBsonSerializer[] ChildSerializers { get; }
+    /// <value>
+    /// The child serializers.
+    /// </value>
+    IBsonSerializer[] ChildSerializers { get; }
 
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified child serializers.
-        /// </summary>
-        /// <param name="childSerializers">The child serializers.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        IBsonSerializer WithChildSerializers(IBsonSerializer[] childSerializers);
-    }
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified child serializers.
+    /// </summary>
+    /// <param name="childSerializers">The child serializers.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    IBsonSerializer WithChildSerializers(IBsonSerializer[] childSerializers);
 }

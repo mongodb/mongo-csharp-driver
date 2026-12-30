@@ -16,17 +16,16 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class ArrayMethod
 {
-    internal static class ArrayMethod
+    private static readonly MethodInfo s_exists;
+
+    static ArrayMethod()
     {
-        private static readonly MethodInfo __exists;
-
-        static ArrayMethod()
-        {
-            __exists = ReflectionInfo.Method((object[] array, Predicate<object> match) => Array.Exists(array, match));
-        }
-
-        public static MethodInfo Exists => __exists;
+        s_exists = ReflectionInfo.Method((object[] array, Predicate<object> match) => Array.Exists(array, match));
     }
+
+    public static MethodInfo Exists => s_exists;
 }

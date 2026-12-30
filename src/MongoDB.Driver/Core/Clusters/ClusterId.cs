@@ -16,69 +16,68 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+/// <summary>
+/// Represents a cluster identifier.
+/// </summary>
+public sealed class ClusterId : IEquatable<ClusterId>
 {
+    private readonly int _value;
+
     /// <summary>
-    /// Represents a cluster identifier.
+    /// Initializes a new instance of the <see cref="ClusterId"/> class.
     /// </summary>
-    public sealed class ClusterId : IEquatable<ClusterId>
+    public ClusterId()
+        : this(IdGenerator<ClusterId>.GetNextId())
     {
-        private readonly int _value;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterId"/> class.
-        /// </summary>
-        public ClusterId()
-            : this(IdGenerator<ClusterId>.GetNextId())
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ClusterId"/> class.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    public ClusterId(int value)
+    {
+        _value = value;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterId"/> class.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        public ClusterId(int value)
-        {
-            _value = value;
-        }
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <value>
+    /// The value.
+    /// </value>
+    public int Value
+    {
+        get { return _value; }
+    }
 
-        /// <summary>
-        /// Gets the value.
-        /// </summary>
-        /// <value>
-        /// The value.
-        /// </value>
-        public int Value
+    /// <inheritdoc/>
+    public bool Equals(ClusterId other)
+    {
+        if (other == null)
         {
-            get { return _value; }
+            return false;
         }
+        return _value == other._value;
+    }
 
-        /// <inheritdoc/>
-        public bool Equals(ClusterId other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-            return _value == other._value;
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ClusterId);
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ClusterId);
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return _value.GetHashCode();
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return _value.GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return _value.ToString();
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return _value.ToString();
     }
 }

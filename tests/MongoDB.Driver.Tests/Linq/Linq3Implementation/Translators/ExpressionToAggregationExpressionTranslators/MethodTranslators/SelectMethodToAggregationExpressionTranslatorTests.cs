@@ -21,87 +21,86 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class SelectMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<SelectMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class SelectMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<SelectMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public SelectMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Enumerable_Select_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Enumerable_Select_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable().Select(x => x.A.Select(x => x + 1));
+        var queryable = collection.AsQueryable().Select(x => x.A.Select(x => x + 1));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', in : { $add : ['$$x', 1] } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', in : { $add : ['$$x', 1] } } }, _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(2, 3, 4);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(2, 3, 4);
+    }
 
-        [Fact]
-        public void Enumerable_Select_with_index_should_work()
-        {
-            RequireServer.Check().Supports(Feature.ArrayIndexAs);
+    [Fact]
+    public void Enumerable_Select_with_index_should_work()
+    {
+        RequireServer.Check().Supports(Feature.ArrayIndexAs);
 
-            var collection = Fixture.Collection;
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable().Select(x => x.A.Select((x, i) => x + i));
+        var queryable = collection.AsQueryable().Select(x => x.A.Select((x, i) => x + i));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', arrayIndexAs : 'i', in : { $add : ['$$x', '$$i'] } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', arrayIndexAs : 'i', in : { $add : ['$$x', '$$i'] } } }, _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(1, 3, 5);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(1, 3, 5);
+    }
 
-        [Fact]
-        public void Queryable_Select_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Queryable_Select_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable().Select(x => x.A.AsQueryable().Select(x => x + 1));
+        var queryable = collection.AsQueryable().Select(x => x.A.AsQueryable().Select(x => x + 1));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', in : { $add : ['$$x', 1] } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', in : { $add : ['$$x', 1] } } }, _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(2, 3, 4);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(2, 3, 4);
+    }
 
-        [Fact]
-        public void Queryable_Select_with_index_should_work()
-        {
-            RequireServer.Check().Supports(Feature.ArrayIndexAs);
+    [Fact]
+    public void Queryable_Select_with_index_should_work()
+    {
+        RequireServer.Check().Supports(Feature.ArrayIndexAs);
 
-            var collection = Fixture.Collection;
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable().Select(x => x.A.AsQueryable().Select((x, i) => x + i));
+        var queryable = collection.AsQueryable().Select(x => x.A.AsQueryable().Select((x, i) => x + i));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', arrayIndexAs : 'i', in : { $add : ['$$x', '$$i'] } } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $map : { input : '$A', as : 'x', arrayIndexAs : 'i', in : { $add : ['$$x', '$$i'] } } }, _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Equal(1, 3, 5);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(1, 3, 5);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, A = new int[] { 1, 2, 3 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, A = new int[] { 1, 2, 3 } }
+        ];
     }
 }

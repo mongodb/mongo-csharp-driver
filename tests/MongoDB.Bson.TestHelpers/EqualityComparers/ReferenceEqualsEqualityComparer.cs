@@ -17,50 +17,39 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class ReferenceEqualsEqualityComparer : IEqualityComparer
 {
-    public class ReferenceEqualsEqualityComparer : IEqualityComparer
+    #region static
+    public static IEqualityComparer Instance { get; } = new ReferenceEqualsEqualityComparer();
+    #endregion
+
+    public new bool Equals(object x, object y)
     {
-        #region static
-        private static readonly IEqualityComparer __instance = new ReferenceEqualsEqualityComparer();
-
-        public static IEqualityComparer Instance
-        {
-            get { return __instance; }
-        }
-        #endregion
-
-        public new bool Equals(object x, object y)
-        {
-            return object.ReferenceEquals(x, y);
-        }
-
-        public int GetHashCode(object x)
-        {
-            return x.GetHashCode();
-        }
+        return object.ReferenceEquals(x, y);
     }
 
-    public class ReferenceEqualsEqualityComparer<T> : IEqualityComparer<T>
-        where T : class, IEquatable<T>
+    public int GetHashCode(object x)
     {
-        #region static
-        private static readonly IEqualityComparer<T> __instance = new ReferenceEqualsEqualityComparer<T>();
+        return x.GetHashCode();
+    }
+}
 
-        public static IEqualityComparer<T> Instance
-        {
-            get { return __instance; }
-        }
-        #endregion
+public class ReferenceEqualsEqualityComparer<T> : IEqualityComparer<T>
+    where T : class, IEquatable<T>
+{
+    #region static
+    public static IEqualityComparer<T> Instance { get; } = new ReferenceEqualsEqualityComparer<T>();
+    #endregion
 
-        public bool Equals(T x, T y)
-        {
-            return object.ReferenceEquals(x, y);
-        }
+    public bool Equals(T x, T y)
+    {
+        return object.ReferenceEquals(x, y);
+    }
 
-        public int GetHashCode(T x)
-        {
-            return x.GetHashCode();
-        }
+    public int GetHashCode(T x)
+    {
+        return x.GetHashCode();
     }
 }

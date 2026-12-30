@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstCountStage : AstStage
 {
-    internal sealed class AstCountStage : AstStage
+    private readonly string _outputField;
+
+    public AstCountStage(string outputField)
     {
-        private readonly string _outputField;
+        _outputField = Ensure.IsNotNull(outputField, nameof(outputField));
+    }
 
-        public AstCountStage(string outputField)
-        {
-            _outputField = Ensure.IsNotNull(outputField, nameof(outputField));
-        }
+    public override AstNodeType NodeType => AstNodeType.CountStage;
+    public string OutputField => _outputField;
 
-        public override AstNodeType NodeType => AstNodeType.CountStage;
-        public string OutputField => _outputField;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitCountStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitCountStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$count", _outputField);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$count", _outputField);
     }
 }

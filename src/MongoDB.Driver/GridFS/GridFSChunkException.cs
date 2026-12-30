@@ -16,32 +16,31 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
-{
-    /// <summary>
-    /// Represents a GridFSChunk exception.
-    /// </summary>
-    public class GridFSChunkException : GridFSException
-    {
-        #region static
-        private static string FormatMessage(BsonValue id, long n, string reason)
-        {
-            Ensure.IsNotNull(id, nameof(id));
-            Ensure.IsGreaterThanOrEqualToZero(n, nameof(n));
-            Ensure.IsNotNull(reason, nameof(reason));
-            return string.Format("GridFS chunk {0} of file id {1} is {2}.", n, id, reason);
-        }
-        #endregion
+namespace MongoDB.Driver.GridFS;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSChunkException" /> class.
-        /// </summary>
-        /// <param name="id">The file id.</param>
-        /// <param name="n">The chunk number.</param>
-        /// <param name="reason">The reason.</param>
-        public GridFSChunkException(BsonValue id, long n, string reason)
-            : base(FormatMessage(id, n, reason))
-        {
-        }
+/// <summary>
+/// Represents a GridFSChunk exception.
+/// </summary>
+public class GridFSChunkException : GridFSException
+{
+    #region static
+    private static string FormatMessage(BsonValue id, long n, string reason)
+    {
+        Ensure.IsNotNull(id, nameof(id));
+        Ensure.IsGreaterThanOrEqualToZero(n, nameof(n));
+        Ensure.IsNotNull(reason, nameof(reason));
+        return string.Format("GridFS chunk {0} of file id {1} is {2}.", n, id, reason);
+    }
+    #endregion
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSChunkException" /> class.
+    /// </summary>
+    /// <param name="id">The file id.</param>
+    /// <param name="n">The chunk number.</param>
+    /// <param name="reason">The reason.</param>
+    public GridFSChunkException(BsonValue id, long n, string reason)
+        : base(FormatMessage(id, n, reason))
+    {
     }
 }

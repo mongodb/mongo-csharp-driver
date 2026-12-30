@@ -15,60 +15,49 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies the element name and related options for a field or property.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonElementAttribute : Attribute, IBsonMemberMapAttribute
 {
     /// <summary>
-    /// Specifies the element name and related options for a field or property.
+    /// Initializes a new instance of the BsonElementAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonElementAttribute : Attribute, IBsonMemberMapAttribute
+    public BsonElementAttribute()
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the BsonElementAttribute class.
+    /// </summary>
+    /// <param name="elementName">The name of the element.</param>
+    public BsonElementAttribute(string elementName)
     {
-        private readonly string _elementName;
-        private int _order = int.MaxValue;
+        ElementName = elementName;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonElementAttribute class.
-        /// </summary>
-        public BsonElementAttribute()
-        { }
+    /// <summary>
+    /// Gets the element name.
+    /// </summary>
+    public string ElementName { get; }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonElementAttribute class.
-        /// </summary>
-        /// <param name="elementName">The name of the element.</param>
-        public BsonElementAttribute(string elementName)
+    /// <summary>
+    /// Gets the element serialization order.
+    /// </summary>
+    public int Order { get; set; } = int.MaxValue;
+
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        if (!string.IsNullOrEmpty(ElementName))
         {
-            _elementName = elementName;
+            memberMap.SetElementName(ElementName);
         }
-
-        /// <summary>
-        /// Gets the element name.
-        /// </summary>
-        public string ElementName
-        {
-            get { return _elementName; }
-        }
-
-        /// <summary>
-        /// Gets the element serialization order.
-        /// </summary>
-        public int Order
-        {
-            get { return _order; }
-            set { _order = value; }
-        }
-
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            if (!string.IsNullOrEmpty(_elementName))
-            {
-                memberMap.SetElementName(_elementName);
-            }
-            memberMap.SetOrder(_order);
-        }
+        memberMap.SetOrder(Order);
     }
 }

@@ -22,63 +22,62 @@ using MongoDB.Driver.Core.Clusters.ServerSelectors;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class SingleServerReadBinding : IReadBinding
 {
-    internal sealed class SingleServerReadBinding : IReadBinding
-    {
 #pragma warning disable CA2213 // Disposable fields should be disposed
-        private readonly IClusterInternal _cluster;
+    private readonly IClusterInternal _cluster;
 #pragma warning restore CA2213 // Disposable fields should be disposed
-        private bool _disposed;
-        private readonly ReadPreference _readPreference;
-        private readonly IServerSelector _serverSelector;
+    private bool _disposed;
+    private readonly ReadPreference _readPreference;
+    private readonly IServerSelector _serverSelector;
 
-        public SingleServerReadBinding(IClusterInternal cluster, EndPoint serverEndpoint, ReadPreference readPreference)
+    public SingleServerReadBinding(IClusterInternal cluster, EndPoint serverEndpoint, ReadPreference readPreference)
+    {
+        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
+        _serverSelector = new EndPointServerSelector(Ensure.IsNotNull(serverEndpoint, nameof(serverEndpoint)));
+        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+    }
+
+    public ReadPreference ReadPreference
+    {
+        get { return _readPreference; }
+    }
+
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        var server = _cluster.SelectServer(operationContext, _serverSelector);
+        return new ChannelSourceHandle(new ServerChannelSource(server));
+    }
+
+    public async Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        var server = await _cluster.SelectServerAsync(operationContext, _serverSelector).ConfigureAwait(false);
+        return new ChannelSourceHandle(new ServerChannelSource(server));
+    }
+
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers) =>
+        GetReadChannelSource(operationContext);
+
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers) =>
+        GetReadChannelSourceAsync(operationContext);
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-            _serverSelector = new EndPointServerSelector(Ensure.IsNotNull(serverEndpoint, nameof(serverEndpoint)));
-            _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+            _disposed = true;
         }
+    }
 
-        public ReadPreference ReadPreference
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            get { return _readPreference; }
-        }
-
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            var server = _cluster.SelectServer(operationContext, _serverSelector);
-            return new ChannelSourceHandle(new ServerChannelSource(server));
-        }
-
-        public async Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            var server = await _cluster.SelectServerAsync(operationContext, _serverSelector).ConfigureAwait(false);
-            return new ChannelSourceHandle(new ServerChannelSource(server));
-        }
-
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers) =>
-            GetReadChannelSource(operationContext);
-
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers) =>
-            GetReadChannelSourceAsync(operationContext);
-
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-            }
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().FullName);
-            }
+            throw new ObjectDisposedException(GetType().FullName);
         }
     }
 }

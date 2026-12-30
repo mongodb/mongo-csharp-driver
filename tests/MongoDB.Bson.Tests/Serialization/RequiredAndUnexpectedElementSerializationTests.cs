@@ -20,55 +20,54 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-270.
+public class RequiredAndUnexpectedElementSerializationTests
 {
-    // Regression test for CSHARP-270.
-    public class RequiredAndUnexpectedElementSerializationTests
+    public class C
     {
-        public class C
-        {
-            public ObjectId Id;
-            [BsonRequired]
-            [BsonElement("field")]
-            public int Field;
-            [BsonRequired]
-            [BsonElement("property")]
-            public int Property { get; set; }
-        }
+        public ObjectId Id;
+        [BsonRequired]
+        [BsonElement("field")]
+        public int Field;
+        [BsonRequired]
+        [BsonElement("property")]
+        public int Property { get; set; }
+    }
 
-        [Fact]
-        public void TestBogusElement()
-        {
-            var document = new BsonDocument("bogus", 0);
-            var message = "Element 'bogus' does not match any field or property of class MongoDB.Bson.Tests.Serialization.RequiredAndUnexpectedElementSerializationTests+C.";
-            var ex = Assert.Throws<FormatException>(() => { BsonSerializer.Deserialize<C>(document); });
-            Assert.Equal(message, ex.Message);
-        }
+    [Fact]
+    public void TestBogusElement()
+    {
+        var document = new BsonDocument("bogus", 0);
+        var message = "Element 'bogus' does not match any field or property of class MongoDB.Bson.Tests.Serialization.RequiredAndUnexpectedElementSerializationTests+C.";
+        var ex = Assert.Throws<FormatException>(() => { BsonSerializer.Deserialize<C>(document); });
+        Assert.Equal(message, ex.Message);
+    }
 
-        [Fact]
-        public void TestMissingElementForField()
+    [Fact]
+    public void TestMissingElementForField()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "_id", ObjectId.GenerateNewId() },
-                { "property", 0 }
-            };
-            var message = "Required element 'field' for field 'Field' of class MongoDB.Bson.Tests.Serialization.RequiredAndUnexpectedElementSerializationTests+C is missing.";
-            var ex = Assert.Throws<FormatException>(() => { BsonSerializer.Deserialize<C>(document); });
-            Assert.Equal(message, ex.Message);
-        }
+            { "_id", ObjectId.GenerateNewId() },
+            { "property", 0 }
+        };
+        var message = "Required element 'field' for field 'Field' of class MongoDB.Bson.Tests.Serialization.RequiredAndUnexpectedElementSerializationTests+C is missing.";
+        var ex = Assert.Throws<FormatException>(() => { BsonSerializer.Deserialize<C>(document); });
+        Assert.Equal(message, ex.Message);
+    }
 
-        [Fact]
-        public void TestMissingElementForProperty()
+    [Fact]
+    public void TestMissingElementForProperty()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "_id", ObjectId.GenerateNewId() },
-                { "field", 0 }
-            };
-            var message = "Required element 'property' for property 'Property' of class MongoDB.Bson.Tests.Serialization.RequiredAndUnexpectedElementSerializationTests+C is missing.";
-            var ex = Assert.Throws<FormatException>(() => { BsonSerializer.Deserialize<C>(document); });
-            Assert.Equal(message, ex.Message);
-        }
+            { "_id", ObjectId.GenerateNewId() },
+            { "field", 0 }
+        };
+        var message = "Required element 'property' for property 'Property' of class MongoDB.Bson.Tests.Serialization.RequiredAndUnexpectedElementSerializationTests+C is missing.";
+        var ex = Assert.Throws<FormatException>(() => { BsonSerializer.Deserialize<C>(document); });
+        Assert.Equal(message, ex.Message);
     }
 }

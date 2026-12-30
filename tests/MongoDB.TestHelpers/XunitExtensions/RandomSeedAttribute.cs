@@ -17,33 +17,32 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 
-namespace MongoDB.TestHelpers.XunitExtensions
+namespace MongoDB.TestHelpers.XunitExtensions;
+
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+public class RandomSeedAttribute : Attribute, IValueGeneratorAttribute
 {
-    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
-    public class RandomSeedAttribute : Attribute, IValueGeneratorAttribute
+    private readonly object[] _values;
+
+    public RandomSeedAttribute(int[] constantSeeds = null)
     {
-        private readonly object[] _values;
-
-        public RandomSeedAttribute(int[] constantSeeds = null)
+        if (constantSeeds == null)
         {
-            if (constantSeeds == null)
+            _values = new object[]
             {
-                _values = new object[]
-                {
-                    int.MaxValue,
-                    int.MaxValue / 2,
-                    Environment.TickCount ^ Process.GetCurrentProcess().Id
-                };
-            }
-            else
-            {
-                _values = constantSeeds
-                    .Concat(new[] { Environment.TickCount ^ Process.GetCurrentProcess().Id })
-                    .Cast<object>()
-                    .ToArray();
-            }
+                int.MaxValue,
+                int.MaxValue / 2,
+                Environment.TickCount ^ Process.GetCurrentProcess().Id
+            };
         }
-
-        public object[] GenerateValues() => _values;
+        else
+        {
+            _values = constantSeeds
+                .Concat(new[] { Environment.TickCount ^ Process.GetCurrentProcess().Id })
+                .Cast<object>()
+                .ToArray();
+        }
     }
+
+    public object[] GenerateValues() => _values;
 }

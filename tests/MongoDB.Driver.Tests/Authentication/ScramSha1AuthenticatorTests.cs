@@ -36,313 +36,312 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Driver.Tests.Authentication;
+
+public class ScramSha1AuthenticatorTests
 {
-    public class ScramSha1AuthenticatorTests
+    private const string TestUserName = "user";
+    private const string TestUserSource = "source";
+    private const string TestUserPassword = "pencil";
+
+    private static readonly ClusterId s_clusterId = new ClusterId();
+    private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
+    private static readonly ConnectionDescription s_descriptionCommandWireProtocol = new ConnectionDescription(
+        new ConnectionId(s_serverId),
+        new HelloResult(
+            new BsonDocument("ok", 1)
+            .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
+            .Add("maxWireVersion", WireVersion.Server47)));
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_send_serverApi_with_command_wire_protocol(
+        [Values(false, true)] bool useServerApi,
+        [Values(false, true)] bool async)
     {
-        private const string TestUserName = "user";
-        private const string TestUserSource = "source";
-        private const string TestUserPassword = "pencil";
+        var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", serverApi);
 
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __descriptionCommandWireProtocol = new ConnectionDescription(
-            new ConnectionId(__serverId),
-            new HelloResult(
-                new BsonDocument("ok", 1)
-                .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
-                .Add("maxWireVersion", WireVersion.Server47)));
+        var connection = new MockConnection(s_serverId);
+        var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1 }"));
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done : true, ok : 1}"));
+        connection.EnqueueCommandResponseMessage(saslContinueResponse);
+        connection.Description = s_descriptionCommandWireProtocol;
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_send_serverApi_with_command_wire_protocol(
-            [Values(false, true)] bool useServerApi,
-            [Values(false, true)] bool async)
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", serverApi);
-
-            var connection = new MockConnection(__serverId);
-            var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1 }"));
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done : true, ok : 1}"));
-            connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(2);
-
-            var expectedServerApiString = useServerApi ? ", apiVersion : '1', apiStrict : true, apiDeprecationErrors : true" : "";
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'SCRAM-SHA-1', payload : new BinData(0, 'biwsbj11c2VyLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdM'), options : {{ skipEmptyExchange : true }}, $db : 'source'{expectedServerApiString} }}");
-            MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be($"{{ saslContinue : 1, conversationId : 1, payload : new BinData(0, 'Yz1iaXdzLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdMSG8rVmdrN3F2VU9LVXd1V0xJV2c0bC85U3JhR01IRUUscD1NQzJUOEJ2Ym1XUmNrRHc4b1dsNUlWZ2h3Q1k9'), $db : 'source'{expectedServerApiString} }}");
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_with_loadBalancedConnection_should_use_command_wire_protocol(
-            [Values(false, true)] bool async)
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(2);
+
+        var expectedServerApiString = useServerApi ? ", apiVersion : '1', apiStrict : true, apiDeprecationErrors : true" : "";
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'SCRAM-SHA-1', payload : new BinData(0, 'biwsbj11c2VyLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdM'), options : {{ skipEmptyExchange : true }}, $db : 'source'{expectedServerApiString} }}");
+        MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be($"{{ saslContinue : 1, conversationId : 1, payload : new BinData(0, 'Yz1iaXdzLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdMSG8rVmdrN3F2VU9LVXd1V0xJV2c0bC85U3JhR01IRUUscD1NQzJUOEJ2Ym1XUmNrRHc4b1dsNUlWZ2h3Q1k9'), $db : 'source'{expectedServerApiString} }}");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_with_loadBalancedConnection_should_use_command_wire_protocol(
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
+
+        var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
+        var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1 }"));
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done : true, ok : 1}"));
+        connection.EnqueueCommandResponseMessage(saslContinueResponse);
+        connection.Description = null;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
-
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
-            var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1 }"));
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done : true, ok : 1}"));
-            connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = null;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(2);
-
-            var expectedSEndString = ", $readPreference : { mode : 'primaryPreferred' }";
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'SCRAM-SHA-1', payload : new BinData(0, 'biwsbj11c2VyLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdM'), options : {{ skipEmptyExchange : true }}, $db : 'source'{expectedSEndString} }}");
-            MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be($"{{ saslContinue : 1, conversationId : 1, payload : new BinData(0, 'Yz1iaXdzLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdMSG8rVmdrN3F2VU9LVXd1V0xJV2c0bC85U3JhR01IRUUscD1NQzJUOEJ2Ym1XUmNrRHc4b1dsNUlWZ2h3Q1k9'), $db : 'source'{expectedSEndString} }}");
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_throw_an_AuthenticationException_when_authentication_fails(
-            [Values("MongoConnectionException", "MongoNotPrimaryException")] string exceptionName,
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
 
-            var responseException = CoreExceptionHelper.CreateException(exceptionName);
-            var connection = new MockConnection(__serverId);
-            connection.EnqueueCommandResponseMessage(responseException);
-            connection.Description = __descriptionCommandWireProtocol;
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(2);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+        var expectedSEndString = ", $readPreference : { mode : 'primaryPreferred' }";
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'SCRAM-SHA-1', payload : new BinData(0, 'biwsbj11c2VyLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdM'), options : {{ skipEmptyExchange : true }}, $db : 'source'{expectedSEndString} }}");
+        MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be($"{{ saslContinue : 1, conversationId : 1, payload : new BinData(0, 'Yz1iaXdzLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdMSG8rVmdrN3F2VU9LVXd1V0xJV2c0bC85U3JhR01IRUUscD1NQzJUOEJ2Ym1XUmNrRHc4b1dsNUlWZ2h3Q1k9'), $db : 'source'{expectedSEndString} }}");
+    }
 
-            exception.Should().BeOfType<MongoAuthenticationException>();
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_throw_an_AuthenticationException_when_authentication_fails(
+        [Values("MongoConnectionException", "MongoNotPrimaryException")] string exceptionName,
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_throw_when_server_provides_invalid_r_value(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
+        var responseException = CoreExceptionHelper.CreateException(exceptionName);
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(responseException);
+        connection.Description = s_descriptionCommandWireProtocol;
 
-            var saslStartResponse = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'cj1meWtvLWQybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
-            var connection = new MockConnection(__serverId);
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+        exception.Should().BeOfType<MongoAuthenticationException>();
+    }
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_throw_when_server_provides_invalid_r_value(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
 
-            exception.Should().BeOfType<MongoAuthenticationException>();
-        }
+        var saslStartResponse = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'cj1meWtvLWQybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_throw_when_server_provides_invalid_serverSignature(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        connection.Description = s_descriptionCommandWireProtocol;
 
-            var saslStartResponse = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
-            var saslContinueResponse = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTBh'), done: true, ok: 1}"));
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
-            var connection = new MockConnection(__serverId);
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+        exception.Should().BeOfType<MongoAuthenticationException>();
+    }
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_throw_when_server_provides_invalid_serverSignature(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
 
-            exception.Should().BeOfType<MongoAuthenticationException>();
-        }
+        var saslStartResponse = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
+        var saslContinueResponse = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTBh'), done: true, ok: 1}"));
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_not_throw_when_authentication_succeeds(
-            [Values(false, true)] bool useSpeculativeAuthenticate,
-            [Values(false, true)] bool useLongAuthentication,
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        connection.EnqueueCommandResponseMessage(saslContinueResponse);
+        connection.Description = s_descriptionCommandWireProtocol;
 
-            var saslStartResponse = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1}"));
-            var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(
-                @"{ conversationId : 1,
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
+
+        exception.Should().BeOfType<MongoAuthenticationException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_not_throw_when_authentication_succeeds(
+        [Values(false, true)] bool useSpeculativeAuthenticate,
+        [Values(false, true)] bool useLongAuthentication,
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
+
+        var saslStartResponse = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1}"));
+        var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(
+            @"{ conversationId : 1,
                     payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9')," +
-                $"  done : {new BsonBoolean(!useLongAuthentication)}, " +
-                @"  ok : 1}"));
-            var saslLastStepResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(
-                @"{ conversationId : 1,
+            $"  done : {new BsonBoolean(!useLongAuthentication)}, " +
+            @"  ok : 1}"));
+        var saslLastStepResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(
+            @"{ conversationId : 1,
                     payload : BinData(0,''),
                     done : true,
                     ok : 1 }"));
 
-            var connection = new MockConnection(__serverId);
-            var helloResult = (BsonDocument)__descriptionCommandWireProtocol.HelloResult.Wrapped.Clone();
-            if (useSpeculativeAuthenticate)
-            {
-                helloResult.Add("speculativeAuthenticate", ((Type0CommandMessageSection<RawBsonDocument>)saslStartResponse.Sections[0]).Document);
-            }
-
-            connection.Description = new ConnectionDescription(__descriptionCommandWireProtocol.ConnectionId, new HelloResult(helloResult));
-
-            BsonDocument helloCommand = null;
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (useSpeculativeAuthenticate)
-            {
-                // Call CustomizeInitialHelloCommand so that the authenticator thinks its started to speculatively
-                // authenticate
-                helloCommand = subject.CustomizeInitialHelloCommand(operationContext, new BsonDocument { { OppressiveLanguageConstants.LegacyHelloCommandName, 1 } });
-            }
-            else
-            {
-                connection.EnqueueCommandResponseMessage(saslStartResponse);
-            }
-
-            connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            if (useLongAuthentication)
-            {
-                connection.EnqueueCommandResponseMessage(saslLastStepResponse);
-            }
-
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, connection.Description);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, connection.Description);
-            }
-
-            var expectedSentMessageCount = 3 - (useLongAuthentication ? 0 : 1) - (useSpeculativeAuthenticate ? 1 : 0);
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= expectedSentMessageCount, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(expectedSentMessageCount);
-
-            var expectedMessages = new List<BsonDocument>();
-
-            var saslStartMessage = BsonDocument.Parse("{ saslStart : 1, mechanism : 'SCRAM-SHA-1', payload : new BinData(0, 'biwsbj11c2VyLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdM'), options : { skipEmptyExchange: true }, '$db' : 'source' }");
-            if (!useSpeculativeAuthenticate)
-            {
-                expectedMessages.Add(saslStartMessage);
-            }
-
-            var saslContinueMessage = BsonDocument.Parse("{ saslContinue : 1, conversationId : 1, payload : new BinData(0, 'Yz1iaXdzLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdMSG8rVmdrN3F2VU9LVXd1V0xJV2c0bC85U3JhR01IRUUscD1NQzJUOEJ2Ym1XUmNrRHc4b1dsNUlWZ2h3Q1k9'), '$db' : 'source' }");
-            expectedMessages.Add(saslContinueMessage);
-
-            if (useLongAuthentication)
-            {
-                var saslOptionalFinalMessage = BsonDocument.Parse("{ saslContinue : 1, conversationId : 1, payload : new BinData(0, ''), '$db' : 'source' }");
-                expectedMessages.Add(saslOptionalFinalMessage);
-            }
-
-            sentMessages.Select(m => MessageHelper.ToCommandPayload(m)).Should().Equal(expectedMessages);
-            if (useSpeculativeAuthenticate)
-            {
-                helloCommand.Should().Contain("speculativeAuthenticate");
-                var speculativeAuthenticateDocument = helloCommand["speculativeAuthenticate"].AsBsonDocument;
-                var expectedSpeculativeAuthenticateDocument = saslStartMessage;
-                var dollarsDbElement = expectedSpeculativeAuthenticateDocument.GetElement("$db");
-                expectedSpeculativeAuthenticateDocument.RemoveElement(dollarsDbElement); // $db is automatically added by wireProtocol processing that can be different from db specified in authenticator
-                expectedSpeculativeAuthenticateDocument.Add(new BsonElement("db", TestUserSource));
-                speculativeAuthenticateDocument.Should().Be(expectedSpeculativeAuthenticateDocument);
-            }
+        var connection = new MockConnection(s_serverId);
+        var helloResult = (BsonDocument)s_descriptionCommandWireProtocol.HelloResult.Wrapped.Clone();
+        if (useSpeculativeAuthenticate)
+        {
+            helloResult.Add("speculativeAuthenticate", ((Type0CommandMessageSection<RawBsonDocument>)saslStartResponse.Sections[0]).Document);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_use_cache(
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", serverApi: null);
+        connection.Description = new ConnectionDescription(s_descriptionCommandWireProtocol.ConnectionId, new HelloResult(helloResult));
 
-            var saslStartResponse = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson(
-                    "{conversationId: 1, payload: BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
-            var saslContinueResponse = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson(
-                    "{conversationId: 1, payload: BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done: true, ok: 1}"));
-            var connection = new MockConnection(__serverId);
+        BsonDocument helloCommand = null;
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (useSpeculativeAuthenticate)
+        {
+            // Call CustomizeInitialHelloCommand so that the authenticator thinks its started to speculatively
+            // authenticate
+            helloCommand = subject.CustomizeInitialHelloCommand(operationContext, new BsonDocument { { OppressiveLanguageConstants.LegacyHelloCommandName, 1 } });
+        }
+        else
+        {
             connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5))
-                .Should()
-                .BeTrue();
-
-            var scramShaMechanism = (ScramShaSaslMechanism)subject.Mechanism;
-            scramShaMechanism._cache().Should().NotBe(null);
-            scramShaMechanism._cache()._cacheKey().Should().NotBe(null);
-            scramShaMechanism._cache()._cachedEntry().Should().NotBe(null);
         }
 
-        private static SaslAuthenticator CreateScramSha1SaslAuthenticator(string clientNonce, ServerApi serverApi)
+        connection.EnqueueCommandResponseMessage(saslContinueResponse);
+        if (useLongAuthentication)
         {
-            var saslContext = new SaslContext
-            {
-                EndPoint = __serverId.EndPoint,
-                ClusterEndPoints = [__serverId.EndPoint],
-                Identity = new MongoExternalIdentity(TestUserSource, TestUserName),
-                IdentityEvidence = new PasswordEvidence(TestUserPassword),
-                Mechanism = "SCRAM-SHA-1",
-                MechanismProperties = null,
-            };
-
-            var randomMock = new Mock<IRandom>();
-            randomMock.Setup(r => r.GenerateString(It.IsAny<int>(), It.IsAny<string>())).Returns(clientNonce);
-
-            var awsSaslMechanism = ScramShaSaslMechanism.CreateScramSha1Mechanism(saslContext, randomMock.Object);
-            return new SaslAuthenticator(awsSaslMechanism, serverApi);
+            connection.EnqueueCommandResponseMessage(saslLastStepResponse);
         }
+
+        if (async)
+        {
+            await subject.AuthenticateAsync(operationContext, connection, connection.Description);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, connection.Description);
+        }
+
+        var expectedSentMessageCount = 3 - (useLongAuthentication ? 0 : 1) - (useSpeculativeAuthenticate ? 1 : 0);
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= expectedSentMessageCount, TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(expectedSentMessageCount);
+
+        var expectedMessages = new List<BsonDocument>();
+
+        var saslStartMessage = BsonDocument.Parse("{ saslStart : 1, mechanism : 'SCRAM-SHA-1', payload : new BinData(0, 'biwsbj11c2VyLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdM'), options : { skipEmptyExchange: true }, '$db' : 'source' }");
+        if (!useSpeculativeAuthenticate)
+        {
+            expectedMessages.Add(saslStartMessage);
+        }
+
+        var saslContinueMessage = BsonDocument.Parse("{ saslContinue : 1, conversationId : 1, payload : new BinData(0, 'Yz1iaXdzLHI9ZnlrbytkMmxiYkZnT05Sdjlxa3hkYXdMSG8rVmdrN3F2VU9LVXd1V0xJV2c0bC85U3JhR01IRUUscD1NQzJUOEJ2Ym1XUmNrRHc4b1dsNUlWZ2h3Q1k9'), '$db' : 'source' }");
+        expectedMessages.Add(saslContinueMessage);
+
+        if (useLongAuthentication)
+        {
+            var saslOptionalFinalMessage = BsonDocument.Parse("{ saslContinue : 1, conversationId : 1, payload : new BinData(0, ''), '$db' : 'source' }");
+            expectedMessages.Add(saslOptionalFinalMessage);
+        }
+
+        sentMessages.Select(m => MessageHelper.ToCommandPayload(m)).Should().Equal(expectedMessages);
+        if (useSpeculativeAuthenticate)
+        {
+            helloCommand.Should().Contain("speculativeAuthenticate");
+            var speculativeAuthenticateDocument = helloCommand["speculativeAuthenticate"].AsBsonDocument;
+            var expectedSpeculativeAuthenticateDocument = saslStartMessage;
+            var dollarsDbElement = expectedSpeculativeAuthenticateDocument.GetElement("$db");
+            expectedSpeculativeAuthenticateDocument.RemoveElement(dollarsDbElement); // $db is automatically added by wireProtocol processing that can be different from db specified in authenticator
+            expectedSpeculativeAuthenticateDocument.Add(new BsonElement("db", TestUserSource));
+            speculativeAuthenticateDocument.Should().Be(expectedSpeculativeAuthenticateDocument);
+        }
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_use_cache(
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", serverApi: null);
+
+        var saslStartResponse = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson(
+                "{conversationId: 1, payload: BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
+        var saslContinueResponse = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson(
+                "{conversationId: 1, payload: BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done: true, ok: 1}"));
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        connection.EnqueueCommandResponseMessage(saslContinueResponse);
+        connection.Description = s_descriptionCommandWireProtocol;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
+        {
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5))
+            .Should()
+            .BeTrue();
+
+        var scramShaMechanism = (ScramShaSaslMechanism)subject.Mechanism;
+        scramShaMechanism._cache().Should().NotBe(null);
+        scramShaMechanism._cache()._cacheKey().Should().NotBe(null);
+        scramShaMechanism._cache()._cachedEntry().Should().NotBe(null);
+    }
+
+    private static SaslAuthenticator CreateScramSha1SaslAuthenticator(string clientNonce, ServerApi serverApi)
+    {
+        var saslContext = new SaslContext
+        {
+            EndPoint = s_serverId.EndPoint,
+            ClusterEndPoints = [s_serverId.EndPoint],
+            Identity = new MongoExternalIdentity(TestUserSource, TestUserName),
+            IdentityEvidence = new PasswordEvidence(TestUserPassword),
+            Mechanism = "SCRAM-SHA-1",
+            MechanismProperties = null,
+        };
+
+        var randomMock = new Mock<IRandom>();
+        randomMock.Setup(r => r.GenerateString(It.IsAny<int>(), It.IsAny<string>())).Returns(clientNonce);
+
+        var awsSaslMechanism = ScramShaSaslMechanism.CreateScramSha1Mechanism(saslContext, randomMock.Object);
+        return new SaslAuthenticator(awsSaslMechanism, serverApi);
     }
 }

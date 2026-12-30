@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstWhereFilter : AstFilter
 {
-    internal sealed class AstWhereFilter : AstFilter
+    private readonly BsonJavaScript _code;
+
+    public AstWhereFilter(BsonJavaScript code)
     {
-        private readonly BsonJavaScript _code;
+        _code = Ensure.IsNotNull(code, nameof(code));
+    }
 
-        public AstWhereFilter(BsonJavaScript code)
-        {
-            _code = Ensure.IsNotNull(code, nameof(code));
-        }
+    public BsonJavaScript Code => _code;
+    public override AstNodeType NodeType => AstNodeType.WhereFilter;
 
-        public BsonJavaScript Code => _code;
-        public override AstNodeType NodeType => AstNodeType.WhereFilter;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitWhereFilter(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitWhereFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$where", _code);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$where", _code);
     }
 }

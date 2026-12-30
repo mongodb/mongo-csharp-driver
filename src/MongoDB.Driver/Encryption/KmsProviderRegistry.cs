@@ -17,43 +17,42 @@ using System;
 using System.Collections.Concurrent;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal sealed class KmsProviderRegistry : IKmsProviderRegistry
 {
-    internal sealed class KmsProviderRegistry : IKmsProviderRegistry
+    internal static KmsProviderRegistry CreateDefaultInstance()
     {
-        internal static KmsProviderRegistry CreateDefaultInstance()
+        var registry = new KmsProviderRegistry();
+        registry.Register(GcpKmsProvider.ProviderName, () => GcpKmsProvider.Instance);
+        registry.Register(AzureKmsProvider.ProviderName, () => AzureKmsProvider.Instance);
+        return registry;
+    }
+
+    private readonly ConcurrentDictionary<string, Func<IKmsProvider>> _registry = new();
+
+    public void Register(string kmsProviderName, Func<IKmsProvider> factory)
+    {
+        Ensure.IsNotNullOrEmpty(kmsProviderName, nameof(kmsProviderName));
+        Ensure.IsNotNull(factory, nameof(factory));
+
+        if (!_registry.TryAdd(kmsProviderName, factory))
         {
-            var registry = new KmsProviderRegistry();
-            registry.Register(GcpKmsProvider.ProviderName, () => GcpKmsProvider.Instance);
-            registry.Register(AzureKmsProvider.ProviderName, () => AzureKmsProvider.Instance);
-            return registry;
+            throw new ArgumentException($"Kms Provider named '{kmsProviderName}' already registered.", nameof(kmsProviderName));
+        }
+    }
+
+    public bool TryCreate(string providerName, out IKmsProvider provider)
+    {
+        Ensure.IsNotNullOrEmpty(providerName, nameof(providerName));
+
+        if (_registry.TryGetValue(providerName, out var factory))
+        {
+            provider = factory();
+            return true;
         }
 
-        private readonly ConcurrentDictionary<string, Func<IKmsProvider>> _registry = new();
-
-        public void Register(string kmsProviderName, Func<IKmsProvider> factory)
-        {
-            Ensure.IsNotNullOrEmpty(kmsProviderName, nameof(kmsProviderName));
-            Ensure.IsNotNull(factory, nameof(factory));
-
-            if (!_registry.TryAdd(kmsProviderName, factory))
-            {
-                throw new ArgumentException($"Kms Provider named '{kmsProviderName}' already registered.", nameof(kmsProviderName));
-            }
-        }
-
-        public bool TryCreate(string providerName, out IKmsProvider provider)
-        {
-            Ensure.IsNotNullOrEmpty(providerName, nameof(providerName));
-
-            if (_registry.TryGetValue(providerName, out var factory))
-            {
-                provider = factory();
-                return true;
-            }
-
-            provider = null;
-            return false;
-        }
+        provider = null;
+        return false;
     }
 }

@@ -21,38 +21,37 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewHashSetExpressionToAggregationExpressionTranslator
 {
-    internal static class NewHashSetExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+        var hashSetType = expression.Type;
+        var hashSetItemType = hashSetType.GetGenericArguments()[0];
+        var arguments = expression.Arguments;
+
+        if (arguments.Count == 1)
         {
-            var hashSetType = expression.Type;
-            var hashSetItemType = hashSetType.GetGenericArguments()[0];
-            var arguments = expression.Arguments;
-
-            if (arguments.Count == 1)
+            var argument = arguments[0];
+            var argumentType = argument.Type;
+            if (argumentType.IsConstructedGenericType && argumentType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
             {
-                var argument = arguments[0];
-                var argumentType = argument.Type;
-                if (argumentType.IsConstructedGenericType && argumentType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                var argumentItemType = argumentType.GetGenericArguments()[0];
+                if (argumentItemType == hashSetItemType)
                 {
-                    var argumentItemType = argumentType.GetGenericArguments()[0];
-                    if (argumentItemType == hashSetItemType)
-                    {
-                        var collectionExpression = argument;
-                        var collectionTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, collectionExpression);
-                        var ast = AstExpression.SetUnion(collectionTranslation.Ast);
-                        var serializerType = typeof(EnumerableInterfaceImplementerSerializer<,>).MakeGenericType(hashSetType, hashSetItemType);
-                        var hashSetItemSerializer = ArraySerializerHelper.GetItemSerializer(collectionTranslation.Serializer);
-                        var serializer = (IBsonSerializer)Activator.CreateInstance(serializerType, hashSetItemSerializer);
+                    var collectionExpression = argument;
+                    var collectionTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, collectionExpression);
+                    var ast = AstExpression.SetUnion(collectionTranslation.Ast);
+                    var serializerType = typeof(EnumerableInterfaceImplementerSerializer<,>).MakeGenericType(hashSetType, hashSetItemType);
+                    var hashSetItemSerializer = ArraySerializerHelper.GetItemSerializer(collectionTranslation.Serializer);
+                    var serializer = (IBsonSerializer)Activator.CreateInstance(serializerType, hashSetItemSerializer);
 
-                        return new TranslatedExpression(expression, ast, serializer);
-                    }
+                    return new TranslatedExpression(expression, ast, serializer);
                 }
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

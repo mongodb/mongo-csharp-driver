@@ -20,53 +20,52 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SumMethodToAggregationExpressionTranslator
 {
-    internal static class SumMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.SumOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.SumOverloads))
+            AstExpression ast;
+            IBsonSerializer serializer;
+            if (arguments.Count == 1)
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-
-                AstExpression ast;
-                IBsonSerializer serializer;
-                if (arguments.Count == 1)
-                {
-                    ast = AstExpression.Sum(sourceTranslation.Ast);
-                    serializer = sourceItemSerializer;
-                }
-                else
-                {
-                    var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                    var selectorParameter = selectorLambda.Parameters[0];
-                    var selectorSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
-                    var selectorContext = context.WithSymbol(selectorSymbol);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
-                    ast = AstExpression.Sum(
-                        AstExpression.Map(
-                            input: sourceTranslation.Ast,
-                            @as: selectorSymbol.Var,
-                            @in: selectorTranslation.Ast));
-                    serializer = selectorTranslation.Serializer;
-                }
-
-                return new TranslatedExpression(expression, ast, serializer);
+                ast = AstExpression.Sum(sourceTranslation.Ast);
+                serializer = sourceItemSerializer;
+            }
+            else
+            {
+                var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+                var selectorParameter = selectorLambda.Parameters[0];
+                var selectorSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
+                var selectorContext = context.WithSymbol(selectorSymbol);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
+                ast = AstExpression.Sum(
+                    AstExpression.Map(
+                        input: sourceTranslation.Ast,
+                        @as: selectorSymbol.Var,
+                        @in: selectorTranslation.Ast));
+                serializer = selectorTranslation.Serializer;
             }
 
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

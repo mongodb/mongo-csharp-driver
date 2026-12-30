@@ -21,54 +21,53 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Bindings;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertSessionTransactionStateTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertSessionTransactionStateTest : JsonDrivenTestRunnerTest
+    private CoreTransactionState _state;
+
+    public JsonDrivenAssertSessionTransactionStateTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        private CoreTransactionState _state;
+    }
 
-        public JsonDrivenAssertSessionTransactionStateTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
+    public override void Act(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
+
+    public override Task ActAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
+
+    public override void Assert()
+    {
+        CoreSession.CurrentTransaction.State.Should().Be(_state);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
+            case "state":
+                _state = MapTransactionState(value.ToString());
+                break;
+            default:
+                base.SetArgument(name, value);
+                break;
         }
+    }
 
-        public override void Act(CancellationToken cancellationToken)
+    private CoreTransactionState MapTransactionState(string value)
+    {
+        switch (value)
         {
-            // do nothing
-        }
-
-        public override Task ActAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
-
-        public override void Assert()
-        {
-            CoreSession.CurrentTransaction.State.Should().Be(_state);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "state":
-                    _state = MapTransactionState(value.ToString());
-                    break;
-                default:
-                    base.SetArgument(name, value);
-                    break;
-            }
-        }
-
-        private CoreTransactionState MapTransactionState(string value)
-        {
-            switch (value)
-            {
-                case "in_progress": return CoreTransactionState.InProgress;
-                default:
-                    return (CoreTransactionState)Enum.Parse(typeof(CoreTransactionState), value, true);
-            }
+            case "in_progress": return CoreTransactionState.InProgress;
+            default:
+                return (CoreTransactionState)Enum.Parse(typeof(CoreTransactionState), value, true);
         }
     }
 }

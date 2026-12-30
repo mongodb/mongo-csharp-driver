@@ -18,120 +18,119 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedDistinctOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedDistinctOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly string _fieldName;
+    private readonly FilterDefinition<BsonDocument> _filter;
+    private readonly DistinctOptions _options;
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedDistinctOperation(
+        IMongoCollection<BsonDocument> collection,
+        string fieldName,
+        FilterDefinition<BsonDocument> filter,
+        DistinctOptions options,
+        IClientSessionHandle session)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly string _fieldName;
-        private readonly FilterDefinition<BsonDocument> _filter;
-        private readonly DistinctOptions _options;
-        private readonly IClientSessionHandle _session;
+        _collection = collection;
+        _fieldName = fieldName;
+        _filter = filter;
+        _options = options;
+        _session = session;
+    }
 
-        public UnifiedDistinctOperation(
-            IMongoCollection<BsonDocument> collection,
-            string fieldName,
-            FilterDefinition<BsonDocument> filter,
-            DistinctOptions options,
-            IClientSessionHandle session)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = collection;
-            _fieldName = fieldName;
-            _filter = filter;
-            _options = options;
-            _session = session;
+            using var cursor = _session == null
+                ? _collection.Distinct<BsonValue>(_fieldName, _filter, _options, cancellationToken)
+                : _collection.Distinct<BsonValue>(_session, _fieldName, _filter, _options, cancellationToken);
+
+            var result = cursor.ToList(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                using var cursor = _session == null
-                    ? _collection.Distinct<BsonValue>(_fieldName, _filter, _options, cancellationToken)
-                    : _collection.Distinct<BsonValue>(_session, _fieldName, _filter, _options, cancellationToken);
-
-                var result = cursor.ToList(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                using var cursor = _session == null
-                    ? await _collection.DistinctAsync<BsonValue>(_fieldName, _filter, _options, cancellationToken)
-                    : await _collection.DistinctAsync<BsonValue>(_session, _fieldName, _filter, _options, cancellationToken);
-
-                var result = await cursor.ToListAsync(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedDistinctOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedDistinctOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            using var cursor = _session == null
+                ? await _collection.DistinctAsync<BsonValue>(_fieldName, _filter, _options, cancellationToken)
+                : await _collection.DistinctAsync<BsonValue>(_session, _fieldName, _filter, _options, cancellationToken);
+
+            var result = await cursor.ToListAsync(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(result));
         }
-
-        public UnifiedDistinctOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            string fieldName = null;
-            FilterDefinition<BsonDocument> filter = null;
-            DistinctOptions options = null;
-            IClientSessionHandle session = null;
+public class UnifiedDistinctOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedDistinctOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedDistinctOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        string fieldName = null;
+        FilterDefinition<BsonDocument> filter = null;
+        DistinctOptions options = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "collation":
-                        options ??= new DistinctOptions();
-                        options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
-                        break;
-                    case "comment":
-                        options ??= new DistinctOptions();
-                        options.Comment = argument.Value;
-                        break;
-                    case "fieldName":
-                        fieldName = argument.Value.AsString;
-                        break;
-                    case "filter":
-                        filter = argument.Value.AsBsonDocument;
-                        break;
-                    case "maxTimeMS":
-                        options ??= new DistinctOptions();
-                        options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
-                        break;
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    case "timeoutMS":
-                        options ??= new DistinctOptions();
-                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid DistinctOperation argument name: '{argument.Name}'.");
-                }
+                case "collation":
+                    options ??= new DistinctOptions();
+                    options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
+                    break;
+                case "comment":
+                    options ??= new DistinctOptions();
+                    options.Comment = argument.Value;
+                    break;
+                case "fieldName":
+                    fieldName = argument.Value.AsString;
+                    break;
+                case "filter":
+                    filter = argument.Value.AsBsonDocument;
+                    break;
+                case "maxTimeMS":
+                    options ??= new DistinctOptions();
+                    options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
+                    break;
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                case "timeoutMS":
+                    options ??= new DistinctOptions();
+                    options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                    break;
+                default:
+                    throw new FormatException($"Invalid DistinctOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedDistinctOperation(collection, fieldName, filter, options, session);
         }
+
+        return new UnifiedDistinctOperation(collection, fieldName, filter, options, session);
     }
 }

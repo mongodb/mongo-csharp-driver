@@ -16,17 +16,16 @@
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson coordinate reference system (see subclasses).
+/// </summary>
+[BsonSerializer(typeof(GeoJsonCoordinateReferenceSystemSerializer))]
+public abstract class GeoJsonCoordinateReferenceSystem
 {
     /// <summary>
-    /// Represents a GeoJson coordinate reference system (see subclasses).
+    /// Gets the type of the GeoJson coordinate reference system.
     /// </summary>
-    [BsonSerializer(typeof(GeoJsonCoordinateReferenceSystemSerializer))]
-    public abstract class GeoJsonCoordinateReferenceSystem
-    {
-        /// <summary>
-        /// Gets the type of the GeoJson coordinate reference system.
-        /// </summary>
-        public abstract string Type { get; }
-    }
+    public abstract string Type { get; }
 }

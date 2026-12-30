@@ -22,97 +22,96 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class ImmutableQueueSerializerTests
 {
-    public class ImmutableQueueSerializerTests
+    [Fact]
+    public void Deserialize_should_have_expected_result()
     {
-        [Fact]
-        public void Deserialize_should_have_expected_result()
-        {
-            const string json = """{ "x" : [{ "$numberInt" : "1" }, { "$numberInt" : "2" }, { "$numberInt" : "3" }, { "$numberInt" : "4" }] }""";
-            var subject = new ImmutableQueueSerializer<int>();
+        const string json = """{ "x" : [{ "$numberInt" : "1" }, { "$numberInt" : "2" }, { "$numberInt" : "3" }, { "$numberInt" : "4" }] }""";
+        var subject = new ImmutableQueueSerializer<int>();
 
-            using var reader = new JsonReader(json);
-            reader.ReadStartDocument();
-            reader.ReadName("x");
-            var context = BsonDeserializationContext.CreateRoot(reader);
-            var result = subject.Deserialize(context);
-            reader.ReadEndDocument();
+        using var reader = new JsonReader(json);
+        reader.ReadStartDocument();
+        reader.ReadName("x");
+        var context = BsonDeserializationContext.CreateRoot(reader);
+        var result = subject.Deserialize(context);
+        reader.ReadEndDocument();
 
-            var expectedResult = ImmutableQueue.Create(1, 2, 3, 4);
-            result.Should().Equal(expectedResult);
-        }
+        var expectedResult = ImmutableQueue.Create(1, 2, 3, 4);
+        result.Should().Equal(expectedResult);
+    }
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new ImmutableQueueSerializer<int>();
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new ImmutableQueueSerializer<int>();
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new ImmutableQueueSerializer<int>();
-            var y = new object();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new ImmutableQueueSerializer<int>();
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new ImmutableQueueSerializer<int>();
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new ImmutableQueueSerializer<int>();
 
-            var result = x.Equals(x);
+        var result = x.Equals(x);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new ImmutableQueueSerializer<int>();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new ImmutableQueueSerializer<int>();
 
-            var result = x.GetHashCode();
+        var result = x.GetHashCode();
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(0);
+    }
 
-        [Fact]
-        public void Serialize_should_have_expected_result()
-        {
-            var subject = new ImmutableQueueSerializer<int>();
-            var value = ImmutableQueue.Create(1, 2, 3, 4);
+    [Fact]
+    public void Serialize_should_have_expected_result()
+    {
+        var subject = new ImmutableQueueSerializer<int>();
+        var value = ImmutableQueue.Create(1, 2, 3, 4);
 
-            using var textWriter = new StringWriter();
-            using var writer = new JsonWriter(textWriter,
-                new JsonWriterSettings { OutputMode = JsonOutputMode.CanonicalExtendedJson });
+        using var textWriter = new StringWriter();
+        using var writer = new JsonWriter(textWriter,
+            new JsonWriterSettings { OutputMode = JsonOutputMode.CanonicalExtendedJson });
 
-            var context = BsonSerializationContext.CreateRoot(writer);
-            writer.WriteStartDocument();
-            writer.WriteName("x");
-            subject.Serialize(context, value);
-            writer.WriteEndDocument();
-            var result = textWriter.ToString();
+        var context = BsonSerializationContext.CreateRoot(writer);
+        writer.WriteStartDocument();
+        writer.WriteName("x");
+        subject.Serialize(context, value);
+        writer.WriteEndDocument();
+        var result = textWriter.ToString();
 
-            const string expectedResult =
-                """{ "x" : [{ "$numberInt" : "1" }, { "$numberInt" : "2" }, { "$numberInt" : "3" }, { "$numberInt" : "4" }] }""";
-            result.Should().Be(expectedResult);
-        }
+        const string expectedResult =
+            """{ "x" : [{ "$numberInt" : "1" }, { "$numberInt" : "2" }, { "$numberInt" : "3" }, { "$numberInt" : "4" }] }""";
+        result.Should().Be(expectedResult);
+    }
 
-        [Fact]
-        public void Serializer_should_be_registered()
-        {
-            var serializer = BsonSerializer.LookupSerializer(typeof(ImmutableQueue<int>));
+    [Fact]
+    public void Serializer_should_be_registered()
+    {
+        var serializer = BsonSerializer.LookupSerializer(typeof(ImmutableQueue<int>));
 
-            serializer.Should().Be(new ImmutableQueueSerializer<int>());
-        }
+        serializer.Should().Be(new ImmutableQueueSerializer<int>());
     }
 }
 #endif

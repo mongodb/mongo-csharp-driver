@@ -18,82 +18,81 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonLineStringCoordinates value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonLineStringCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonLineStringCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly IBsonSerializer<TCoordinates> _coordinatesSerializer;
+
     /// <summary>
-    /// Represents a serializer for a GeoJsonLineStringCoordinates value.
+    /// Initializes a new instance of the <see cref="GeoJsonLineStringCoordinatesSerializer{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonLineStringCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonLineStringCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    public GeoJsonLineStringCoordinatesSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
     {
-        private readonly IBsonSerializer<TCoordinates> _coordinatesSerializer;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonLineStringCoordinatesSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonLineStringCoordinatesSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
+    internal GeoJsonLineStringCoordinatesSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<TCoordinates>();
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonLineStringCoordinatesSerializer<TCoordinates> other &&
+            object.Equals(_coordinatesSerializer, other._coordinatesSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonLineStringCoordinates<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var positions = new List<TCoordinates>();
+
+        bsonReader.ReadStartArray();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
+            var position = _coordinatesSerializer.Deserialize(context);
+            positions.Add(position);
         }
+        bsonReader.ReadEndArray();
 
-        internal GeoJsonLineStringCoordinatesSerializer(IBsonSerializationDomain serializationDomain)
+        return new GeoJsonLineStringCoordinates<TCoordinates>(positions);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonLineStringCoordinates<TCoordinates> value)
+    {
+        var bsonWriter = context.Writer;
+
+        bsonWriter.WriteStartArray();
+        foreach (var position in value.Positions)
         {
-            _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<TCoordinates>();
+            _coordinatesSerializer.Serialize(context, position);
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonLineStringCoordinatesSerializer<TCoordinates> other &&
-                object.Equals(_coordinatesSerializer, other._coordinatesSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonLineStringCoordinates<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            var positions = new List<TCoordinates>();
-
-            bsonReader.ReadStartArray();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var position = _coordinatesSerializer.Deserialize(context);
-                positions.Add(position);
-            }
-            bsonReader.ReadEndArray();
-
-            return new GeoJsonLineStringCoordinates<TCoordinates>(positions);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonLineStringCoordinates<TCoordinates> value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            foreach (var position in value.Positions)
-            {
-                _coordinatesSerializer.Serialize(context, position);
-            }
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteEndArray();
     }
 }

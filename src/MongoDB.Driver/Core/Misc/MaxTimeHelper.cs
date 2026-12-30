@@ -16,24 +16,23 @@
 using System;
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class MaxTimeHelper
 {
-    internal static class MaxTimeHelper
+    public static int ToMaxTimeMS(TimeSpan value)
     {
-        public static int ToMaxTimeMS(TimeSpan value)
+        if (value == Timeout.InfiniteTimeSpan)
         {
-            if (value == Timeout.InfiniteTimeSpan)
-            {
-                return 0;
-            }
-            else if (value < TimeSpan.Zero)
-            {
-                throw new ArgumentOutOfRangeException(nameof(value));
-            }
-            else
-            {
-                return (int)Math.Ceiling(value.TotalMilliseconds);
-            }
+            return 0;
+        }
+        else if (value < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+        else
+        {
+            return (int)Math.Ceiling(value.TotalMilliseconds);
         }
     }
 }

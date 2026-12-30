@@ -21,49 +21,48 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class DefaultIfEmptyMethodToAggregationExpressionTranslator
 {
-    internal static class DefaultIfEmptyMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.DefaultIfEmptyOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.DefaultIfEmptyOverloads))
+            var (sourceVarBinding, sourceAst) = AstExpression.UseVarIfNotSimple("source", sourceTranslation.Ast);
+            AstExpression defaultValueAst;
+            if (method.IsOneOf(EnumerableOrQueryableMethod.DefaultIfEmptyWithDefaultValue))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-
-                var (sourceVarBinding, sourceAst) = AstExpression.UseVarIfNotSimple("source", sourceTranslation.Ast);
-                AstExpression defaultValueAst;
-                if (method.IsOneOf(EnumerableOrQueryableMethod.DefaultIfEmptyWithDefaultValue))
-                {
-                    var defaultValueExpression = arguments[1];
-                    var defaultValueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, defaultValueExpression);
-                    defaultValueAst = AstExpression.ComputedArray(new[] { defaultValueTranslation.Ast });
-                }
-                else
-                {
-                    var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                    var defaultValue = sourceItemSerializer.ValueType.GetDefaultValue();
-                    var serializedDefaultValue = SerializationHelper.SerializeValue(sourceItemSerializer, defaultValue);
-                    defaultValueAst = AstExpression.Constant(new BsonArray { serializedDefaultValue });
-                }
-                var ast = AstExpression.Let(
-                    sourceVarBinding,
-                    AstExpression.Cond(
-                        AstExpression.Eq(AstExpression.Size(sourceAst), 0),
-                        defaultValueAst,
-                        sourceAst));
-
-                var serializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
-                return new TranslatedExpression(expression, ast, serializer);
+                var defaultValueExpression = arguments[1];
+                var defaultValueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, defaultValueExpression);
+                defaultValueAst = AstExpression.ComputedArray(new[] { defaultValueTranslation.Ast });
             }
+            else
+            {
+                var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+                var defaultValue = sourceItemSerializer.ValueType.GetDefaultValue();
+                var serializedDefaultValue = SerializationHelper.SerializeValue(sourceItemSerializer, defaultValue);
+                defaultValueAst = AstExpression.Constant(new BsonArray { serializedDefaultValue });
+            }
+            var ast = AstExpression.Let(
+                sourceVarBinding,
+                AstExpression.Cond(
+                    AstExpression.Eq(AstExpression.Size(sourceAst), 0),
+                    defaultValueAst,
+                    sourceAst));
 
-            throw new ExpressionNotSupportedException(expression);
+            var serializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

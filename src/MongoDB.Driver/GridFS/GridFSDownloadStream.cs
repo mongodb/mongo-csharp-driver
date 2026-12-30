@@ -18,33 +18,32 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a Stream used by the application to read data from a GridFS file.
+/// </summary>
+/// <typeparam name="TFileId">The type of the file identifier.</typeparam>
+public abstract class GridFSDownloadStream<TFileId> : Stream
 {
     /// <summary>
-    /// Represents a Stream used by the application to read data from a GridFS file.
+    /// Gets the files collection document.
     /// </summary>
-    /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
-    public abstract class GridFSDownloadStream<TFileId> : Stream
-    {
-        /// <summary>
-        /// Gets the files collection document.
-        /// </summary>
-        /// <value>
-        /// The files collection document.
-        /// </value>
-        public abstract GridFSFileInfo<TFileId> FileInfo { get; }
+    /// <value>
+    /// The files collection document.
+    /// </value>
+    public abstract GridFSFileInfo<TFileId> FileInfo { get; }
 
-        /// <summary>
-        /// Closes the GridFS stream.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        public abstract void Close(CancellationToken cancellationToken);
+    /// <summary>
+    /// Closes the GridFS stream.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    public abstract void Close(CancellationToken cancellationToken);
 
-        /// <summary>
-        /// Closes the GridFS stream.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task.</returns>
-        public abstract Task CloseAsync(CancellationToken cancellationToken = default(CancellationToken));
-    }
+    /// <summary>
+    /// Closes the GridFS stream.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task.</returns>
+    public abstract Task CloseAsync(CancellationToken cancellationToken = default(CancellationToken));
 }

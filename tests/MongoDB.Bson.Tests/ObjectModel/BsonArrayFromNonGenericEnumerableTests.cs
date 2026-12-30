@@ -17,33 +17,32 @@ using System.Collections;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Bson.Tests
-{
-    // Regression test for CSHARP-276.
-    public class BsonArrayFromNonGenericEnumerableTests
-    {
-        [Fact]
-        public void TestConstructorWithNonGenericIEnumerable()
-        {
-            IEnumerable values = new object[] { 1, "a" };
-            var array = new BsonArray(values);
-            Assert.Equal(2, array.Count);
-            Assert.Equal(BsonType.Int32, array[0].BsonType);
-            Assert.Equal(BsonType.String, array[1].BsonType);
-            Assert.Equal(1, array[0].AsInt32);
-            Assert.Equal("a", array[1].AsString);
-        }
+namespace MongoDB.Bson.Tests;
 
-        [Fact]
-        public void TestCreateWithNonGenericIEnumerable()
-        {
-            IEnumerable values = new object[] { 1, "a" };
-            var array = new BsonArray(values);
-            Assert.Equal(2, array.Count);
-            Assert.Equal(BsonType.Int32, array[0].BsonType);
-            Assert.Equal(BsonType.String, array[1].BsonType);
-            Assert.Equal(1, array[0].AsInt32);
-            Assert.Equal("a", array[1].AsString);
-        }
+// Regression test for CSHARP-276.
+public class BsonArrayFromNonGenericEnumerableTests
+{
+    [Fact]
+    public void TestConstructorWithNonGenericIEnumerable()
+    {
+        IEnumerable values = new object[] { 1, "a" };
+        var array = new BsonArray(values);
+        Assert.Equal(2, array.Count);
+        Assert.Equal(BsonType.Int32, array[0].BsonType);
+        Assert.Equal(BsonType.String, array[1].BsonType);
+        Assert.Equal(1, array[0].AsInt32);
+        Assert.Equal("a", array[1].AsString);
+    }
+
+    [Fact]
+    public void TestCreateWithNonGenericIEnumerable()
+    {
+        IEnumerable values = new object[] { 1, "a" };
+        var array = new BsonArray(values);
+        Assert.Equal(2, array.Count);
+        Assert.Equal(BsonType.Int32, array[0].BsonType);
+        Assert.Equal(BsonType.String, array[1].BsonType);
+        Assert.Equal(1, array[0].AsInt32);
+        Assert.Equal("a", array[1].AsString);
     }
 }

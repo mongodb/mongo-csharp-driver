@@ -18,31 +18,30 @@ using System.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-351.
+public class NestedDocumentDeserializationErrorMessageTests
 {
-    // Regression test for CSHARP-351.
-    public class NestedDocumentDeserializationErrorMessageTests
+    private class C
     {
-        private class C
-        {
-            public int _id { get; set; }
-            public N N { get; set; }
-        }
+        public int _id { get; set; }
+        public N N { get; set; }
+    }
 
-        private class N
-        {
-            public int X { get; set; }
-        }
+    private class N
+    {
+        public int X { get; set; }
+    }
 
-        [Fact]
-        public void TestErrorMessage()
-        {
-            var json = "{ _id : 1, N : 'should be a document, not a string' }";
-            var ex = Assert.Throws<FormatException>(() => BsonSerializer.Deserialize<C>(json));
+    [Fact]
+    public void TestErrorMessage()
+    {
+        var json = "{ _id : 1, N : 'should be a document, not a string' }";
+        var ex = Assert.Throws<FormatException>(() => BsonSerializer.Deserialize<C>(json));
 
-            Assert.IsType<FormatException>(ex.InnerException);
-            var expected = "An error occurred while deserializing the N property of class MongoDB.Bson.Tests.Serialization.NestedDocumentDeserializationErrorMessageTests+C: Expected a nested document representing the serialized form of a MongoDB.Bson.Tests.Serialization.NestedDocumentDeserializationErrorMessageTests+N value, but found a value of type String instead.";
-            Assert.Equal(expected, ex.Message);
-        }
+        Assert.IsType<FormatException>(ex.InnerException);
+        var expected = "An error occurred while deserializing the N property of class MongoDB.Bson.Tests.Serialization.NestedDocumentDeserializationErrorMessageTests+C: Expected a nested document representing the serialized form of a MongoDB.Bson.Tests.Serialization.NestedDocumentDeserializationErrorMessageTests+N value, but found a value of type String instead.";
+        Assert.Equal(expected, ex.Message);
     }
 }

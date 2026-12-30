@@ -17,81 +17,80 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstGeoNearStage : AstStage
 {
-    internal sealed class AstGeoNearStage : AstStage
+    private readonly string _distanceField;
+    private readonly double? _distanceMultiplier;
+    private readonly string _includeLocs;
+    private readonly string _key;
+    private readonly double? _maxDistance;
+    private readonly double? _minDistance;
+    private readonly BsonValue _near;
+    private readonly BsonDocument _query;
+    private readonly bool? _spherical;
+    private readonly bool? _uniqueDocs;
+
+    public AstGeoNearStage(
+        BsonValue near,
+        string distanceField,
+        bool? spherical,
+        double? maxDistance,
+        BsonDocument query,
+        double? distanceMultiplier,
+        string includeLocs,
+        bool? uniqueDocs,
+        double? minDistance,
+        string key)
     {
-        private readonly string _distanceField;
-        private readonly double? _distanceMultiplier;
-        private readonly string _includeLocs;
-        private readonly string _key;
-        private readonly double? _maxDistance;
-        private readonly double? _minDistance;
-        private readonly BsonValue _near;
-        private readonly BsonDocument _query;
-        private readonly bool? _spherical;
-        private readonly bool? _uniqueDocs;
+        _near = Ensure.IsNotNull(near, nameof(near));
+        _distanceField = distanceField;
+        _spherical = spherical;
+        _maxDistance = maxDistance;
+        _query = query;
+        _distanceMultiplier = distanceMultiplier;
+        _includeLocs = includeLocs;
+        _uniqueDocs = uniqueDocs;
+        _minDistance = minDistance;
+        _key = key;
+    }
 
-        public AstGeoNearStage(
-            BsonValue near,
-            string distanceField,
-            bool? spherical,
-            double? maxDistance,
-            BsonDocument query,
-            double? distanceMultiplier,
-            string includeLocs,
-            bool? uniqueDocs,
-            double? minDistance,
-            string key)
+    public string DistanceField => _distanceField;
+    public double? DistanceMultiplier => _distanceMultiplier;
+    public string IncludeLocs => _includeLocs;
+    public string Key => _key;
+    public double? MaxDistance => _maxDistance;
+    public double? MinDistance => _minDistance;
+    public BsonValue Near => _near;
+    public override AstNodeType NodeType => AstNodeType.GeoNearStage;
+    public BsonDocument Query => _query;
+    public bool? Spherical => _spherical;
+    public bool? UniqueDocs => _uniqueDocs;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitGeoNearStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _near = Ensure.IsNotNull(near, nameof(near));
-            _distanceField = distanceField;
-            _spherical = spherical;
-            _maxDistance = maxDistance;
-            _query = query;
-            _distanceMultiplier = distanceMultiplier;
-            _includeLocs = includeLocs;
-            _uniqueDocs = uniqueDocs;
-            _minDistance = minDistance;
-            _key = key;
-        }
-
-        public string DistanceField => _distanceField;
-        public double? DistanceMultiplier => _distanceMultiplier;
-        public string IncludeLocs => _includeLocs;
-        public string Key => _key;
-        public double? MaxDistance => _maxDistance;
-        public double? MinDistance => _minDistance;
-        public BsonValue Near => _near;
-        public override AstNodeType NodeType => AstNodeType.GeoNearStage;
-        public BsonDocument Query => _query;
-        public bool? Spherical => _spherical;
-        public bool? UniqueDocs => _uniqueDocs;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitGeoNearStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$geoNear", new BsonDocument
-                    {
-                        { "near", _near },
-                        { "distanceField", _distanceField, _distanceField != null },
-                        { "spherical", () => _spherical.Value, _spherical.HasValue },
-                        { "maxDistance", () => _maxDistance.Value, _maxDistance.HasValue },
-                        { "query", _query, _query != null },
-                        { "distanceMultipler", () => _distanceMultiplier.Value, _distanceMultiplier.HasValue },
-                        { "includeLocs", _includeLocs, _includeLocs != null },
-                        { "uniqueDocs", () => _uniqueDocs.Value, _uniqueDocs.HasValue },
-                        { "minDistance", () => _minDistance.Value, _minDistance.HasValue },
-                        { "key", _key, _key != null }
-                    }
+            { "$geoNear", new BsonDocument
+                {
+                    { "near", _near },
+                    { "distanceField", _distanceField, _distanceField != null },
+                    { "spherical", () => _spherical.Value, _spherical.HasValue },
+                    { "maxDistance", () => _maxDistance.Value, _maxDistance.HasValue },
+                    { "query", _query, _query != null },
+                    { "distanceMultipler", () => _distanceMultiplier.Value, _distanceMultiplier.HasValue },
+                    { "includeLocs", _includeLocs, _includeLocs != null },
+                    { "uniqueDocs", () => _uniqueDocs.Value, _uniqueDocs.HasValue },
+                    { "minDistance", () => _minDistance.Value, _minDistance.HasValue },
+                    { "key", _key, _key != null }
                 }
-            };
-        }
+            }
+        };
     }
 }

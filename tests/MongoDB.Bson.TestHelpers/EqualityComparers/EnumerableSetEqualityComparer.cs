@@ -19,53 +19,52 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
-{
-    public class EnumerableSetEqualityComparer<T> : IEqualityComparer<IEnumerable<T>>
-    {
-        private readonly IEqualityComparer<T> _comparer;
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
 
-        public EnumerableSetEqualityComparer(IEqualityComparer<T> comparer)
+public class EnumerableSetEqualityComparer<T> : IEqualityComparer<IEnumerable<T>>
+{
+    private readonly IEqualityComparer<T> _comparer;
+
+    public EnumerableSetEqualityComparer(IEqualityComparer<T> comparer)
+    {
+        _comparer = comparer;
+    }
+
+    public bool Equals(IEnumerable<T> x, IEnumerable<T> y)
+    {
+        if (object.ReferenceEquals(x, y))
         {
-            _comparer = comparer;
+            return true;
         }
 
-        public bool Equals(IEnumerable<T> x, IEnumerable<T> y)
+        if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
         {
-            if (object.ReferenceEquals(x, y))
-            {
-                return true;
-            }
+            return false;
+        }
 
-            if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
+        var materializedX = x.ToList();
+        var materializedY = y.ToList();
+
+        while (materializedX.Count > 0 && materializedY.Count > 0)
+        {
+            var xValue = materializedX[0];
+            var index = materializedY.FindIndex(yValue => _comparer.Equals(xValue, yValue));
+            if (index != -1)
+            {
+                materializedX.RemoveAt(0);
+                materializedY.RemoveAt(index);
+            }
+            else
             {
                 return false;
             }
-
-            var materializedX = x.ToList();
-            var materializedY = y.ToList();
-
-            while (materializedX.Count > 0 && materializedY.Count > 0)
-            {
-                var xValue = materializedX[0];
-                var index = materializedY.FindIndex(yValue => _comparer.Equals(xValue, yValue));
-                if (index != -1)
-                {
-                    materializedX.RemoveAt(0);
-                    materializedY.RemoveAt(index);
-                }
-                else
-                {
-                    return false;
-                }
-            }
-
-            return materializedX.Count == 0 && materializedY.Count == 0;
         }
 
-        public int GetHashCode(IEnumerable<T> obj)
-        {
-            throw new NotImplementedException();
-        }
+        return materializedX.Count == 0 && materializedY.Count == 0;
+    }
+
+    public int GetHashCode(IEnumerable<T> obj)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -18,64 +18,63 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class EqualsEqualityComparerFactory : IEqualityComparerFactory
 {
-    public class EqualsEqualityComparerFactory : IEqualityComparerFactory
+    private readonly IEqualityComparerFactory _next;
+
+    public EqualsEqualityComparerFactory(IEqualityComparerFactory next)
     {
-        private readonly IEqualityComparerFactory _next;
+        _next = next;
+    }
 
-        public EqualsEqualityComparerFactory(IEqualityComparerFactory next)
+    public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
+    {
+        if (OverridesEquals(valueType))
         {
-            _next = next;
+            return new EqualsEqualityComparer();
         }
 
-        public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
+        return _next.CreateComparer(valueType, source);
+    }
+
+    public IEqualityComparer<T> CreateComparer<T>(IEqualityComparerSource source)
+    {
+        var valueType = typeof(T);
+
+        foreach (var implementedInterface in valueType.GetTypeInfo().GetInterfaces())
         {
-            if (OverridesEquals(valueType))
+            if (IsGenericIEquatableInterface(implementedInterface, valueType))
             {
-                return new EqualsEqualityComparer();
-            }
-
-            return _next.CreateComparer(valueType, source);
-        }
-
-        public IEqualityComparer<T> CreateComparer<T>(IEqualityComparerSource source)
-        {
-            var valueType = typeof(T);
-
-            foreach (var implementedInterface in valueType.GetTypeInfo().GetInterfaces())
-            {
-                if (IsGenericIEquatableInterface(implementedInterface, valueType))
-                {
-                    var genericComparerType = typeof(EqualsEqualityComparer<>).MakeGenericType(valueType);
-                    var genericComparerConstructor = genericComparerType.GetConstructor(new Type[0]);
-                    var genericComparer = (IEqualityComparer<T>)genericComparerConstructor.Invoke(new object[0]);
-                    return genericComparer;
-                }
-            }
-
-            if (OverridesEquals(valueType))
-            {
-                var nonGenericComparer = new EqualsEqualityComparer();
-                var genericComparer = new GenericEqualityComparerAdapter<T>(nonGenericComparer);
+                var genericComparerType = typeof(EqualsEqualityComparer<>).MakeGenericType(valueType);
+                var genericComparerConstructor = genericComparerType.GetConstructor(new Type[0]);
+                var genericComparer = (IEqualityComparer<T>)genericComparerConstructor.Invoke(new object[0]);
                 return genericComparer;
             }
-
-            return _next.CreateComparer<T>(source);
         }
 
-        private bool IsGenericIEquatableInterface(Type implementedInterface, Type valueType)
+        if (OverridesEquals(valueType))
         {
-            return
-                implementedInterface.IsConstructedGenericType &&
-                implementedInterface.GetGenericTypeDefinition() == typeof(IEquatable<>) &&
-                implementedInterface.GetGenericArguments()[0] == valueType;
+            var nonGenericComparer = new EqualsEqualityComparer();
+            var genericComparer = new GenericEqualityComparerAdapter<T>(nonGenericComparer);
+            return genericComparer;
         }
 
-        private bool OverridesEquals(Type valueType)
-        {
-            var equalsMethod = valueType.GetMethod("Equals", new[] { typeof(object) });
-            return equalsMethod.DeclaringType != typeof(object);
-        }
+        return _next.CreateComparer<T>(source);
+    }
+
+    private bool IsGenericIEquatableInterface(Type implementedInterface, Type valueType)
+    {
+        return
+            implementedInterface.IsConstructedGenericType &&
+            implementedInterface.GetGenericTypeDefinition() == typeof(IEquatable<>) &&
+            implementedInterface.GetGenericArguments()[0] == valueType;
+    }
+
+    private bool OverridesEquals(Type valueType)
+    {
+        var equalsMethod = valueType.GetMethod("Equals", new[] { typeof(object) });
+        return equalsMethod.DeclaringType != typeof(object);
     }
 }

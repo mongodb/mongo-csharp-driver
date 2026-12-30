@@ -22,48 +22,47 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+public class ReadAheadEnumerableTests
 {
-    public class ReadAheadEnumerableTests
+    [Fact]
+    public void Should_return_all_items()
     {
-        [Fact]
-        public void Should_return_all_items()
-        {
-            var items = new[] { 1, 2, 3 };
-            var subject = new ReadAheadEnumerable<int>(items);
+        var items = new[] { 1, 2, 3 };
+        var subject = new ReadAheadEnumerable<int>(items);
 
-            var list = subject.ToList();
-            list.Count.Should().Be(3);
-            list.Should().ContainInOrder(1, 2, 3);
-        }
+        var list = subject.ToList();
+        list.Count.Should().Be(3);
+        list.Should().ContainInOrder(1, 2, 3);
+    }
 
-        [Fact]
-        public void Should_behave_correctly()
-        {
-            var items = new[] { 1, 2, 3 };
-            var subject = new ReadAheadEnumerable<int>(items);
+    [Fact]
+    public void Should_behave_correctly()
+    {
+        var items = new[] { 1, 2, 3 };
+        var subject = new ReadAheadEnumerable<int>(items);
 
-            var enumerator = (ReadAheadEnumerable<int>.ReadAheadEnumerator)subject.GetEnumerator();
+        var enumerator = (ReadAheadEnumerable<int>.ReadAheadEnumerator)subject.GetEnumerator();
 
-            Action act = () => { int temp = enumerator.Current; };
-            act.ShouldThrow<InvalidOperationException>();
+        Action act = () => { int temp = enumerator.Current; };
+        act.ShouldThrow<InvalidOperationException>();
 
-            enumerator.MoveNext().Should().BeTrue();
-            enumerator.Current.Should().Be(1);
-            enumerator.HasNext.Should().BeTrue();
+        enumerator.MoveNext().Should().BeTrue();
+        enumerator.Current.Should().Be(1);
+        enumerator.HasNext.Should().BeTrue();
 
-            enumerator.MoveNext().Should().BeTrue();
-            enumerator.Current.Should().Be(2);
-            enumerator.HasNext.Should().BeTrue();
+        enumerator.MoveNext().Should().BeTrue();
+        enumerator.Current.Should().Be(2);
+        enumerator.HasNext.Should().BeTrue();
 
-            enumerator.MoveNext().Should().BeTrue();
-            enumerator.Current.Should().Be(3);
-            enumerator.HasNext.Should().BeFalse();
+        enumerator.MoveNext().Should().BeTrue();
+        enumerator.Current.Should().Be(3);
+        enumerator.HasNext.Should().BeFalse();
 
-            enumerator.MoveNext().Should().BeFalse();
+        enumerator.MoveNext().Should().BeFalse();
 
-            act = () => { int temp = enumerator.Current; };
-            act.ShouldThrow<InvalidOperationException>();
-        }
+        act = () => { int temp = enumerator.Current; };
+        act.ShouldThrow<InvalidOperationException>();
     }
 }

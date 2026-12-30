@@ -16,41 +16,40 @@
 using System.Collections.Generic;
 using System.Net;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// Represents SASL context.
+/// </summary>
+public sealed class SaslContext
 {
     /// <summary>
-    /// Represents SASL context.
+    /// Remove endpoint of the current connection.
     /// </summary>
-    public sealed class SaslContext
-    {
-        /// <summary>
-        /// Remove endpoint of the current connection.
-        /// </summary>
-        public EndPoint EndPoint { get; init; }
+    public EndPoint EndPoint { get; init; }
 
-        /// <summary>
-        /// Cluster's end points.
-        /// </summary>
-        public IEnumerable<EndPoint> ClusterEndPoints { get; init; }
+    /// <summary>
+    /// Cluster's end points.
+    /// </summary>
+    public IEnumerable<EndPoint> ClusterEndPoints { get; init; }
 
-        /// <summary>
-        /// Identity.
-        /// </summary>
-        public MongoIdentity Identity { get; init; }
+    /// <summary>
+    /// Identity.
+    /// </summary>
+    public MongoIdentity Identity { get; init; }
 
-        /// <summary>
-        /// Identity Evidence.
-        /// </summary>
-        public MongoIdentityEvidence IdentityEvidence { get; init; }
+    /// <summary>
+    /// Identity Evidence.
+    /// </summary>
+    public MongoIdentityEvidence IdentityEvidence { get; init; }
 
-        /// <summary>
-        /// Configured SASL Mechanism.
-        /// </summary>
-        public string Mechanism { get; init; }
+    /// <summary>
+    /// Configured SASL Mechanism.
+    /// </summary>
+    public string Mechanism { get; init; }
 
-        /// <summary>
-        /// SASL Mechanism's properties.
-        /// </summary>
-        public IEnumerable<KeyValuePair<string, object>> MechanismProperties { get; init; }
-    }
+    /// <summary>
+    /// SASL Mechanism's properties.
+    /// </summary>
+    public IEnumerable<KeyValuePair<string, object>> MechanismProperties { get; init; }
 }

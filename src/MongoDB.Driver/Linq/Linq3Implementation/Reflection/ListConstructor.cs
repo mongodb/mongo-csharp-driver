@@ -17,25 +17,24 @@ using System.Collections.Generic;
 using System.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
-{
-    internal static class ListConstructor
-    {
-        public static bool IsWithCollectionConstructor(ConstructorInfo constructor)
-        {
-            if (constructor != null)
-            {
-                var declaringType = constructor.DeclaringType;
-                var parameters = constructor.GetParameters();
-                return
-                    declaringType.IsConstructedGenericType &&
-                    declaringType.GetGenericTypeDefinition() == typeof(List<>) &&
-                    parameters.Length == 1 &&
-                    parameters[0].ParameterType.ImplementsIEnumerable(out var itemType) &&
-                    itemType == declaringType.GenericTypeArguments[0];
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-            return false;
+internal static class ListConstructor
+{
+    public static bool IsWithCollectionConstructor(ConstructorInfo constructor)
+    {
+        if (constructor != null)
+        {
+            var declaringType = constructor.DeclaringType;
+            var parameters = constructor.GetParameters();
+            return
+                declaringType.IsConstructedGenericType &&
+                declaringType.GetGenericTypeDefinition() == typeof(List<>) &&
+                parameters.Length == 1 &&
+                parameters[0].ParameterType.ImplementsIEnumerable(out var itemType) &&
+                itemType == declaringType.GenericTypeArguments[0];
         }
+
+        return false;
     }
 }

@@ -28,8 +28,8 @@ namespace MongoDB.Driver.Tests.Linq.Integration;
 // Regression tests for CSHARP-6223.
 public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<ClientSideProjectionWithMemberInitTests.ClassFixture>
 {
-    private static readonly DateTime __createdOn = new(2026, 1, 15, 10, 30, 0, DateTimeKind.Utc);
-    private static readonly string __createdOnFormatted = __createdOn.ToLocalTime().ToString("yyyy-MM-dd");
+    private static readonly DateTime s_createdOn = new(2026, 1, 15, 10, 30, 0, DateTimeKind.Utc);
+    private static readonly string s_createdOnFormatted = s_createdOn.ToLocalTime().ToString("yyyy-MM-dd");
 
     public ClientSideProjectionWithMemberInitTests(ClassFixture fixture)
         : base(fixture)
@@ -67,7 +67,7 @@ public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<Clien
 
         var result = find.Single();
         result.Name.Should().Be("Jane");
-        result.CreatedOn.Should().Be(__createdOnFormatted);
+        result.CreatedOn.Should().Be(s_createdOnFormatted);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<Clien
         var result = find.Single();
         result.Name.Should().Be("Jane");
         result.Inner.Label.Should().Be("Jane");
-        result.Inner.CreatedOn.Should().Be(__createdOnFormatted);
+        result.Inner.CreatedOn.Should().Be(s_createdOnFormatted);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<Clien
 
         var result = find.Single();
         result.Name.Should().Be("Jane");
-        result.Tags.Should().Equal("Jane", __createdOnFormatted);
+        result.Tags.Should().Equal("Jane", s_createdOnFormatted);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<Clien
 
         var result = queryable.Single();
         result.Name.Should().Be("Jane");
-        result.CreatedOn.Should().Be(__createdOnFormatted);
+        result.CreatedOn.Should().Be(s_createdOnFormatted);
     }
 
     private static System.Linq.Expressions.Expression<Func<UserDbo, UserDto>> MemberInitProjectionExpression() =>
@@ -190,7 +190,7 @@ public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<Clien
             {
                 Id = ObjectId.Parse("0102030405060708090a0b0c"),
                 Name = "Jane",
-                CreatedOn = new BsonDateTime(__createdOn)
+                CreatedOn = new BsonDateTime(s_createdOn)
             }
         ];
     }

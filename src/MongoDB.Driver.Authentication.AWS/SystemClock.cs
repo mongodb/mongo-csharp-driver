@@ -15,25 +15,24 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Driver.Authentication.AWS;
+
+// TODO: move this class to shared project when it will be ready
+internal sealed class SystemClock : IClock
 {
-    // TODO: move this class to shared project when it will be ready
-    internal sealed class SystemClock : IClock
+    public static readonly SystemClock Instance = new SystemClock();
+
+    private SystemClock()
     {
-        public static readonly SystemClock Instance = new SystemClock();
-
-        private SystemClock()
-        {
-        }
-
-        public DateTime UtcNow
-        {
-            get { return DateTime.UtcNow; }
-        }
     }
 
-    internal interface IClock
+    public DateTime UtcNow
     {
-        DateTime UtcNow { get; }
+        get { return DateTime.UtcNow; }
     }
+}
+
+internal interface IClock
+{
+    DateTime UtcNow { get; }
 }

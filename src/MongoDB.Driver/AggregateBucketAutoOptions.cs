@@ -13,16 +13,15 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents options for the BucketAuto method.
+/// </summary>
+public class AggregateBucketAutoOptions
 {
     /// <summary>
-    /// Represents options for the BucketAuto method.
+    /// Gets or sets the granularity.
     /// </summary>
-    public class AggregateBucketAutoOptions
-    {
-        /// <summary>
-        /// Gets or sets the granularity.
-        /// </summary>
-        public Optional<AggregateBucketAutoGranularity> Granularity { get; set; }
-    }
+    public Optional<AggregateBucketAutoGranularity> Granularity { get; set; }
 }

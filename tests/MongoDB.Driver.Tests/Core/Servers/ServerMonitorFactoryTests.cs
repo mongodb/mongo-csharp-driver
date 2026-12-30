@@ -18,12 +18,11 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+public static class ServerMonitorFactoryReflector
 {
-    public static class ServerMonitorFactoryReflector
-    {
-        internal static IConnectionFactory _connectionFactory(this ServerMonitorFactory obj) => (IConnectionFactory)Reflector.GetFieldValue(obj, nameof(_connectionFactory));
-        internal static IEventSubscriber _eventSubscriber(this ServerMonitorFactory obj) => (IEventSubscriber)Reflector.GetFieldValue(obj, nameof(_eventSubscriber));
-        internal static ServerMonitorSettings _serverMonitorSettings(this ServerMonitorFactory obj) => (ServerMonitorSettings)Reflector.GetFieldValue(obj, nameof(_serverMonitorSettings));
-    }
+    internal static IConnectionFactory _connectionFactory(this ServerMonitorFactory obj) => (IConnectionFactory)Reflector.GetFieldValue(obj, nameof(_connectionFactory));
+    internal static IEventSubscriber _eventSubscriber(this ServerMonitorFactory obj) => (IEventSubscriber)Reflector.GetFieldValue(obj, nameof(_eventSubscriber));
+    internal static ServerMonitorSettings _serverMonitorSettings(this ServerMonitorFactory obj) => (ServerMonitorSettings)Reflector.GetFieldValue(obj, nameof(_serverMonitorSettings));
 }

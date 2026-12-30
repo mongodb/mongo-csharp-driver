@@ -20,374 +20,373 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Clusters;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The client interface to MongoDB.
+/// </summary>
+public interface IMongoClient : IDisposable
 {
     /// <summary>
-    /// The client interface to MongoDB.
+    /// Gets the cluster.
     /// </summary>
-    public interface IMongoClient : IDisposable
-    {
-        /// <summary>
-        /// Gets the cluster.
-        /// </summary>
-        /// <value>
-        /// The cluster.
-        /// </value>
-        ICluster Cluster { get; }
+    /// <value>
+    /// The cluster.
+    /// </value>
+    ICluster Cluster { get; }
 
-        /// <summary>
-        /// Gets the settings.
-        /// </summary>
-        MongoClientSettings Settings { get; }
+    /// <summary>
+    /// Gets the settings.
+    /// </summary>
+    MongoClientSettings Settings { get; }
 
-        /// <summary>
-        /// Executes a list of mixed write operations.
-        /// </summary>
-        /// <param name="models">List of operations to execute.</param>
-        /// <param name="options">The bulk write options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        ClientBulkWriteResult BulkWrite(IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Executes a list of mixed write operations.
+    /// </summary>
+    /// <param name="models">List of operations to execute.</param>
+    /// <param name="options">The bulk write options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    ClientBulkWriteResult BulkWrite(IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Executes a list of mixed write operations.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="models">List of operations to execute.</param>
-        /// <param name="options">The bulk write options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        ClientBulkWriteResult BulkWrite(IClientSessionHandle session, IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Executes a list of mixed write operations.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="models">List of operations to execute.</param>
+    /// <param name="options">The bulk write options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    ClientBulkWriteResult BulkWrite(IClientSessionHandle session, IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Executes a list of mixed write operations.
-        /// </summary>
-        /// <param name="models">List of operations to execute.</param>
-        /// <param name="options">The bulk write options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        Task<ClientBulkWriteResult> BulkWriteAsync(IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Executes a list of mixed write operations.
+    /// </summary>
+    /// <param name="models">List of operations to execute.</param>
+    /// <param name="options">The bulk write options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<ClientBulkWriteResult> BulkWriteAsync(IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Executes a list of mixed write operations.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="models">List of operations to execute.</param>
-        /// <param name="options">The bulk write options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        Task<ClientBulkWriteResult> BulkWriteAsync(IClientSessionHandle session, IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Executes a list of mixed write operations.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="models">List of operations to execute.</param>
+    /// <param name="options">The bulk write options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<ClientBulkWriteResult> BulkWriteAsync(IClientSessionHandle session, IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Drops the database with the specified name.
-        /// </summary>
-        /// <param name="name">The name of the database to drop.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        void DropDatabase(string name, CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Drops the database with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the database to drop.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    void DropDatabase(string name, CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Drops the database with the specified name.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="name">The name of the database to drop.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        void DropDatabase(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Drops the database with the specified name.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="name">The name of the database to drop.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    void DropDatabase(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Drops the database with the specified name.
-        /// </summary>
-        /// <param name="name">The name of the database to drop.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A task.</returns>
-        Task DropDatabaseAsync(string name, CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Drops the database with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the database to drop.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    Task DropDatabaseAsync(string name, CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Drops the database with the specified name.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="name">The name of the database to drop.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A task.
-        /// </returns>
-        Task DropDatabaseAsync(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Drops the database with the specified name.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="name">The name of the database to drop.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A task.
+    /// </returns>
+    Task DropDatabaseAsync(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Gets a database.
-        /// </summary>
-        /// <param name="name">The name of the database.</param>
-        /// <param name="settings">The database settings.</param>
-        /// <returns>An implementation of a database.</returns>
-        IMongoDatabase GetDatabase(string name, MongoDatabaseSettings settings = null);
+    /// <summary>
+    /// Gets a database.
+    /// </summary>
+    /// <param name="name">The name of the database.</param>
+    /// <param name="settings">The database settings.</param>
+    /// <returns>An implementation of a database.</returns>
+    IMongoDatabase GetDatabase(string name, MongoDatabaseSettings settings = null);
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        IAsyncCursor<string> ListDatabaseNames(
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    IAsyncCursor<string> ListDatabaseNames(
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The database names.</returns>
-        IAsyncCursor<string> ListDatabaseNames(
-            ListDatabaseNamesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="options">The options.</param>
+    /// <returns>The database names.</returns>
+    IAsyncCursor<string> ListDatabaseNames(
+        ListDatabaseNamesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        IAsyncCursor<string> ListDatabaseNames(
-            IClientSessionHandle session,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    IAsyncCursor<string> ListDatabaseNames(
+        IClientSessionHandle session,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        IAsyncCursor<string> ListDatabaseNames(
-            IClientSessionHandle session,
-            ListDatabaseNamesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    IAsyncCursor<string> ListDatabaseNames(
+        IClientSessionHandle session,
+        ListDatabaseNamesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
-            ListDatabaseNamesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
+        ListDatabaseNamesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
-            IClientSessionHandle session,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
+        IClientSessionHandle session,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns the names of the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The database names.</returns>
-        Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
-            IClientSessionHandle session,
-            ListDatabaseNamesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Returns the names of the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The database names.</returns>
+    Task<IAsyncCursor<string>> ListDatabaseNamesAsync(
+        IClientSessionHandle session,
+        ListDatabaseNamesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        IAsyncCursor<BsonDocument> ListDatabases(
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A cursor.</returns>
+    IAsyncCursor<BsonDocument> ListDatabases(
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        IAsyncCursor<BsonDocument> ListDatabases(
-            ListDatabasesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A cursor.</returns>
+    IAsyncCursor<BsonDocument> ListDatabases(
+        ListDatabasesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A cursor.
-        /// </returns>
-        IAsyncCursor<BsonDocument> ListDatabases(
-            IClientSessionHandle session,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A cursor.
+    /// </returns>
+    IAsyncCursor<BsonDocument> ListDatabases(
+        IClientSessionHandle session,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A cursor.
-        /// </returns>
-        IAsyncCursor<BsonDocument> ListDatabases(
-            IClientSessionHandle session,
-            ListDatabasesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A cursor.
+    /// </returns>
+    IAsyncCursor<BsonDocument> ListDatabases(
+        IClientSessionHandle session,
+        ListDatabasesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is a cursor.</returns>
+    Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
-            ListDatabasesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="options">The options.</param>
+    /// <returns>A Task whose result is a cursor.</returns>
+    Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
+        ListDatabasesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A Task whose result is a cursor.
-        /// </returns>
-        Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
-            IClientSessionHandle session,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A Task whose result is a cursor.
+    /// </returns>
+    Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
+        IClientSessionHandle session,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Lists the databases on the server.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A Task whose result is a cursor.
-        /// </returns>
-        Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
-            IClientSessionHandle session,
-            ListDatabasesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Lists the databases on the server.
+    /// </summary>
+    /// <param name="session">The session.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A Task whose result is a cursor.
+    /// </returns>
+    Task<IAsyncCursor<BsonDocument>> ListDatabasesAsync(
+        IClientSessionHandle session,
+        ListDatabasesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Starts a client session.
-        /// </summary>
-        /// <param name="options">The session options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A client session.
-        /// </returns>
-        IClientSessionHandle StartSession(ClientSessionOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Starts a client session.
+    /// </summary>
+    /// <param name="options">The session options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A client session.
+    /// </returns>
+    IClientSessionHandle StartSession(ClientSessionOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Starts a client session.
-        /// </summary>
-        /// <param name="options">The session options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A Task whose result is a client session.
-        /// </returns>
-        Task<IClientSessionHandle> StartSessionAsync(ClientSessionOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Starts a client session.
+    /// </summary>
+    /// <param name="options">The session options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A Task whose result is a client session.
+    /// </returns>
+    Task<IClientSessionHandle> StartSessionAsync(ClientSessionOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Watches changes on all collections in all databases.
-        /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
-        /// <param name="pipeline">The pipeline.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A change stream.
-        /// </returns>
-        IChangeStreamCursor<TResult> Watch<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
-            ChangeStreamOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Watches changes on all collections in all databases.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="pipeline">The pipeline.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A change stream.
+    /// </returns>
+    IChangeStreamCursor<TResult> Watch<TResult>(
+        PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+        ChangeStreamOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Watches changes on all collections in all databases.
-        /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
-        /// <param name="session">The session.</param>
-        /// <param name="pipeline">The pipeline.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A change stream.
-        /// </returns>
-        IChangeStreamCursor<TResult> Watch<TResult>(
-            IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
-            ChangeStreamOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Watches changes on all collections in all databases.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="session">The session.</param>
+    /// <param name="pipeline">The pipeline.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A change stream.
+    /// </returns>
+    IChangeStreamCursor<TResult> Watch<TResult>(
+        IClientSessionHandle session,
+        PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+        ChangeStreamOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Watches changes on all collections in all databases.
-        /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
-        /// <param name="pipeline">The pipeline.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A change stream.
-        /// </returns>
-        Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
-            ChangeStreamOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Watches changes on all collections in all databases.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="pipeline">The pipeline.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A change stream.
+    /// </returns>
+    Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
+        PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+        ChangeStreamOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Watches changes on all collections in all databases.
-        /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
-        /// <param name="session">The session.</param>
-        /// <param name="pipeline">The pipeline.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// A change stream.
-        /// </returns>
-        Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
-            ChangeStreamOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken));
+    /// <summary>
+    /// Watches changes on all collections in all databases.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="session">The session.</param>
+    /// <param name="pipeline">The pipeline.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// A change stream.
+    /// </returns>
+    Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
+        IClientSessionHandle session,
+        PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+        ChangeStreamOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken));
 
-        /// <summary>
-        /// Returns a new IMongoClient instance with a different read concern setting.
-        /// </summary>
-        /// <param name="readConcern">The read concern.</param>
-        /// <returns>A new IMongoClient instance with a different read concern setting.</returns>
-        IMongoClient WithReadConcern(ReadConcern readConcern);
+    /// <summary>
+    /// Returns a new IMongoClient instance with a different read concern setting.
+    /// </summary>
+    /// <param name="readConcern">The read concern.</param>
+    /// <returns>A new IMongoClient instance with a different read concern setting.</returns>
+    IMongoClient WithReadConcern(ReadConcern readConcern);
 
-        /// <summary>
-        /// Returns a new IMongoClient instance with a different read preference setting.
-        /// </summary>
-        /// <param name="readPreference">The read preference.</param>
-        /// <returns>A new IMongoClient instance with a different read preference setting.</returns>
-        IMongoClient WithReadPreference(ReadPreference readPreference);
+    /// <summary>
+    /// Returns a new IMongoClient instance with a different read preference setting.
+    /// </summary>
+    /// <param name="readPreference">The read preference.</param>
+    /// <returns>A new IMongoClient instance with a different read preference setting.</returns>
+    IMongoClient WithReadPreference(ReadPreference readPreference);
 
-        /// <summary>
-        /// Returns a new IMongoClient instance with a different write concern setting.
-        /// </summary>
-        /// <param name="writeConcern">The write concern.</param>
-        /// <returns>A new IMongoClient instance with a different write concern setting.</returns>
-        IMongoClient WithWriteConcern(WriteConcern writeConcern);
-    }
+    /// <summary>
+    /// Returns a new IMongoClient instance with a different write concern setting.
+    /// </summary>
+    /// <param name="writeConcern">The write concern.</param>
+    /// <returns>A new IMongoClient instance with a different write concern setting.</returns>
+    IMongoClient WithWriteConcern(WriteConcern writeConcern);
 }

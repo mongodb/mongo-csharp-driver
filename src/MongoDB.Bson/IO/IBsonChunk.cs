@@ -15,25 +15,24 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a chunk of bytes.
+/// </summary>
+public interface IBsonChunk : IDisposable
 {
     /// <summary>
-    /// Represents a chunk of bytes.
+    /// Gets the bytes.
     /// </summary>
-    public interface IBsonChunk : IDisposable
-    {
-        /// <summary>
-        /// Gets the bytes.
-        /// </summary>
-        /// <value>
-        /// The bytes.
-        /// </value>
-        ArraySegment<byte> Bytes { get; }
+    /// <value>
+    /// The bytes.
+    /// </value>
+    ArraySegment<byte> Bytes { get; }
 
-        /// <summary>
-        /// Returns a new reference to the same chunk that can be independently disposed.
-        /// </summary>
-        /// <returns>A new reference to the same chunk.</returns>
-        IBsonChunk Fork();
-    }
+    /// <summary>
+    /// Returns a new reference to the same chunk that can be independently disposed.
+    /// </summary>
+    /// <returns>A new reference to the same chunk.</returns>
+    IBsonChunk Fork();
 }

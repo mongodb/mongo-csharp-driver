@@ -21,34 +21,33 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class AsyncCursorSourceEnumerableAdapterTests
 {
-    public class AsyncCursorSourceEnumerableAdapterTests
+    [Fact]
+    public void constructor_should_throw_when_source_is_null()
     {
-        [Fact]
-        public void constructor_should_throw_when_source_is_null()
-        {
-            Action action = () => new AsyncCursorSourceEnumerableAdapter<BsonDocument>(null, CancellationToken.None);
+        Action action = () => new AsyncCursorSourceEnumerableAdapter<BsonDocument>(null, CancellationToken.None);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("source");
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("source");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void GetEnumerator_should_call_ToCursor_each_time(
+        [Values(1, 2)] int times)
+    {
+        var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
+        var cursor = new Mock<IAsyncCursor<BsonDocument>>().Object;
+        mockSource.Setup(c => c.ToCursor(CancellationToken.None)).Returns(cursor);
+        var subject = new AsyncCursorSourceEnumerableAdapter<BsonDocument>(mockSource.Object, CancellationToken.None);
+
+        for (var i = 0; i < times; i++)
+        {
+            subject.GetEnumerator();
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void GetEnumerator_should_call_ToCursor_each_time(
-            [Values(1, 2)] int times)
-        {
-            var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
-            var cursor = new Mock<IAsyncCursor<BsonDocument>>().Object;
-            mockSource.Setup(c => c.ToCursor(CancellationToken.None)).Returns(cursor);
-            var subject = new AsyncCursorSourceEnumerableAdapter<BsonDocument>(mockSource.Object, CancellationToken.None);
-
-            for (var i = 0; i < times; i++)
-            {
-                subject.GetEnumerator();
-            }
-
-            mockSource.Verify(s => s.ToCursor(CancellationToken.None), Times.Exactly(times));
-        }
+        mockSource.Verify(s => s.ToCursor(CancellationToken.None), Times.Exactly(times));
     }
 }

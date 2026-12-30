@@ -23,77 +23,76 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class OperationExecutorTests
 {
-    public class OperationExecutorTests
+    [Fact]
+    public void StartImplicitSession_should_call_cluster_StartSession()
     {
-        [Fact]
-        public void StartImplicitSession_should_call_cluster_StartSession()
-        {
-            var subject = CreateSubject(out var clusterMock);
+        var subject = CreateSubject(out var clusterMock);
 
-            subject.StartImplicitSession();
+        subject.StartImplicitSession();
 
-            clusterMock.Verify(c => c.StartSession(It.Is<CoreSessionOptions>(v => v.IsImplicit && v.IsCausallyConsistent == false && v.IsSnapshot == false)));
-        }
+        clusterMock.Verify(c => c.StartSession(It.Is<CoreSessionOptions>(v => v.IsImplicit && v.IsCausallyConsistent == false && v.IsSnapshot == false)));
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task ExecuteReadOperation_throws_on_null_operation([Values(true, false)] bool async)
-        {
-            var subject = CreateSubject(out _);
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task ExecuteReadOperation_throws_on_null_operation([Values(true, false)] bool async)
+    {
+        var subject = CreateSubject(out _);
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session);
 
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.ExecuteReadOperationAsync<object>(operationContext, null, ReadPreference.Primary, true)) :
-                Record.Exception(() => subject.ExecuteReadOperation<object>(operationContext, null, ReadPreference.Primary, true));
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.ExecuteReadOperationAsync<object>(operationContext, null, ReadPreference.Primary, true)) :
+            Record.Exception(() => subject.ExecuteReadOperation<object>(operationContext, null, ReadPreference.Primary, true));
 
-            exception.Should().BeOfType<ArgumentNullException>()
-                .Subject.ParamName.Should().Be("operation");
-        }
+        exception.Should().BeOfType<ArgumentNullException>()
+            .Subject.ParamName.Should().Be("operation");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task ExecuteReadOperation_throws_on_null_readPreference([Values(true, false)] bool async)
-        {
-            var subject = CreateSubject(out _);
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session);
-            var operation = Mock.Of<IReadOperation<object>>();
+    [Theory]
+    [ParameterAttributeData]
+    public async Task ExecuteReadOperation_throws_on_null_readPreference([Values(true, false)] bool async)
+    {
+        var subject = CreateSubject(out _);
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session);
+        var operation = Mock.Of<IReadOperation<object>>();
 
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.ExecuteReadOperationAsync(operationContext, operation, null, true)) :
-                Record.Exception(() => subject.ExecuteReadOperation(operationContext, operation, null, true));
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.ExecuteReadOperationAsync(operationContext, operation, null, true)) :
+            Record.Exception(() => subject.ExecuteReadOperation(operationContext, operation, null, true));
 
-            exception.Should().BeOfType<ArgumentNullException>()
-                .Subject.ParamName.Should().Be("readPreference");
-        }
+        exception.Should().BeOfType<ArgumentNullException>()
+            .Subject.ParamName.Should().Be("readPreference");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task ExecuteWriteOperation_throws_on_null_operation([Values(true, false)] bool async)
-        {
-            var subject = CreateSubject(out _);
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task ExecuteWriteOperation_throws_on_null_operation([Values(true, false)] bool async)
+    {
+        var subject = CreateSubject(out _);
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session);
 
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.ExecuteWriteOperationAsync<object>(operationContext, null, true)) :
-                Record.Exception(() => subject.ExecuteWriteOperation<object>(operationContext, null, true));
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.ExecuteWriteOperationAsync<object>(operationContext, null, true)) :
+            Record.Exception(() => subject.ExecuteWriteOperation<object>(operationContext, null, true));
 
-            exception.Should().BeOfType<ArgumentNullException>()
-                .Subject.ParamName.Should().Be("operation");
-        }
+        exception.Should().BeOfType<ArgumentNullException>()
+            .Subject.ParamName.Should().Be("operation");
+    }
 
-        private OperationExecutor CreateSubject(out Mock<IClusterInternal> clusterMock)
-        {
-            clusterMock = new Mock<IClusterInternal>();
-            var clientMock = new Mock<IMongoClient>();
-            clientMock.SetupGet(c => c.Cluster).Returns(clusterMock.Object);
-            clientMock.SetupGet(c => c.Settings).Returns(new MongoClientSettings());
-            return new OperationExecutor(clientMock.Object);
-        }
+    private OperationExecutor CreateSubject(out Mock<IClusterInternal> clusterMock)
+    {
+        clusterMock = new Mock<IClusterInternal>();
+        var clientMock = new Mock<IMongoClient>();
+        clientMock.SetupGet(c => c.Cluster).Returns(clusterMock.Object);
+        clientMock.SetupGet(c => c.Settings).Returns(new MongoClientSettings());
+        return new OperationExecutor(clientMock.Object);
     }
 }
 

@@ -17,18 +17,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Bson.TestHelpers
-{
-    public static class EnumHelper
-    {
-        public static IEnumerable<TEnum> GetValues<TEnum>() where TEnum : System.Enum
-        {
-            return Enum.GetValues(typeof(TEnum)).Cast<TEnum>();
-        }
+namespace MongoDB.Bson.TestHelpers;
 
-        public static IEnumerable<TEnum?> GetValuesAndNull<TEnum>() where TEnum : struct, System.Enum
-        {
-            return new TEnum?[] { null }.Concat(Enum.GetValues(typeof(TEnum)).Cast<TEnum?>());
-        }
+public static class EnumHelper
+{
+    public static IEnumerable<TEnum> GetValues<TEnum>() where TEnum : System.Enum
+    {
+        return Enum.GetValues(typeof(TEnum)).Cast<TEnum>();
+    }
+
+    public static IEnumerable<TEnum?> GetValuesAndNull<TEnum>() where TEnum : struct, System.Enum
+    {
+        return new TEnum?[] { null }.Concat(Enum.GetValues(typeof(TEnum)).Cast<TEnum?>());
     }
 }

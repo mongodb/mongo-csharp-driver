@@ -17,21 +17,20 @@ using System.Collections.Generic;
 using System.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class DictionaryConstructor
 {
-    internal static class DictionaryConstructor
+    public static bool IsWithIEnumerableKeyValuePairConstructor(ConstructorInfo constructor)
     {
-        public static bool IsWithIEnumerableKeyValuePairConstructor(ConstructorInfo constructor)
-        {
-            var declaringType = constructor.DeclaringType;
-            var parameters = constructor.GetParameters();
-            return
-                declaringType.IsConstructedGenericType &&
-                declaringType.GetGenericTypeDefinition() == typeof(Dictionary<,>) &&
-                parameters.Length == 1 &&
-                parameters[0].ParameterType.ImplementsIEnumerable(out var enumerableType) &&
-                enumerableType.IsConstructedGenericType &&
-                enumerableType.GetGenericTypeDefinition() == typeof(KeyValuePair<,>);
-        }
+        var declaringType = constructor.DeclaringType;
+        var parameters = constructor.GetParameters();
+        return
+            declaringType.IsConstructedGenericType &&
+            declaringType.GetGenericTypeDefinition() == typeof(Dictionary<,>) &&
+            parameters.Length == 1 &&
+            parameters[0].ParameterType.ImplementsIEnumerable(out var enumerableType) &&
+            enumerableType.IsConstructedGenericType &&
+            enumerableType.GetGenericTypeDefinition() == typeof(KeyValuePair<,>);
     }
 }

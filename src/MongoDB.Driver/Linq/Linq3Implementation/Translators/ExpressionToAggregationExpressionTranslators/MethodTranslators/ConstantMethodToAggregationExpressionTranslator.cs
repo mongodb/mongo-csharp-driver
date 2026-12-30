@@ -21,50 +21,49 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ConstantMethodToAggregationExpressionTranslator
 {
-    internal static class ConstantMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MqlMethod.ConstantWithRepresentation, MqlMethod.ConstantWithSerializer))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var valueExpression = arguments[0];
+            var value = valueExpression.GetConstantValue<object>(expression);
 
-            if (method.IsOneOf(MqlMethod.ConstantWithRepresentation, MqlMethod.ConstantWithSerializer))
+            IBsonSerializer serializer = null;
+            if (method.Is(MqlMethod.ConstantWithRepresentation))
             {
-                var valueExpression = arguments[0];
-                var value = valueExpression.GetConstantValue<object>(expression);
-
-                IBsonSerializer serializer = null;
-                if (method.Is(MqlMethod.ConstantWithRepresentation))
+                var representationExpression = arguments[1];
+                var representation = representationExpression.GetConstantValue<BsonType>(expression);
+                var registeredSerializer = context.SerializationDomain.LookupSerializer(valueExpression.Type);
+                if (registeredSerializer is IRepresentationConfigurable representationConfigurableSerializer)
                 {
-                    var representationExpression = arguments[1];
-                    var representation = representationExpression.GetConstantValue<BsonType>(expression);
-                    var registeredSerializer = context.SerializationDomain.LookupSerializer(valueExpression.Type);
-                    if (registeredSerializer is IRepresentationConfigurable representationConfigurableSerializer)
-                    {
-                        serializer = representationConfigurableSerializer.WithRepresentation(representation);
-                    }
-                    else
-                    {
-                        throw new ExpressionNotSupportedException(expression, because: "the registered serializer is not representation configurable");
-                    }
+                    serializer = representationConfigurableSerializer.WithRepresentation(representation);
                 }
-                else if (method.Is(MqlMethod.ConstantWithSerializer))
+                else
                 {
-                    var serializerExpression = arguments[1];
-                    serializer = serializerExpression.GetConstantValue<IBsonSerializer>(expression);
-                }
-
-                if (serializer != null)
-                {
-                    var serializedValue = SerializationHelper.SerializeValue(serializer, value);
-                    var ast = AstExpression.Constant(serializedValue);
-                    return new TranslatedExpression(expression, ast, serializer);
+                    throw new ExpressionNotSupportedException(expression, because: "the registered serializer is not representation configurable");
                 }
             }
+            else if (method.Is(MqlMethod.ConstantWithSerializer))
+            {
+                var serializerExpression = arguments[1];
+                serializer = serializerExpression.GetConstantValue<IBsonSerializer>(expression);
+            }
 
-            throw new ExpressionNotSupportedException(expression);
+            if (serializer != null)
+            {
+                var serializedValue = SerializationHelper.SerializeValue(serializer, value);
+                var ast = AstExpression.Constant(serializedValue);
+                return new TranslatedExpression(expression, ast, serializer);
+            }
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

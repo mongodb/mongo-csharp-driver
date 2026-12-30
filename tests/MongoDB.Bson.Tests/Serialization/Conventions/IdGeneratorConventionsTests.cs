@@ -20,40 +20,39 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.IdGenerators;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class IdGeneratorConventionsTests
 {
-    public class IdGeneratorConventionsTests
+    private class TestClassA
     {
-        private class TestClassA
-        {
-            public ObjectId ObjectId { get; set; }
-        }
+        public ObjectId ObjectId { get; set; }
+    }
 
-        private class TestClassB
-        {
-            public Guid GuidId { get; set; }
-        }
+    private class TestClassB
+    {
+        public Guid GuidId { get; set; }
+    }
 
-        [Fact]
-        public void TestLookupIdGeneratorConventionWithTestClassA()
-        {
-            var convention = new LookupIdGeneratorConvention();
-            var classMap = new BsonClassMap<TestClassA>();
-            classMap.MapIdMember(x => x.ObjectId);
-            convention.PostProcess(classMap);
-            Assert.NotNull(classMap.IdMemberMap.IdGenerator);
-            Assert.IsType<ObjectIdGenerator>(classMap.IdMemberMap.IdGenerator);
-        }
+    [Fact]
+    public void TestLookupIdGeneratorConventionWithTestClassA()
+    {
+        var convention = new LookupIdGeneratorConvention();
+        var classMap = new BsonClassMap<TestClassA>();
+        classMap.MapIdMember(x => x.ObjectId);
+        convention.PostProcess(classMap);
+        Assert.NotNull(classMap.IdMemberMap.IdGenerator);
+        Assert.IsType<ObjectIdGenerator>(classMap.IdMemberMap.IdGenerator);
+    }
 
-        [Fact]
-        public void TestLookupIdGeneratorConventionWithTestClassB()
-        {
-            var convention = new LookupIdGeneratorConvention();
-            var classMap = new BsonClassMap<TestClassB>();
-            classMap.MapIdMember(x => x.GuidId);
-            convention.PostProcess(classMap);
-            Assert.NotNull(classMap.IdMemberMap.IdGenerator);
-            Assert.IsType<GuidGenerator>(classMap.IdMemberMap.IdGenerator);
-        }
+    [Fact]
+    public void TestLookupIdGeneratorConventionWithTestClassB()
+    {
+        var convention = new LookupIdGeneratorConvention();
+        var classMap = new BsonClassMap<TestClassB>();
+        classMap.MapIdMember(x => x.GuidId);
+        convention.PostProcess(classMap);
+        Assert.NotNull(classMap.IdMemberMap.IdGenerator);
+        Assert.IsType<GuidGenerator>(classMap.IdMemberMap.IdGenerator);
     }
 }

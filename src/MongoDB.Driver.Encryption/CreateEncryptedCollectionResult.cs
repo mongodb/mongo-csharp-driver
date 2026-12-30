@@ -15,24 +15,21 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Represents the result of a create encrypted collection.
+/// </summary>
+public sealed class CreateEncryptedCollectionResult
 {
     /// <summary>
-    /// Represents the result of a create encrypted collection.
+    /// Initializes a new instance of the <see cref="CreateEncryptedCollectionResult"/> class.
     /// </summary>
-    public sealed class CreateEncryptedCollectionResult
-    {
-        private readonly BsonDocument _encryptedFields;
+    /// <param name="encryptedFields">The encrypted fields document.</param>
+    public CreateEncryptedCollectionResult(BsonDocument encryptedFields) => EncryptedFields = encryptedFields;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateEncryptedCollectionResult"/> class.
-        /// </summary>
-        /// <param name="encryptedFields">The encrypted fields document.</param>
-        public CreateEncryptedCollectionResult(BsonDocument encryptedFields) => _encryptedFields = encryptedFields;
-
-        /// <summary>
-        /// The encrypted fields document.
-        /// </summary>
-        public BsonDocument EncryptedFields => _encryptedFields;
-    }
+    /// <summary>
+    /// The encrypted fields document.
+    /// </summary>
+    public BsonDocument EncryptedFields { get; }
 }

@@ -18,51 +18,50 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal sealed class AstAccumulatorField : AstNode
 {
-    internal sealed class AstAccumulatorField : AstNode
+    private readonly string _path;
+    private readonly AstAccumulatorExpression _value;
+
+    public AstAccumulatorField(string path, AstAccumulatorExpression value)
     {
-        private readonly string _path;
-        private readonly AstAccumulatorExpression _value;
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
 
-        public AstAccumulatorField(string path, AstAccumulatorExpression value)
+    public override AstNodeType NodeType => AstNodeType.AccumulatorField;
+    public string Path => _path;
+    public AstAccumulatorExpression Value => _value;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitAccumulatorField(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(RenderAsElement());
+    }
+
+    public BsonElement RenderAsElement()
+    {
+        return new BsonElement(_path, _value.Render());
+    }
+
+    public override string ToString()
+    {
+        return $"\"{_path}\" : {_value.Render().ToJson()}";
+    }
+
+    public AstAccumulatorField Update(AstAccumulatorExpression value)
+    {
+        if (value == _value)
         {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _value = Ensure.IsNotNull(value, nameof(value));
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.AccumulatorField;
-        public string Path => _path;
-        public AstAccumulatorExpression Value => _value;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitAccumulatorField(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(RenderAsElement());
-        }
-
-        public BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, _value.Render());
-        }
-
-        public override string ToString()
-        {
-            return $"\"{_path}\" : {_value.Render().ToJson()}";
-        }
-
-        public AstAccumulatorField Update(AstAccumulatorExpression value)
-        {
-            if (value == _value)
-            {
-                return this;
-            }
-
-            return new AstAccumulatorField(_path, value);
-        }
+        return new AstAccumulatorField(_path, value);
     }
 }

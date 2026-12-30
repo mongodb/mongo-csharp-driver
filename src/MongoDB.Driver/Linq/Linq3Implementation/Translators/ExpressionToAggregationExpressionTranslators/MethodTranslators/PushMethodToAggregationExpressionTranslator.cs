@@ -15,20 +15,19 @@
 
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class PushMethodToAggregationExpressionTranslator
 {
-    internal static class PushMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
         {
-            var method = expression.Method;
-
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

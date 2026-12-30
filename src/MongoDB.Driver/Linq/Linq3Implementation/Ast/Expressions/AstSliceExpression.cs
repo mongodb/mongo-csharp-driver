@@ -18,55 +18,54 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstSliceExpression : AstExpression
 {
-    internal sealed class AstSliceExpression : AstExpression
+    private readonly AstExpression _array;
+    private readonly AstExpression _n;
+    private readonly AstExpression _position;
+
+    public AstSliceExpression(
+        AstExpression array,
+        AstExpression position,
+        AstExpression n)
     {
-        private readonly AstExpression _array;
-        private readonly AstExpression _n;
-        private readonly AstExpression _position;
+        _array = Ensure.IsNotNull(array, nameof(array));
+        _position = position; // can be null
+        _n = Ensure.IsNotNull(n, nameof(n));
+    }
 
-        public AstSliceExpression(
-            AstExpression array,
-            AstExpression position,
-            AstExpression n)
+    public AstExpression Array => _array;
+    public AstExpression N => _n;
+    public override AstNodeType NodeType => AstNodeType.SliceExpression;
+    public AstExpression Position => _position;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSliceExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        var args =
+            (_position == null || _position.IsZero()) ?
+                new BsonArray { _array.Render(), _n.Render() } :
+                new BsonArray { _array.Render(), _position.Render(), _n.Render() };
+
+        return new BsonDocument("$slice", args);
+    }
+
+    public AstSliceExpression Update(
+        AstExpression array,
+        AstExpression position,
+        AstExpression n)
+    {
+        if (array == _array && position == _position && n == _n)
         {
-            _array = Ensure.IsNotNull(array, nameof(array));
-            _position = position; // can be null
-            _n = Ensure.IsNotNull(n, nameof(n));
+            return this;
         }
 
-        public AstExpression Array => _array;
-        public AstExpression N => _n;
-        public override AstNodeType NodeType => AstNodeType.SliceExpression;
-        public AstExpression Position => _position;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSliceExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            var args =
-                (_position == null || _position.IsZero()) ?
-                    new BsonArray { _array.Render(), _n.Render() } :
-                    new BsonArray { _array.Render(), _position.Render(), _n.Render() };
-
-            return new BsonDocument("$slice", args);
-        }
-
-        public AstSliceExpression Update(
-            AstExpression array,
-            AstExpression position,
-            AstExpression n)
-        {
-            if (array == _array && position == _position && n == _n)
-            {
-                return this;
-            }
-
-            return new AstSliceExpression(array, position, n);
-        }
+        return new AstSliceExpression(array, position, n);
     }
 }

@@ -28,66 +28,65 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class MongoWriteExceptionTests
 {
-    public class MongoWriteExceptionTests
+    private static ConnectionId s_connectionId;
+    private static Exception s_innerException;
+    private static WriteConcernError s_writeConcernError;
+    private static WriteError s_writeError;
+    private static bool s_oneTimeSetupHasRun = false;
+    private static readonly object s_oneTimeSetupLock = new object();
+
+    public MongoWriteExceptionTests()
     {
-        private static ConnectionId __connectionId;
-        private static Exception __innerException;
-        private static WriteConcernError __writeConcernError;
-        private static WriteError __writeError;
-        private static bool __oneTimeSetupHasRun = false;
-        private static readonly object __oneTimeSetupLock = new object();
-
-        public MongoWriteExceptionTests()
+        lock (s_oneTimeSetupLock)
         {
-            lock (__oneTimeSetupLock)
-            {
-                __oneTimeSetupHasRun = __oneTimeSetupHasRun || OneTimeSetup();
-            }
+            s_oneTimeSetupHasRun = s_oneTimeSetupHasRun || OneTimeSetup();
         }
+    }
 
-        public bool OneTimeSetup()
-        {
-            __connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2);
-            __innerException = new Exception("inner");
-            __writeConcernError = new WriteConcernError(1, null, "writeConcernError", new BsonDocument("details", "writeConcernError"), new[] { "RetryableWriteError" });
-            __writeError = new WriteError(ServerErrorCategory.Uncategorized, 1, "writeError", new BsonDocument("details", "writeError"));
-            return true;
-        }
+    public bool OneTimeSetup()
+    {
+        s_connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2);
+        s_innerException = new Exception("inner");
+        s_writeConcernError = new WriteConcernError(1, null, "writeConcernError", new BsonDocument("details", "writeConcernError"), new[] { "RetryableWriteError" });
+        s_writeError = new WriteError(ServerErrorCategory.Uncategorized, 1, "writeError", new BsonDocument("details", "writeError"));
+        return true;
+    }
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoWriteException(__connectionId, __writeError, __writeConcernError, __innerException);
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var subject = new MongoWriteException(s_connectionId, s_writeError, s_writeConcernError, s_innerException);
 
-            subject.ConnectionId.Should().Be(__connectionId);
-            subject.ErrorLabels.Should().BeEquivalentTo(__writeConcernError.ErrorLabels);
-            subject.InnerException.Should().Be(__innerException);
-            subject.Message.Should().Be("A write operation resulted in an error. WriteError: { Category : \"Uncategorized\", Code : 1, Message : \"writeError\", Details : \"{ \"details\" : \"writeError\" }\" }. WriteConcernError: { Code : \"1\", Message : \"writeConcernError\", Details : \"{ \"details\" : \"writeConcernError\" }\", ErrorLabels : [ \"RetryableWriteError\" ] }.");
-            subject.WriteConcernError.Should().Be(__writeConcernError);
-            subject.WriteError.Should().Be(__writeError);
-        }
+        subject.ConnectionId.Should().Be(s_connectionId);
+        subject.ErrorLabels.Should().BeEquivalentTo(s_writeConcernError.ErrorLabels);
+        subject.InnerException.Should().Be(s_innerException);
+        subject.Message.Should().Be("A write operation resulted in an error. WriteError: { Category : \"Uncategorized\", Code : 1, Message : \"writeError\", Details : \"{ \"details\" : \"writeError\" }\" }. WriteConcernError: { Code : \"1\", Message : \"writeConcernError\", Details : \"{ \"details\" : \"writeConcernError\" }\", ErrorLabels : [ \"RetryableWriteError\" ] }.");
+        subject.WriteConcernError.Should().Be(s_writeConcernError);
+        subject.WriteError.Should().Be(s_writeError);
+    }
 
-        [Fact]
-        public void FromBulkWriteException_should_return_expected_result()
-        {
-            var processedRequests = new[] { new InsertOneModel<BsonDocument>(new BsonDocument("_id", 1)) };
-            var upserts = new List<BulkWriteUpsert>();
-            var bulkWriteResult = new BulkWriteResult<BsonDocument>.Acknowledged(1, 1, 0, 0, 0, processedRequests, upserts);
-            var writeErrors = new[] { new BulkWriteError(1, ServerErrorCategory.Uncategorized, 2, "message", new BsonDocument("details", 1)) };
-            var writeConcernError = new WriteConcernError(1, null, "message", new BsonDocument("details", 1), new[] { "RetryableWriteError" });
-            var unprocessedRequests = new List<WriteModel<BsonDocument>>();
-            var bulkWriteException = new MongoBulkWriteException<BsonDocument>(__connectionId, bulkWriteResult, writeErrors, writeConcernError, unprocessedRequests);
+    [Fact]
+    public void FromBulkWriteException_should_return_expected_result()
+    {
+        var processedRequests = new[] { new InsertOneModel<BsonDocument>(new BsonDocument("_id", 1)) };
+        var upserts = new List<BulkWriteUpsert>();
+        var bulkWriteResult = new BulkWriteResult<BsonDocument>.Acknowledged(1, 1, 0, 0, 0, processedRequests, upserts);
+        var writeErrors = new[] { new BulkWriteError(1, ServerErrorCategory.Uncategorized, 2, "message", new BsonDocument("details", 1)) };
+        var writeConcernError = new WriteConcernError(1, null, "message", new BsonDocument("details", 1), new[] { "RetryableWriteError" });
+        var unprocessedRequests = new List<WriteModel<BsonDocument>>();
+        var bulkWriteException = new MongoBulkWriteException<BsonDocument>(s_connectionId, bulkWriteResult, writeErrors, writeConcernError, unprocessedRequests);
 
-            var result = MongoWriteException.FromBulkWriteException(bulkWriteException);
+        var result = MongoWriteException.FromBulkWriteException(bulkWriteException);
 
-            result.ConnectionId.Should().Be(__connectionId);
-            result.ErrorLabels.Should().BeEquivalentTo(writeConcernError.ErrorLabels);
-            result.InnerException.Should().BeSameAs(bulkWriteException);
-            result.Message.Should().Be("A write operation resulted in an error. WriteError: { Category : \"Uncategorized\", Code : 2, Message : \"message\", Details : \"{ \"details\" : 1 }\" }. WriteConcernError: { Code : \"1\", Message : \"message\", Details : \"{ \"details\" : 1 }\", ErrorLabels : [ \"RetryableWriteError\" ] }.");
-            result.WriteConcernError.Should().Be(writeConcernError);
-            result.WriteError.Should().Be(writeErrors[0]);
-        }
+        result.ConnectionId.Should().Be(s_connectionId);
+        result.ErrorLabels.Should().BeEquivalentTo(writeConcernError.ErrorLabels);
+        result.InnerException.Should().BeSameAs(bulkWriteException);
+        result.Message.Should().Be("A write operation resulted in an error. WriteError: { Category : \"Uncategorized\", Code : 2, Message : \"message\", Details : \"{ \"details\" : 1 }\" }. WriteConcernError: { Code : \"1\", Message : \"message\", Details : \"{ \"details\" : 1 }\", ErrorLabels : [ \"RetryableWriteError\" ] }.");
+        result.WriteConcernError.Should().Be(writeConcernError);
+        result.WriteError.Should().Be(writeErrors[0]);
     }
 }

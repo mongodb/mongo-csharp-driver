@@ -22,123 +22,122 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+public class SearchFacetBuilderTests
 {
-    public class SearchFacetBuilderTests
+    [Fact]
+    public void Date()
     {
-        [Fact]
-        public void Date()
+        var subject = CreateSubject<BsonDocument>();
+        var boundaries = new List<DateTime>()
         {
-            var subject = CreateSubject<BsonDocument>();
-            var boundaries = new List<DateTime>()
-            {
-                DateTime.MinValue,
-                DateTime.MaxValue
-            };
+            DateTime.MinValue,
+            DateTime.MaxValue
+        };
 
-            AssertRendered(
-                subject.Date("date", "x", boundaries, "foo"),
-                "{ type: 'date', path: 'x', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }], default: 'foo' }");
-            AssertRendered(
-                subject.Date("date", "x", boundaries),
-                "{ type: 'date', path: 'x', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
-        }
+        AssertRendered(
+            subject.Date("date", "x", boundaries, "foo"),
+            "{ type: 'date', path: 'x', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }], default: 'foo' }");
+        AssertRendered(
+            subject.Date("date", "x", boundaries),
+            "{ type: 'date', path: 'x', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
+    }
 
-        [Fact]
-        public void Date_typed()
+    [Fact]
+    public void Date_typed()
+    {
+        var subject = CreateSubject<Person>();
+
+        AssertRendered(
+            subject.Date("date", x => x.Birthday, DateTime.MinValue, DateTime.MaxValue),
+            "{ type: 'date', path: 'dob', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
+        AssertRendered(
+            subject.Date("date", "Birthday", DateTime.MinValue, DateTime.MaxValue),
+            "{ type: 'date', path: 'dob', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
+    }
+
+    [Fact]
+    public void Number()
+    {
+        var subject = CreateSubject<BsonDocument>();
+        var boundaries = new List<BsonValue>()
         {
-            var subject = CreateSubject<Person>();
+            0,
+            50,
+            100
+        };
 
-            AssertRendered(
-                subject.Date("date", x => x.Birthday, DateTime.MinValue, DateTime.MaxValue),
-                "{ type: 'date', path: 'dob', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
-            AssertRendered(
-                subject.Date("date", "Birthday", DateTime.MinValue, DateTime.MaxValue),
-                "{ type: 'date', path: 'dob', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
-        }
+        AssertRendered(
+            subject.Number("number", "x", boundaries, "foo"),
+            "{ type: 'number', path: 'x', boundaries: [0, 50, 100], default: 'foo' }");
+        AssertRendered(
+            subject.Number("number", "x", boundaries),
+            "{ type: 'number', path: 'x', boundaries: [0, 50, 100] }");
+    }
 
-        [Fact]
-        public void Number()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            var boundaries = new List<BsonValue>()
-            {
-                0,
-                50,
-                100
-            };
+    [Fact]
+    public void Number_typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.Number("number", "x", boundaries, "foo"),
-                "{ type: 'number', path: 'x', boundaries: [0, 50, 100], default: 'foo' }");
-            AssertRendered(
-                subject.Number("number", "x", boundaries),
-                "{ type: 'number', path: 'x', boundaries: [0, 50, 100] }");
-        }
+        AssertRendered(
+            subject.Number("number", x => x.Age, 0, 18, 65, 120),
+            "{ type: 'number', path: 'age', boundaries: [0, 18, 65, 120] }");
+        AssertRendered(
+            subject.Number("number", "Age", 0, 18, 65, 120),
+            "{ type: 'number', path: 'age', boundaries: [0, 18, 65, 120] }");
+    }
 
-        [Fact]
-        public void Number_typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void String()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            AssertRendered(
-                subject.Number("number", x => x.Age, 0, 18, 65, 120),
-                "{ type: 'number', path: 'age', boundaries: [0, 18, 65, 120] }");
-            AssertRendered(
-                subject.Number("number", "Age", 0, 18, 65, 120),
-                "{ type: 'number', path: 'age', boundaries: [0, 18, 65, 120] }");
-        }
+        AssertRendered(
+            subject.String("string", "x", 100),
+            "{ type: 'string', path: 'x', numBuckets: 100 }");
+    }
 
-        [Fact]
-        public void String()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void String_typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.String("string", "x", 100),
-                "{ type: 'string', path: 'x', numBuckets: 100 }");
-        }
+        AssertRendered(
+            subject.String("string", x => x.FirstName, 100),
+            "{ type: 'string', path: 'fn', numBuckets: 100 }");
+        AssertRendered(
+            subject.String("string", "FirstName", 100),
+            "{ type: 'string', path: 'fn', numBuckets: 100 }");
+    }
 
-        [Fact]
-        public void String_typed()
-        {
-            var subject = CreateSubject<Person>();
+    private void AssertRendered<TDocument>(SearchFacet<TDocument> facet, string expected) =>
+        AssertRendered(facet, BsonDocument.Parse(expected));
 
-            AssertRendered(
-                subject.String("string", x => x.FirstName, 100),
-                "{ type: 'string', path: 'fn', numBuckets: 100 }");
-            AssertRendered(
-                subject.String("string", "FirstName", 100),
-                "{ type: 'string', path: 'fn', numBuckets: 100 }");
-        }
+    private void AssertRendered<TDocument>(SearchFacet<TDocument> facet, BsonDocument expected)
+    {
+        var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
+        var renderedFacet = facet.Render(new RenderArgs<TDocument>(documentSerializer, BsonSerializer.SerializerRegistry));
 
-        private void AssertRendered<TDocument>(SearchFacet<TDocument> facet, string expected) =>
-            AssertRendered(facet, BsonDocument.Parse(expected));
+        renderedFacet.Should().BeEquivalentTo(expected);
+    }
 
-        private void AssertRendered<TDocument>(SearchFacet<TDocument> facet, BsonDocument expected)
-        {
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
-            var renderedFacet = facet.Render(new RenderArgs<TDocument>(documentSerializer, BsonSerializer.SerializerRegistry));
+    private SearchFacetBuilder<TDocument> CreateSubject<TDocument>() =>
+        new SearchFacetBuilder<TDocument>();
 
-            renderedFacet.Should().BeEquivalentTo(expected);
-        }
+    private class Person
+    {
+        [BsonElement("age")]
+        public int Age { get; set; }
 
-        private SearchFacetBuilder<TDocument> CreateSubject<TDocument>() =>
-            new SearchFacetBuilder<TDocument>();
+        [BsonElement("dob")]
+        public DateTime Birthday { get; set; }
 
-        private class Person
-        {
-            [BsonElement("age")]
-            public int Age { get; set; }
+        [BsonElement("fn")]
+        public string FirstName { get; set; }
 
-            [BsonElement("dob")]
-            public DateTime Birthday { get; set; }
-
-            [BsonElement("fn")]
-            public string FirstName { get; set; }
-
-            [BsonElement("ln")]
-            public string LastName { get; set; }
-        }
+        [BsonElement("ln")]
+        public string LastName { get; set; }
     }
 }

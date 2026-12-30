@@ -16,26 +16,25 @@
 using MongoDB.Driver.Authentication.Gssapi.Sspi;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication.Gssapi.Sspi
-{
-    public class NativeMethodsTests
-    {
-        [Theory]
-        [InlineData(NativeMethods.SEC_E_LOGON_DENIED, "The logon failed.")]
-        [InlineData(NativeMethods.SEC_E_NO_CREDENTIALS, "No credentials are available in the security package.")]
-        [InlineData(NativeMethods.SEC_I_RENEGOTIATE, "The remote party requires a new handshake sequence or the application has just initiated a shutdown.")]
-        public void CreateException_with_known_error_code_returns_specific_message(long errorCode, string message)
-        {
-            var exception = NativeMethods.CreateException(errorCode, "default");
-            Assert.Equal(message, exception.Message);
-        }
+namespace MongoDB.Driver.Tests.Authentication.Gssapi.Sspi;
 
-        [Fact]
-        public void CreateException_with_unknown_error_code_uses_default_message()
-        {
-            var errorCode = 0x99999999L; // arbitrary long not in the switch
-            var exception = NativeMethods.CreateException(errorCode, "Default message.");
-            Assert.Equal("Default message. Error code 0x99999999.", exception.Message);
-        }
+public class NativeMethodsTests
+{
+    [Theory]
+    [InlineData(NativeMethods.SEC_E_LOGON_DENIED, "The logon failed.")]
+    [InlineData(NativeMethods.SEC_E_NO_CREDENTIALS, "No credentials are available in the security package.")]
+    [InlineData(NativeMethods.SEC_I_RENEGOTIATE, "The remote party requires a new handshake sequence or the application has just initiated a shutdown.")]
+    public void CreateException_with_known_error_code_returns_specific_message(long errorCode, string message)
+    {
+        var exception = NativeMethods.CreateException(errorCode, "default");
+        Assert.Equal(message, exception.Message);
+    }
+
+    [Fact]
+    public void CreateException_with_unknown_error_code_uses_default_message()
+    {
+        var errorCode = 0x99999999L; // arbitrary long not in the switch
+        var exception = NativeMethods.CreateException(errorCode, "Default message.");
+        Assert.Equal("Default message. Error code 0x99999999.", exception.Message);
     }
 }

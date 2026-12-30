@@ -15,60 +15,59 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal enum AstPickOperator
 {
-    internal enum AstPickOperator
+    BottomPlaceholder,
+    BottomNPlaceholder,
+    FirstNPlaceholder,
+    FirstNArray,
+    LastNPlaceholder,
+    LastNArray,
+    MaxNPlaceholder,
+    MaxNArray,
+    MinNPlaceholder,
+    MinNArray,
+    TopPlaceholder,
+    TopNPlaceholder
+}
+
+internal static class AstPickOperatorExtensions
+{
+    public static string Render(this AstPickOperator @operator)
     {
-        BottomPlaceholder,
-        BottomNPlaceholder,
-        FirstNPlaceholder,
-        FirstNArray,
-        LastNPlaceholder,
-        LastNArray,
-        MaxNPlaceholder,
-        MaxNArray,
-        MinNPlaceholder,
-        MinNArray,
-        TopPlaceholder,
-        TopNPlaceholder
+        return @operator switch
+        {
+            AstPickOperator.BottomPlaceholder => "$bottom(placeholder)",
+            AstPickOperator.BottomNPlaceholder => "$bottomN(placeholder)",
+            AstPickOperator.FirstNPlaceholder => "$firstN(placeholder)",
+            AstPickOperator.FirstNArray => "$firstN",
+            AstPickOperator.LastNPlaceholder => "$lastN(placeholder)",
+            AstPickOperator.LastNArray => "$lastN",
+            AstPickOperator.MaxNPlaceholder => "$maxN(placeholder)",
+            AstPickOperator.MaxNArray => "$maxN",
+            AstPickOperator.MinNPlaceholder => "$minN(placeholder)",
+            AstPickOperator.MinNArray => "$minN",
+            AstPickOperator.TopPlaceholder => "$top(placeholder)",
+            AstPickOperator.TopNPlaceholder => "$topN(placeholder)",
+            _ => throw new InvalidOperationException($"Invalid operator: {@operator}.")
+        };
     }
 
-    internal static class AstPickOperatorExtensions
+    public static AstPickAccumulatorOperator ToAccumulatorOperator(this AstPickOperator @operator)
     {
-        public static string Render(this AstPickOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstPickOperator.BottomPlaceholder => "$bottom(placeholder)",
-                AstPickOperator.BottomNPlaceholder => "$bottomN(placeholder)",
-                AstPickOperator.FirstNPlaceholder => "$firstN(placeholder)",
-                AstPickOperator.FirstNArray => "$firstN",
-                AstPickOperator.LastNPlaceholder => "$lastN(placeholder)",
-                AstPickOperator.LastNArray => "$lastN",
-                AstPickOperator.MaxNPlaceholder => "$maxN(placeholder)",
-                AstPickOperator.MaxNArray => "$maxN",
-                AstPickOperator.MinNPlaceholder => "$minN(placeholder)",
-                AstPickOperator.MinNArray => "$minN",
-                AstPickOperator.TopPlaceholder => "$top(placeholder)",
-                AstPickOperator.TopNPlaceholder => "$topN(placeholder)",
-                _ => throw new InvalidOperationException($"Invalid operator: {@operator}.")
-            };
-        }
-
-        public static AstPickAccumulatorOperator ToAccumulatorOperator(this AstPickOperator @operator)
-        {
-            return @operator switch
-            {
-                AstPickOperator.BottomPlaceholder => AstPickAccumulatorOperator.Bottom,
-                AstPickOperator.BottomNPlaceholder => AstPickAccumulatorOperator.BottomN,
-                AstPickOperator.FirstNPlaceholder => AstPickAccumulatorOperator.FirstN,
-                AstPickOperator.LastNPlaceholder => AstPickAccumulatorOperator.LastN,
-                AstPickOperator.MaxNPlaceholder => AstPickAccumulatorOperator.MaxN,
-                AstPickOperator.MinNPlaceholder => AstPickAccumulatorOperator.MinN,
-                AstPickOperator.TopPlaceholder => AstPickAccumulatorOperator.Top,
-                AstPickOperator.TopNPlaceholder => AstPickAccumulatorOperator.TopN,
-                _ => throw new InvalidOperationException($"Invalid operator: {@operator}.")
-            };
-        }
+            AstPickOperator.BottomPlaceholder => AstPickAccumulatorOperator.Bottom,
+            AstPickOperator.BottomNPlaceholder => AstPickAccumulatorOperator.BottomN,
+            AstPickOperator.FirstNPlaceholder => AstPickAccumulatorOperator.FirstN,
+            AstPickOperator.LastNPlaceholder => AstPickAccumulatorOperator.LastN,
+            AstPickOperator.MaxNPlaceholder => AstPickAccumulatorOperator.MaxN,
+            AstPickOperator.MinNPlaceholder => AstPickAccumulatorOperator.MinN,
+            AstPickOperator.TopPlaceholder => AstPickAccumulatorOperator.Top,
+            AstPickOperator.TopNPlaceholder => AstPickAccumulatorOperator.TopN,
+            _ => throw new InvalidOperationException($"Invalid operator: {@operator}.")
+        };
     }
 }

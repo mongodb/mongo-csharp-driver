@@ -16,28 +16,27 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Options for tracking the search query.
+/// </summary>
+public sealed class SearchTrackingOptions
 {
+    private string _searchTerms;
+
     /// <summary>
-    /// Options for tracking the search query.
+    /// Text or term associated with the query to track. You can specify only one term per query.
     /// </summary>
-    public sealed class SearchTrackingOptions
+    public string SearchTerms
     {
-        private string _searchTerms;
-
-        /// <summary>
-        /// Text or term associated with the query to track. You can specify only one term per query.
-        /// </summary>
-        public string SearchTerms
-        {
-            get => _searchTerms;
-            set => _searchTerms = Ensure.IsNotNullOrEmpty(value, nameof(value));
-        }
-
-        internal BsonDocument Render() =>
-            new()
-            {
-                { "searchTerms", _searchTerms, !string.IsNullOrEmpty(_searchTerms) }
-            };
+        get => _searchTerms;
+        set => _searchTerms = Ensure.IsNotNullOrEmpty(value, nameof(value));
     }
+
+    internal BsonDocument Render() =>
+        new()
+        {
+            { "searchTerms", _searchTerms, !string.IsNullOrEmpty(_searchTerms) }
+        };
 }

@@ -22,61 +22,60 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class AverageMethodToAggregationExpressionTranslator
 {
-    internal static class AverageMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.AverageOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.AverageOverloads))
+            AstExpression ast;
+            if (method.IsOneOf(EnumerableOrQueryableMethod.AverageWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+                var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+                var selectorParameter = selectorLambda.Parameters[0];
+                var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+                var selectorSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
+                var selectorContext = context.WithSymbol(selectorSymbol);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
 
-                AstExpression ast;
-                if (method.IsOneOf(EnumerableOrQueryableMethod.AverageWithSelectorOverloads))
-                {
-                    var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                    var selectorParameter = selectorLambda.Parameters[0];
-                    var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                    var selectorSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
-                    var selectorContext = context.WithSymbol(selectorSymbol);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
-
-                    ast = AstExpression.Avg(
-                        AstExpression.Map(
-                            input: sourceTranslation.Ast,
-                            @as: selectorSymbol.Var,
-                            @in: selectorTranslation.Ast));
-                }
-                else
-                {
-                    ast = AstExpression.Avg(sourceTranslation.Ast);
-                }
-                IBsonSerializer serializer = expression.Type switch
-                {
-                    Type t when t == typeof(int) => new Int32Serializer(),
-                    Type t when t == typeof(long) => new Int64Serializer(),
-                    Type t when t == typeof(float) => new SingleSerializer(),
-                    Type t when t == typeof(double) => new DoubleSerializer(),
-                    Type t when t == typeof(decimal) => new DecimalSerializer(),
-                    Type { IsConstructedGenericType: true } t when t.GetGenericTypeDefinition() == typeof(Nullable<>) => (IBsonSerializer)Activator.CreateInstance(typeof(NullableSerializer<>).MakeGenericType(t.GenericTypeArguments[0])),
-                    _ => throw new ExpressionNotSupportedException(expression)
-                };
-
-                return new TranslatedExpression(expression, ast, serializer);
+                ast = AstExpression.Avg(
+                    AstExpression.Map(
+                        input: sourceTranslation.Ast,
+                        @as: selectorSymbol.Var,
+                        @in: selectorTranslation.Ast));
             }
-
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+            else
             {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+                ast = AstExpression.Avg(sourceTranslation.Ast);
             }
+            IBsonSerializer serializer = expression.Type switch
+            {
+                Type t when t == typeof(int) => new Int32Serializer(),
+                Type t when t == typeof(long) => new Int64Serializer(),
+                Type t when t == typeof(float) => new SingleSerializer(),
+                Type t when t == typeof(double) => new DoubleSerializer(),
+                Type t when t == typeof(decimal) => new DecimalSerializer(),
+                Type { IsConstructedGenericType: true } t when t.GetGenericTypeDefinition() == typeof(Nullable<>) => (IBsonSerializer)Activator.CreateInstance(typeof(NullableSerializer<>).MakeGenericType(t.GenericTypeArguments[0])),
+                _ => throw new ExpressionNotSupportedException(expression)
+            };
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

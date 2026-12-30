@@ -16,41 +16,40 @@
 using MongoDB.Bson.Serialization.IdGenerators;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets the representation of a string id class member to ObjectId in BSON with a StringObjectIdGenerator.
+/// This convention is only responsible for setting the serializer and idGenerator. It is assumed that this convention runs after
+/// other conventions that identify which member is the _id and that the _id has already been added to the class map.
+/// </summary>
+public class StringIdStoredAsObjectIdConvention : ConventionBase, IMemberMapConvention
 {
-    /// <summary>
-    /// A convention that sets the representation of a string id class member to ObjectId in BSON with a StringObjectIdGenerator.
-    /// This convention is only responsible for setting the serializer and idGenerator. It is assumed that this convention runs after
-    /// other conventions that identify which member is the _id and that the _id has already been added to the class map.
-    /// </summary>
-    public class StringIdStoredAsObjectIdConvention : ConventionBase, IMemberMapConvention
+    /// <inheritdoc/>
+    public void Apply(BsonMemberMap memberMap)
     {
-        /// <inheritdoc/>
-        public void Apply(BsonMemberMap memberMap)
+        if (memberMap != memberMap.ClassMap.IdMemberMap)
         {
-            if (memberMap != memberMap.ClassMap.IdMemberMap)
-            {
-                return;
-            }
-
-            if (memberMap.MemberType != typeof(string))
-            {
-                return;
-            }
-
-            var defaultStringSerializer = memberMap.SerializationDomain.LookupSerializer(typeof(string));
-            if (memberMap.GetSerializer() != defaultStringSerializer)
-            {
-                return;
-            }
-
-            if (memberMap.IdGenerator != null)
-            {
-                return;
-            }
-
-            memberMap.SetSerializer(new StringSerializer(representation: BsonType.ObjectId));
-            memberMap.SetIdGenerator(StringObjectIdGenerator.Instance);
+            return;
         }
+
+        if (memberMap.MemberType != typeof(string))
+        {
+            return;
+        }
+
+        var defaultStringSerializer = memberMap.SerializationDomain.LookupSerializer(typeof(string));
+        if (memberMap.GetSerializer() != defaultStringSerializer)
+        {
+            return;
+        }
+
+        if (memberMap.IdGenerator != null)
+        {
+            return;
+        }
+
+        memberMap.SetSerializer(new StringSerializer(representation: BsonType.ObjectId));
+        memberMap.SetIdGenerator(StringObjectIdGenerator.Instance);
     }
 }

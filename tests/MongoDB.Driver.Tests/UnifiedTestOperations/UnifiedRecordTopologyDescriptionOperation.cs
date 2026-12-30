@@ -17,59 +17,58 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedRecordTopologyDescriptionOperation : IUnifiedSpecialTestOperation
 {
-    public sealed class UnifiedRecordTopologyDescriptionOperation : IUnifiedSpecialTestOperation
+    private readonly IMongoClient _client;
+    private readonly UnifiedEntityMap _entityMap;
+    private readonly string _id;
+
+    public UnifiedRecordTopologyDescriptionOperation(IMongoClient client, UnifiedEntityMap entityMap, string id)
     {
-        private readonly IMongoClient _client;
-        private readonly UnifiedEntityMap _entityMap;
-        private readonly string _id;
-
-        public UnifiedRecordTopologyDescriptionOperation(IMongoClient client, UnifiedEntityMap entityMap, string id)
-        {
-            _client = Ensure.IsNotNull(client, nameof(client));
-            _entityMap = Ensure.IsNotNull(entityMap, nameof(entityMap));
-            _id = Ensure.IsNotNull(id, nameof(id));
-        }
-
-        public void Execute()
-        {
-            _entityMap.TopologyDescription.Add(_id, _client.Cluster.Description);
-        }
+        _client = Ensure.IsNotNull(client, nameof(client));
+        _entityMap = Ensure.IsNotNull(entityMap, nameof(entityMap));
+        _id = Ensure.IsNotNull(id, nameof(id));
     }
 
-    public sealed class UnifiedRecordTopologyDescriptionOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _entityMap.TopologyDescription.Add(_id, _client.Cluster.Description);
+    }
+}
 
-        public UnifiedRecordTopologyDescriptionOperationBuilder(UnifiedEntityMap entityMap)
-        {
-            _entityMap = entityMap;
-        }
+public sealed class UnifiedRecordTopologyDescriptionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-        public UnifiedRecordTopologyDescriptionOperation Build(BsonDocument arguments)
+    public UnifiedRecordTopologyDescriptionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedRecordTopologyDescriptionOperation Build(BsonDocument arguments)
+    {
+        IMongoClient client = null;
+        string id = null;
+        if (arguments != null)
         {
-            IMongoClient client = null;
-            string id = null;
-            if (arguments != null)
+            foreach (var argument in arguments)
             {
-                foreach (var argument in arguments)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "client":
-                            client = _entityMap.Clients[argument.Value.AsString];
-                            break;
-                        case "id":
-                            id = argument.Value.AsString;
-                            break;
-                        default:
-                            throw new FormatException($"Invalid {nameof(UnifiedRecordTopologyDescriptionOperation)} argument name: '{argument.Name}'.");
-                    }
+                    case "client":
+                        client = _entityMap.Clients[argument.Value.AsString];
+                        break;
+                    case "id":
+                        id = argument.Value.AsString;
+                        break;
+                    default:
+                        throw new FormatException($"Invalid {nameof(UnifiedRecordTopologyDescriptionOperation)} argument name: '{argument.Name}'.");
                 }
             }
-
-            return new UnifiedRecordTopologyDescriptionOperation(client, _entityMap, id);
         }
+
+        return new UnifiedRecordTopologyDescriptionOperation(client, _entityMap, id);
     }
 }

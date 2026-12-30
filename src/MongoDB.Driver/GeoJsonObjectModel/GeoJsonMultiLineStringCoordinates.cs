@@ -20,43 +20,42 @@ using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents the coordinates of a GeoJson MultiLineString object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonMultiLineStringCoordinatesSerializer<>))]
+public class GeoJsonMultiLineStringCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>> _lineStrings;
+
     /// <summary>
-    /// Represents the coordinates of a GeoJson MultiLineString object.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiLineStringCoordinates{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonMultiLineStringCoordinatesSerializer<>))]
-    public class GeoJsonMultiLineStringCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="lineStrings">The line strings.</param>
+    public GeoJsonMultiLineStringCoordinates(IEnumerable<GeoJsonLineStringCoordinates<TCoordinates>> lineStrings)
     {
-        private readonly ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>> _lineStrings;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiLineStringCoordinates{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="lineStrings">The line strings.</param>
-        public GeoJsonMultiLineStringCoordinates(IEnumerable<GeoJsonLineStringCoordinates<TCoordinates>> lineStrings)
+        if (lineStrings == null)
         {
-            if (lineStrings == null)
-            {
-                throw new ArgumentNullException("lineStrings");
-            }
-
-            var lineStringsArray = lineStrings.ToArray();
-            if (lineStringsArray.Contains(null))
-            {
-                throw new ArgumentException("One of the lineStrings is null.", "lineStrings");
-            }
-
-            _lineStrings = new ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>>(lineStringsArray);
+            throw new ArgumentNullException("lineStrings");
         }
 
-        /// <summary>
-        /// Gets the LineStrings.
-        /// </summary>
-        public ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>> LineStrings
+        var lineStringsArray = lineStrings.ToArray();
+        if (lineStringsArray.Contains(null))
         {
-            get { return _lineStrings; }
+            throw new ArgumentException("One of the lineStrings is null.", "lineStrings");
         }
+
+        _lineStrings = new ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>>(lineStringsArray);
+    }
+
+    /// <summary>
+    /// Gets the LineStrings.
+    /// </summary>
+    public ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>> LineStrings
+    {
+        get { return _lineStrings; }
     }
 }

@@ -17,49 +17,48 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+internal class EventAggregator : IEventSubscriber
 {
-    internal class EventAggregator : IEventSubscriber
+    private readonly List<IEventSubscriber> _subscribers;
+
+    public EventAggregator()
     {
-        private readonly List<IEventSubscriber> _subscribers;
+        _subscribers = new List<IEventSubscriber>();
+    }
 
-        public EventAggregator()
+    public void Subscribe<TEvent>(Action<TEvent> handler)
+    {
+        Subscribe(new SingleEventSubscriber<TEvent>(handler));
+    }
+
+    public void Subscribe(IEventSubscriber subscriber)
+    {
+        Ensure.IsNotNull(subscriber, nameof(subscriber));
+
+        _subscribers.Add(subscriber);
+    }
+
+    public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
+    {
+        handler = null;
+        foreach (var subscriber in _subscribers)
         {
-            _subscribers = new List<IEventSubscriber>();
-        }
-
-        public void Subscribe<TEvent>(Action<TEvent> handler)
-        {
-            Subscribe(new SingleEventSubscriber<TEvent>(handler));
-        }
-
-        public void Subscribe(IEventSubscriber subscriber)
-        {
-            Ensure.IsNotNull(subscriber, nameof(subscriber));
-
-            _subscribers.Add(subscriber);
-        }
-
-        public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
-        {
-            handler = null;
-            foreach (var subscriber in _subscribers)
+            Action<TEvent> local;
+            if (subscriber.TryGetEventHandler<TEvent>(out local))
             {
-                Action<TEvent> local;
-                if (subscriber.TryGetEventHandler<TEvent>(out local))
+                if (handler == null)
                 {
-                    if (handler == null)
-                    {
-                        handler = local;
-                    }
-                    else
-                    {
-                        handler = (Action<TEvent>)Delegate.Combine(handler, local);
-                    }
+                    handler = local;
+                }
+                else
+                {
+                    handler = (Action<TEvent>)Delegate.Combine(handler, local);
                 }
             }
-
-            return handler != null;
         }
+
+        return handler != null;
     }
 }

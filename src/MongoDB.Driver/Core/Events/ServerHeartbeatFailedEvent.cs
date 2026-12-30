@@ -18,88 +18,87 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs when a heartbeat failed.
+/// </summary>
+public struct ServerHeartbeatFailedEvent : IEvent
 {
+    private readonly bool _awaited;
+    private readonly ConnectionId _connectionId;
+    private readonly TimeSpan _duration;
+    private readonly Exception _exception;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs when a heartbeat failed.
+    /// Initializes a new instance of the <see cref="ServerHeartbeatFailedEvent"/> struct.
     /// </summary>
-    public struct ServerHeartbeatFailedEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="duration">The duration of time passed since corresponding <see cref="ServerHeartbeatStartedEvent"/>.</param>
+    /// <param name="exception">The exception.</param>
+    /// <param name="awaited">The awaited flag.</param>
+    public ServerHeartbeatFailedEvent(ConnectionId connectionId, TimeSpan duration, Exception exception, bool awaited)
     {
-        private readonly bool _awaited;
-        private readonly ConnectionId _connectionId;
-        private readonly TimeSpan _duration;
-        private readonly Exception _exception;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerHeartbeatFailedEvent"/> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="duration">The duration of time passed since corresponding <see cref="ServerHeartbeatStartedEvent"/>.</param>
-        /// <param name="exception">The exception.</param>
-        /// <param name="awaited">The awaited flag.</param>
-        public ServerHeartbeatFailedEvent(ConnectionId connectionId, TimeSpan duration, Exception exception, bool awaited)
-        {
-            _awaited = awaited;
-            _connectionId = connectionId;
-            _duration = duration;
-            _exception = exception;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Determines if this heartbeat event is for an awaitable hello.
-        /// </summary>
-        public bool Awaited => _awaited;
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time passed since corresponding <see cref="ServerHeartbeatStartedEvent"/>.
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _duration; }
-        }
-
-        /// <summary>
-        /// Gets the exception.
-        /// </summary>
-        public Exception Exception
-        {
-            get { return _exception; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ServerHeartbeatFailed;
+        _awaited = awaited;
+        _connectionId = connectionId;
+        _duration = duration;
+        _exception = exception;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Determines if this heartbeat event is for an awaitable hello.
+    /// </summary>
+    public bool Awaited => _awaited;
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time passed since corresponding <see cref="ServerHeartbeatStartedEvent"/>.
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _duration; }
+    }
+
+    /// <summary>
+    /// Gets the exception.
+    /// </summary>
+    public Exception Exception
+    {
+        get { return _exception; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ServerHeartbeatFailed;
 }

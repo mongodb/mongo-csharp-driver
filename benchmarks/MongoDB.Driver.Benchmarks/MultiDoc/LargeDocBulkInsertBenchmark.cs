@@ -32,7 +32,7 @@ public class LargeDocBulkInsertBenchmark
     private InsertOneModel<BsonDocument>[] _collectionBulkWriteInsertModels;
     private BulkWriteInsertOneModel<BsonDocument>[] _clientBulkWriteInsertModels;
 
-    private static readonly CollectionNamespace __collectionNamespace =
+    private static readonly CollectionNamespace s_collectionNamespace =
         CollectionNamespace.FromFullName($"{MongoConfiguration.PerfTestDatabaseName}.{MongoConfiguration.PerfTestCollectionName}");
 
     [Params(27_310_890)]
@@ -47,7 +47,7 @@ public class LargeDocBulkInsertBenchmark
         var largeDocument = ReadExtendedJson("single_and_multi_document/large_doc.json");
         _largeDocuments = Enumerable.Range(0, 10).Select(_ => largeDocument.DeepClone().AsBsonDocument).ToArray();
         _collectionBulkWriteInsertModels = _largeDocuments.Select(x => new InsertOneModel<BsonDocument>(x.DeepClone().AsBsonDocument)).ToArray();
-        _clientBulkWriteInsertModels = _largeDocuments.Select(x => new BulkWriteInsertOneModel<BsonDocument>(__collectionNamespace, x.DeepClone().AsBsonDocument)).ToArray();
+        _clientBulkWriteInsertModels = _largeDocuments.Select(x => new BulkWriteInsertOneModel<BsonDocument>(s_collectionNamespace, x.DeepClone().AsBsonDocument)).ToArray();
     }
 
     [IterationSetup]

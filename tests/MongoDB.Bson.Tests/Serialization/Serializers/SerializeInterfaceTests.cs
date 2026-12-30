@@ -19,78 +19,77 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class SerializeInterfaceTests
 {
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class SerializeInterfaceTests
+    private interface IX
     {
-        private interface IX
-        {
-            string FX { get; set; }
-        }
+        string FX { get; set; }
+    }
 
-        private class A : IX
-        {
-            public string FX { get; set; }
-        }
+    private class A : IX
+    {
+        public string FX { get; set; }
+    }
 
-        private class B : IX
-        {
-            public string FX { get; set; }
-        }
+    private class B : IX
+    {
+        public string FX { get; set; }
+    }
 
-        [Fact]
-        public void TestSerializeAasA()
-        {
-            A a = new A { FX = "a" };
-            var json = a.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = ("{ 'FX' : 'a' }").Replace("'", "\""); // no discriminator
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestSerializeAasA()
+    {
+        A a = new A { FX = "a" };
+        var json = a.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = ("{ 'FX' : 'a' }").Replace("'", "\""); // no discriminator
+        Assert.Equal(expected, json);
 
-            var bson = a.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<A>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = a.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<A>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestSerializeAasIX()
-        {
-            IX a = new A { FX = "a" };
-            var json = a.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = ("{ '_t' : 'A', 'FX' : 'a' }").Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestSerializeAasIX()
+    {
+        IX a = new A { FX = "a" };
+        var json = a.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = ("{ '_t' : 'A', 'FX' : 'a' }").Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = a.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<IX>(bson);
-            Assert.IsType<A>(rehydrated);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = a.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<IX>(bson);
+        Assert.IsType<A>(rehydrated);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestSerializeBasB()
-        {
-            B b = new B { FX = "b" };
-            var json = b.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = ("{ 'FX' : 'b' }").Replace("'", "\""); // no discriminator
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestSerializeBasB()
+    {
+        B b = new B { FX = "b" };
+        var json = b.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = ("{ 'FX' : 'b' }").Replace("'", "\""); // no discriminator
+        Assert.Equal(expected, json);
 
-            var bson = b.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<B>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = b.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<B>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestSerializeBasIX()
-        {
-            IX b = new B { FX = "b" };
-            var json = b.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = ("{ '_t' : 'B', 'FX' : 'b' }").Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestSerializeBasIX()
+    {
+        IX b = new B { FX = "b" };
+        var json = b.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = ("{ '_t' : 'B', 'FX' : 'b' }").Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = b.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<IX>(bson);
-            Assert.IsType<B>(rehydrated);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = b.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<IX>(bson);
+        Assert.IsType<B>(rehydrated);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

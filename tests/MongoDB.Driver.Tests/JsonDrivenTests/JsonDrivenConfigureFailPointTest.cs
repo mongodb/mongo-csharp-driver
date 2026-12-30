@@ -19,42 +19,41 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Clusters.ServerSelectors;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal class JsonDrivenConfigureFailPointTest : JsonDrivenTestRunnerTest
 {
-    internal class JsonDrivenConfigureFailPointTest : JsonDrivenTestRunnerTest
+    protected BsonDocument _failCommand;
+
+    public JsonDrivenConfigureFailPointTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        protected BsonDocument _failCommand;
+    }
 
-        public JsonDrivenConfigureFailPointTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        var serverSelector = GetFailPointServerSelector();
+        TestRunner.ConfigureFailPoint(serverSelector, _failCommand);
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        var serverSelector = GetFailPointServerSelector();
+        await TestRunner.ConfigureFailPointAsync(serverSelector, _failCommand).ConfigureAwait(false);
+    }
+
+    protected virtual IServerSelector GetFailPointServerSelector() =>
+        WritableServerSelector.Instance;
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
+            case "failPoint":
+                _failCommand = (BsonDocument)value;
+                return;
         }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            var serverSelector = GetFailPointServerSelector();
-            TestRunner.ConfigureFailPoint(serverSelector, _failCommand);
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            var serverSelector = GetFailPointServerSelector();
-            await TestRunner.ConfigureFailPointAsync(serverSelector, _failCommand).ConfigureAwait(false);
-        }
-
-        protected virtual IServerSelector GetFailPointServerSelector() =>
-            WritableServerSelector.Instance;
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "failPoint":
-                    _failCommand = (BsonDocument)value;
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

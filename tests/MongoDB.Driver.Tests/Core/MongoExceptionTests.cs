@@ -22,122 +22,121 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoExceptionTests
 {
-    public class MongoExceptionTests
+    private readonly Exception _innerException = new Exception("inner");
+    private readonly string _message = "message";
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly Exception _innerException = new Exception("inner");
-        private readonly string _message = "message";
+        var subject = new MongoException(_message);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
+        subject.Message.Should().BeSameAs(_message);
+        subject.InnerException.Should().BeNull();
+        subject.ErrorLabels.Should().HaveCount(0);
+    }
+
+    [Fact]
+    public void constructor_with_innerException_should_initialize_subject()
+    {
+        var subject = new MongoException(_message, _innerException);
+
+        subject.Message.Should().BeSameAs(_message);
+        subject.InnerException.Should().BeSameAs(_innerException);
+        subject.ErrorLabels.Should().HaveCount(0);
+    }
+
+    [Theory]
+    [InlineData(new object[] { new string[0] })]
+    [InlineData(new object[] { new[] { "one" } })]
+    [InlineData(new object[] { new[] { "one", "two" } })]
+    [InlineData(new object[] { new[] { "one", "two", "three" } })]
+    public void ErrorLabels_should_return_expected_result(string[] errorLabels)
+    {
+        var subject = new MongoException(_message);
+        foreach (var errorLabel in errorLabels)
         {
-            var subject = new MongoException(_message);
-
-            subject.Message.Should().BeSameAs(_message);
-            subject.InnerException.Should().BeNull();
-            subject.ErrorLabels.Should().HaveCount(0);
+            subject.AddErrorLabel(errorLabel);
         }
 
-        [Fact]
-        public void constructor_with_innerException_should_initialize_subject()
-        {
-            var subject = new MongoException(_message, _innerException);
+        var result = subject.ErrorLabels;
 
-            subject.Message.Should().BeSameAs(_message);
-            subject.InnerException.Should().BeSameAs(_innerException);
-            subject.ErrorLabels.Should().HaveCount(0);
+        result.Should().Equal(errorLabels);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void AddErrorLabels_should_have_expected_result(
+        [Values(0, 1, 2, 3)] int existingCount)
+    {
+        var subject = new MongoException(_message);
+        for (var i = 0; i < existingCount; i++)
+        {
+            var errorLabel = $"label{i}";
+            subject.AddErrorLabel(errorLabel);
+        }
+        var existingErrorLabels = new List<string>(subject.ErrorLabels);
+        var newErrorLabel = "x";
+
+        subject.AddErrorLabel(newErrorLabel);
+
+        subject.ErrorLabels.Should().Equal(existingErrorLabels.Concat(new[] { newErrorLabel }));
+    }
+
+    [Fact]
+    public void AddErrorLabels_should_not_add_duplicates()
+    {
+        var subject = new MongoException(_message);
+
+        subject.AddErrorLabel("one");
+        subject.AddErrorLabel("one");
+
+        subject.ErrorLabels.Should().HaveCount(1);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void HasErrorLabel_should_have_expected_result(
+        [Values(0, 1, 2, 3)] int existingCount)
+    {
+        var subject = new MongoException(_message);
+        for (var i = 0; i < existingCount; i++)
+        {
+            var errorLabel = $"label{i}";
+            subject.AddErrorLabel(errorLabel);
         }
 
-        [Theory]
-        [InlineData(new object[] { new string[0] })]
-        [InlineData(new object[] { new[] { "one" } })]
-        [InlineData(new object[] { new[] { "one", "two" } })]
-        [InlineData(new object[] { new[] { "one", "two", "three" } })]
-        public void ErrorLabels_should_return_expected_result(string[] errorLabels)
+        foreach (var errorLabel in subject.ErrorLabels)
         {
-            var subject = new MongoException(_message);
-            foreach (var errorLabel in errorLabels)
-            {
-                subject.AddErrorLabel(errorLabel);
-            }
+            subject.HasErrorLabel(errorLabel).Should().BeTrue();
+        }
+        subject.HasErrorLabel("x").Should().BeFalse();
+    }
 
-            var result = subject.ErrorLabels;
-
-            result.Should().Equal(errorLabels);
+    [Theory]
+    [InlineData(new string[0], "x")]
+    [InlineData(new[] { "one" }, "one")]
+    [InlineData(new[] { "one" }, "x")]
+    [InlineData(new[] { "one", "two" }, "one")]
+    [InlineData(new[] { "one", "two" }, "two")]
+    [InlineData(new[] { "one", "two" }, "x")]
+    [InlineData(new[] { "one", "two", "three" }, "one")]
+    [InlineData(new[] { "one", "two", "three" }, "two")]
+    [InlineData(new[] { "one", "two", "three" }, "three")]
+    [InlineData(new[] { "one", "two", "three" }, "x")]
+    public void RemoveErrorLabels_should_have_expected_result(string[] errorLabels, string removeErrorLabel)
+    {
+        var subject = new MongoException(_message);
+        foreach (var errorLabel in errorLabels)
+        {
+            subject.AddErrorLabel(errorLabel);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void AddErrorLabels_should_have_expected_result(
-            [Values(0, 1, 2, 3)] int existingCount)
-        {
-            var subject = new MongoException(_message);
-            for (var i = 0; i < existingCount; i++)
-            {
-                var errorLabel = $"label{i}";
-                subject.AddErrorLabel(errorLabel);
-            }
-            var existingErrorLabels = new List<string>(subject.ErrorLabels);
-            var newErrorLabel = "x";
+        subject.RemoveErrorLabel(removeErrorLabel);
 
-            subject.AddErrorLabel(newErrorLabel);
-
-            subject.ErrorLabels.Should().Equal(existingErrorLabels.Concat(new[] { newErrorLabel }));
-        }
-
-        [Fact]
-        public void AddErrorLabels_should_not_add_duplicates()
-        {
-            var subject = new MongoException(_message);
-
-            subject.AddErrorLabel("one");
-            subject.AddErrorLabel("one");
-
-            subject.ErrorLabels.Should().HaveCount(1);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void HasErrorLabel_should_have_expected_result(
-            [Values(0, 1, 2, 3)] int existingCount)
-        {
-            var subject = new MongoException(_message);
-            for (var i = 0; i < existingCount; i++)
-            {
-                var errorLabel = $"label{i}";
-                subject.AddErrorLabel(errorLabel);
-            }
-
-            foreach (var errorLabel in subject.ErrorLabels)
-            {
-                subject.HasErrorLabel(errorLabel).Should().BeTrue();
-            }
-            subject.HasErrorLabel("x").Should().BeFalse();
-        }
-
-        [Theory]
-        [InlineData(new string[0], "x")]
-        [InlineData(new[] { "one" }, "one")]
-        [InlineData(new[] { "one" }, "x")]
-        [InlineData(new[] { "one", "two" }, "one")]
-        [InlineData(new[] { "one", "two" }, "two")]
-        [InlineData(new[] { "one", "two" }, "x")]
-        [InlineData(new[] { "one", "two", "three" }, "one")]
-        [InlineData(new[] { "one", "two", "three" }, "two")]
-        [InlineData(new[] { "one", "two", "three" }, "three")]
-        [InlineData(new[] { "one", "two", "three" }, "x")]
-        public void RemoveErrorLabels_should_have_expected_result(string[] errorLabels, string removeErrorLabel)
-        {
-            var subject = new MongoException(_message);
-            foreach (var errorLabel in errorLabels)
-            {
-                subject.AddErrorLabel(errorLabel);
-            }
-
-            subject.RemoveErrorLabel(removeErrorLabel);
-
-            subject.ErrorLabels.Should().Equal(errorLabels.Where(x => x != removeErrorLabel));
-        }
+        subject.ErrorLabels.Should().Equal(errorLabels.Where(x => x != removeErrorLabel));
     }
 }

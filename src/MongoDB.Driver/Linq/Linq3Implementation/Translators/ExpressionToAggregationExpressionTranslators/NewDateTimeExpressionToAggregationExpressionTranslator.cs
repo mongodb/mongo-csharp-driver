@@ -22,47 +22,46 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewDateTimeExpressionToAggregationExpressionTranslator
 {
-    internal static class NewDateTimeExpressionToAggregationExpressionTranslator
+    private static readonly ConstructorInfo[] s_dateTimeConstructors =
     {
-        private static readonly ConstructorInfo[] __dateTimeConstructors =
+        DateTimeConstructor.WithYearMonthDay,
+        DateTimeConstructor.WithYearMonthDayHourMinuteSecond,
+        DateTimeConstructor.WithYearMonthDayHourMinuteSecondMillisecond
+    };
+
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+    {
+        var constructor = expression.Constructor;
+        var arguments = expression.Arguments;
+
+        if (constructor.IsOneOf(s_dateTimeConstructors))
         {
-            DateTimeConstructor.WithYearMonthDay,
-            DateTimeConstructor.WithYearMonthDayHourMinuteSecond,
-            DateTimeConstructor.WithYearMonthDayHourMinuteSecondMillisecond
-        };
+            var yearExpression = arguments[0];
+            var monthExpression = arguments[1];
+            var dayExpression = arguments[2];
+            var hourExpression = arguments.Count >= 4 ? arguments[3] : null;
+            var minuteExpression = arguments.Count >= 4 ? arguments[4] : null;
+            var secondExpression = arguments.Count >= 4 ? arguments[5] : null;
+            var millisecondExpression = arguments.Count == 7 ? arguments[6] : null;
 
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
-        {
-            var constructor = expression.Constructor;
-            var arguments = expression.Arguments;
+            var yearTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, yearExpression);
+            var monthTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, monthExpression);
+            var dayTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dayExpression);
+            var hourTranslation = hourExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, hourExpression) : null;
+            var minuteTranslation = minuteExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, minuteExpression) : null;
+            var secondTranslation = secondExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, secondExpression) : null;
+            var millisecondTranslation = millisecondExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, millisecondExpression) : null;
 
-            if (constructor.IsOneOf(__dateTimeConstructors))
-            {
-                var yearExpression = arguments[0];
-                var monthExpression = arguments[1];
-                var dayExpression = arguments[2];
-                var hourExpression = arguments.Count >= 4 ? arguments[3] : null;
-                var minuteExpression = arguments.Count >= 4 ? arguments[4] : null;
-                var secondExpression = arguments.Count >= 4 ? arguments[5] : null;
-                var millisecondExpression = arguments.Count == 7 ? arguments[6] : null;
+            var ast = AstExpression.DateFromParts(yearTranslation.Ast, monthTranslation.Ast, dayTranslation.Ast, hourTranslation?.Ast, minuteTranslation?.Ast, secondTranslation?.Ast, millisecondTranslation?.Ast);
+            var serializer = DateTimeSerializer.Instance;
 
-                var yearTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, yearExpression);
-                var monthTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, monthExpression);
-                var dayTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dayExpression);
-                var hourTranslation = hourExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, hourExpression) : null;
-                var minuteTranslation = minuteExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, minuteExpression) : null;
-                var secondTranslation = secondExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, secondExpression) : null;
-                var millisecondTranslation = millisecondExpression != null ? ExpressionToAggregationExpressionTranslator.Translate(context, millisecondExpression) : null;
-
-                var ast = AstExpression.DateFromParts(yearTranslation.Ast, monthTranslation.Ast, dayTranslation.Ast, hourTranslation?.Ast, minuteTranslation?.Ast, secondTranslation?.Ast, millisecondTranslation?.Ast);
-                var serializer = DateTimeSerializer.Instance;
-
-                return new TranslatedExpression(expression, ast, serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

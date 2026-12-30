@@ -18,32 +18,31 @@ using System.Threading.Tasks;
 using Amazon.Runtime;
 using Amazon.Runtime.Credentials;
 
-namespace MongoDB.Driver.Authentication.AWS.CredentialsSources
+namespace MongoDB.Driver.Authentication.AWS.CredentialsSources;
+
+internal sealed class AWSFallbackCredentialsSource : IAWSCredentialsSource
 {
-    internal sealed class AWSFallbackCredentialsSource : IAWSCredentialsSource
+    public static readonly AWSFallbackCredentialsSource Instance = new();
+
+    public AWSCredentials GetCredentials(CancellationToken cancellationToken)
     {
-        public static readonly AWSFallbackCredentialsSource Instance = new();
+        cancellationToken.ThrowIfCancellationRequested();
+        var credentialsSource = DefaultAWSCredentialsIdentityResolver.GetCredentials(null);
+        var immutableCredentials = credentialsSource.GetCredentials();
+        return CreateAWSCredentials(immutableCredentials);
+    }
 
-        public AWSCredentials GetCredentials(CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var credentialsSource = DefaultAWSCredentialsIdentityResolver.GetCredentials(null);
-            var immutableCredentials = credentialsSource.GetCredentials();
-            return CreateAWSCredentials(immutableCredentials);
-        }
+    public async Task<AWSCredentials> GetCredentialsAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var credentialsSource = await DefaultAWSCredentialsIdentityResolver.GetCredentialsAsync(null).ConfigureAwait(false);
+        var immutableCredentials = await credentialsSource.GetCredentialsAsync().ConfigureAwait(false);
+        return CreateAWSCredentials(immutableCredentials);
+    }
 
-        public async Task<AWSCredentials> GetCredentialsAsync(CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var credentialsSource = await DefaultAWSCredentialsIdentityResolver.GetCredentialsAsync(null).ConfigureAwait(false);
-            var immutableCredentials = await credentialsSource.GetCredentialsAsync().ConfigureAwait(false);
-            return CreateAWSCredentials(immutableCredentials);
-        }
-
-        private AWSCredentials CreateAWSCredentials(ImmutableCredentials immutableCredentials)
-        {
-            var token = immutableCredentials.Token;
-            return new AWSCredentials(immutableCredentials.AccessKey, immutableCredentials.SecretKey, string.IsNullOrEmpty(token) ? null : token);
-        }
+    private AWSCredentials CreateAWSCredentials(ImmutableCredentials immutableCredentials)
+    {
+        var token = immutableCredentials.Token;
+        return new AWSCredentials(immutableCredentials.AccessKey, immutableCredentials.SecretKey, string.IsNullOrEmpty(token) ? null : token);
     }
 }

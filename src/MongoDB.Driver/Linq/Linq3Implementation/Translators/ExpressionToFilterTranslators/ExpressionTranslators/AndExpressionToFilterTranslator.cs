@@ -16,26 +16,25 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class AndExpressionToFilterTranslator
 {
-    internal static class AndExpressionToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, BinaryExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, BinaryExpression expression)
+        if (expression.NodeType == ExpressionType.And || expression.NodeType == ExpressionType.AndAlso)
         {
-            if (expression.NodeType == ExpressionType.And || expression.NodeType == ExpressionType.AndAlso)
+            var leftExpression = expression.Left;
+            var rightExpression = expression.Right;
+
+            if (leftExpression.Type == typeof(bool) && rightExpression.Type == typeof(bool))
             {
-                var leftExpression = expression.Left;
-                var rightExpression = expression.Right;
-
-                if (leftExpression.Type == typeof(bool) && rightExpression.Type == typeof(bool))
-                {
-                    var leftTranslation = ExpressionToFilterTranslator.Translate(context, leftExpression);
-                    var rightTranslation = ExpressionToFilterTranslator.Translate(context, rightExpression);
-                    return AstFilter.And(leftTranslation, rightTranslation);
-                }
+                var leftTranslation = ExpressionToFilterTranslator.Translate(context, leftExpression);
+                var rightTranslation = ExpressionToFilterTranslator.Translate(context, rightExpression);
+                return AstFilter.And(leftTranslation, rightTranslation);
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

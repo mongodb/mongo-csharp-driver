@@ -17,29 +17,28 @@ using MongoDB.Bson.Serialization.IdGenerators;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets the id generator for a string member with a BSON representation of ObjectId.
+/// </summary>
+public class StringObjectIdIdGeneratorConvention : ConventionBase, IPostProcessingConvention
 {
     /// <summary>
-    /// A convention that sets the id generator for a string member with a BSON representation of ObjectId.
+    /// Applies a post processing modification to the class map.
     /// </summary>
-    public class StringObjectIdIdGeneratorConvention : ConventionBase, IPostProcessingConvention
+    /// <param name="classMap">The class map.</param>
+    public void PostProcess(BsonClassMap classMap)
     {
-        /// <summary>
-        /// Applies a post processing modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void PostProcess(BsonClassMap classMap)
+        var idMemberMap = classMap.IdMemberMap;
+        if (idMemberMap != null)
         {
-            var idMemberMap = classMap.IdMemberMap;
-            if (idMemberMap != null)
+            if (idMemberMap.IdGenerator == null)
             {
-                if (idMemberMap.IdGenerator == null)
+                var stringSerializer = idMemberMap.GetSerializer() as StringSerializer;
+                if (stringSerializer != null && stringSerializer.Representation == BsonType.ObjectId)
                 {
-                    var stringSerializer = idMemberMap.GetSerializer() as StringSerializer;
-                    if (stringSerializer != null && stringSerializer.Representation == BsonType.ObjectId)
-                    {
-                        idMemberMap.SetIdGenerator(StringObjectIdGenerator.Instance);
-                    }
+                    idMemberMap.SetIdGenerator(StringObjectIdGenerator.Instance);
                 }
             }
         }

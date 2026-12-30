@@ -22,97 +22,96 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class RawBsonDocumentSerializerTests
 {
-    public class RawBsonDocumentSerializerTests
+    public class C : IDisposable
     {
-        public class C : IDisposable
-        {
-            public RawBsonDocument D;
+        public RawBsonDocument D;
 
-            public void Dispose()
+        public void Dispose()
+        {
+            if (D != null)
             {
-                if (D != null)
-                {
-                    D.Dispose();
-                    D = null;
-                }
+                D.Dispose();
+                D = null;
             }
         }
+    }
 
-        [Fact]
-        public void TestRoundTrip()
+    [Fact]
+    public void TestRoundTrip()
+    {
+        var bsonDocument = new BsonDocument { { "D", new BsonDocument { { "x", 1 }, { "y", 2 } } } };
+        var bson = bsonDocument.ToBson();
+        var json = bsonDocument.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+
+        using (var c = BsonSerializer.Deserialize<C>(bson))
         {
-            var bsonDocument = new BsonDocument { { "D", new BsonDocument { { "x", 1 }, { "y", 2 } } } };
-            var bson = bsonDocument.ToBson();
-            var json = bsonDocument.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-
-            using (var c = BsonSerializer.Deserialize<C>(bson))
-            {
-                Assert.True(bson.SequenceEqual(c.ToBson()));
-            }
-
-            using (var c = BsonSerializer.Deserialize<C>(json))
-            {
-                Assert.True(bson.SequenceEqual(c.ToBson()));
-            }
-
-            using (var c = BsonSerializer.Deserialize<C>(json))
-            {
-                Assert.Equal(json, c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }));
-            }
+            Assert.True(bson.SequenceEqual(c.ToBson()));
         }
 
-        [Fact]
-        public void Equals_null_should_return_false()
+        using (var c = BsonSerializer.Deserialize<C>(json))
         {
-            var x = new RawBsonDocumentSerializer();
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
+            Assert.True(bson.SequenceEqual(c.ToBson()));
         }
 
-        [Fact]
-        public void Equals_object_should_return_false()
+        using (var c = BsonSerializer.Deserialize<C>(json))
         {
-            var x = new RawBsonDocumentSerializer();
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
+            Assert.Equal(json, c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }));
         }
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new RawBsonDocumentSerializer();
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new RawBsonDocumentSerializer();
 
-            var result = x.Equals(x);
+        var result = x.Equals(null);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new RawBsonDocumentSerializer();
-            var y = new RawBsonDocumentSerializer();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new RawBsonDocumentSerializer();
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new RawBsonDocumentSerializer();
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new RawBsonDocumentSerializer();
 
-            var result = x.GetHashCode();
+        var result = x.Equals(x);
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new RawBsonDocumentSerializer();
+        var y = new RawBsonDocumentSerializer();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new RawBsonDocumentSerializer();
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
     }
 }

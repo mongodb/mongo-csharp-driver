@@ -19,70 +19,69 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class MemberDefaultValueConventionTests
 {
-    public class MemberDefaultValueConventionTests
+    private class A
     {
-        private class A
-        {
-            public int Match { get; set; }
-            public long NoMatch { get; set; }
-        }
+        public int Match { get; set; }
+        public long NoMatch { get; set; }
+    }
 
-        private class B
-        {
-            [BsonDefaultValue(2)]
-            public int Match { get; set; }
-        }
+    private class B
+    {
+        [BsonDefaultValue(2)]
+        public int Match { get; set; }
+    }
 
-        [Fact]
-        public void TestMappingUsesMemberDefaultValueConvention()
-        {
-            var conventionName = Guid.NewGuid().ToString();
-            var pack = new ConventionPack();
-            pack.Add(new MemberDefaultValueConvention(typeof(int), 1));
-            ConventionRegistry.Register(conventionName, pack, t => t == typeof(A));
+    [Fact]
+    public void TestMappingUsesMemberDefaultValueConvention()
+    {
+        var conventionName = Guid.NewGuid().ToString();
+        var pack = new ConventionPack();
+        pack.Add(new MemberDefaultValueConvention(typeof(int), 1));
+        ConventionRegistry.Register(conventionName, pack, t => t == typeof(A));
 
-            var classMap = new BsonClassMap<A>(cm => cm.AutoMap());
+        var classMap = new BsonClassMap<A>(cm => cm.AutoMap());
 
-            var defaultValue = classMap.GetMemberMap("Match").DefaultValue;
-            Assert.IsType<int>(defaultValue);
-            Assert.Equal(1, defaultValue);
+        var defaultValue = classMap.GetMemberMap("Match").DefaultValue;
+        Assert.IsType<int>(defaultValue);
+        Assert.Equal(1, defaultValue);
 
-            ConventionRegistry.Remove(conventionName);
-        }
+        ConventionRegistry.Remove(conventionName);
+    }
 
-        [Fact]
-        public void TestMappingUsesMemberDefaultValueConventionDoesNotMatchWrongProperty()
-        {
-            var conventionName = Guid.NewGuid().ToString();
-            var pack = new ConventionPack();
-            pack.Add(new MemberDefaultValueConvention(typeof(int), 1));
-            ConventionRegistry.Register(conventionName, pack, t => t == typeof(A));
+    [Fact]
+    public void TestMappingUsesMemberDefaultValueConventionDoesNotMatchWrongProperty()
+    {
+        var conventionName = Guid.NewGuid().ToString();
+        var pack = new ConventionPack();
+        pack.Add(new MemberDefaultValueConvention(typeof(int), 1));
+        ConventionRegistry.Register(conventionName, pack, t => t == typeof(A));
 
-            var classMap = new BsonClassMap<A>(cm => cm.AutoMap());
+        var classMap = new BsonClassMap<A>(cm => cm.AutoMap());
 
-            var defaultValue = classMap.GetMemberMap("NoMatch").DefaultValue;
-            Assert.Equal(0L, defaultValue);
+        var defaultValue = classMap.GetMemberMap("NoMatch").DefaultValue;
+        Assert.Equal(0L, defaultValue);
 
-            ConventionRegistry.Remove(conventionName);
-        }
+        ConventionRegistry.Remove(conventionName);
+    }
 
-        [Fact]
-        public void TestMappingUsesMemberDefaultValueConventionDoesNotOverrideAttribute()
-        {
-            var conventionName = Guid.NewGuid().ToString();
-            var pack = new ConventionPack();
-            pack.Add(new MemberDefaultValueConvention(typeof(int), 1));
-            ConventionRegistry.Register(conventionName, pack, t => t == typeof(B));
+    [Fact]
+    public void TestMappingUsesMemberDefaultValueConventionDoesNotOverrideAttribute()
+    {
+        var conventionName = Guid.NewGuid().ToString();
+        var pack = new ConventionPack();
+        pack.Add(new MemberDefaultValueConvention(typeof(int), 1));
+        ConventionRegistry.Register(conventionName, pack, t => t == typeof(B));
 
-            var classMap = new BsonClassMap<B>(cm => cm.AutoMap());
+        var classMap = new BsonClassMap<B>(cm => cm.AutoMap());
 
-            var defaultValue = classMap.GetMemberMap("Match").DefaultValue;
-            Assert.IsType<int>(defaultValue);
-            Assert.Equal(2, defaultValue);
+        var defaultValue = classMap.GetMemberMap("Match").DefaultValue;
+        Assert.IsType<int>(defaultValue);
+        Assert.Equal(2, defaultValue);
 
-            ConventionRegistry.Remove(conventionName);
-        }
+        ConventionRegistry.Remove(conventionName);
     }
 }

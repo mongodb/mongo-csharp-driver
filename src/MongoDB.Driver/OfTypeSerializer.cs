@@ -17,75 +17,74 @@ using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal sealed class OfTypeSerializer<TRootDocument, TDerivedDocument> : SerializerBase<TDerivedDocument>, IBsonDocumentSerializer, IBsonIdProvider
+    where TDerivedDocument : TRootDocument
 {
-    internal sealed class OfTypeSerializer<TRootDocument, TDerivedDocument> : SerializerBase<TDerivedDocument>, IBsonDocumentSerializer, IBsonIdProvider
-        where TDerivedDocument : TRootDocument
+    private readonly IBsonSerializer<TDerivedDocument> _derivedDocumentSerializer;
+
+    public OfTypeSerializer(IBsonSerializer<TDerivedDocument> derivedDocumentSerializer)
     {
-        private readonly IBsonSerializer<TDerivedDocument> _derivedDocumentSerializer;
+        _derivedDocumentSerializer = derivedDocumentSerializer;
+    }
 
-        public OfTypeSerializer(IBsonSerializer<TDerivedDocument> derivedDocumentSerializer)
+    public override TDerivedDocument Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        args.NominalType = typeof(TRootDocument);
+        return _derivedDocumentSerializer.Deserialize(context, args);
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is OfTypeSerializer<TRootDocument, TDerivedDocument> other &&
+            object.Equals(_derivedDocumentSerializer, other._derivedDocumentSerializer);
+    }
+
+    public bool GetDocumentId(object document, out object id, out Type idNominalType, out IIdGenerator idGenerator)
+    {
+        if (_derivedDocumentSerializer is IBsonIdProvider idProvider)
         {
-            _derivedDocumentSerializer = derivedDocumentSerializer;
+            return idProvider.GetDocumentId(document, out id, out idNominalType, out idGenerator);
+        }
+        else
+        {
+            id = null;
+            idNominalType = null;
+            idGenerator = null;
+            return false;
+        }
+    }
+
+    public override int GetHashCode() => 0;
+
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TDerivedDocument value)
+    {
+        args.NominalType = typeof(TRootDocument);
+        _derivedDocumentSerializer.Serialize(context, args, value);
+    }
+
+    public void SetDocumentId(object document, object id)
+    {
+        if (_derivedDocumentSerializer is IBsonIdProvider idProvider)
+        {
+            idProvider.SetDocumentId(document, id);
+        }
+    }
+
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        var documentSerializer = _derivedDocumentSerializer as IBsonDocumentSerializer;
+        if (documentSerializer == null)
+        {
+            serializationInfo = null;
+            return false;
         }
 
-        public override TDerivedDocument Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            args.NominalType = typeof(TRootDocument);
-            return _derivedDocumentSerializer.Deserialize(context, args);
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is OfTypeSerializer<TRootDocument, TDerivedDocument> other &&
-                object.Equals(_derivedDocumentSerializer, other._derivedDocumentSerializer);
-        }
-
-        public bool GetDocumentId(object document, out object id, out Type idNominalType, out IIdGenerator idGenerator)
-        {
-            if (_derivedDocumentSerializer is IBsonIdProvider idProvider)
-            {
-                return idProvider.GetDocumentId(document, out id, out idNominalType, out idGenerator);
-            }
-            else
-            {
-                id = null;
-                idNominalType = null;
-                idGenerator = null;
-                return false;
-            }
-        }
-
-        public override int GetHashCode() => 0;
-
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TDerivedDocument value)
-        {
-            args.NominalType = typeof(TRootDocument);
-            _derivedDocumentSerializer.Serialize(context, args, value);
-        }
-
-        public void SetDocumentId(object document, object id)
-        {
-            if (_derivedDocumentSerializer is IBsonIdProvider idProvider)
-            {
-                idProvider.SetDocumentId(document, id);
-            }
-        }
-
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            var documentSerializer = _derivedDocumentSerializer as IBsonDocumentSerializer;
-            if (documentSerializer == null)
-            {
-                serializationInfo = null;
-                return false;
-            }
-
-            return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
-        }
+        return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
     }
 }

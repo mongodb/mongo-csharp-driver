@@ -21,49 +21,48 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4415.
+public class DateTimeYearPropertyToAggregationExpressionTranslatorTests : LinqIntegrationTest<DateTimeYearPropertyToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    // Regression test for CSHARP-4415.
-    public class DateTimeYearPropertyToAggregationExpressionTranslatorTests : LinqIntegrationTest<DateTimeYearPropertyToAggregationExpressionTranslatorTests.ClassFixture>
+    public DateTimeYearPropertyToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public DateTimeYearPropertyToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Year_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Year_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection
-                .AsQueryable()
-                .Select(x => x.D)
-                .Select(x => x.Year);
+        var queryable = collection
+            .AsQueryable()
+            .Select(x => x.D)
+            .Select(x => x.Year);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { _v : '$D', _id : 0 } }",
-                "{ $project : { _v : { $year : '$_v' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _v : '$D', _id : 0 } }",
+            "{ $project : { _v : { $year : '$_v' }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(2021, 2022);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(2021, 2022);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public DateTime D { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public DateTime D { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, D = DateTime.Parse("2021-01-01T01:01:01Z", null, DateTimeStyles.AdjustToUniversal) },
-                new C { Id = 2, D = DateTime.Parse("2022-02-02T02:02:02Z", null, DateTimeStyles.AdjustToUniversal) }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, D = DateTime.Parse("2021-01-01T01:01:01Z", null, DateTimeStyles.AdjustToUniversal) },
+            new C { Id = 2, D = DateTime.Parse("2022-02-02T02:02:02Z", null, DateTimeStyles.AdjustToUniversal) }
+        ];
     }
 }

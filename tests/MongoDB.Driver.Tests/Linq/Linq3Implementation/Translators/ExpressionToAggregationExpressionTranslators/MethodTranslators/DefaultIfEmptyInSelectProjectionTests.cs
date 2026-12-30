@@ -19,84 +19,83 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4781.
+public class DefaultIfEmptyInSelectProjectionTests : LinqIntegrationTest<DefaultIfEmptyInSelectProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-4781.
-    public class DefaultIfEmptyInSelectProjectionTests : LinqIntegrationTest<DefaultIfEmptyInSelectProjectionTests.ClassFixture>
+    public DefaultIfEmptyInSelectProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public DefaultIfEmptyInSelectProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Enumerable_DefaultIfEmpty_should_return_default_int()
-        {
-            var c = new C { Id = 1, IntArray = new int[0] };
+    [Fact]
+    public void Enumerable_DefaultIfEmpty_should_return_default_int()
+    {
+        var c = new C { Id = 1, IntArray = new int[0] };
 
-            var result = c.IntArray.DefaultIfEmpty();
+        var result = c.IntArray.DefaultIfEmpty();
 
-            result.Should().Equal(new int[] { 0 });
-        }
+        result.Should().Equal(new int[] { 0 });
+    }
 
-        [Fact]
-        public void Enumerable_DefaultIfEmpty_should_return_default_string()
-        {
-            var c = new C { Id = 1, StringArray = new string[0] };
+    [Fact]
+    public void Enumerable_DefaultIfEmpty_should_return_default_string()
+    {
+        var c = new C { Id = 1, StringArray = new string[0] };
 
-            var result = c.StringArray.DefaultIfEmpty();
+        var result = c.StringArray.DefaultIfEmpty();
 
-            result.Should().Equal(new string[] { null });
-        }
+        result.Should().Equal(new string[] { null });
+    }
 
-        [Fact]
-        public void Select_with_DefaultIfEmpty_should_return_default_int()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_with_DefaultIfEmpty_should_return_default_int()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => x.IntArray.DefaultIfEmpty());
+        var queryable = collection.AsQueryable()
+            .Select(x => x.IntArray.DefaultIfEmpty());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$IntArray' }, 0] }, then : [0], else : '$IntArray' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$IntArray' }, 0] }, then : [0], else : '$IntArray' } }, _id : 0 } }");
 
-            var results = queryable.ToArray();
-            results.Should().HaveCount(2);
-            results[0].Should().Equal(new int[] { 1 });
-            results[1].Should().Equal(new int[] { 0 });
-        }
+        var results = queryable.ToArray();
+        results.Should().HaveCount(2);
+        results[0].Should().Equal(new int[] { 1 });
+        results[1].Should().Equal(new int[] { 0 });
+    }
 
-        [Fact]
-        public void Select_with_DefaultIfEmpty_should_return_default_string()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_with_DefaultIfEmpty_should_return_default_string()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => x.StringArray.DefaultIfEmpty());
+        var queryable = collection.AsQueryable()
+            .Select(x => x.StringArray.DefaultIfEmpty());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$StringArray' }, 0] }, then : [null], else : '$StringArray' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $cond : { if : { $eq : [{ $size : '$StringArray' }, 0] }, then : [null], else : '$StringArray' } }, _id : 0 } }");
 
-            var results = queryable.ToArray();
-            results.Should().HaveCount(2);
-            results[0].Should().Equal(new string[] { "abc" });
-            results[1].Should().Equal(new string[] { null });
-        }
+        var results = queryable.ToArray();
+        results.Should().HaveCount(2);
+        results[0].Should().Equal(new string[] { "abc" });
+        results[1].Should().Equal(new string[] { null });
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] IntArray { get; set; }
-            public string[] StringArray { get; set; } // note that string is suitable for this test since it does not have a default constructor
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] IntArray { get; set; }
+        public string[] StringArray { get; set; } // note that string is suitable for this test since it does not have a default constructor
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, IntArray = new int[] { 1 }, StringArray = new string[] { "abc" } },
-                new C { Id = 2, IntArray = new int[] { }, StringArray = new string[] { } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, IntArray = new int[] { 1 }, StringArray = new string[] { "abc" } },
+            new C { Id = 2, IntArray = new int[] { }, StringArray = new string[] { } }
+        ];
     }
 }

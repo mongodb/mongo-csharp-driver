@@ -21,104 +21,103 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedCreateSearchIndexesOperation : IUnifiedEntityTestOperation
 {
-    public sealed class UnifiedCreateSearchIndexesOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly CreateSearchIndexModel[] _createSearchIndexModels;
+
+    public UnifiedCreateSearchIndexesOperation(
+        IMongoCollection<BsonDocument> collection,
+        CreateSearchIndexModel[] createSearchIndexModels)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly CreateSearchIndexModel[] _createSearchIndexModels;
+        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _createSearchIndexModels = createSearchIndexModels;
+    }
 
-        public UnifiedCreateSearchIndexesOperation(
-            IMongoCollection<BsonDocument> collection,
-            CreateSearchIndexModel[] createSearchIndexModels)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
-            _createSearchIndexModels = createSearchIndexModels;
+            var result = _collection.SearchIndexes.CreateMany(_createSearchIndexModels, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(BsonArray.Create(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _collection.SearchIndexes.CreateMany(_createSearchIndexModels, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(BsonArray.Create(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _collection.SearchIndexes.CreateManyAsync(_createSearchIndexModels, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(BsonArray.Create(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public sealed class UnifiedCreateSearchIndexesOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCreateSearchIndexesOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _collection.SearchIndexes.CreateManyAsync(_createSearchIndexModels, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(BsonArray.Create(result));
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+}
+
+public sealed class UnifiedCreateSearchIndexesOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedCreateSearchIndexesOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedCreateSearchIndexesOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        if (arguments.ElementCount != 1 || arguments.First().Name != "models")
+        {
+            throw new FormatException($"Expected single CreateSearchIndexOperation argument 'model'.");
         }
 
-        public UnifiedCreateSearchIndexesOperation Build(string targetCollectionId, BsonDocument arguments)
+        var collection = _entityMap.Collections[targetCollectionId];
+        var models = arguments["models"].AsBsonArray;
+        var parsedModels = new List<CreateSearchIndexModel>();
+
+        foreach (var model in models)
         {
-            if (arguments.ElementCount != 1 || arguments.First().Name != "models")
+            BsonDocument definition = null;
+            string name = null;
+            SearchIndexType? type = null;
+
+            foreach (var argument in model.AsBsonDocument)
             {
-                throw new FormatException($"Expected single CreateSearchIndexOperation argument 'model'.");
-            }
-
-            var collection = _entityMap.Collections[targetCollectionId];
-            var models = arguments["models"].AsBsonArray;
-            var parsedModels = new List<CreateSearchIndexModel>();
-
-            foreach (var model in models)
-            {
-                BsonDocument definition = null;
-                string name = null;
-                SearchIndexType? type = null;
-
-                foreach (var argument in model.AsBsonDocument)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "name":
-                            name = argument.Value.AsString;
-                            break;
-                        case "type":
-                            type = argument.Value.AsString switch
-                            {
-                                "search" => SearchIndexType.Search,
-                                "vectorSearch" => SearchIndexType.VectorSearch,
-                                _ => throw new FormatException($"Unexpected search index type '{argument.Value}'.")
-                            };
-                            break;
-                        case "definition":
-                            definition = argument.Value.AsBsonDocument;
-                            break;
-                        default:
-                            throw new FormatException($"Invalid CreateSearchIndexOperation model argument name: '{argument.Name}'.");
-                    }
+                    case "name":
+                        name = argument.Value.AsString;
+                        break;
+                    case "type":
+                        type = argument.Value.AsString switch
+                        {
+                            "search" => SearchIndexType.Search,
+                            "vectorSearch" => SearchIndexType.VectorSearch,
+                            _ => throw new FormatException($"Unexpected search index type '{argument.Value}'.")
+                        };
+                        break;
+                    case "definition":
+                        definition = argument.Value.AsBsonDocument;
+                        break;
+                    default:
+                        throw new FormatException($"Invalid CreateSearchIndexOperation model argument name: '{argument.Name}'.");
                 }
-
-                parsedModels.Add(new(name, type, definition));
             }
 
-
-            return new(collection, parsedModels.ToArray());
+            parsedModels.Add(new(name, type, definition));
         }
+
+
+        return new(collection, parsedModels.ToArray());
     }
 }

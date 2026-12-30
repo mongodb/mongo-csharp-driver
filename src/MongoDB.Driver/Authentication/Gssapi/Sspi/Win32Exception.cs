@@ -13,31 +13,30 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// Thrown from a win32 wrapped operation.
+/// </summary>
+public class Win32Exception : GssapiException
 {
     /// <summary>
-    /// Thrown from a win32 wrapped operation.
+    /// Initializes a new instance of the <see cref="Win32Exception" /> class.
     /// </summary>
-    public class Win32Exception : GssapiException
+    /// <param name="errorCode">The error code.</param>
+    public Win32Exception(long errorCode)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Win32Exception" /> class.
-        /// </summary>
-        /// <param name="errorCode">The error code.</param>
-        public Win32Exception(long errorCode)
-        {
-            HResult = (int)errorCode;
-        }
+        HResult = (int)errorCode;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Win32Exception" /> class.
-        /// </summary>
-        /// <param name="errorCode">The error code.</param>
-        /// <param name="message">The message.</param>
-        public Win32Exception(long errorCode, string message)
-            : base(message)
-        {
-            HResult = (int)errorCode;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Win32Exception" /> class.
+    /// </summary>
+    /// <param name="errorCode">The error code.</param>
+    /// <param name="message">The message.</param>
+    public Win32Exception(long errorCode, string message)
+        : base(message)
+    {
+        HResult = (int)errorCode;
     }
 }

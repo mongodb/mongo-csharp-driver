@@ -15,18 +15,17 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a discriminator convention where the discriminator for each type in a polymorphic hierarchy is a scalar.
+/// </summary>
+public interface IScalarDiscriminatorConvention : IDiscriminatorConvention
 {
     /// <summary>
-    /// Represents a discriminator convention where the discriminator for each type in a polymorphic hierarchy is a scalar.
+    /// Returns the discriminators for a type and all of its known subtypes.
     /// </summary>
-    public interface IScalarDiscriminatorConvention : IDiscriminatorConvention
-    {
-        /// <summary>
-        /// Returns the discriminators for a type and all of its known subtypes.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>The discriminators.</returns>
-        BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type);
-    }
+    /// <param name="type">The type.</param>
+    /// <returns>The discriminators.</returns>
+    BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type);
 }

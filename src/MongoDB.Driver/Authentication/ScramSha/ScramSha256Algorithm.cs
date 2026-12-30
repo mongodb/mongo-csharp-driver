@@ -19,75 +19,74 @@ using System.Security.Cryptography;
 using System.Text;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Driver.Authentication.ScramSha;
+
+internal sealed class ScramSha256Algorithm : IScramShaAlgorithm
 {
-    internal sealed class ScramSha256Algorithm : IScramShaAlgorithm
+    public byte[] H(byte[] data)
     {
-        public byte[] H(byte[] data)
+        using (var sha256 = SHA256.Create())
         {
-            using (var sha256 = SHA256.Create())
-            {
-                return sha256.ComputeHash(data);
-            }
+            return sha256.ComputeHash(data);
         }
+    }
 
-        public byte[] Hi(UsernamePasswordCredential credential, byte[] salt, int iterations)
+    public byte[] Hi(UsernamePasswordCredential credential, byte[] salt, int iterations)
+    {
+        var passwordIntPtr = Marshal.SecureStringToGlobalAllocUnicode(credential.SaslPreppedPassword);
+        try
         {
-            var passwordIntPtr = Marshal.SecureStringToGlobalAllocUnicode(credential.SaslPreppedPassword);
+            var passwordChars = new char[credential.SaslPreppedPassword.Length];
+            var passwordCharsHandle = GCHandle.Alloc(passwordChars, GCHandleType.Pinned);
             try
             {
-                var passwordChars = new char[credential.SaslPreppedPassword.Length];
-                var passwordCharsHandle = GCHandle.Alloc(passwordChars, GCHandleType.Pinned);
-                try
-                {
-                    Marshal.Copy(passwordIntPtr, passwordChars, 0, credential.SaslPreppedPassword.Length);
-                    return Hi256(passwordChars, salt, iterations);
-                }
-                finally
-                {
-                    Array.Clear(passwordChars, 0, passwordChars.Length);
-                    passwordCharsHandle.Free();
-                }
+                Marshal.Copy(passwordIntPtr, passwordChars, 0, credential.SaslPreppedPassword.Length);
+                return Hi256(passwordChars, salt, iterations);
             }
             finally
             {
-                Marshal.ZeroFreeGlobalAllocUnicode(passwordIntPtr);
+                Array.Clear(passwordChars, 0, passwordChars.Length);
+                passwordCharsHandle.Free();
             }
         }
-
-        private static byte[] Hi256(char[] passwordChars, byte[] salt, int iterations)
+        finally
         {
-            var passwordBytes = new byte[Utf8Encodings.Strict.GetByteCount(passwordChars)];
-            var passwordBytesHandle = GCHandle.Alloc(passwordBytes, GCHandleType.Pinned);
+            Marshal.ZeroFreeGlobalAllocUnicode(passwordIntPtr);
+        }
+    }
 
-            try
-            {
-                Utf8Encodings.Strict.GetBytes(passwordChars, 0, passwordChars.Length, passwordBytes, 0);
+    private static byte[] Hi256(char[] passwordChars, byte[] salt, int iterations)
+    {
+        var passwordBytes = new byte[Utf8Encodings.Strict.GetByteCount(passwordChars)];
+        var passwordBytesHandle = GCHandle.Alloc(passwordBytes, GCHandleType.Pinned);
 
-                // 32 is the length of output of a sha-256 hmac
+        try
+        {
+            Utf8Encodings.Strict.GetBytes(passwordChars, 0, passwordChars.Length, passwordBytes, 0);
+
+            // 32 is the length of output of a sha-256 hmac
 #if NET6_0_OR_GREATER
-                // The Rfc2898DeriveBytes constructors are obsolete (SYSLIB0060) from .NET 10 on.
-                return Rfc2898DeriveBytes.Pbkdf2(passwordBytes, salt, iterations, HashAlgorithmName.SHA256, 32);
+            // The Rfc2898DeriveBytes constructors are obsolete (SYSLIB0060) from .NET 10 on.
+            return Rfc2898DeriveBytes.Pbkdf2(passwordBytes, salt, iterations, HashAlgorithmName.SHA256, 32);
 #else
-                using (var deriveBytes = new Rfc2898DeriveBytes(passwordBytes, salt, iterations, HashAlgorithmName.SHA256))
-                {
-                    return deriveBytes.GetBytes(32);
-                }
+            using (var deriveBytes = new Rfc2898DeriveBytes(passwordBytes, salt, iterations, HashAlgorithmName.SHA256))
+            {
+                return deriveBytes.GetBytes(32);
+            }
 #endif
-            }
-            finally
-            {
-                Array.Clear(passwordBytes, 0, passwordBytes.Length);
-                passwordBytesHandle.Free();
-            }
         }
-
-        public byte[] Hmac(UTF8Encoding encoding, byte[] data, string key)
+        finally
         {
-            using (var hmac = new HMACSHA256(data))
-            {
-                return hmac.ComputeHash(encoding.GetBytes(key));
-            }
+            Array.Clear(passwordBytes, 0, passwordBytes.Length);
+            passwordBytesHandle.Free();
+        }
+    }
+
+    public byte[] Hmac(UTF8Encoding encoding, byte[] data, string key)
+    {
+        using (var hmac = new HMACSHA256(data))
+        {
+            return hmac.ComputeHash(encoding.GetBytes(key));
         }
     }
 }

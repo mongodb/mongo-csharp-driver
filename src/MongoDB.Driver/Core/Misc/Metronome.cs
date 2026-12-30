@@ -16,49 +16,48 @@
 using System;
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal sealed class Metronome
 {
-    internal sealed class Metronome
+    private readonly IClock _clock;
+    private DateTime _nextTick;
+    private readonly TimeSpan _period;
+
+    public Metronome(TimeSpan period)
+        : this(period, SystemClock.Instance)
     {
-        private readonly IClock _clock;
-        private DateTime _nextTick;
-        private readonly TimeSpan _period;
+    }
 
-        public Metronome(TimeSpan period)
-            : this(period, SystemClock.Instance)
+    internal Metronome(TimeSpan period, IClock clock)
+    {
+        _period = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(period, nameof(period));
+        _clock = Ensure.IsNotNull(clock, nameof(clock));
+        _nextTick = clock.UtcNow;
+    }
+
+    public DateTime NextTick
+    {
+        get { return _nextTick; }
+    }
+
+    public TimeSpan Period
+    {
+        get { return _period; }
+    }
+
+    public TimeSpan GetNextTickDelay()
+    {
+        if (_period == Timeout.InfiniteTimeSpan)
         {
+            return Timeout.InfiniteTimeSpan;
         }
 
-        internal Metronome(TimeSpan period, IClock clock)
+        var now = _clock.UtcNow;
+        while (_nextTick < now)
         {
-            _period = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(period, nameof(period));
-            _clock = Ensure.IsNotNull(clock, nameof(clock));
-            _nextTick = clock.UtcNow;
+            _nextTick += _period;
         }
-
-        public DateTime NextTick
-        {
-            get { return _nextTick; }
-        }
-
-        public TimeSpan Period
-        {
-            get { return _period; }
-        }
-
-        public TimeSpan GetNextTickDelay()
-        {
-            if (_period == Timeout.InfiniteTimeSpan)
-            {
-                return Timeout.InfiniteTimeSpan;
-            }
-
-            var now = _clock.UtcNow;
-            while (_nextTick < now)
-            {
-                _nextTick += _period;
-            }
-            return _nextTick - now;
-        }
+        return _nextTick - now;
     }
 }

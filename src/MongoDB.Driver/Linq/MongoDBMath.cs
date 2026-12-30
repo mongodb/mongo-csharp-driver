@@ -15,31 +15,30 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// Similar to the standard Math class but contains MongoDB specific methods.
+/// </summary>
+public static class MongoDBMath
 {
     /// <summary>
-    /// Similar to the standard Math class but contains MongoDB specific methods.
+    /// Converts degrees to radians.
     /// </summary>
-    public static class MongoDBMath
+    /// <param name="degrees">The degrees.</param>
+    /// <returns>The radians.</returns>
+    public static double DegreesToRadians(double degrees)
     {
-        /// <summary>
-        /// Converts degrees to radians.
-        /// </summary>
-        /// <param name="degrees">The degrees.</param>
-        /// <returns>The radians.</returns>
-        public static double DegreesToRadians(double degrees)
-        {
-            return degrees * (Math.PI / 180.0);
-        }
+        return degrees * (Math.PI / 180.0);
+    }
 
-        /// <summary>
-        /// Converts radians to degrees.
-        /// </summary>
-        /// <param name="radians">The radians.</param>
-        /// <returns>The degrees.</returns>
-        public static double RadiansToDegrees(double radians)
-        {
-            return radians / (Math.PI / 180.0);
-        }
+    /// <summary>
+    /// Converts radians to degrees.
+    /// </summary>
+    /// <param name="radians">The radians.</param>
+    /// <returns>The degrees.</returns>
+    public static double RadiansToDegrees(double radians)
+    {
+        return radians / (Math.PI / 180.0);
     }
 }

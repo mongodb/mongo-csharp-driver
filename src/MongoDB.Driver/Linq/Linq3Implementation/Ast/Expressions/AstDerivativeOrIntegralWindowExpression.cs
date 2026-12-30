@@ -17,56 +17,55 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstDerivativeOrIntegralWindowExpression : AstWindowExpression
 {
-    internal sealed class AstDerivativeOrIntegralWindowExpression : AstWindowExpression
+    private readonly AstExpression _arg;
+    private readonly AstDerivativeOrIntegralWindowOperator _operator;
+    private readonly WindowTimeUnit? _unit;
+    private readonly AstWindow _window;
+
+    public AstDerivativeOrIntegralWindowExpression(AstDerivativeOrIntegralWindowOperator @operator, AstExpression arg, WindowTimeUnit? unit, AstWindow window)
     {
-        private readonly AstExpression _arg;
-        private readonly AstDerivativeOrIntegralWindowOperator _operator;
-        private readonly WindowTimeUnit? _unit;
-        private readonly AstWindow _window;
+        _operator = @operator;
+        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _unit = unit;
+        _window = window;
+    }
 
-        public AstDerivativeOrIntegralWindowExpression(AstDerivativeOrIntegralWindowOperator @operator, AstExpression arg, WindowTimeUnit? unit, AstWindow window)
+    public AstExpression Arg => _arg;
+    public override AstNodeType NodeType => AstNodeType.DerivativeOrIntegralWindowExpression;
+    public AstDerivativeOrIntegralWindowOperator Operator => _operator;
+    public WindowTimeUnit? Unit => _unit;
+    public AstWindow Window => _window;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitDerivativeOrIntegralWindowExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _operator = @operator;
-            _arg = Ensure.IsNotNull(arg, nameof(arg));
-            _unit = unit;
-            _window = window;
+            { _operator.Render(), new BsonDocument
+                {
+                    { "input", _arg.Render() },
+                    { "unit", () => _unit.Value.Render(), _unit.HasValue }
+                }
+            },
+            { "window", _window?.Render(), _window != null }
+        };
+    }
+
+    public AstDerivativeOrIntegralWindowExpression Update(AstDerivativeOrIntegralWindowOperator @operator, AstExpression arg, WindowTimeUnit? unit, AstWindow window)
+    {
+        if (@operator == _operator && arg == _arg && unit == _unit && window == _window)
+        {
+            return this;
         }
 
-        public AstExpression Arg => _arg;
-        public override AstNodeType NodeType => AstNodeType.DerivativeOrIntegralWindowExpression;
-        public AstDerivativeOrIntegralWindowOperator Operator => _operator;
-        public WindowTimeUnit? Unit => _unit;
-        public AstWindow Window => _window;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitDerivativeOrIntegralWindowExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { _operator.Render(), new BsonDocument
-                    {
-                        { "input", _arg.Render() },
-                        { "unit", () => _unit.Value.Render(), _unit.HasValue }
-                    }
-                },
-                { "window", _window?.Render(), _window != null }
-            };
-        }
-
-        public AstDerivativeOrIntegralWindowExpression Update(AstDerivativeOrIntegralWindowOperator @operator, AstExpression arg, WindowTimeUnit? unit, AstWindow window)
-        {
-            if (@operator == _operator && arg == _arg && unit == _unit && window == _window)
-            {
-                return this;
-            }
-
-            return new AstDerivativeOrIntegralWindowExpression(@operator, arg, unit, window);
-        }
+        return new AstDerivativeOrIntegralWindowExpression(@operator, arg, unit, window);
     }
 }

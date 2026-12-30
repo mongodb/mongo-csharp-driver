@@ -19,34 +19,33 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-120.
+public class AbstractPropertyOverrideSerializationTests
 {
-    // Regression test for CSHARP-120.
-    public class AbstractPropertyOverrideSerializationTests
+    public abstract class B
     {
-        public abstract class B
-        {
-            public int X { get; set; }
-            public abstract int Y { get; set; }
-        }
+        public int X { get; set; }
+        public abstract int Y { get; set; }
+    }
 
-        public class C : B
-        {
-            public override int Y { get; set; }
-        }
+    public class C : B
+    {
+        public override int Y { get; set; }
+    }
 
-        [Fact]
-        public void TestGuidStringRepresentation()
-        {
-            var c = new C { X = 1, Y = 2 };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'X' : 1, 'Y' : 2 }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestGuidStringRepresentation()
+    {
+        var c = new C { X = 1, Y = 2 };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'X' : 1, 'Y' : 2 }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.IsType<C>(rehydrated);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.IsType<C>(rehydrated);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

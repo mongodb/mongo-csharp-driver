@@ -16,70 +16,69 @@
 #if NET472
 using System.Diagnostics;
 
-namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
+namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters;
+
+internal class ConnectionPerformanceRecorder
 {
-    internal class ConnectionPerformanceRecorder
+    private readonly PerformanceCounterPackage _appPackage;
+    private readonly PerformanceCounterPackage _serverPackage;
+    private Stopwatch _stopwatch;
+
+    public ConnectionPerformanceRecorder(PerformanceCounterPackage appPackage, PerformanceCounterPackage serverPackage)
     {
-        private readonly PerformanceCounterPackage _appPackage;
-        private readonly PerformanceCounterPackage _serverPackage;
-        private Stopwatch _stopwatch;
+        _appPackage = appPackage;
+        _serverPackage = serverPackage;
+    }
 
-        public ConnectionPerformanceRecorder(PerformanceCounterPackage appPackage, PerformanceCounterPackage serverPackage)
-        {
-            _appPackage = appPackage;
-            _serverPackage = serverPackage;
-        }
+    public void Opened()
+    {
+        _stopwatch = Stopwatch.StartNew();
 
-        public void Opened()
-        {
-            _stopwatch = Stopwatch.StartNew();
+        _appPackage.CurrentNumberOfOpenConnections.Increment();
+        _serverPackage.CurrentNumberOfOpenConnections.Increment();
+    }
 
-            _appPackage.CurrentNumberOfOpenConnections.Increment();
-            _serverPackage.CurrentNumberOfOpenConnections.Increment();
-        }
+    public void Closed()
+    {
+        _stopwatch.Stop();
 
-        public void Closed()
-        {
-            _stopwatch.Stop();
+        var elapsed = _stopwatch.Elapsed.Seconds;
+        _appPackage.AverageConnectionLifeTime.IncrementBy(elapsed);
+        _appPackage.AverageConnectionLifeTimeBase.IncrementBy(100);
 
-            var elapsed = _stopwatch.Elapsed.Seconds;
-            _appPackage.AverageConnectionLifeTime.IncrementBy(elapsed);
-            _appPackage.AverageConnectionLifeTimeBase.IncrementBy(100);
+        _serverPackage.AverageConnectionLifeTime.IncrementBy(elapsed);
+        _serverPackage.AverageConnectionLifeTimeBase.IncrementBy(100);
 
-            _serverPackage.AverageConnectionLifeTime.IncrementBy(elapsed);
-            _serverPackage.AverageConnectionLifeTimeBase.IncrementBy(100);
+        _appPackage.CurrentNumberOfOpenConnections.Decrement();
+        _serverPackage.CurrentNumberOfOpenConnections.Decrement();
+    }
 
-            _appPackage.CurrentNumberOfOpenConnections.Decrement();
-            _serverPackage.CurrentNumberOfOpenConnections.Decrement();
-        }
+    public void MessageReceived(int requestId, int sizeInBytes)
+    {
+        _appPackage.NumberOfMessagesReceivedPerSecond.Increment();
+        _serverPackage.NumberOfMessagesReceivedPerSecond.Increment();
 
-        public void MessageReceived(int requestId, int sizeInBytes)
-        {
-            _appPackage.NumberOfMessagesReceivedPerSecond.Increment();
-            _serverPackage.NumberOfMessagesReceivedPerSecond.Increment();
+        _appPackage.AverageSizeOfReceivedMessagesInBytes.IncrementBy(sizeInBytes);
+        _appPackage.AverageSizeOfReceivedMessagesInBytesBase.IncrementBy(100);
+        _serverPackage.AverageSizeOfReceivedMessagesInBytes.IncrementBy(sizeInBytes);
+        _serverPackage.AverageSizeOfReceivedMessagesInBytesBase.IncrementBy(100);
 
-            _appPackage.AverageSizeOfReceivedMessagesInBytes.IncrementBy(sizeInBytes);
-            _appPackage.AverageSizeOfReceivedMessagesInBytesBase.IncrementBy(100);
-            _serverPackage.AverageSizeOfReceivedMessagesInBytes.IncrementBy(sizeInBytes);
-            _serverPackage.AverageSizeOfReceivedMessagesInBytesBase.IncrementBy(100);
+        _appPackage.NumberOfBytesReceivedPerSecond.IncrementBy(sizeInBytes);
+        _serverPackage.NumberOfBytesReceivedPerSecond.IncrementBy(sizeInBytes);
+    }
 
-            _appPackage.NumberOfBytesReceivedPerSecond.IncrementBy(sizeInBytes);
-            _serverPackage.NumberOfBytesReceivedPerSecond.IncrementBy(sizeInBytes);
-        }
+    public void PacketSent(int numMessages, int sizeInBytes)
+    {
+        _appPackage.NumberOfMessagesSentPerSecond.IncrementBy(numMessages);
+        _serverPackage.NumberOfMessagesSentPerSecond.IncrementBy(numMessages);
 
-        public void PacketSent(int numMessages, int sizeInBytes)
-        {
-            _appPackage.NumberOfMessagesSentPerSecond.IncrementBy(numMessages);
-            _serverPackage.NumberOfMessagesSentPerSecond.IncrementBy(numMessages);
+        _appPackage.AverageSizeOfSentMessagesInBytes.IncrementBy(sizeInBytes / 2);
+        _appPackage.AverageSizeOfSentMessagesInBytesBase.IncrementBy(100);
+        _serverPackage.AverageSizeOfSentMessagesInBytes.IncrementBy(sizeInBytes / 2);
+        _serverPackage.AverageSizeOfSentMessagesInBytesBase.IncrementBy(100);
 
-            _appPackage.AverageSizeOfSentMessagesInBytes.IncrementBy(sizeInBytes / 2);
-            _appPackage.AverageSizeOfSentMessagesInBytesBase.IncrementBy(100);
-            _serverPackage.AverageSizeOfSentMessagesInBytes.IncrementBy(sizeInBytes / 2);
-            _serverPackage.AverageSizeOfSentMessagesInBytesBase.IncrementBy(100);
-
-            _appPackage.NumberOfBytesSentPerSecond.IncrementBy(sizeInBytes);
-            _serverPackage.NumberOfBytesSentPerSecond.IncrementBy(sizeInBytes);
-        }
+        _appPackage.NumberOfBytesSentPerSecond.IncrementBy(sizeInBytes);
+        _serverPackage.NumberOfBytesSentPerSecond.IncrementBy(sizeInBytes);
     }
 }
 #endif

@@ -20,56 +20,55 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4049.
+public class ToUpperProjectionWithBsonElementTests : LinqIntegrationTest<ToUpperProjectionWithBsonElementTests.ClassFixture>
 {
-    // Regression test for CSHARP-4049.
-    public class ToUpperProjectionWithBsonElementTests : LinqIntegrationTest<ToUpperProjectionWithBsonElementTests.ClassFixture>
+    public ToUpperProjectionWithBsonElementTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ToUpperProjectionWithBsonElementTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Aggregate_Project_should_translate_as_expected()
-        {
-            var collection = Fixture.Collection;
-            var aggregate = collection.Aggregate()
-                .Project(x => new TestClass { Property = x.Property.ToUpper() });
+    [Fact]
+    public void Aggregate_Project_should_translate_as_expected()
+    {
+        var collection = Fixture.Collection;
+        var aggregate = collection.Aggregate()
+            .Project(x => new TestClass { Property = x.Property.ToUpper() });
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { _p : { $toUpper : '$_p' }, _id : 0 } }");
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $project : { _p : { $toUpper : '$_p' }, _id : 0 } }");
 
-            var results = aggregate.ToList().Single();
-            results.Property.Should().Be("ABC");
-        }
+        var results = aggregate.ToList().Single();
+        results.Property.Should().Be("ABC");
+    }
 
-        [Fact]
-        public void Queryable_Select_should_translate_as_expected()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(x => new TestClass { Property = x.Property.ToUpper() });
+    [Fact]
+    public void Queryable_Select_should_translate_as_expected()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(x => new TestClass { Property = x.Property.ToUpper() });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _p : { $toUpper : '$_p' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _p : { $toUpper : '$_p' }, _id : 0 } }");
 
-            var results = queryable.ToList().Single();
-            results.Property.Should().Be("ABC");
-        }
+        var results = queryable.ToList().Single();
+        results.Property.Should().Be("ABC");
+    }
 
-        public class TestClass
-        {
-            [BsonElement("_p")]
-            public string Property { get; set; }
-        }
+    public class TestClass
+    {
+        [BsonElement("_p")]
+        public string Property { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<TestClass>
-        {
-            protected override IEnumerable<TestClass> InitialData =>
-            [
-                new TestClass { Property = "abc" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<TestClass>
+    {
+        protected override IEnumerable<TestClass> InitialData =>
+        [
+            new TestClass { Property = "abc" }
+        ];
     }
 }

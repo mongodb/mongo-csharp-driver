@@ -22,83 +22,82 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class MemberInitExpressionToAggregationExpressionTranslator
 {
-    internal static class MemberInitExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MemberInitExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MemberInitExpression expression)
+        if (expression.Type == typeof(BsonDocument))
         {
-            if (expression.Type == typeof(BsonDocument))
-            {
-                return NewBsonDocumentExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            return Translate(context, expression, expression.NewExpression, expression.Bindings);
+            return NewBsonDocumentExpressionToAggregationExpressionTranslator.Translate(context, expression);
         }
 
-        public static TranslatedExpression Translate(
-            TranslationContext context,
-            Expression expression,
-            NewExpression newExpression,
-            IReadOnlyList<MemberBinding> bindings)
+        return Translate(context, expression, expression.NewExpression, expression.Bindings);
+    }
+
+    public static TranslatedExpression Translate(
+        TranslationContext context,
+        Expression expression,
+        NewExpression newExpression,
+        IReadOnlyList<MemberBinding> bindings)
+    {
+        var nodeSerializer = context.GetSerializer(expression);
+        var constructorInfo = newExpression.Constructor; // note: can be null when using the default constructor with a struct
+        var constructorArguments = newExpression.Arguments;
+
+        var computedFields = new List<AstComputedField>();
+        if (constructorInfo != null && constructorArguments.Count > 0)
         {
-            var nodeSerializer = context.GetSerializer(expression);
-            var constructorInfo = newExpression.Constructor; // note: can be null when using the default constructor with a struct
-            var constructorArguments = newExpression.Arguments;
+            var matchingMemberSerializationInfos = nodeSerializer.GetMatchingMemberSerializationInfosForConstructorParameters(expression, constructorInfo);
 
-            var computedFields = new List<AstComputedField>();
-            if (constructorInfo != null && constructorArguments.Count > 0)
+            for (var i = 0; i < constructorArguments.Count; i++)
             {
-                var matchingMemberSerializationInfos = nodeSerializer.GetMatchingMemberSerializationInfosForConstructorParameters(expression, constructorInfo);
+                var argument = constructorArguments[i];
+                var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argument);
+                var matchingMemberSerializationInfo = matchingMemberSerializationInfos[i];
 
-                for (var i = 0; i < constructorArguments.Count; i++)
+                if (!argumentTranslation.Serializer.CanBeAssignedTo(matchingMemberSerializationInfo.Serializer))
                 {
-                    var argument = constructorArguments[i];
-                    var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argument);
-                    var matchingMemberSerializationInfo = matchingMemberSerializationInfos[i];
-
-                    if (!argumentTranslation.Serializer.CanBeAssignedTo(matchingMemberSerializationInfo.Serializer))
-                    {
-                        throw new ExpressionNotSupportedException(argument, expression, because: "constructor argument serializer is not compatible with matching member serializer");
-                    }
-
-                    var computedField = AstExpression.ComputedField(matchingMemberSerializationInfo.ElementName, argumentTranslation.Ast);
-                    computedFields.Add(computedField);
+                    throw new ExpressionNotSupportedException(argument, expression, because: "constructor argument serializer is not compatible with matching member serializer");
                 }
+
+                var computedField = AstExpression.ComputedField(matchingMemberSerializationInfo.ElementName, argumentTranslation.Ast);
+                computedFields.Add(computedField);
             }
-
-            if (bindings.Count > 0)
-            {
-                if (nodeSerializer is not IBsonDocumentSerializer documentSerializer)
-                {
-                    throw new ExpressionNotSupportedException(expression, because: $"serializer type {nodeSerializer.GetType()} does not implement IBsonDocumentSerializer");
-                }
-
-                foreach (var binding in bindings)
-                {
-                    var memberAssignment = (MemberAssignment)binding;
-                    var member = memberAssignment.Member;
-
-                    if (!documentSerializer.TryGetMemberSerializationInfo(member.Name, out var memberSerializationInfo))
-                    {
-                        throw new ExpressionNotSupportedException(expression, because: $"member {member.Name} was not found");
-                    }
-
-                    var valueExpression = memberAssignment.Expression;
-                    var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-
-                    if (!valueTranslation.Serializer.CanBeAssignedTo(memberSerializationInfo.Serializer))
-                    {
-                        throw new ExpressionNotSupportedException(valueExpression, expression, because: $"value serializer is not compatible with serializer for member {member.Name}");
-                    }
-
-                    var computedField = AstExpression.ComputedField(memberSerializationInfo.ElementName, valueTranslation.Ast);
-                    computedFields.Add(computedField);
-                }
-            }
-
-            var ast = AstExpression.ComputedDocument(computedFields);
-            return new TranslatedExpression(expression, ast, nodeSerializer);
         }
+
+        if (bindings.Count > 0)
+        {
+            if (nodeSerializer is not IBsonDocumentSerializer documentSerializer)
+            {
+                throw new ExpressionNotSupportedException(expression, because: $"serializer type {nodeSerializer.GetType()} does not implement IBsonDocumentSerializer");
+            }
+
+            foreach (var binding in bindings)
+            {
+                var memberAssignment = (MemberAssignment)binding;
+                var member = memberAssignment.Member;
+
+                if (!documentSerializer.TryGetMemberSerializationInfo(member.Name, out var memberSerializationInfo))
+                {
+                    throw new ExpressionNotSupportedException(expression, because: $"member {member.Name} was not found");
+                }
+
+                var valueExpression = memberAssignment.Expression;
+                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+
+                if (!valueTranslation.Serializer.CanBeAssignedTo(memberSerializationInfo.Serializer))
+                {
+                    throw new ExpressionNotSupportedException(valueExpression, expression, because: $"value serializer is not compatible with serializer for member {member.Name}");
+                }
+
+                var computedField = AstExpression.ComputedField(memberSerializationInfo.ElementName, valueTranslation.Ast);
+                computedFields.Add(computedField);
+            }
+        }
+
+        var ast = AstExpression.ComputedDocument(computedFields);
+        return new TranslatedExpression(expression, ast, nodeSerializer);
     }
 }

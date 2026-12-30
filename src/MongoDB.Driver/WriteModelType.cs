@@ -13,36 +13,35 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The type of a write model.
+/// </summary>
+public enum WriteModelType
 {
     /// <summary>
-    /// The type of a write model.
+    /// A model to insert a single document.
     /// </summary>
-    public enum WriteModelType
-    {
-        /// <summary>
-        /// A model to insert a single document.
-        /// </summary>
-        InsertOne,
-        /// <summary>
-        /// A model to delete a single document.
-        /// </summary>
-        DeleteOne,
-        /// <summary>
-        /// A model to delete multiple documents.
-        /// </summary>
-        DeleteMany,
-        /// <summary>
-        /// A model to replace a single document.
-        /// </summary>
-        ReplaceOne,
-        /// <summary>
-        /// A model to update a single document.
-        /// </summary>
-        UpdateOne,
-        /// <summary>
-        /// A model to update many documents.
-        /// </summary>
-        UpdateMany
-    }
+    InsertOne,
+    /// <summary>
+    /// A model to delete a single document.
+    /// </summary>
+    DeleteOne,
+    /// <summary>
+    /// A model to delete multiple documents.
+    /// </summary>
+    DeleteMany,
+    /// <summary>
+    /// A model to replace a single document.
+    /// </summary>
+    ReplaceOne,
+    /// <summary>
+    /// A model to update a single document.
+    /// </summary>
+    UpdateOne,
+    /// <summary>
+    /// A model to update many documents.
+    /// </summary>
+    UpdateMany
 }

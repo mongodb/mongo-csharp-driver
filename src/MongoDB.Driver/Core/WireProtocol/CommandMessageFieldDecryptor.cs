@@ -20,50 +20,49 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Driver.Core.WireProtocol;
+
+internal sealed class CommandMessageFieldDecryptor
 {
-    internal sealed class CommandMessageFieldDecryptor
+    private readonly IBinaryDocumentFieldDecryptor _documentFieldDecryptor;
+
+    public CommandMessageFieldDecryptor(IBinaryDocumentFieldDecryptor documentFieldDecryptor)
     {
-        private readonly IBinaryDocumentFieldDecryptor _documentFieldDecryptor;
+        _documentFieldDecryptor = documentFieldDecryptor;
+    }
 
-        public CommandMessageFieldDecryptor(IBinaryDocumentFieldDecryptor documentFieldDecryptor)
-        {
-            _documentFieldDecryptor = documentFieldDecryptor;
-        }
+    public ResponseCommandMessage DecryptFields(ResponseCommandMessage encryptedResponseMessage, CancellationToken cancellationToken)
+    {
+        var encryptedDocumentBytes = GetEncryptedDocumentBytes(encryptedResponseMessage);
+        var unencryptedDocumentBytes = _documentFieldDecryptor.DecryptFields(encryptedDocumentBytes, cancellationToken);
+        return CreateUnencryptedResponseMessage(encryptedResponseMessage, unencryptedDocumentBytes);
+    }
 
-        public ResponseCommandMessage DecryptFields(ResponseCommandMessage encryptedResponseMessage, CancellationToken cancellationToken)
-        {
-            var encryptedDocumentBytes = GetEncryptedDocumentBytes(encryptedResponseMessage);
-            var unencryptedDocumentBytes = _documentFieldDecryptor.DecryptFields(encryptedDocumentBytes, cancellationToken);
-            return CreateUnencryptedResponseMessage(encryptedResponseMessage, unencryptedDocumentBytes);
-        }
+    public async Task<ResponseCommandMessage> DecryptFieldsAsync(ResponseCommandMessage encryptedResponseMessage, CancellationToken cancellationToken)
+    {
+        var encryptedDocumentBytes = GetEncryptedDocumentBytes(encryptedResponseMessage);
+        var unencryptedDocumentBytes = await _documentFieldDecryptor.DecryptFieldsAsync(encryptedDocumentBytes, cancellationToken).ConfigureAwait(false);
+        return CreateUnencryptedResponseMessage(encryptedResponseMessage, unencryptedDocumentBytes);
+    }
 
-        public async Task<ResponseCommandMessage> DecryptFieldsAsync(ResponseCommandMessage encryptedResponseMessage, CancellationToken cancellationToken)
-        {
-            var encryptedDocumentBytes = GetEncryptedDocumentBytes(encryptedResponseMessage);
-            var unencryptedDocumentBytes = await _documentFieldDecryptor.DecryptFieldsAsync(encryptedDocumentBytes, cancellationToken).ConfigureAwait(false);
-            return CreateUnencryptedResponseMessage(encryptedResponseMessage, unencryptedDocumentBytes);
-        }
+    private ResponseCommandMessage CreateUnencryptedResponseMessage(ResponseCommandMessage encryptedResponseMessage, byte[] unencryptedDocumentBytes)
+    {
+        var unencryptedDocument = new RawBsonDocument(unencryptedDocumentBytes);
+        var unencryptedSections = new[] { new Type0CommandMessageSection<RawBsonDocument>(unencryptedDocument, RawBsonDocumentSerializer.Instance) };
+        return new ResponseCommandMessage(
+            encryptedResponseMessage.RequestId,
+            encryptedResponseMessage.ResponseTo,
+            unencryptedSections,
+            encryptedResponseMessage.MoreToCome);
+    }
 
-        private ResponseCommandMessage CreateUnencryptedResponseMessage(ResponseCommandMessage encryptedResponseMessage, byte[] unencryptedDocumentBytes)
-        {
-            var unencryptedDocument = new RawBsonDocument(unencryptedDocumentBytes);
-            var unencryptedSections = new[] { new Type0CommandMessageSection<RawBsonDocument>(unencryptedDocument, RawBsonDocumentSerializer.Instance) };
-            return new ResponseCommandMessage(
-                encryptedResponseMessage.RequestId,
-                encryptedResponseMessage.ResponseTo,
-                unencryptedSections,
-                encryptedResponseMessage.MoreToCome);
-        }
-
-        private byte[] GetEncryptedDocumentBytes(ResponseCommandMessage encryptedResponseMessage)
-        {
-            var encryptedSections = encryptedResponseMessage.Sections;
-            var encryptedType0Section = (Type0CommandMessageSection<RawBsonDocument>)encryptedSections.Single();
-            var encryptedDocumentSlice = encryptedType0Section.Document.Slice;
-            var encryptedDocumentBytes = new byte[encryptedDocumentSlice.Length];
-            encryptedDocumentSlice.GetBytes(0, encryptedDocumentBytes, 0, encryptedDocumentBytes.Length);
-            return encryptedDocumentBytes;
-        }
+    private byte[] GetEncryptedDocumentBytes(ResponseCommandMessage encryptedResponseMessage)
+    {
+        var encryptedSections = encryptedResponseMessage.Sections;
+        var encryptedType0Section = (Type0CommandMessageSection<RawBsonDocument>)encryptedSections.Single();
+        var encryptedDocumentSlice = encryptedType0Section.Document.Slice;
+        var encryptedDocumentBytes = new byte[encryptedDocumentSlice.Length];
+        encryptedDocumentSlice.GetBytes(0, encryptedDocumentBytes, 0, encryptedDocumentBytes.Length);
+        return encryptedDocumentBytes;
     }
 }

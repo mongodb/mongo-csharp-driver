@@ -20,99 +20,98 @@ using MongoDB.Bson;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4702.
+public class AnyContainsOverListAndHashSetFilterTests : LinqIntegrationTest<AnyContainsOverListAndHashSetFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4702.
-    public class AnyContainsOverListAndHashSetFilterTests : LinqIntegrationTest<AnyContainsOverListAndHashSetFilterTests.ClassFixture>
+    public AnyContainsOverListAndHashSetFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AnyContainsOverListAndHashSetFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Query1_using_list_should_work()
-        {
-            var collection = Fixture.Collection;
-            var lookingFor = new List<string> { "value1", "value2" };
+    [Fact]
+    public void Query1_using_list_should_work()
+    {
+        var collection = Fixture.Collection;
+        var lookingFor = new List<string> { "value1", "value2" };
 
-            var queryable = collection.AsQueryable()
-                .Where(model => lookingFor.Any(value => model.List.Contains(value)));
+        var queryable = collection.AsQueryable()
+            .Where(model => lookingFor.Any(value => model.List.Contains(value)));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { List : { $in : ['value1', 'value2'] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { List : { $in : ['value1', 'value2'] } } }");
 
-            var results = queryable.ToList();
-            results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
-        }
+        var results = queryable.ToList();
+        results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
+    }
 
-        [Fact]
-        public void Query2_using_list_should_work()
-        {
-            var collection = Fixture.Collection;
-            var lookingFor = new List<string> { "value1", "value2" };
+    [Fact]
+    public void Query2_using_list_should_work()
+    {
+        var collection = Fixture.Collection;
+        var lookingFor = new List<string> { "value1", "value2" };
 
-            var queryable = collection.AsQueryable()
-                .Where(model => model.List.Any(value => lookingFor.Contains(value)));
+        var queryable = collection.AsQueryable()
+            .Where(model => model.List.Any(value => lookingFor.Contains(value)));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { List : { $in : ['value1', 'value2'] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { List : { $in : ['value1', 'value2'] } } }");
 
-            var results = queryable.ToList();
-            results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
-        }
+        var results = queryable.ToList();
+        results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
+    }
 
-        [Fact]
-        public void Query1_using_hashset_should_work()
-        {
-            var collection = Fixture.Collection;
-            var lookingFor = new List<string> { "value1", "value2" };
+    [Fact]
+    public void Query1_using_hashset_should_work()
+    {
+        var collection = Fixture.Collection;
+        var lookingFor = new List<string> { "value1", "value2" };
 
-            var queryable = collection.AsQueryable()
-                .Where(model => lookingFor.Any(value => model.HashSet.Contains(value)));
+        var queryable = collection.AsQueryable()
+            .Where(model => lookingFor.Any(value => model.HashSet.Contains(value)));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { HashSet : { $in : ['value1', 'value2'] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { HashSet : { $in : ['value1', 'value2'] } } }");
 
-            var results = queryable.ToList();
-            results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
-        }
+        var results = queryable.ToList();
+        results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
+    }
 
-        [Fact]
-        public void Query2_using_hashset_should_work()
-        {
-            var collection = Fixture.Collection;
-            var lookingFor = new List<string> { "value1", "value2" };
+    [Fact]
+    public void Query2_using_hashset_should_work()
+    {
+        var collection = Fixture.Collection;
+        var lookingFor = new List<string> { "value1", "value2" };
 
-            var queryable = collection.AsQueryable()
-                .Where(model => model.HashSet.Any(value => lookingFor.Contains(value)));
+        var queryable = collection.AsQueryable()
+            .Where(model => model.HashSet.Any(value => lookingFor.Contains(value)));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { HashSet : { $in : ['value1', 'value2'] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { HashSet : { $in : ['value1', 'value2'] } } }");
 
-            var results = queryable.ToList();
-            results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
-        }
+        var results = queryable.ToList();
+        results.Select(model => model.Id).Should().BeEquivalentTo(4, 5);
+    }
 
-        public class Model
-        {
-            public int Id { get; set; }
-            public List<string> List { get; set; }
-            public HashSet<string> HashSet { get; set; }
-        }
+    public class Model
+    {
+        public int Id { get; set; }
+        public List<string> List { get; set; }
+        public HashSet<string> HashSet { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Model, BsonDocument>
-        {
-            protected override IEnumerable<BsonDocument> InitialData =>
-            [
-                BsonDocument.Parse("{ _id : 1 }"),
-                BsonDocument.Parse("{ _id : 2, List : null, HashSet : null }"),
-                BsonDocument.Parse("{ _id : 3, List : [], HashSet : [] }"),
-                BsonDocument.Parse("{ _id : 4, List : ['value1'], HashSet : ['value1'] }"),
-                BsonDocument.Parse("{ _id : 5, List : ['value1', 'value2'], HashSet : ['value1', 'value2'] }"),
-                BsonDocument.Parse("{ _id : 6, List : ['value3'], HashSet : ['value3'] }"),
-                BsonDocument.Parse("{ _id : 7, List : ['value3', 'value4'], HashSet : ['value3', 'value4'] }")
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Model, BsonDocument>
+    {
+        protected override IEnumerable<BsonDocument> InitialData =>
+        [
+            BsonDocument.Parse("{ _id : 1 }"),
+            BsonDocument.Parse("{ _id : 2, List : null, HashSet : null }"),
+            BsonDocument.Parse("{ _id : 3, List : [], HashSet : [] }"),
+            BsonDocument.Parse("{ _id : 4, List : ['value1'], HashSet : ['value1'] }"),
+            BsonDocument.Parse("{ _id : 5, List : ['value1', 'value2'], HashSet : ['value1', 'value2'] }"),
+            BsonDocument.Parse("{ _id : 6, List : ['value3'], HashSet : ['value3'] }"),
+            BsonDocument.Parse("{ _id : 7, List : ['value3', 'value4'], HashSet : ['value3', 'value4'] }")
+        ];
     }
 }

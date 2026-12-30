@@ -37,7 +37,7 @@ public class SmallDocBulkInsertBenchmark
     private BulkWriteInsertOneModel<BsonDocument>[] _clientBulkWriteInsertModels;
     private BulkWriteInsertOneModel<SmallDocPoco>[] _clientBulkWriteInsertModelsPoco;
 
-    private static readonly CollectionNamespace __collectionNamespace =
+    private static readonly CollectionNamespace s_collectionNamespace =
         CollectionNamespace.FromFullName($"{MongoConfiguration.PerfTestDatabaseName}.{MongoConfiguration.PerfTestCollectionName}");
 
     [Params(2_750_000)]
@@ -55,8 +55,8 @@ public class SmallDocBulkInsertBenchmark
 
         _collectionBulkWriteInsertModels = _smallDocuments.Select(x => new InsertOneModel<BsonDocument>(x.DeepClone().AsBsonDocument)).ToArray();
         _collectionBulkWriteInsertModelsPoco = _smallPocos.Select(x => new InsertOneModel<SmallDocPoco>(x)).ToArray();
-        _clientBulkWriteInsertModels = _smallDocuments.Select(x => new BulkWriteInsertOneModel<BsonDocument>(__collectionNamespace, x.DeepClone().AsBsonDocument)).ToArray();
-        _clientBulkWriteInsertModelsPoco = _smallPocos.Select(x => new BulkWriteInsertOneModel<SmallDocPoco>(__collectionNamespace, x)).ToArray();
+        _clientBulkWriteInsertModels = _smallDocuments.Select(x => new BulkWriteInsertOneModel<BsonDocument>(s_collectionNamespace, x.DeepClone().AsBsonDocument)).ToArray();
+        _clientBulkWriteInsertModelsPoco = _smallPocos.Select(x => new BulkWriteInsertOneModel<SmallDocPoco>(s_collectionNamespace, x)).ToArray();
     }
 
     [IterationSetup]

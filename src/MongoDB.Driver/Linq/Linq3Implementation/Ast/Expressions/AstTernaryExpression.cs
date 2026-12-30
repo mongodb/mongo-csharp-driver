@@ -17,47 +17,46 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstTernaryExpression : AstExpression
 {
-    internal sealed class AstTernaryExpression : AstExpression
+    private readonly AstExpression _arg1;
+    private readonly AstExpression _arg2;
+    private readonly AstExpression _arg3;
+    private readonly AstTernaryOperator _operator;
+
+    public AstTernaryExpression(AstTernaryOperator @operator, AstExpression arg1, AstExpression arg2, AstExpression arg3)
     {
-        private readonly AstExpression _arg1;
-        private readonly AstExpression _arg2;
-        private readonly AstExpression _arg3;
-        private readonly AstTernaryOperator _operator;
+        _operator = @operator;
+        _arg1 = Ensure.IsNotNull(arg1, nameof(arg1));
+        _arg2 = Ensure.IsNotNull(arg2, nameof(arg2));
+        _arg3 = Ensure.IsNotNull(arg3, nameof(arg3));
+    }
 
-        public AstTernaryExpression(AstTernaryOperator @operator, AstExpression arg1, AstExpression arg2, AstExpression arg3)
+    public AstExpression Arg1 => _arg1;
+    public AstExpression Arg2 => _arg2;
+    public AstExpression Arg3 => _arg3;
+    public override AstNodeType NodeType => AstNodeType.TernaryExpression;
+    public AstTernaryOperator Operator => _operator;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitTernaryExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(_operator.Render(), new BsonArray { _arg1.Render(), _arg2.Render(), _arg3.Render() });
+    }
+
+    public AstTernaryExpression Update(AstExpression arg1, AstExpression arg2, AstExpression arg3)
+    {
+        if (arg1 == _arg1 && arg2 == _arg2 && arg3 == _arg3)
         {
-            _operator = @operator;
-            _arg1 = Ensure.IsNotNull(arg1, nameof(arg1));
-            _arg2 = Ensure.IsNotNull(arg2, nameof(arg2));
-            _arg3 = Ensure.IsNotNull(arg3, nameof(arg3));
+            return this;
         }
 
-        public AstExpression Arg1 => _arg1;
-        public AstExpression Arg2 => _arg2;
-        public AstExpression Arg3 => _arg3;
-        public override AstNodeType NodeType => AstNodeType.TernaryExpression;
-        public AstTernaryOperator Operator => _operator;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitTernaryExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(_operator.Render(), new BsonArray { _arg1.Render(), _arg2.Render(), _arg3.Render() });
-        }
-
-        public AstTernaryExpression Update(AstExpression arg1, AstExpression arg2, AstExpression arg3)
-        {
-            if (arg1 == _arg1 && arg2 == _arg2 && arg3 == _arg3)
-            {
-                return this;
-            }
-
-            return new AstTernaryExpression(_operator, arg1, arg2, arg3);
-        }
+        return new AstTernaryExpression(_operator, arg1, arg2, arg3);
     }
 }

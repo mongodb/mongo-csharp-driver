@@ -23,25 +23,24 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoQueryExceptionTests
 {
-    public class MongoQueryExceptionTests
+    private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+    private readonly string _message = "message";
+    private readonly BsonDocument _query = new BsonDocument("query", 1);
+    private readonly BsonDocument _queryResult = new BsonDocument("result", 1);
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
-        private readonly string _message = "message";
-        private readonly BsonDocument _query = new BsonDocument("query", 1);
-        private readonly BsonDocument _queryResult = new BsonDocument("result", 1);
+        var subject = new MongoQueryException(_connectionId, _message, _query, _queryResult);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoQueryException(_connectionId, _message, _query, _queryResult);
-
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().Be(_message);
-            subject.Query.Should().Be(_query);
-            subject.QueryResult.Should().Be(_queryResult);
-        }
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().Be(_message);
+        subject.Query.Should().Be(_query);
+        subject.QueryResult.Should().Be(_queryResult);
     }
 }

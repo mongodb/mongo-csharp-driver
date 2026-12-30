@@ -16,43 +16,42 @@
 using System;
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Encryption
-{
-    internal static class HashCallback
-    {
-        public static bool Hash(
-            IntPtr ctx,
-            IntPtr @in,
-            IntPtr @out,
-            IntPtr statusPtr)
-        {
-            using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
-            {
-                try
-                {
-                    var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
-                    var outBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
+namespace MongoDB.Driver.Encryption;
 
-                    var outBytes = CalculateHash(inputBinary.ToArray());
-                    outBinary.WriteBytes(outBytes);
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    status.SetStatus(1, ex.Message);
-                    return false;
-                }
+internal static class HashCallback
+{
+    public static bool Hash(
+        IntPtr ctx,
+        IntPtr @in,
+        IntPtr @out,
+        IntPtr statusPtr)
+    {
+        using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+        {
+            try
+            {
+                var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(@in));
+                var outBinary = new Binary(BinarySafeHandle.FromIntPtr(@out));
+
+                var outBytes = CalculateHash(inputBinary.ToArray());
+                outBinary.WriteBytes(outBytes);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                status.SetStatus(1, ex.Message);
+                return false;
             }
         }
+    }
 
-        public static byte[] CalculateHash(byte[] inputBytes)
+    public static byte[] CalculateHash(byte[] inputBytes)
+    {
+        using (var sha256 = SHA256.Create())
         {
-            using (var sha256 = SHA256.Create())
-            {
-                sha256.Initialize();
-                _ = sha256.TransformFinalBlock(inputBytes, 0, inputBytes.Length);
-                return sha256.Hash;
-            }
+            sha256.Initialize();
+            _ = sha256.TransformFinalBlock(inputBytes, 0, inputBytes.Length);
+            return sha256.Hash;
         }
     }
 }

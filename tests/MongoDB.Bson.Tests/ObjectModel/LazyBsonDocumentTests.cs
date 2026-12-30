@@ -22,718 +22,717 @@ using MongoDB.Bson.Serialization;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests
+namespace MongoDB.Bson.Tests;
+
+public class LazyBsonDocumentTests
 {
-    public class LazyBsonDocumentTests
+    [Fact]
+    public void TestAddBsonElement()
     {
-        [Fact]
-        public void TestAddBsonElement()
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+            lazyBsonDocument.Add(new BsonElement("z", 3));
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+        }
+    }
+
+    [Fact]
+    public void TestAddNameValue()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.Add("z", 3);
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+        }
+    }
+
+    [Fact]
+    public void TestAddNameValueWithCondition()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.Add("z", 3, true);
+            lazyBsonDocument.Add("q", 4, false);
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+            Assert.False(lazyBsonDocument.Contains("q"));
+        }
+    }
+
+    [Fact]
+    public void TestAddRangeDictionary()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.AddRange(new Dictionary<string, object> { { "z", 3 } });
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+        }
+    }
+
+    [Fact]
+    public void TestAddRangeElements()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.AddRange(new[] { new BsonElement("z", 3) });
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+        }
+    }
+
+    [Fact]
+    public void TestAddRangeIDictionary()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.AddRange((IDictionary)new Dictionary<string, object> { { "z", 3 } });
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+        }
+    }
+
+    [Fact]
+    public void TestAddRangeKeyValuePairs()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.AddRange((IEnumerable<KeyValuePair<string, object>>)new Dictionary<string, object> { { "z", 3 } });
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+        }
+    }
+
+    [Fact]
+    public void TestClear()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            lazyBsonDocument.Clear();
+            Assert.Equal(0, lazyBsonDocument.ElementCount);
+        }
+    }
+
+    [Fact]
+    public void TestClone()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            // the first time Clone will return a LazyBsonDocument, the second a BsonDocument
+            using (var clone1 = (IDisposable)lazyBsonDocument.Clone())
             {
-                lazyBsonDocument.Add(new BsonElement("z", 3));
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
+                Assert.IsType<LazyBsonDocument>(clone1);
+                Assert.Equal(lazyBsonDocument, clone1);
             }
+
+            var clone2 = lazyBsonDocument.Clone();
+            Assert.IsType<BsonDocument>(clone2);
+            Assert.StrictEqual(lazyBsonDocument, clone2);
+        }
+    }
+
+    [Fact]
+    public void TestCompareToBsonDocument()
+    {
+        var bsonDocument = new BsonDocument { { "a", 1 }, { "b", 2 } };
+        var bson = bsonDocument.ToBson();
+
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            Assert.Equal(0, lazyBsonDocument.CompareTo(bsonDocument));
         }
 
-        [Fact]
-        public void TestAddNameValue()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Add("z", 3);
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone["a"] = 0;
+            Assert.Equal(1, lazyBsonDocument.CompareTo(clone));
         }
 
-        [Fact]
-        public void TestAddNameValueWithCondition()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Add("z", 3, true);
-                lazyBsonDocument.Add("q", 4, false);
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-                Assert.False(lazyBsonDocument.Contains("q"));
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone["a"] = 2;
+            Assert.Equal(-1, lazyBsonDocument.CompareTo(clone));
         }
 
-        [Fact]
-        public void TestAddRangeDictionary()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.AddRange(new Dictionary<string, object> { { "z", 3 } });
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone.SetElement(0, new BsonElement("c", 1)); // "a" < "c" when comparing names
+            Assert.Equal(-1, lazyBsonDocument.CompareTo(clone));
         }
 
-        [Fact]
-        public void TestAddRangeElements()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.AddRange(new[] { new BsonElement("z", 3) });
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone.Remove("b");
+            Assert.Equal(1, lazyBsonDocument.CompareTo(clone));
         }
 
-        [Fact]
-        public void TestAddRangeIDictionary()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.AddRange((IDictionary)new Dictionary<string, object> { { "z", 3 } });
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone["c"] = 3;
+            Assert.Equal(-1, lazyBsonDocument.CompareTo(clone));
+        }
+    }
+
+    [Fact]
+    public void TestCompareToBsonValue()
+    {
+        var bsonDocument = new BsonDocument { { "a", 1 }, { "b", 2 } };
+        var bson = bsonDocument.ToBson();
+
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            Assert.Equal(0, lazyBsonDocument.CompareTo((BsonValue)bsonDocument));
         }
 
-        [Fact]
-        public void TestAddRangeKeyValuePairs()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.AddRange((IEnumerable<KeyValuePair<string, object>>)new Dictionary<string, object> { { "z", 3 } });
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone["a"] = 0;
+            Assert.Equal(1, lazyBsonDocument.CompareTo((BsonValue)clone));
         }
 
-        [Fact]
-        public void TestClear()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Clear();
-                Assert.Equal(0, lazyBsonDocument.ElementCount);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone["a"] = 2;
+            Assert.Equal(-1, lazyBsonDocument.CompareTo((BsonValue)clone));
         }
 
-        [Fact]
-        public void TestClone()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                // the first time Clone will return a LazyBsonDocument, the second a BsonDocument
-                using (var clone1 = (IDisposable)lazyBsonDocument.Clone())
-                {
-                    Assert.IsType<LazyBsonDocument>(clone1);
-                    Assert.Equal(lazyBsonDocument, clone1);
-                }
-
-                var clone2 = lazyBsonDocument.Clone();
-                Assert.IsType<BsonDocument>(clone2);
-                Assert.StrictEqual(lazyBsonDocument, clone2);
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone.SetElement(0, new BsonElement("c", 1)); // "a" < "c" when comparing names
+            Assert.Equal(-1, lazyBsonDocument.CompareTo((BsonValue)clone));
         }
 
-        [Fact]
-        public void TestCompareToBsonDocument()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "a", 1 }, { "b", 2 } };
-            var bson = bsonDocument.ToBson();
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(0, lazyBsonDocument.CompareTo(bsonDocument));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone["a"] = 0;
-                Assert.Equal(1, lazyBsonDocument.CompareTo(clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone["a"] = 2;
-                Assert.Equal(-1, lazyBsonDocument.CompareTo(clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone.SetElement(0, new BsonElement("c", 1)); // "a" < "c" when comparing names
-                Assert.Equal(-1, lazyBsonDocument.CompareTo(clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone.Remove("b");
-                Assert.Equal(1, lazyBsonDocument.CompareTo(clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone["c"] = 3;
-                Assert.Equal(-1, lazyBsonDocument.CompareTo(clone));
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone.Remove("b");
+            Assert.Equal(1, lazyBsonDocument.CompareTo((BsonValue)clone));
         }
 
-        [Fact]
-        public void TestCompareToBsonValue()
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "a", 1 }, { "b", 2 } };
-            var bson = bsonDocument.ToBson();
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(0, lazyBsonDocument.CompareTo((BsonValue)bsonDocument));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone["a"] = 0;
-                Assert.Equal(1, lazyBsonDocument.CompareTo((BsonValue)clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone["a"] = 2;
-                Assert.Equal(-1, lazyBsonDocument.CompareTo((BsonValue)clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone.SetElement(0, new BsonElement("c", 1)); // "a" < "c" when comparing names
-                Assert.Equal(-1, lazyBsonDocument.CompareTo((BsonValue)clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone.Remove("b");
-                Assert.Equal(1, lazyBsonDocument.CompareTo((BsonValue)clone));
-            }
-
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var clone = (BsonDocument)bsonDocument.Clone();
-                clone["c"] = 3;
-                Assert.Equal(-1, lazyBsonDocument.CompareTo((BsonValue)clone));
-            }
+            var clone = (BsonDocument)bsonDocument.Clone();
+            clone["c"] = 3;
+            Assert.Equal(-1, lazyBsonDocument.CompareTo((BsonValue)clone));
         }
+    }
 
-        [Fact]
-        public void TestContains()
+    [Fact]
+    public void TestContains()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(true, lazyBsonDocument.Contains("x"));
-                Assert.Equal(false, lazyBsonDocument.Contains("z"));
-            }
+            Assert.Equal(true, lazyBsonDocument.Contains("x"));
+            Assert.Equal(false, lazyBsonDocument.Contains("z"));
         }
+    }
 
-        [Fact]
-        public void TestContainsValue()
+    [Fact]
+    public void TestContainsValue()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(true, lazyBsonDocument.ContainsValue(1));
-                Assert.Equal(false, lazyBsonDocument.ContainsValue(3));
-            }
+            Assert.Equal(true, lazyBsonDocument.ContainsValue(1));
+            Assert.Equal(false, lazyBsonDocument.ContainsValue(3));
         }
+    }
 
-        [Fact]
-        public void TestDeepClone()
+    [Fact]
+    public void TestDeepClone()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+            // the first time DeepClone will return a LazyBsonDocument, the second a BsonDocument
+            using (var clone1 = (IDisposable)lazyBsonDocument.DeepClone())
             {
-                // the first time DeepClone will return a LazyBsonDocument, the second a BsonDocument
-                using (var clone1 = (IDisposable)lazyBsonDocument.DeepClone())
-                {
-                    Assert.IsType<LazyBsonDocument>(clone1);
-                    Assert.Equal(lazyBsonDocument, clone1);
-                }
-
-                var clone2 = lazyBsonDocument.DeepClone();
-                Assert.IsType<BsonDocument>(clone2);
-                Assert.StrictEqual(lazyBsonDocument, clone2);
+                Assert.IsType<LazyBsonDocument>(clone1);
+                Assert.Equal(lazyBsonDocument, clone1);
             }
+
+            var clone2 = lazyBsonDocument.DeepClone();
+            Assert.IsType<BsonDocument>(clone2);
+            Assert.StrictEqual(lazyBsonDocument, clone2);
         }
+    }
 
-        [Fact]
-        public void TestElementCount()
+    [Fact]
+    public void TestElementCount()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var count = lazyBsonDocument.ElementCount;
-                Assert.Equal(2, count);
-            }
+            var count = lazyBsonDocument.ElementCount;
+            Assert.Equal(2, count);
         }
+    }
 
-        [Fact]
-        public void TestElements()
+    [Fact]
+    public void TestElements()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var elements = lazyBsonDocument.Elements.ToArray();
-                Assert.Equal(2, elements.Length);
-                Assert.Equal("x", elements[0].Name);
-                Assert.Equal(1, elements[0].Value.AsInt32);
-                Assert.Equal("y", elements[1].Name);
-                Assert.Equal(2, elements[1].Value.AsInt32);
-            }
+            var elements = lazyBsonDocument.Elements.ToArray();
+            Assert.Equal(2, elements.Length);
+            Assert.Equal("x", elements[0].Name);
+            Assert.Equal(1, elements[0].Value.AsInt32);
+            Assert.Equal("y", elements[1].Name);
+            Assert.Equal(2, elements[1].Value.AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestGetElementByIndex()
+    [Fact]
+    public void TestGetElementByIndex()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var elements = new[] { lazyBsonDocument.GetElement(0), lazyBsonDocument.GetElement(1) };
-                Assert.Equal("x", elements[0].Name);
-                Assert.Equal(1, elements[0].Value.AsInt32);
-                Assert.Equal("y", elements[1].Name);
-                Assert.Equal(2, elements[1].Value.AsInt32);
+            var elements = new[] { lazyBsonDocument.GetElement(0), lazyBsonDocument.GetElement(1) };
+            Assert.Equal("x", elements[0].Name);
+            Assert.Equal(1, elements[0].Value.AsInt32);
+            Assert.Equal("y", elements[1].Name);
+            Assert.Equal(2, elements[1].Value.AsInt32);
 
-                Assert.Throws<ArgumentOutOfRangeException>(() => { lazyBsonDocument.GetElement(2); });
-            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => { lazyBsonDocument.GetElement(2); });
         }
+    }
 
-        [Fact]
-        public void TestGetElementByName()
+    [Fact]
+    public void TestGetElementByName()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var elements = new[] { lazyBsonDocument.GetElement("x"), lazyBsonDocument.GetElement("y") };
-                Assert.Equal("x", elements[0].Name);
-                Assert.Equal(1, elements[0].Value.AsInt32);
-                Assert.Equal("y", elements[1].Name);
-                Assert.Equal(2, elements[1].Value.AsInt32);
+            var elements = new[] { lazyBsonDocument.GetElement("x"), lazyBsonDocument.GetElement("y") };
+            Assert.Equal("x", elements[0].Name);
+            Assert.Equal(1, elements[0].Value.AsInt32);
+            Assert.Equal("y", elements[1].Name);
+            Assert.Equal(2, elements[1].Value.AsInt32);
 
-                Assert.Throws<KeyNotFoundException>(() => { lazyBsonDocument.GetElement("z"); });
-            }
+            Assert.Throws<KeyNotFoundException>(() => { lazyBsonDocument.GetElement("z"); });
         }
+    }
 
-        [Fact]
-        public void TestGetHashcode()
+    [Fact]
+    public void TestGetHashcode()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(bsonDocument.GetHashCode(), lazyBsonDocument.GetHashCode());
-            }
+            Assert.Equal(bsonDocument.GetHashCode(), lazyBsonDocument.GetHashCode());
         }
+    }
 
-        [Fact]
-        public void TestGetValueByIndex()
+    [Fact]
+    public void TestGetValueByIndex()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var values = new[] { lazyBsonDocument.GetValue(0), lazyBsonDocument.GetValue(1) };
-                Assert.Equal(1, values[0].AsInt32);
-                Assert.Equal(2, values[1].AsInt32);
+            var values = new[] { lazyBsonDocument.GetValue(0), lazyBsonDocument.GetValue(1) };
+            Assert.Equal(1, values[0].AsInt32);
+            Assert.Equal(2, values[1].AsInt32);
 
-                Assert.Throws<ArgumentOutOfRangeException>(() => { lazyBsonDocument.GetValue(2); });
-            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => { lazyBsonDocument.GetValue(2); });
         }
+    }
 
-        [Fact]
-        public void TestGetValueByName()
+    [Fact]
+    public void TestGetValueByName()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var values = new[] { lazyBsonDocument.GetValue("x"), lazyBsonDocument.GetValue("y") };
-                Assert.Equal(1, values[0].AsInt32);
-                Assert.Equal(2, values[1].AsInt32);
+            var values = new[] { lazyBsonDocument.GetValue("x"), lazyBsonDocument.GetValue("y") };
+            Assert.Equal(1, values[0].AsInt32);
+            Assert.Equal(2, values[1].AsInt32);
 
-                Assert.Throws<KeyNotFoundException>(() => { lazyBsonDocument.GetValue("z"); });
-            }
+            Assert.Throws<KeyNotFoundException>(() => { lazyBsonDocument.GetValue("z"); });
         }
+    }
 
-        [Fact]
-        public void TestGetValueByNameWithDefaultValue()
+    [Fact]
+    public void TestGetValueByNameWithDefaultValue()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(1, lazyBsonDocument.GetValue("x", 3).AsInt32);
-                Assert.Equal(3, lazyBsonDocument.GetValue("z", 3).AsInt32);
-            }
+            Assert.Equal(1, lazyBsonDocument.GetValue("x", 3).AsInt32);
+            Assert.Equal(3, lazyBsonDocument.GetValue("z", 3).AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestIndexer()
+    [Fact]
+    public void TestIndexer()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument[0] = 3;
-                Assert.Equal(3, lazyBsonDocument[0].AsInt32);
-                Assert.Equal(2, lazyBsonDocument[1].AsInt32);
+            lazyBsonDocument[0] = 3;
+            Assert.Equal(3, lazyBsonDocument[0].AsInt32);
+            Assert.Equal(2, lazyBsonDocument[1].AsInt32);
 
-                Assert.Throws<ArgumentOutOfRangeException>(() => { lazyBsonDocument[2] = 3; });
-            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => { lazyBsonDocument[2] = 3; });
         }
+    }
 
-        [Fact]
-        public void TestIndexerByName()
+    [Fact]
+    public void TestIndexerByName()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument["z"] = 3;
-                Assert.Equal(1, lazyBsonDocument["x"].AsInt32);
-                Assert.Equal(2, lazyBsonDocument["y"].AsInt32);
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            lazyBsonDocument["z"] = 3;
+            Assert.Equal(1, lazyBsonDocument["x"].AsInt32);
+            Assert.Equal(2, lazyBsonDocument["y"].AsInt32);
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestIndexerByNameWithDefaultValue()
+    [Fact]
+    public void TestIndexerByNameWithDefaultValue()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument["z"] = 3;
-                Assert.Equal(1, lazyBsonDocument.GetValue("x", 4).AsInt32);
-                Assert.Equal(2, lazyBsonDocument.GetValue("y", 4).AsInt32);
-                Assert.Equal(3, lazyBsonDocument.GetValue("z", 4).AsInt32);
-                Assert.Equal(4, lazyBsonDocument.GetValue("q", 4).AsInt32);
-            }
+            lazyBsonDocument["z"] = 3;
+            Assert.Equal(1, lazyBsonDocument.GetValue("x", 4).AsInt32);
+            Assert.Equal(2, lazyBsonDocument.GetValue("y", 4).AsInt32);
+            Assert.Equal(3, lazyBsonDocument.GetValue("z", 4).AsInt32);
+            Assert.Equal(4, lazyBsonDocument.GetValue("q", 4).AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestInsertAt()
+    [Fact]
+    public void TestInsertAt()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.InsertAt(0, new BsonElement("z", 3));
-                var firstElement = lazyBsonDocument.GetElement(0);
-                Assert.Equal("z", firstElement.Name);
-                Assert.Equal(3, firstElement.Value.AsInt32);
-            }
+            lazyBsonDocument.InsertAt(0, new BsonElement("z", 3));
+            var firstElement = lazyBsonDocument.GetElement(0);
+            Assert.Equal("z", firstElement.Name);
+            Assert.Equal(3, firstElement.Value.AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestMerge()
+    [Fact]
+    public void TestMerge()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Merge(new BsonDocument { { "y", 3 }, { "z", 3 } });
-                Assert.Equal(2, lazyBsonDocument["y"].AsInt32);
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            lazyBsonDocument.Merge(new BsonDocument { { "y", 3 }, { "z", 3 } });
+            Assert.Equal(2, lazyBsonDocument["y"].AsInt32);
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestMergeWithOverWriteFalse()
+    [Fact]
+    public void TestMergeWithOverWriteFalse()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Merge(new BsonDocument { { "y", 3 }, { "z", 3 } }, false);
-                Assert.Equal(2, lazyBsonDocument["y"].AsInt32);
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            lazyBsonDocument.Merge(new BsonDocument { { "y", 3 }, { "z", 3 } }, false);
+            Assert.Equal(2, lazyBsonDocument["y"].AsInt32);
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestMergeWithOverWriteTrue()
+    [Fact]
+    public void TestMergeWithOverWriteTrue()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Merge(new BsonDocument { { "y", 3 }, { "z", 3 } }, true);
-                Assert.Equal(3, lazyBsonDocument["y"].AsInt32);
-                Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
-            }
+            lazyBsonDocument.Merge(new BsonDocument { { "y", 3 }, { "z", 3 } }, true);
+            Assert.Equal(3, lazyBsonDocument["y"].AsInt32);
+            Assert.Equal(3, lazyBsonDocument["z"].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestNames()
+    [Fact]
+    public void TestNames()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var names = lazyBsonDocument.Names.ToArray();
-                Assert.Equal(2, names.Length);
-                Assert.Equal("x", names[0]);
-                Assert.Equal("y", names[1]);
-            }
+            var names = lazyBsonDocument.Names.ToArray();
+            Assert.Equal(2, names.Length);
+            Assert.Equal("x", names[0]);
+            Assert.Equal("y", names[1]);
         }
+    }
 
-        [Fact]
-        public void TestNestedLazyBsonArray()
+    [Fact]
+    public void TestNestedLazyBsonArray()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "a", new BsonArray { 1, 2 } } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "a", new BsonArray { 1, 2 } } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var nestedLazyBsonArray = lazyBsonDocument["a"].AsBsonArray;
-                var nestedValues = nestedLazyBsonArray.Values.ToArray();
-                Assert.Equal(1, lazyBsonDocument["x"].AsInt32);
-                Assert.Equal(2, nestedValues.Length);
-                Assert.Equal(1, nestedValues[0].AsInt32);
-                Assert.Equal(2, nestedValues[1].AsInt32);
-            }
+            var nestedLazyBsonArray = lazyBsonDocument["a"].AsBsonArray;
+            var nestedValues = nestedLazyBsonArray.Values.ToArray();
+            Assert.Equal(1, lazyBsonDocument["x"].AsInt32);
+            Assert.Equal(2, nestedValues.Length);
+            Assert.Equal(1, nestedValues[0].AsInt32);
+            Assert.Equal(2, nestedValues[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestNestedLazyBsonDocument()
+    [Fact]
+    public void TestNestedLazyBsonDocument()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "d", new BsonDocument { { "x", 1 }, { "y", 2 } } } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "d", new BsonDocument { { "x", 1 }, { "y", 2 } } } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var nestedLazyBsonDocument = lazyBsonDocument["d"].AsBsonDocument;
-                var nestedElements = nestedLazyBsonDocument.Elements.ToArray();
-                Assert.Equal(1, lazyBsonDocument["x"].AsInt32);
-                Assert.Equal(2, nestedElements.Length);
-                Assert.Equal("x", nestedElements[0].Name);
-                Assert.Equal(1, nestedElements[0].Value.AsInt32);
-                Assert.Equal("y", nestedElements[1].Name);
-                Assert.Equal(2, nestedElements[1].Value.AsInt32);
-            }
+            var nestedLazyBsonDocument = lazyBsonDocument["d"].AsBsonDocument;
+            var nestedElements = nestedLazyBsonDocument.Elements.ToArray();
+            Assert.Equal(1, lazyBsonDocument["x"].AsInt32);
+            Assert.Equal(2, nestedElements.Length);
+            Assert.Equal("x", nestedElements[0].Name);
+            Assert.Equal(1, nestedElements[0].Value.AsInt32);
+            Assert.Equal("y", nestedElements[1].Name);
+            Assert.Equal(2, nestedElements[1].Value.AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestRemove()
+    [Fact]
+    public void TestRemove()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Remove("y");
-                Assert.Equal(1, lazyBsonDocument.ElementCount);
-                Assert.True(lazyBsonDocument.Contains("x"));
-                Assert.False(lazyBsonDocument.Contains("y"));
-            }
+            lazyBsonDocument.Remove("y");
+            Assert.Equal(1, lazyBsonDocument.ElementCount);
+            Assert.True(lazyBsonDocument.Contains("x"));
+            Assert.False(lazyBsonDocument.Contains("y"));
         }
+    }
 
-        [Fact]
-        public void TestRemoveAt()
+    [Fact]
+    public void TestRemoveAt()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.RemoveAt(0);
-                Assert.Equal(1, lazyBsonDocument.ElementCount);
-                Assert.False(lazyBsonDocument.Contains("x"));
-                Assert.True(lazyBsonDocument.Contains("y"));
-            }
+            lazyBsonDocument.RemoveAt(0);
+            Assert.Equal(1, lazyBsonDocument.ElementCount);
+            Assert.False(lazyBsonDocument.Contains("x"));
+            Assert.True(lazyBsonDocument.Contains("y"));
         }
+    }
 
-        [Fact]
-        public void TestRemoveElement()
+    [Fact]
+    public void TestRemoveElement()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.RemoveElement(new BsonElement("x", 1));
-                Assert.Equal(1, lazyBsonDocument.ElementCount);
-                Assert.False(lazyBsonDocument.Contains("x"));
-                Assert.True(lazyBsonDocument.Contains("y"));
-            }
+            lazyBsonDocument.RemoveElement(new BsonElement("x", 1));
+            Assert.Equal(1, lazyBsonDocument.ElementCount);
+            Assert.False(lazyBsonDocument.Contains("x"));
+            Assert.True(lazyBsonDocument.Contains("y"));
         }
+    }
 
-        [Fact]
-        public void TestSetByIndex()
+    [Fact]
+    public void TestSetByIndex()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Set(0, 3);
-                Assert.Equal(2, lazyBsonDocument.ElementCount);
-                Assert.Equal(3, lazyBsonDocument[0].AsInt32);
-            }
+            lazyBsonDocument.Set(0, 3);
+            Assert.Equal(2, lazyBsonDocument.ElementCount);
+            Assert.Equal(3, lazyBsonDocument[0].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestSetByNameExisting()
+    [Fact]
+    public void TestSetByNameExisting()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Set("x", 3);
-                Assert.Equal(2, lazyBsonDocument.ElementCount);
-                Assert.Equal(3, lazyBsonDocument[0].AsInt32);
-            }
+            lazyBsonDocument.Set("x", 3);
+            Assert.Equal(2, lazyBsonDocument.ElementCount);
+            Assert.Equal(3, lazyBsonDocument[0].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestSetByNameNew()
+    [Fact]
+    public void TestSetByNameNew()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Set("z", 3);
-                Assert.Equal(3, lazyBsonDocument.ElementCount);
-                Assert.Equal("z", lazyBsonDocument.GetElement(2).Name);
-                Assert.Equal(3, lazyBsonDocument[2].AsInt32);
-            }
+            lazyBsonDocument.Set("z", 3);
+            Assert.Equal(3, lazyBsonDocument.ElementCount);
+            Assert.Equal("z", lazyBsonDocument.GetElement(2).Name);
+            Assert.Equal(3, lazyBsonDocument[2].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestSetElementByIndex()
+    [Fact]
+    public void TestSetElementByIndex()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.SetElement(0, new BsonElement("x", 3));
-                Assert.Equal(2, lazyBsonDocument.ElementCount);
-                Assert.Equal(3, lazyBsonDocument[0].AsInt32);
-            }
+            lazyBsonDocument.SetElement(0, new BsonElement("x", 3));
+            Assert.Equal(2, lazyBsonDocument.ElementCount);
+            Assert.Equal(3, lazyBsonDocument[0].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestSetElementExisting()
+    [Fact]
+    public void TestSetElementExisting()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.SetElement(new BsonElement("x", 3));
-                Assert.Equal(2, lazyBsonDocument.ElementCount);
-                Assert.Equal(3, lazyBsonDocument[0].AsInt32);
-            }
+            lazyBsonDocument.SetElement(new BsonElement("x", 3));
+            Assert.Equal(2, lazyBsonDocument.ElementCount);
+            Assert.Equal(3, lazyBsonDocument[0].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestSetElementNew()
+    [Fact]
+    public void TestSetElementNew()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.SetElement(new BsonElement("z", 3));
-                Assert.Equal(3, lazyBsonDocument.ElementCount);
-                Assert.Equal("z", lazyBsonDocument.GetElement(2).Name);
-                Assert.Equal(3, lazyBsonDocument[2].AsInt32);
-            }
+            lazyBsonDocument.SetElement(new BsonElement("z", 3));
+            Assert.Equal(3, lazyBsonDocument.ElementCount);
+            Assert.Equal("z", lazyBsonDocument.GetElement(2).Name);
+            Assert.Equal(3, lazyBsonDocument[2].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestSetByName()
+    [Fact]
+    public void TestSetByName()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                lazyBsonDocument.Set("x", 3);
-                Assert.Equal(2, lazyBsonDocument.ElementCount);
-                Assert.Equal(3, lazyBsonDocument[0].AsInt32);
-            }
+            lazyBsonDocument.Set("x", 3);
+            Assert.Equal(2, lazyBsonDocument.ElementCount);
+            Assert.Equal(3, lazyBsonDocument[0].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestTryGetElement()
+    [Fact]
+    public void TestTryGetElement()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                BsonElement element;
-                Assert.True(lazyBsonDocument.TryGetElement("x", out element));
-                Assert.Equal("x", element.Name);
-                Assert.Equal(1, element.Value.AsInt32);
-            }
+            BsonElement element;
+            Assert.True(lazyBsonDocument.TryGetElement("x", out element));
+            Assert.Equal("x", element.Name);
+            Assert.Equal(1, element.Value.AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestTryGetValue()
+    [Fact]
+    public void TestTryGetValue()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                BsonValue value;
-                Assert.True(lazyBsonDocument.TryGetValue("x", out value));
-                Assert.Equal(1, value.AsInt32);
-            }
+            BsonValue value;
+            Assert.True(lazyBsonDocument.TryGetValue("x", out value));
+            Assert.Equal(1, value.AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestValues()
+    [Fact]
+    public void TestValues()
+    {
+        var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument { { "x", 1 }, { "y", 2 } };
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                var lazyValues = lazyBsonDocument.Values.ToArray();
-                Assert.Equal(2, lazyValues.Length);
-                Assert.Equal(1, lazyValues[0].AsInt32);
-                Assert.Equal(2, lazyValues[1].AsInt32);
-            }
+            var lazyValues = lazyBsonDocument.Values.ToArray();
+            Assert.Equal(2, lazyValues.Length);
+            Assert.Equal(1, lazyValues[0].AsInt32);
+            Assert.Equal(2, lazyValues[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestLargeDocumentDeserialization()
+    [Fact]
+    public void TestLargeDocumentDeserialization()
+    {
+        RequireProcess.Check().Bits(64);
+
+        var bsonDocument = new BsonDocument { { "stringfield", "A" } };
+        var noOfDoubleFields = 200000;
+        for (var i = 0; i < noOfDoubleFields; i++)
         {
-            RequireProcess.Check().Bits(64);
-
-            var bsonDocument = new BsonDocument { { "stringfield", "A" } };
-            var noOfDoubleFields = 200000;
-            for (var i = 0; i < noOfDoubleFields; i++)
-            {
-                bsonDocument.Add("doublefield_" + i, i * 1.0);
-            }
-            var bson = bsonDocument.ToBson();
-            using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
-            {
-                Assert.Equal(noOfDoubleFields + 1, lazyBsonDocument.ElementCount);
-            }
+            bsonDocument.Add("doublefield_" + i, i * 1.0);
+        }
+        var bson = bsonDocument.ToBson();
+        using (var lazyBsonDocument = BsonSerializer.Deserialize<LazyBsonDocument>(bson))
+        {
+            Assert.Equal(noOfDoubleFields + 1, lazyBsonDocument.ElementCount);
         }
     }
 }

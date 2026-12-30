@@ -20,36 +20,35 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-239.
+public class RecursiveTreeSerializationTests
 {
-    // Regression test for CSHARP-239.
-    public class RecursiveTreeSerializationTests
+    public class Tree
     {
-        public class Tree
-        {
-            public string Node;
-            [BsonIgnoreIfNull]
-            public Tree Left;
-            [BsonIgnoreIfNull]
-            public Tree Right;
-        }
+        public string Node;
+        [BsonIgnoreIfNull]
+        public Tree Left;
+        [BsonIgnoreIfNull]
+        public Tree Right;
+    }
 
-        [Fact]
-        public void TestSerialization()
+    [Fact]
+    public void TestSerialization()
+    {
+        var obj = new Tree
         {
-            var obj = new Tree
-            {
-                Node = "top",
-                Left = new Tree { Node = "left" },
-                Right = new Tree { Node = "right" }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Node' : 'top', 'Left' : { 'Node' : 'left' }, 'Right' : { 'Node' : 'right' } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+            Node = "top",
+            Left = new Tree { Node = "left" },
+            Right = new Tree { Node = "right" }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Node' : 'top', 'Left' : { 'Node' : 'left' }, 'Right' : { 'Node' : 'right' } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<Tree>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<Tree>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

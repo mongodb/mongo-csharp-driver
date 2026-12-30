@@ -17,50 +17,49 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedCreateEntitiesOperation : IUnifiedSpecialTestOperation
 {
-    public sealed class UnifiedCreateEntitiesOperation : IUnifiedSpecialTestOperation
+    private readonly BsonArray _entities;
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedCreateEntitiesOperation(UnifiedEntityMap entityMap, BsonArray entities)
     {
-        private readonly BsonArray _entities;
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCreateEntitiesOperation(UnifiedEntityMap entityMap, BsonArray entities)
-        {
-            _entities = Ensure.IsNotNull(entities, nameof(entities));
-            _entityMap = Ensure.IsNotNull(entityMap, nameof(entityMap));
-        }
-
-        public void Execute()
-        {
-            _entityMap.AddRange(_entities);
-        }
+        _entities = Ensure.IsNotNull(entities, nameof(entities));
+        _entityMap = Ensure.IsNotNull(entityMap, nameof(entityMap));
     }
 
-    public sealed class UnifiedCreateEntitiesOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _entityMap.AddRange(_entities);
+    }
+}
 
-        public UnifiedCreateEntitiesOperationBuilder(UnifiedEntityMap entityMap)
-        {
-            _entityMap = entityMap;
-        }
+public sealed class UnifiedCreateEntitiesOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-        public UnifiedCreateEntitiesOperation Build(BsonDocument arguments)
+    public UnifiedCreateEntitiesOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedCreateEntitiesOperation Build(BsonDocument arguments)
+    {
+        BsonArray entities = null;
+        foreach (var argument in arguments)
         {
-            BsonArray entities = null;
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "entities":
-                        entities = argument.Value.AsBsonArray;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedCreateEntitiesOperation)} argument name: '{argument.Name}'.");
-                }
+                case "entities":
+                    entities = argument.Value.AsBsonArray;
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedCreateEntitiesOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedCreateEntitiesOperation(_entityMap, entities);
         }
+
+        return new UnifiedCreateEntitiesOperation(_entityMap, entities);
     }
 }

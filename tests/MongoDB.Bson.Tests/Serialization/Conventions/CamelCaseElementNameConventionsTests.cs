@@ -17,37 +17,36 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class CamelCaseElementNameConventionsTests
 {
-    public class CamelCaseElementNameConventionsTests
+    private class TestClass
     {
-        private class TestClass
-        {
-            public string FirstName { get; set; }
-            public int Age { get; set; }
-            public string _DumbName { get; set; }
-            public string lowerCase { get; set; }
-        }
+        public string FirstName { get; set; }
+        public int Age { get; set; }
+        public string _DumbName { get; set; }
+        public string lowerCase { get; set; }
+    }
 
-        [Fact]
-        public void TestCamelCaseElementNameConvention()
-        {
-            var convention = new CamelCaseElementNameConvention();
-            var classMap = new BsonClassMap<TestClass>();
-            var firstName = classMap.MapMember(x => x.FirstName);
-            var age = classMap.MapMember(x => x.Age);
-            var _dumbName = classMap.MapMember(x => x._DumbName);
-            var lowerCase = classMap.MapMember(x => x.lowerCase);
+    [Fact]
+    public void TestCamelCaseElementNameConvention()
+    {
+        var convention = new CamelCaseElementNameConvention();
+        var classMap = new BsonClassMap<TestClass>();
+        var firstName = classMap.MapMember(x => x.FirstName);
+        var age = classMap.MapMember(x => x.Age);
+        var _dumbName = classMap.MapMember(x => x._DumbName);
+        var lowerCase = classMap.MapMember(x => x.lowerCase);
 
-            convention.Apply(firstName);
-            convention.Apply(age);
-            convention.Apply(_dumbName);
-            convention.Apply(lowerCase);
+        convention.Apply(firstName);
+        convention.Apply(age);
+        convention.Apply(_dumbName);
+        convention.Apply(lowerCase);
 
-            Assert.Equal("firstName", firstName.ElementName);
-            Assert.Equal("age", age.ElementName);
-            Assert.Equal("_DumbName", _dumbName.ElementName);
-            Assert.Equal("lowerCase", lowerCase.ElementName);
-        }
+        Assert.Equal("firstName", firstName.ElementName);
+        Assert.Equal("age", age.ElementName);
+        Assert.Equal("_DumbName", _dumbName.ElementName);
+        Assert.Equal("lowerCase", lowerCase.ElementName);
     }
 }

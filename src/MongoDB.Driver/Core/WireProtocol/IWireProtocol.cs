@@ -16,19 +16,18 @@
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Core.WireProtocol
-{
-    internal interface IWireProtocol
-    {
-        bool MoreToCome { get; }
-        void Execute(OperationContext operationContext, IConnection connection);
-        Task ExecuteAsync(OperationContext operationContext, IConnection connection);
-    }
+namespace MongoDB.Driver.Core.WireProtocol;
 
-    internal interface IWireProtocol<TResult>
-    {
-        bool MoreToCome { get; }
-        TResult Execute(OperationContext operationContext, IConnection connection);
-        Task<TResult> ExecuteAsync(OperationContext operationContext, IConnection connection);
-    }
+internal interface IWireProtocol
+{
+    bool MoreToCome { get; }
+    void Execute(OperationContext operationContext, IConnection connection);
+    Task ExecuteAsync(OperationContext operationContext, IConnection connection);
+}
+
+internal interface IWireProtocol<TResult>
+{
+    bool MoreToCome { get; }
+    TResult Execute(OperationContext operationContext, IConnection connection);
+    Task<TResult> ExecuteAsync(OperationContext operationContext, IConnection connection);
 }

@@ -15,58 +15,57 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstNaryOperator
-    {
-        Add,
-        And,
-        Avg,
-        BitAnd,
-        BitOr,
-        BitXor,
-        Concat,
-        ConcatArrays,
-        Max,
-        MergeObjects,
-        Min,
-        Multiply,
-        Or,
-        SetEquals,
-        SetIntersection,
-        SetUnion,
-        StdDevPop,
-        StdDevSamp,
-        Sum
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstNaryOperatorExtensions
+internal enum AstNaryOperator
+{
+    Add,
+    And,
+    Avg,
+    BitAnd,
+    BitOr,
+    BitXor,
+    Concat,
+    ConcatArrays,
+    Max,
+    MergeObjects,
+    Min,
+    Multiply,
+    Or,
+    SetEquals,
+    SetIntersection,
+    SetUnion,
+    StdDevPop,
+    StdDevSamp,
+    Sum
+}
+
+internal static class AstNaryOperatorExtensions
+{
+    public static string Render(this AstNaryOperator @operator)
     {
-        public static string Render(this AstNaryOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstNaryOperator.Add => "$add",
-                AstNaryOperator.And => "$and",
-                AstNaryOperator.Avg => "$avg",
-                AstNaryOperator.BitAnd => "$bitAnd",
-                AstNaryOperator.BitOr => "$bitOr",
-                AstNaryOperator.BitXor => "$bitXor",
-                AstNaryOperator.Concat => "$concat",
-                AstNaryOperator.ConcatArrays => "$concatArrays",
-                AstNaryOperator.Max => "$max",
-                AstNaryOperator.MergeObjects => "$mergeObjects",
-                AstNaryOperator.Min => "$min",
-                AstNaryOperator.Multiply => "$multiply",
-                AstNaryOperator.Or => "$or",
-                AstNaryOperator.SetEquals => "$setEquals",
-                AstNaryOperator.SetIntersection => "$setIntersection",
-                AstNaryOperator.SetUnion => "$setUnion",
-                AstNaryOperator.StdDevPop => "$stdDevPop",
-                AstNaryOperator.StdDevSamp => "$stdDevSamp",
-                AstNaryOperator.Sum => "$sum",
-                _ => throw new InvalidOperationException($"Unexpected n-ary operator: {@operator}.")
-            };
-        }
+            AstNaryOperator.Add => "$add",
+            AstNaryOperator.And => "$and",
+            AstNaryOperator.Avg => "$avg",
+            AstNaryOperator.BitAnd => "$bitAnd",
+            AstNaryOperator.BitOr => "$bitOr",
+            AstNaryOperator.BitXor => "$bitXor",
+            AstNaryOperator.Concat => "$concat",
+            AstNaryOperator.ConcatArrays => "$concatArrays",
+            AstNaryOperator.Max => "$max",
+            AstNaryOperator.MergeObjects => "$mergeObjects",
+            AstNaryOperator.Min => "$min",
+            AstNaryOperator.Multiply => "$multiply",
+            AstNaryOperator.Or => "$or",
+            AstNaryOperator.SetEquals => "$setEquals",
+            AstNaryOperator.SetIntersection => "$setIntersection",
+            AstNaryOperator.SetUnion => "$setUnion",
+            AstNaryOperator.StdDevPop => "$stdDevPop",
+            AstNaryOperator.StdDevSamp => "$stdDevSamp",
+            AstNaryOperator.Sum => "$sum",
+            _ => throw new InvalidOperationException($"Unexpected n-ary operator: {@operator}.")
+        };
     }
 }

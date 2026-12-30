@@ -22,29 +22,28 @@ using MongoDB.Driver.Core.Logging;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Driver.Core.ConnectionPools;
+
+internal sealed class ExclusiveConnectionPoolFactory : IConnectionPoolFactory
 {
-    internal sealed class ExclusiveConnectionPoolFactory : IConnectionPoolFactory
+    private readonly IConnectionFactory _connectionFactory;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly ConnectionPoolSettings _settings;
+    private readonly ILoggerFactory _loggerFactory;
+
+    public ExclusiveConnectionPoolFactory(ConnectionPoolSettings settings, IConnectionFactory connectionFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory)
     {
-        private readonly IConnectionFactory _connectionFactory;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly ConnectionPoolSettings _settings;
-        private readonly ILoggerFactory _loggerFactory;
+        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _loggerFactory = loggerFactory;
+    }
 
-        public ExclusiveConnectionPoolFactory(ConnectionPoolSettings settings, IConnectionFactory connectionFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory)
-        {
-            _settings = Ensure.IsNotNull(settings, nameof(settings));
-            _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _loggerFactory = loggerFactory;
-        }
+    public IConnectionPool CreateConnectionPool(ServerId serverId, EndPoint endPoint, IConnectionExceptionHandler connectionExceptionHandler)
+    {
+        Ensure.IsNotNull(serverId, nameof(serverId));
+        Ensure.IsNotNull(endPoint, nameof(endPoint));
 
-        public IConnectionPool CreateConnectionPool(ServerId serverId, EndPoint endPoint, IConnectionExceptionHandler connectionExceptionHandler)
-        {
-            Ensure.IsNotNull(serverId, nameof(serverId));
-            Ensure.IsNotNull(endPoint, nameof(endPoint));
-
-            return new ExclusiveConnectionPool(serverId, endPoint, _settings, _connectionFactory, connectionExceptionHandler, _loggerFactory.CreateEventLogger<LogCategories.Connection>(_eventSubscriber));
-        }
+        return new ExclusiveConnectionPool(serverId, endPoint, _settings, _connectionFactory, connectionExceptionHandler, _loggerFactory.CreateEventLogger<LogCategories.Connection>(_eventSubscriber));
     }
 }

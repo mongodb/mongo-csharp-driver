@@ -16,31 +16,24 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents args common to all serializers.
+/// </summary>
+public struct BsonDeserializationArgs
 {
-    /// <summary>
-    /// Represents args common to all serializers.
-    /// </summary>
-    public struct BsonDeserializationArgs
+    private BsonDeserializationArgs(
+        Type nominalType)
     {
-        private Type _nominalType;
-
-        private BsonDeserializationArgs(
-            Type nominalType)
-        {
-            _nominalType = nominalType;
-        }
-
-        /// <summary>
-        /// Gets or sets the nominal type.
-        /// </summary>
-        /// <value>
-        /// The nominal type.
-        /// </value>
-        public Type NominalType
-        {
-            get { return _nominalType; }
-            set { _nominalType = value; }
-        }
+        NominalType = nominalType;
     }
+
+    /// <summary>
+    /// Gets or sets the nominal type.
+    /// </summary>
+    /// <value>
+    /// The nominal type.
+    /// </value>
+    public Type NominalType { get; set; }
 }

@@ -23,32 +23,32 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
 internal static class MemoryExtensionsMethod
 {
-    private static readonly MethodInfo __containsWithReadOnlySpanAndValue;
-    private static readonly MethodInfo __containsWithReadOnlySpanAndValueAndComparer;
-    private static readonly MethodInfo __containsWithSpanAndValue;
-    private static readonly MethodInfo __sequenceEqualWithReadOnlySpanAndReadOnlySpan;
-    private static readonly MethodInfo __sequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer;
-    private static readonly MethodInfo __sequenceEqualWithSpanAndReadOnlySpan;
-    private static readonly MethodInfo __sequenceEqualWithSpanAndReadOnlySpanAndComparer;
+    private static readonly MethodInfo s_containsWithReadOnlySpanAndValue;
+    private static readonly MethodInfo s_containsWithReadOnlySpanAndValueAndComparer;
+    private static readonly MethodInfo s_containsWithSpanAndValue;
+    private static readonly MethodInfo s_sequenceEqualWithReadOnlySpanAndReadOnlySpan;
+    private static readonly MethodInfo s_sequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer;
+    private static readonly MethodInfo s_sequenceEqualWithSpanAndReadOnlySpan;
+    private static readonly MethodInfo s_sequenceEqualWithSpanAndReadOnlySpanAndComparer;
 
     static MemoryExtensionsMethod()
     {
-        __containsWithReadOnlySpanAndValue = GetContainsWithReadOnlySpanAndValueMethod();
-        __containsWithReadOnlySpanAndValueAndComparer = GetContainsWithReadOnlySpanAndValueAndComparerMethod();
-        __containsWithSpanAndValue = GetContainsWithSpanAndValueMethod();
-        __sequenceEqualWithReadOnlySpanAndReadOnlySpan = GetSequenceEqualWithReadOnlySpanAndReadOnlySpan();
-        __sequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer = GetSequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer();
-        __sequenceEqualWithSpanAndReadOnlySpan = GetSequenceEqualWithSpanAndReadOnlySpan();
-        __sequenceEqualWithSpanAndReadOnlySpanAndComparer = GetSequenceEqualWithSpanAndReadOnlySpanAndComparer();
+        s_containsWithReadOnlySpanAndValue = GetContainsWithReadOnlySpanAndValueMethod();
+        s_containsWithReadOnlySpanAndValueAndComparer = GetContainsWithReadOnlySpanAndValueAndComparerMethod();
+        s_containsWithSpanAndValue = GetContainsWithSpanAndValueMethod();
+        s_sequenceEqualWithReadOnlySpanAndReadOnlySpan = GetSequenceEqualWithReadOnlySpanAndReadOnlySpan();
+        s_sequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer = GetSequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer();
+        s_sequenceEqualWithSpanAndReadOnlySpan = GetSequenceEqualWithSpanAndReadOnlySpan();
+        s_sequenceEqualWithSpanAndReadOnlySpanAndComparer = GetSequenceEqualWithSpanAndReadOnlySpanAndComparer();
     }
 
-    public static MethodInfo ContainsWithReadOnlySpanAndValue => __containsWithReadOnlySpanAndValue;
-    public static MethodInfo ContainsWithReadOnlySpanAndValueAndComparer => __containsWithReadOnlySpanAndValueAndComparer;
-    public static MethodInfo ContainsWithSpanAndValue => __containsWithSpanAndValue;
-    public static MethodInfo SequenceEqualWithReadOnlySpanAndReadOnlySpan => __sequenceEqualWithReadOnlySpanAndReadOnlySpan;
-    public static MethodInfo SequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer => __sequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer;
-    public static MethodInfo SequenceEqualWithSpanAndReadOnlySpan => __sequenceEqualWithSpanAndReadOnlySpan;
-    public static MethodInfo SequenceEqualWithSpanAndReadOnlySpanAndComparer => __sequenceEqualWithSpanAndReadOnlySpanAndComparer;
+    public static MethodInfo ContainsWithReadOnlySpanAndValue => s_containsWithReadOnlySpanAndValue;
+    public static MethodInfo ContainsWithReadOnlySpanAndValueAndComparer => s_containsWithReadOnlySpanAndValueAndComparer;
+    public static MethodInfo ContainsWithSpanAndValue => s_containsWithSpanAndValue;
+    public static MethodInfo SequenceEqualWithReadOnlySpanAndReadOnlySpan => s_sequenceEqualWithReadOnlySpanAndReadOnlySpan;
+    public static MethodInfo SequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer => s_sequenceEqualWithReadOnlySpanAndReadOnlySpanAndComparer;
+    public static MethodInfo SequenceEqualWithSpanAndReadOnlySpan => s_sequenceEqualWithSpanAndReadOnlySpan;
+    public static MethodInfo SequenceEqualWithSpanAndReadOnlySpanAndComparer => s_sequenceEqualWithSpanAndReadOnlySpanAndComparer;
 
     private static MethodInfo GetContainsWithReadOnlySpanAndValueMethod()
     {

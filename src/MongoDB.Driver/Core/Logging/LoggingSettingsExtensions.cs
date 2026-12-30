@@ -16,22 +16,21 @@
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Core.Configuration;
 
-namespace MongoDB.Driver.Core.Logging
-{
-    internal static class LoggingSettingsExtensions
-    {
-        public static ILoggerFactory ToInternalLoggerFactory(this LoggingSettings loggingSettings) =>
-            loggingSettings?.LoggerFactory switch
-            {
-                _ when loggingSettings?.LoggerFactory != null => new LoggerFactoryCategoryDecorator(loggingSettings.LoggerFactory, loggingSettings),
-                _ => null
-            };
+namespace MongoDB.Driver.Core.Logging;
 
-        public static ILogger<TCategory> CreateLogger<TCategory>(this LoggingSettings loggingSettings) =>
-            loggingSettings?.LoggerFactory switch
-            {
-                _ when loggingSettings?.LoggerFactory != null => new LoggerFactoryCategoryDecorator(loggingSettings.LoggerFactory, loggingSettings).CreateLogger<TCategory>(),
-                _ => null
-            };
-    }
+internal static class LoggingSettingsExtensions
+{
+    public static ILoggerFactory ToInternalLoggerFactory(this LoggingSettings loggingSettings) =>
+        loggingSettings?.LoggerFactory switch
+        {
+            _ when loggingSettings?.LoggerFactory != null => new LoggerFactoryCategoryDecorator(loggingSettings.LoggerFactory, loggingSettings),
+            _ => null
+        };
+
+    public static ILogger<TCategory> CreateLogger<TCategory>(this LoggingSettings loggingSettings) =>
+        loggingSettings?.LoggerFactory switch
+        {
+            _ when loggingSettings?.LoggerFactory != null => new LoggerFactoryCategoryDecorator(loggingSettings.LoggerFactory, loggingSettings).CreateLogger<TCategory>(),
+            _ => null
+        };
 }

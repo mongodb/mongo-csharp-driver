@@ -23,66 +23,65 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+public class OfTypeMethodToPipelineTranslatorTests : LinqIntegrationTest<OfTypeMethodToPipelineTranslatorTests.ClassFixture>
 {
-    public class OfTypeMethodToPipelineTranslatorTests : LinqIntegrationTest<OfTypeMethodToPipelineTranslatorTests.ClassFixture>
+    public OfTypeMethodToPipelineTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public OfTypeMethodToPipelineTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void OfType_should_return_expected_results()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void OfType_should_return_expected_results()
+    {
+        var collection = Fixture.Collection;
 
-            AssertTypeOf<Account>(collection, "{ $match: { _t : 'Account' } }", 1, 2, 3);
-            AssertTypeOf<Company>(collection, "{ $match: { _t : 'Company' } }", 1, 2);
-            AssertTypeOf<Contact>(collection, "{ $match: { _t : 'Contact' } }", 3);
-        }
+        AssertTypeOf<Account>(collection, "{ $match: { _t : 'Account' } }", 1, 2, 3);
+        AssertTypeOf<Company>(collection, "{ $match: { _t : 'Company' } }", 1, 2);
+        AssertTypeOf<Contact>(collection, "{ $match: { _t : 'Contact' } }", 3);
+    }
 
-        private void AssertTypeOf<TDocument>(IMongoCollection<Entity> collection, string expectedStage, params int[] expectedIds)
-            where TDocument : Entity
-        {
-            var queryable = collection
-                .AsQueryable()
-                .OfType<TDocument>();
+    private void AssertTypeOf<TDocument>(IMongoCollection<Entity> collection, string expectedStage, params int[] expectedIds)
+        where TDocument : Entity
+    {
+        var queryable = collection
+            .AsQueryable()
+            .OfType<TDocument>();
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, expectedStage);
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, expectedStage);
 
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().BeEquivalentTo(expectedIds);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().BeEquivalentTo(expectedIds);
+    }
 
-        [BsonDiscriminator(RootClass = true)]
-        [BsonKnownTypes(typeof(Account), typeof(Contact), typeof(Company))]
-        public abstract class Entity
-        {
-            public int Id { get; set; }
-        }
+    [BsonDiscriminator(RootClass = true)]
+    [BsonKnownTypes(typeof(Account), typeof(Contact), typeof(Company))]
+    public abstract class Entity
+    {
+        public int Id { get; set; }
+    }
 
-        public abstract class Account : Entity
-        {
-        }
+    public abstract class Account : Entity
+    {
+    }
 
-        public class Contact : Account
-        {
-        }
+    public class Contact : Account
+    {
+    }
 
-        public class Company : Account
-        {
-        }
+    public class Company : Account
+    {
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Entity>
-        {
-            protected override IEnumerable<Entity> InitialData =>
-            [
-                new Company { Id = 1 },
-                new Company { Id = 2 },
-                new Contact { Id = 3 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Entity>
+    {
+        protected override IEnumerable<Entity> InitialData =>
+        [
+            new Company { Id = 1 },
+            new Company { Id = 2 },
+            new Contact { Id = 3 }
+        ];
     }
 }

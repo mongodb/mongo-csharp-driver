@@ -17,57 +17,56 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+public class ReflectionEventSubscriberTests
 {
-    public class ReflectionEventSubscriberTests
+    [Fact]
+    public void Should_match_all_methods_matching_the_required_signature()
     {
-        [Fact]
-        public void Should_match_all_methods_matching_the_required_signature()
+        var subject = new ReflectionEventSubscriber(new EventTest());
+
+        Action<int> i;
+        subject.TryGetEventHandler(out i).Should().BeTrue();
+
+        Action<string> str;
+        subject.TryGetEventHandler(out str).Should().BeTrue();
+
+        Action<byte> b;
+        subject.TryGetEventHandler(out b).Should().BeFalse();
+
+        Action<bool> boolean;
+        subject.TryGetEventHandler(out boolean).Should().BeFalse();
+
+        Action<bool> c;
+        subject.TryGetEventHandler(out c).Should().BeFalse();
+    }
+
+    private class EventTest
+    {
+        public void Handle(int i)
         {
-            var subject = new ReflectionEventSubscriber(new EventTest());
 
-            Action<int> i;
-            subject.TryGetEventHandler(out i).Should().BeTrue();
-
-            Action<string> str;
-            subject.TryGetEventHandler(out str).Should().BeTrue();
-
-            Action<byte> b;
-            subject.TryGetEventHandler(out b).Should().BeFalse();
-
-            Action<bool> boolean;
-            subject.TryGetEventHandler(out boolean).Should().BeFalse();
-
-            Action<bool> c;
-            subject.TryGetEventHandler(out c).Should().BeFalse();
         }
 
-        private class EventTest
+        public void Handle(string s)
         {
-            public void Handle(int i)
-            {
 
-            }
+        }
 
-            public void Handle(string s)
-            {
+        public void WrongName(byte b)
+        {
 
-            }
+        }
 
-            public void WrongName(byte b)
-            {
+        public bool Handle(bool k) // wrong signature
+        {
+            return k;
+        }
 
-            }
+        private void Handle(char c) // not public
+        {
 
-            public bool Handle(bool k) // wrong signature
-            {
-                return k;
-            }
-
-            private void Handle(char c) // not public
-            {
-
-            }
         }
     }
 }

@@ -17,67 +17,66 @@ using System;
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// SEC_WINNT_AUTH_IDENTITY
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+internal sealed class AuthIdentity : IDisposable
 {
-    /// <summary>
-    /// SEC_WINNT_AUTH_IDENTITY
-    /// </summary>
-    [StructLayout(LayoutKind.Sequential)]
-    internal sealed class AuthIdentity : IDisposable
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string Username;
+    public int UsernameLength;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string Domain;
+    public int DomainLength;
+    public IntPtr Password;
+    public int PasswordLength;
+    public AuthIdentityFlag Flags;
+
+    public AuthIdentity(string username, SecureString password)
     {
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string Username;
-        public int UsernameLength;
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string Domain;
-        public int DomainLength;
-        public IntPtr Password;
-        public int PasswordLength;
-        public AuthIdentityFlag Flags;
-
-        public AuthIdentity(string username, SecureString password)
+        Username = null;
+        UsernameLength = 0;
+        if (!string.IsNullOrEmpty(username))
         {
-            Username = null;
-            UsernameLength = 0;
-            if (!string.IsNullOrEmpty(username))
-            {
-                Username = username;
-                UsernameLength = username.Length;
-            }
+            Username = username;
+            UsernameLength = username.Length;
+        }
 
+        Password = IntPtr.Zero;
+        PasswordLength = 0;
+
+        if (password != null && password.Length > 0)
+        {
+            Password = Marshal.SecureStringToGlobalAllocUnicode(password);
+            PasswordLength = password.Length;
+        }
+
+        Domain = null;
+        DomainLength = 0;
+
+        Flags = AuthIdentityFlag.Unicode;
+    }
+
+    ~AuthIdentity()
+    {
+        Dispose(false);
+    }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    private void Dispose(bool disposing)
+    {
+        if (Password != IntPtr.Zero)
+        {
+            Marshal.ZeroFreeGlobalAllocUnicode(Password);
             Password = IntPtr.Zero;
-            PasswordLength = 0;
-
-            if (password != null && password.Length > 0)
-            {
-                Password = Marshal.SecureStringToGlobalAllocUnicode(password);
-                PasswordLength = password.Length;
-            }
-
-            Domain = null;
-            DomainLength = 0;
-
-            Flags = AuthIdentityFlag.Unicode;
-        }
-
-        ~AuthIdentity()
-        {
-            Dispose(false);
-        }
-
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        private void Dispose(bool disposing)
-        {
-            if (Password != IntPtr.Zero)
-            {
-                Marshal.ZeroFreeGlobalAllocUnicode(Password);
-                Password = IntPtr.Zero;
-            }
         }
     }
 }

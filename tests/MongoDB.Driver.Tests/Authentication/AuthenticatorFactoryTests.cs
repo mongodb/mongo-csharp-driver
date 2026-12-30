@@ -19,37 +19,36 @@ using MongoDB.Driver.Authentication;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Driver.Tests.Authentication;
+
+public class AuthenticatorFactoryTests
 {
-    public class AuthenticatorFactoryTests
+    [Fact]
+    public void constructor_should_throw_when_delegate_is_null()
     {
-        [Fact]
-        public void constructor_should_throw_when_delegate_is_null()
-        {
-            var exception = Record.Exception(() => new AuthenticatorFactory(null));
+        var exception = Record.Exception(() => new AuthenticatorFactory(null));
 
-            exception.Should().BeOfType<ArgumentNullException>();
-        }
+        exception.Should().BeOfType<ArgumentNullException>();
+    }
 
-        [Fact]
-        public void Create_should_call_provided_delegate()
-        {
-            var callback = new Mock<Func<IAuthenticator>>();
-            var subject = new AuthenticatorFactory(callback.Object);
-            _ = subject.Create();
+    [Fact]
+    public void Create_should_call_provided_delegate()
+    {
+        var callback = new Mock<Func<IAuthenticator>>();
+        var subject = new AuthenticatorFactory(callback.Object);
+        _ = subject.Create();
 
-            callback.Verify(x => x(), Times.Once);
-        }
+        callback.Verify(x => x(), Times.Once);
+    }
 
-        [Fact]
-        public void Multiple_Create_calls_should_call_provided_callback_multiple_times()
-        {
-            var callback = new Mock<Func<IAuthenticator>>();
-            var subject = new AuthenticatorFactory(callback.Object);
-            _ = subject.Create();
-            _ = subject.Create();
+    [Fact]
+    public void Multiple_Create_calls_should_call_provided_callback_multiple_times()
+    {
+        var callback = new Mock<Func<IAuthenticator>>();
+        var subject = new AuthenticatorFactory(callback.Object);
+        _ = subject.Create();
+        _ = subject.Create();
 
-            callback.Verify(x => x(), Times.Exactly(2));
-        }
+        callback.Verify(x => x(), Times.Exactly(2));
     }
 }

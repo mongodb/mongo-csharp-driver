@@ -19,55 +19,54 @@ using System.Linq;
 using System.Reflection;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Subscribes methods with a single argument to events
+/// of that single argument's type.
+/// </summary>
+public sealed class ReflectionEventSubscriber : IEventSubscriber
 {
+    private readonly Dictionary<Type, Delegate> _handlers;
+
     /// <summary>
-    /// Subscribes methods with a single argument to events
-    /// of that single argument's type.
+    /// Initializes a new instance of the <see cref="ReflectionEventSubscriber" /> class.
     /// </summary>
-    public sealed class ReflectionEventSubscriber : IEventSubscriber
+    /// <param name="instance">The instance.</param>
+    /// <param name="methodName">Name of the method to match against.</param>
+    /// <param name="bindingFlags">The binding flags.</param>
+    public ReflectionEventSubscriber(object instance, string methodName = "Handle", BindingFlags bindingFlags = BindingFlags.Instance | BindingFlags.Public)
     {
-        private readonly Dictionary<Type, Delegate> _handlers;
+        Ensure.IsNotNull(instance, nameof(instance));
+        Ensure.IsNotNullOrEmpty(methodName, nameof(methodName));
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReflectionEventSubscriber" /> class.
-        /// </summary>
-        /// <param name="instance">The instance.</param>
-        /// <param name="methodName">Name of the method to match against.</param>
-        /// <param name="bindingFlags">The binding flags.</param>
-        public ReflectionEventSubscriber(object instance, string methodName = "Handle", BindingFlags bindingFlags = BindingFlags.Instance | BindingFlags.Public)
+        _handlers = new Dictionary<Type, Delegate>();
+
+        var methods = instance.GetType().GetTypeInfo().GetMethods(bindingFlags)
+            .Where(x => x.Name == methodName &&
+                x.GetParameters().Length == 1 &&
+                x.ReturnType == typeof(void));
+
+        foreach (var method in methods)
         {
-            Ensure.IsNotNull(instance, nameof(instance));
-            Ensure.IsNotNullOrEmpty(methodName, nameof(methodName));
+            var eventType = method.GetParameters()[0].ParameterType;
+            var delegateType = typeof(Action<>).MakeGenericType(eventType);
+            var @delegate = method.CreateDelegate(delegateType, instance);
+            _handlers.Add(eventType, @delegate);
+        }
+    }
 
-            _handlers = new Dictionary<Type, Delegate>();
-
-            var methods = instance.GetType().GetTypeInfo().GetMethods(bindingFlags)
-                .Where(x => x.Name == methodName &&
-                    x.GetParameters().Length == 1 &&
-                    x.ReturnType == typeof(void));
-
-            foreach (var method in methods)
-            {
-                var eventType = method.GetParameters()[0].ParameterType;
-                var delegateType = typeof(Action<>).MakeGenericType(eventType);
-                var @delegate = method.CreateDelegate(delegateType, instance);
-                _handlers.Add(eventType, @delegate);
-            }
+    /// <inheritdoc />
+    public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
+    {
+        Delegate @delegate;
+        if (_handlers.TryGetValue(typeof(TEvent), out @delegate))
+        {
+            handler = (Action<TEvent>)@delegate;
+            return true;
         }
 
-        /// <inheritdoc />
-        public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
-        {
-            Delegate @delegate;
-            if (_handlers.TryGetValue(typeof(TEvent), out @delegate))
-            {
-                handler = (Action<TEvent>)@delegate;
-                return true;
-            }
-
-            handler = null;
-            return false;
-        }
+        handler = null;
+        return false;
     }
 }

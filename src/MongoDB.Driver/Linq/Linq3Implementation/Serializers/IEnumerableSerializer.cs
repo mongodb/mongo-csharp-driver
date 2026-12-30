@@ -17,25 +17,24 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
-{
-    internal class IEnumerableSerializer<TItem> : IEnumerableSerializerBase<IEnumerable<TItem>, TItem>
-    {
-        public IEnumerableSerializer(IBsonSerializer<TItem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-        protected override IEnumerable<TItem> CreateDeserializedValue(List<TItem> items) => items;
+internal class IEnumerableSerializer<TItem> : IEnumerableSerializerBase<IEnumerable<TItem>, TItem>
+{
+    public IEnumerableSerializer(IBsonSerializer<TItem> itemSerializer)
+        : base(itemSerializer)
+    {
     }
 
-    internal static class IEnumerableSerializer
+    protected override IEnumerable<TItem> CreateDeserializedValue(List<TItem> items) => items;
+}
+
+internal static class IEnumerableSerializer
+{
+    public static IBsonSerializer Create(IBsonSerializer itemSerializer)
     {
-        public static IBsonSerializer Create(IBsonSerializer itemSerializer)
-        {
-            var itemType = itemSerializer.ValueType;
-            var serializerType = typeof(IEnumerableSerializer<>).MakeGenericType(itemType);
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
-        }
+        var itemType = itemSerializer.ValueType;
+        var serializerType = typeof(IEnumerableSerializer<>).MakeGenericType(itemType);
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
     }
 }

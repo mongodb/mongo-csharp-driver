@@ -19,23 +19,22 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Logging;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal class DnsMonitorFactory : IDnsMonitorFactory
 {
-    internal class DnsMonitorFactory : IDnsMonitorFactory
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly ILoggerFactory _loggerFactory;
+
+    public DnsMonitorFactory(IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory)
     {
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly ILoggerFactory _loggerFactory;
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _loggerFactory = loggerFactory;
+    }
 
-        public DnsMonitorFactory(IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory)
-        {
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _loggerFactory = loggerFactory;
-        }
-
-        public IDnsMonitor CreateDnsMonitor(IDnsMonitoringCluster cluster, string srvServiceName, string lookupDomainName, string srvAllowedHostsSuffix, CancellationToken cancellationToken)
-        {
-            var dnsResolver = DnsClientWrapper.Instance;
-            return new DnsMonitor(cluster, dnsResolver, srvServiceName, lookupDomainName, srvAllowedHostsSuffix, _eventSubscriber, _loggerFactory?.CreateLogger<LogCategories.SDAM>(), cancellationToken);
-        }
+    public IDnsMonitor CreateDnsMonitor(IDnsMonitoringCluster cluster, string srvServiceName, string lookupDomainName, string srvAllowedHostsSuffix, CancellationToken cancellationToken)
+    {
+        var dnsResolver = DnsClientWrapper.Instance;
+        return new DnsMonitor(cluster, dnsResolver, srvServiceName, lookupDomainName, srvAllowedHostsSuffix, _eventSubscriber, _loggerFactory?.CreateLogger<LogCategories.SDAM>(), cancellationToken);
     }
 }

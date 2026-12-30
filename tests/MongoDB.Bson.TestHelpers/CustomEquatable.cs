@@ -18,69 +18,68 @@ using System.Linq;
 using FluentAssertions;
 using FluentAssertions.Collections;
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+public class CustomEquatable<T>
 {
-    public class CustomEquatable<T>
+    private readonly IEqualityComparer<T> _comparer;
+    private readonly T _value;
+
+    public CustomEquatable(T value, IEqualityComparer<T> comparer)
     {
-        private readonly IEqualityComparer<T> _comparer;
-        private readonly T _value;
-
-        public CustomEquatable(T value, IEqualityComparer<T> comparer)
-        {
-            _value = value;
-            _comparer = comparer;
-        }
-
-        public override bool Equals(object obj)
-        {
-            T other;
-            if (obj is T)
-            {
-                other = (T)obj;
-            }
-            else if (obj is CustomEquatable<T>)
-            {
-                other = ((CustomEquatable<T>)obj)._value;
-            }
-            else
-            {
-                return false;
-            }
-
-            return _comparer.Equals(_value, other);
-        }
-
-        public override int GetHashCode()
-        {
-            return _value.GetHashCode();
-        }
-
-        public override string ToString()
-        {
-            return _value.ToString();
-        }
+        _value = value;
+        _comparer = comparer;
     }
 
-    public static class CustomEquatableExtensions
+    public override bool Equals(object obj)
     {
-        public static CustomEquatable<T> WithComparer<T>(this T value, IEqualityComparer<T> comparer)
+        T other;
+        if (obj is T)
         {
-            return new CustomEquatable<T>(value, comparer);
+            other = (T)obj;
+        }
+        else if (obj is CustomEquatable<T>)
+        {
+            other = ((CustomEquatable<T>)obj)._value;
+        }
+        else
+        {
+            return false;
         }
 
-        public static IEnumerable<CustomEquatable<T>> WithComparer<T>(this IEnumerable<T> value, IEqualityComparer<T> comparer)
-        {
-            return value.Select(v => new CustomEquatable<T>(v, comparer));
-        }
+        return _comparer.Equals(_value, other);
+    }
 
-        public static void BeEquivalentToWithComparer<T>(
-            this GenericCollectionAssertions<T> assertions,
-            IEnumerable<T> expected,
-            IEqualityComparer<T> comparer,
-            string because = "",
-            params object[] becauseArgs)
-        {
-            assertions.Subject.WithComparer(comparer).Should().BeEquivalentTo(expected.WithComparer(comparer), because, becauseArgs);
-        }
+    public override int GetHashCode()
+    {
+        return _value.GetHashCode();
+    }
+
+    public override string ToString()
+    {
+        return _value.ToString();
+    }
+}
+
+public static class CustomEquatableExtensions
+{
+    public static CustomEquatable<T> WithComparer<T>(this T value, IEqualityComparer<T> comparer)
+    {
+        return new CustomEquatable<T>(value, comparer);
+    }
+
+    public static IEnumerable<CustomEquatable<T>> WithComparer<T>(this IEnumerable<T> value, IEqualityComparer<T> comparer)
+    {
+        return value.Select(v => new CustomEquatable<T>(v, comparer));
+    }
+
+    public static void BeEquivalentToWithComparer<T>(
+        this GenericCollectionAssertions<T> assertions,
+        IEnumerable<T> expected,
+        IEqualityComparer<T> comparer,
+        string because = "",
+        params object[] becauseArgs)
+    {
+        assertions.Subject.WithComparer(comparer).Should().BeEquivalentTo(expected.WithComparer(comparer), because, becauseArgs);
     }
 }

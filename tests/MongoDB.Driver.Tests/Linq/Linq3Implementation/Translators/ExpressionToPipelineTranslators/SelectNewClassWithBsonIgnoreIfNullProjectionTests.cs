@@ -20,85 +20,84 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-1555.
+public class SelectNewClassWithBsonIgnoreIfNullProjectionTests : LinqIntegrationTest<SelectNewClassWithBsonIgnoreIfNullProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-1555.
-    public class SelectNewClassWithBsonIgnoreIfNullProjectionTests : LinqIntegrationTest<SelectNewClassWithBsonIgnoreIfNullProjectionTests.ClassFixture>
+    public SelectNewClassWithBsonIgnoreIfNullProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectNewClassWithBsonIgnoreIfNullProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Queryable_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable();
+    [Fact]
+    public void Queryable_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable();
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, new string[0]);
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, new string[0]);
 
-            var result = queryable.ToList().Single();
-            result.ShouldBeEquivalentTo(new Person { Id = 1, Name = "A" });
-        }
+        var result = queryable.ToList().Single();
+        result.ShouldBeEquivalentTo(new Person { Id = 1, Name = "A" });
+    }
 
-        [Fact]
-        public void Select_new_Person_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(p => new Person { Id = p.Id, Name = p.Name });
+    [Fact]
+    public void Select_new_Person_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(p => new Person { Id = p.Id, Name = p.Name });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _id : '$_id', Name : '$Name' } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _id : '$_id', Name : '$Name' } }");
 
-            var result = queryable.ToList().Single();
-            result.ShouldBeEquivalentTo(new Person { Id = 1, Name = "A" });
-        }
+        var result = queryable.ToList().Single();
+        result.ShouldBeEquivalentTo(new Person { Id = 1, Name = "A" });
+    }
 
-        [Fact]
-        public void Select_new_Person_without_Name_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(p => new Person { Id = p.Id });
+    [Fact]
+    public void Select_new_Person_without_Name_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(p => new Person { Id = p.Id });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _id : '$_id' } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _id : '$_id' } }");
 
-            var result = queryable.ToList().Single();
-            result.ShouldBeEquivalentTo(new Person { Id = 1, Name = null });
-        }
+        var result = queryable.ToList().Single();
+        result.ShouldBeEquivalentTo(new Person { Id = 1, Name = null });
+    }
 
-        [Fact]
-        public void Select_new_Person_without_Id_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(p => new Person { Name = p.Name });
+    [Fact]
+    public void Select_new_Person_without_Id_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(p => new Person { Name = p.Name });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Name : '$Name', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Name : '$Name', _id : 0 } }");
 
-            var result = queryable.ToList().Single();
-            result.ShouldBeEquivalentTo(new Person { Id = 0, Name = "A" });
-        }
+        var result = queryable.ToList().Single();
+        result.ShouldBeEquivalentTo(new Person { Id = 0, Name = "A" });
+    }
 
-        public class Person
-        {
-            [BsonIgnoreIfNull]
-            public int Id { get; set; }
-            [BsonIgnoreIfNull]
-            public string Name { get; set; }
-        }
+    public class Person
+    {
+        [BsonIgnoreIfNull]
+        public int Id { get; set; }
+        [BsonIgnoreIfNull]
+        public string Name { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Person>
-        {
-            protected override IEnumerable<Person> InitialData =>
-            [
-                new Person { Id = 1, Name = "A" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Person>
+    {
+        protected override IEnumerable<Person> InitialData =>
+        [
+            new Person { Id = 1, Name = "A" }
+        ];
     }
 }

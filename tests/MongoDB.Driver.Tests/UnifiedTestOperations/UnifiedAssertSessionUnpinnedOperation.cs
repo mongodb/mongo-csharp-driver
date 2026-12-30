@@ -17,50 +17,49 @@ using System;
 using FluentAssertions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertSessionUnpinnedOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertSessionUnpinnedOperation : IUnifiedSpecialTestOperation
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedAssertSessionUnpinnedOperation(IClientSessionHandle session)
     {
-        private readonly IClientSessionHandle _session;
-
-        public UnifiedAssertSessionUnpinnedOperation(IClientSessionHandle session)
-        {
-            _session = session;
-        }
-
-        public void Execute()
-        {
-            // CurrentTransaction can be null for non-transaction operation
-            _session.WrappedCoreSession.CurrentTransaction?.PinnedServer.Should().BeNull();
-        }
+        _session = session;
     }
 
-    public class UnifiedAssertSessionUnpinnedOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        // CurrentTransaction can be null for non-transaction operation
+        _session.WrappedCoreSession.CurrentTransaction?.PinnedServer.Should().BeNull();
+    }
+}
 
-        public UnifiedAssertSessionUnpinnedOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedAssertSessionUnpinnedOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertSessionUnpinnedOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertSessionUnpinnedOperation Build(BsonDocument arguments)
+    {
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertSessionUnpinnedOperation Build(BsonDocument arguments)
-        {
-            IClientSessionHandle session = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertSessionUnpinnedOperation argument name: '{argument.Name}'.");
-                }
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertSessionUnpinnedOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertSessionUnpinnedOperation(session);
         }
+
+        return new UnifiedAssertSessionUnpinnedOperation(session);
     }
 }

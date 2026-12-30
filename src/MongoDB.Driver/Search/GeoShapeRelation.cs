@@ -13,32 +13,31 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// The relation of the query shape geometry to the indexed field geometry in a
+/// geo shape search definition.
+/// </summary>
+public enum GeoShapeRelation
 {
     /// <summary>
-    /// The relation of the query shape geometry to the indexed field geometry in a
-    /// geo shape search definition.
+    /// Indicates that the indexed geometry contains the query geometry.
     /// </summary>
-    public enum GeoShapeRelation
-    {
-        /// <summary>
-        /// Indicates that the indexed geometry contains the query geometry.
-        /// </summary>
-        Contains,
+    Contains,
 
-        /// <summary>
-        /// Indicates that both the query and indexed geometries have nothing in common.
-        /// </summary>
-        Disjoint,
+    /// <summary>
+    /// Indicates that both the query and indexed geometries have nothing in common.
+    /// </summary>
+    Disjoint,
 
-        /// <summary>
-        /// Indicates that both the query and indexed geometries intersect.
-        /// </summary>
-        Intersects,
+    /// <summary>
+    /// Indicates that both the query and indexed geometries intersect.
+    /// </summary>
+    Intersects,
 
-        /// <summary>
-        /// Indicates that the indexed geometry is within the query geometry.
-        /// </summary>
-        Within
-    }
+    /// <summary>
+    /// Indicates that the indexed geometry is within the query geometry.
+    /// </summary>
+    Within
 }

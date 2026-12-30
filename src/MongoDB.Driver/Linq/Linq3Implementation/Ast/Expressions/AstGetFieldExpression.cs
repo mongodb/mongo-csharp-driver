@@ -18,77 +18,76 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstGetFieldExpression : AstExpression
 {
-    internal sealed class AstGetFieldExpression : AstExpression
+    private readonly AstExpression _fieldName;
+    private readonly AstExpression _input;
+
+    public AstGetFieldExpression(AstExpression input, AstExpression fieldName)
     {
-        private readonly AstExpression _fieldName;
-        private readonly AstExpression _input;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
+    }
 
-        public AstGetFieldExpression(AstExpression input, AstExpression fieldName)
+    public AstExpression FieldName => _fieldName;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.GetFieldExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitGetFieldExpression(this);
+    }
+
+    public override bool CanBeConvertedToFieldPath()
+    {
+        return HasSafeFieldName(out _) && _input.CanBeConvertedToFieldPath();
+    }
+
+    public override string ConvertToFieldPath()
+    {
+        if (HasSafeFieldName(out var fieldName))
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
-        }
-
-        public AstExpression FieldName => _fieldName;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.GetFieldExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitGetFieldExpression(this);
-        }
-
-        public override bool CanBeConvertedToFieldPath()
-        {
-            return HasSafeFieldName(out _) && _input.CanBeConvertedToFieldPath();
-        }
-
-        public override string ConvertToFieldPath()
-        {
-            if (HasSafeFieldName(out var fieldName))
+            if (_input is AstVarExpression var)
             {
-                if (_input is AstVarExpression var)
-                {
-                    return var.IsCurrent ? $"${fieldName}" : $"$${var.Name}.{fieldName}";
-                }
-
-                var inputPath = _input.ConvertToFieldPath();
-                return $"{inputPath}.{fieldName}";
+                return var.IsCurrent ? $"${fieldName}" : $"$${var.Name}.{fieldName}";
             }
 
-            return base.ConvertToFieldPath();
+            var inputPath = _input.ConvertToFieldPath();
+            return $"{inputPath}.{fieldName}";
         }
 
-        public bool HasSafeFieldName(out string fieldName)
+        return base.ConvertToFieldPath();
+    }
+
+    public bool HasSafeFieldName(out string fieldName)
+    {
+        if (_fieldName.IsStringConstant(out var constantFieldName))
         {
-            if (_fieldName.IsStringConstant(out var constantFieldName))
+            fieldName = constantFieldName;
+            if (fieldName.Length > 0 && fieldName[0] != '$' && !fieldName.Contains('.'))
             {
-                fieldName = constantFieldName;
-                if (fieldName.Length > 0 && fieldName[0] != '$' && !fieldName.Contains('.'))
-                {
-                    return true;
-                }
+                return true;
             }
-
-            fieldName = null;
-            return false;
         }
 
-        public override BsonValue Render()
+        fieldName = null;
+        return false;
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$getField", new BsonDocument { { "field", _fieldName.Render() }, { "input", _input.Render() } });
+    }
+
+    public AstGetFieldExpression Update(AstExpression input, AstExpression fieldName)
+    {
+        if (input == _input && fieldName == _fieldName)
         {
-            return new BsonDocument("$getField", new BsonDocument { { "field", _fieldName.Render() }, { "input", _input.Render() } });
+            return this;
         }
 
-        public AstGetFieldExpression Update(AstExpression input, AstExpression fieldName)
-        {
-            if (input == _input && fieldName == _fieldName)
-            {
-                return this;
-            }
-
-            return new AstGetFieldExpression(input, fieldName);
-        }
+        return new AstGetFieldExpression(input, fieldName);
     }
 }

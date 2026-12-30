@@ -20,26 +20,25 @@ using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
-{
-    internal static class EnumerableProperty
-    {
-        public static bool IsCountProperty(MemberExpression expression)
-        {
-            // Count is not actually a property defined by IEnumerable but rather defined by several sub-interfaces
-            return
-                expression.Expression != null &&
-                expression.Member is PropertyInfo propertyInfo &&
-                propertyInfo.Name == "Count" &&
-                propertyInfo.PropertyType == typeof(int) &&
-                propertyInfo.GetGetMethod().GetParameters().Length == 0 &&
-                ImplementsCollectionInterface(expression.Expression.Type);
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-            static bool ImplementsCollectionInterface(Type type)
-                =>
-                    type.ImplementsInterface(typeof(ICollection)) ||
-                    type.ImplementsInterface(typeof(ICollection<>)) ||
-                    type.ImplementsInterface(typeof(IReadOnlyCollection<>));
-        }
+internal static class EnumerableProperty
+{
+    public static bool IsCountProperty(MemberExpression expression)
+    {
+        // Count is not actually a property defined by IEnumerable but rather defined by several sub-interfaces
+        return
+            expression.Expression != null &&
+            expression.Member is PropertyInfo propertyInfo &&
+            propertyInfo.Name == "Count" &&
+            propertyInfo.PropertyType == typeof(int) &&
+            propertyInfo.GetGetMethod().GetParameters().Length == 0 &&
+            ImplementsCollectionInterface(expression.Expression.Type);
+
+        static bool ImplementsCollectionInterface(Type type)
+            =>
+                type.ImplementsInterface(typeof(ICollection)) ||
+                type.ImplementsInterface(typeof(ICollection<>)) ||
+                type.ImplementsInterface(typeof(IReadOnlyCollection<>));
     }
 }

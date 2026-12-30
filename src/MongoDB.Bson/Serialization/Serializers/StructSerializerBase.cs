@@ -13,13 +13,12 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents an abstract base class for struct serializers.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public abstract class StructSerializerBase<TValue> : SerializerBase<TValue> where TValue : struct
 {
-    /// <summary>
-    /// Represents an abstract base class for struct serializers.
-    /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public abstract class StructSerializerBase<TValue> : SerializerBase<TValue> where TValue : struct
-    {
-    }
 }

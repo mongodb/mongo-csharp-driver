@@ -18,26 +18,25 @@ using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
-{
-    internal static class NestedAsQueryableHelper
-    {
-        public static void EnsureQueryableMethodHasNestedAsQueryableSource(MethodCallExpression expression, TranslatedExpression sourceTranslation)
-        {
-            if (expression.Method.DeclaringType == typeof(Queryable) &&
-                sourceTranslation.Serializer is not INestedAsQueryableSerializer)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "source argument is an unsupported IQueryable type");
-            }
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-        public static void EnsureQueryableMethodHasNestedAsOrderedQueryableSource(MethodCallExpression expression, TranslatedExpression sourceTranslation)
+internal static class NestedAsQueryableHelper
+{
+    public static void EnsureQueryableMethodHasNestedAsQueryableSource(MethodCallExpression expression, TranslatedExpression sourceTranslation)
+    {
+        if (expression.Method.DeclaringType == typeof(Queryable) &&
+            sourceTranslation.Serializer is not INestedAsQueryableSerializer)
         {
-            if (expression.Method.DeclaringType == typeof(Queryable) &&
-                sourceTranslation.Serializer is not INestedAsOrderedQueryableSerializer)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "source argument is an unsupported IQueryable type");
-            }
+            throw new ExpressionNotSupportedException(expression, because: "source argument is an unsupported IQueryable type");
+        }
+    }
+
+    public static void EnsureQueryableMethodHasNestedAsOrderedQueryableSource(MethodCallExpression expression, TranslatedExpression sourceTranslation)
+    {
+        if (expression.Method.DeclaringType == typeof(Queryable) &&
+            sourceTranslation.Serializer is not INestedAsOrderedQueryableSerializer)
+        {
+            throw new ExpressionNotSupportedException(expression, because: "source argument is an unsupported IQueryable type");
         }
     }
 }

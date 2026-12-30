@@ -20,50 +20,49 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal class MedianMethodToAggregationExpressionTranslator
 {
-    internal class MedianMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MongoEnumerableMethod.MedianOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(MongoEnumerableMethod.MedianOverloads))
+            var inputAst = sourceTranslation.Ast;
+
+            if (method.IsOneOf(MongoEnumerableMethod.MedianWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+                var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
 
-                var inputAst = sourceTranslation.Ast;
+                var selectorLambda = (LambdaExpression)arguments[1];
+                var selectorParameter = selectorLambda.Parameters[0];
+                var selectorParameterSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
+                var selectorContext = context.WithSymbol(selectorParameterSymbol);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
 
-                if (method.IsOneOf(MongoEnumerableMethod.MedianWithSelectorOverloads))
-                {
-                    var sourceItemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-
-                    var selectorLambda = (LambdaExpression)arguments[1];
-                    var selectorParameter = selectorLambda.Parameters[0];
-                    var selectorParameterSymbol = context.CreateSymbol(selectorParameter, sourceItemSerializer);
-                    var selectorContext = context.WithSymbol(selectorParameterSymbol);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
-
-                    inputAst = AstExpression.Map(
-                        input: sourceTranslation.Ast,
-                        @as: selectorParameterSymbol.Var,
-                        @in: selectorTranslation.Ast);
-                }
-
-                var ast = AstExpression.Median(inputAst);
-                var serializer = StandardSerializers.GetSerializer(expression.Type);
-                return new TranslatedExpression(expression, ast, serializer);
+                inputAst = AstExpression.Map(
+                    input: sourceTranslation.Ast,
+                    @as: selectorParameterSymbol.Var,
+                    @in: selectorTranslation.Ast);
             }
 
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.Median(inputAst);
+            var serializer = StandardSerializers.GetSerializer(expression.Type);
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

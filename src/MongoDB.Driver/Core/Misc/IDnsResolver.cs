@@ -19,35 +19,34 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal class SrvRecord
 {
-    internal class SrvRecord
+    public SrvRecord(DnsEndPoint endPoint, TimeSpan timeToLive)
     {
-        public SrvRecord(DnsEndPoint endPoint, TimeSpan timeToLive)
-        {
-            EndPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
-            TimeToLive = timeToLive;
-        }
-
-        public DnsEndPoint EndPoint { get; }
-        public TimeSpan TimeToLive { get; }
+        EndPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
+        TimeToLive = timeToLive;
     }
 
-    internal class TxtRecord
-    {
-        public TxtRecord(List<string> strings)
-        {
-            Strings = Ensure.IsNotNull(strings, nameof(strings));
-        }
+    public DnsEndPoint EndPoint { get; }
+    public TimeSpan TimeToLive { get; }
+}
 
-        public List<string> Strings { get; }
+internal class TxtRecord
+{
+    public TxtRecord(List<string> strings)
+    {
+        Strings = Ensure.IsNotNull(strings, nameof(strings));
     }
 
-    internal interface IDnsResolver
-    {
-        List<SrvRecord> ResolveSrvRecords(string service, CancellationToken cancellation);
-        Task<List<SrvRecord>> ResolveSrvRecordsAsync(string service, CancellationToken cancellation);
-        List<TxtRecord> ResolveTxtRecords(string domainName, CancellationToken cancellation);
-        Task<List<TxtRecord>> ResolveTxtRecordsAsync(string domainName, CancellationToken cancellation);
-    }
+    public List<string> Strings { get; }
+}
+
+internal interface IDnsResolver
+{
+    List<SrvRecord> ResolveSrvRecords(string service, CancellationToken cancellation);
+    Task<List<SrvRecord>> ResolveSrvRecordsAsync(string service, CancellationToken cancellation);
+    List<TxtRecord> ResolveTxtRecords(string domainName, CancellationToken cancellation);
+    Task<List<TxtRecord>> ResolveTxtRecordsAsync(string domainName, CancellationToken cancellation);
 }

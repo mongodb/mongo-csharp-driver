@@ -13,24 +13,23 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The cursor type.
+/// </summary>
+public enum CursorType
 {
     /// <summary>
-    /// The cursor type.
+    /// A non-tailable cursor. This is sufficient for a vast majority of uses.
     /// </summary>
-    public enum CursorType
-    {
-        /// <summary>
-        /// A non-tailable cursor. This is sufficient for a vast majority of uses.
-        /// </summary>
-        NonTailable = 0,
-        /// <summary>
-        /// A tailable cursor.
-        /// </summary>
-        Tailable,
-        /// <summary>
-        /// A tailable cursor with a built-in server sleep.
-        /// </summary>
-        TailableAwait
-    }
+    NonTailable = 0,
+    /// <summary>
+    /// A tailable cursor.
+    /// </summary>
+    Tailable,
+    /// <summary>
+    /// A tailable cursor with a built-in server sleep.
+    /// </summary>
+    TailableAwait
 }

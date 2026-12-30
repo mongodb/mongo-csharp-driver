@@ -19,69 +19,68 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-5321.
+public class ClientSideProjectionWithSumProjectionTests : LinqIntegrationTest<ClientSideProjectionWithSumProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-5321.
-    public class ClientSideProjectionWithSumProjectionTests : LinqIntegrationTest<ClientSideProjectionWithSumProjectionTests.ClassFixture>
+    public ClientSideProjectionWithSumProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ClientSideProjectionWithSumProjectionTests(ClassFixture fixture)
-            : base(fixture)
+    }
+
+    [Fact]
+    public void Client_side_projection_should_fetch_only_needed_fields()
+    {
+        var collection = Fixture.Collection;
+        var translationOptions = GetTranslationOptions();
+
+        var queryable = collection.AsQueryable(translationOptions)
+            .Select(x => Add(x.X, 1));
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _snippets : ['$X'], _id : 0 } }");
+
+        var result = queryable.Single();
+        result.Should().Be(2);
+    }
+
+    [Fact]
+    public void Client_side_projection_should_compute_sum_server_side()
+    {
+        var collection = Fixture.Collection;
+        var translationOptions = GetTranslationOptions();
+
+        var queryable = collection.AsQueryable(translationOptions)
+            .Select(x => Add(x.A.Sum(), 4));
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _snippets : [{ $sum : '$A' }], _id : 0 } }");
+
+        var result = queryable.Single();
+        result.Should().Be(10);
+    }
+
+    private ExpressionTranslationOptions GetTranslationOptions() =>
+        new()
         {
-        }
+            EnableClientSideProjections = true
+        };
 
-        [Fact]
-        public void Client_side_projection_should_fetch_only_needed_fields()
-        {
-            var collection = Fixture.Collection;
-            var translationOptions = GetTranslationOptions();
+    private static int Add(int x, int y) => x + y;
 
-            var queryable = collection.AsQueryable(translationOptions)
-                .Select(x => Add(x.X, 1));
+    public class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
+        public int[] A { get; set; }
+    }
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _snippets : ['$X'], _id : 0 } }");
-
-            var result = queryable.Single();
-            result.Should().Be(2);
-        }
-
-        [Fact]
-        public void Client_side_projection_should_compute_sum_server_side()
-        {
-            var collection = Fixture.Collection;
-            var translationOptions = GetTranslationOptions();
-
-            var queryable = collection.AsQueryable(translationOptions)
-                .Select(x => Add(x.A.Sum(), 4));
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _snippets : [{ $sum : '$A' }], _id : 0 } }");
-
-            var result = queryable.Single();
-            result.Should().Be(10);
-        }
-
-        private ExpressionTranslationOptions GetTranslationOptions() =>
-            new()
-            {
-                EnableClientSideProjections = true
-            };
-
-        private static int Add(int x, int y) => x + y;
-
-        public class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-            public int[] A { get; set; }
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, X = 1, A = [1, 2, 3] }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, X = 1, A = [1, 2, 3] }
+        ];
     }
 }

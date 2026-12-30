@@ -25,452 +25,451 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class IFindFluentExtensionsTests : Linq3IntegrationTest
 {
-    public class IFindFluentExtensionsTests : Linq3IntegrationTest
+    [Theory]
+    [ParameterAttributeData]
+    public void Any_should_add_projection_and_limit_and_return_expected_result(
+        [Values(0, 1, 2)] int count,
+        [Values(false, true)] bool async)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void Any_should_add_projection_and_limit_and_return_expected_result(
-            [Values(0, 1, 2)] int count,
-            [Values(false, true)] bool async)
+        var expectedResult = count > 0;
+
+        var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
+        var mockSubject2 = new Mock<IFindFluent<Person, BsonDocument>>();
+        var mockSubject3 = new Mock<IFindFluent<Person, BsonDocument>>();
+        var mockCursor = new Mock<IAsyncCursor<BsonDocument>>();
+        var firstBatch = Enumerable.Range(0, count).Select(i => new BsonDocument("_id", i)).ToArray();
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = cancellationTokenSource.Token;
+
+        mockSubject1.Setup(s => s.Project(It.Is<BsonDocumentProjectionDefinition<Person, BsonDocument>>(p => p.Document["_id"].AsInt32 == 1))).Returns(mockSubject2.Object);
+        mockSubject2.Setup(s => s.Limit(1)).Returns(mockSubject3.Object);
+        mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
+
+        bool result;
+        if (async)
         {
-            var expectedResult = count > 0;
+            mockSubject3.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
+            mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
 
-            var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
-            var mockSubject2 = new Mock<IFindFluent<Person, BsonDocument>>();
-            var mockSubject3 = new Mock<IFindFluent<Person, BsonDocument>>();
-            var mockCursor = new Mock<IAsyncCursor<BsonDocument>>();
-            var firstBatch = Enumerable.Range(0, count).Select(i => new BsonDocument("_id", i)).ToArray();
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
+            result = mockSubject1.Object.AnyAsync(cancellationToken).GetAwaiter().GetResult();
+        }
+        else
+        {
+            mockSubject3.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
+            mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
 
-            mockSubject1.Setup(s => s.Project(It.Is<BsonDocumentProjectionDefinition<Person, BsonDocument>>(p => p.Document["_id"].AsInt32 == 1))).Returns(mockSubject2.Object);
-            mockSubject2.Setup(s => s.Limit(1)).Returns(mockSubject3.Object);
-            mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
-
-            bool result;
-            if (async)
-            {
-                mockSubject3.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
-                mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
-
-                result = mockSubject1.Object.AnyAsync(cancellationToken).GetAwaiter().GetResult();
-            }
-            else
-            {
-                mockSubject3.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
-                mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
-
-                result = mockSubject1.Object.Any(cancellationToken);
-            }
-
-            result.Should().Be(expectedResult);
+            result = mockSubject1.Object.Any(cancellationToken);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Any_should_throw_when_find_is_null(
-            [Values(false, true)] bool async)
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Any_should_throw_when_find_is_null(
+        [Values(false, true)] bool async)
+    {
+        IFindFluent<Person, Person> subject = null;
+
+        Action action;
+        if (async)
         {
-            IFindFluent<Person, Person> subject = null;
-
-            Action action;
-            if (async)
-            {
-                action = () => subject.AnyAsync().GetAwaiter().GetResult();
-            }
-            else
-            {
-                action = () => subject.Any();
-            }
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+            action = () => subject.AnyAsync().GetAwaiter().GetResult();
+        }
+        else
+        {
+            action = () => subject.Any();
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void First_should_add_limit_and_call_ToCursor(
-            [Values(false, true)] bool async)
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void First_should_add_limit_and_call_ToCursor(
+        [Values(false, true)] bool async)
+    {
+        var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
+        var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
+        var mockCursor = new Mock<IAsyncCursor<Person>>();
+        var firstBatch = new Person[]
         {
-            var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
-            var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
-            var mockCursor = new Mock<IAsyncCursor<Person>>();
-            var firstBatch = new Person[]
-            {
-                new Person { FirstName = "John" },
-                new Person { FirstName = "Jane" }
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
+            new Person { FirstName = "John" },
+            new Person { FirstName = "Jane" }
+        };
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = cancellationTokenSource.Token;
 
-            mockSubject1.Setup(s => s.Limit(1)).Returns(mockSubject2.Object);
-            mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
+        mockSubject1.Setup(s => s.Limit(1)).Returns(mockSubject2.Object);
+        mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
 
-            Person result;
-            if (async)
-            {
-                mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
-                mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
+        Person result;
+        if (async)
+        {
+            mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
+            mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
 
-                result = mockSubject1.Object.FirstAsync(cancellationToken).GetAwaiter().GetResult();
+            result = mockSubject1.Object.FirstAsync(cancellationToken).GetAwaiter().GetResult();
 
-            }
-            else
-            {
-                mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
-                mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
+        }
+        else
+        {
+            mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
+            mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
 
-                result = mockSubject1.Object.First(cancellationToken);
-            }
-
-            result.FirstName.Should().Be("John");
+            result = mockSubject1.Object.First(cancellationToken);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void First_should_throw_when_find_is_null(
-            [Values(false, true)] bool async)
+        result.FirstName.Should().Be("John");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void First_should_throw_when_find_is_null(
+        [Values(false, true)] bool async)
+    {
+        IFindFluent<Person, Person> subject = null;
+
+        Action action;
+        if (async)
         {
-            IFindFluent<Person, Person> subject = null;
-
-            Action action;
-            if (async)
-            {
-                action = () => subject.FirstAsync().GetAwaiter().GetResult();
-            }
-            else
-            {
-                action = () => subject.First();
-            }
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+            action = () => subject.FirstAsync().GetAwaiter().GetResult();
+        }
+        else
+        {
+            action = () => subject.First();
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void FirstOrDefault_should_add_limit_and_call_ToCursor(
-            [Values(false, true)] bool async)
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void FirstOrDefault_should_add_limit_and_call_ToCursor(
+        [Values(false, true)] bool async)
+    {
+        var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
+        var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
+        var mockCursor = new Mock<IAsyncCursor<Person>>();
+        var firstBatch = new Person[]
         {
-            var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
-            var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
-            var mockCursor = new Mock<IAsyncCursor<Person>>();
-            var firstBatch = new Person[]
-            {
-                new Person { FirstName = "John" },
-                new Person { FirstName = "Jane" }
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
+            new Person { FirstName = "John" },
+            new Person { FirstName = "Jane" }
+        };
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = cancellationTokenSource.Token;
 
-            mockSubject1.Setup(s => s.Limit(1)).Returns(mockSubject2.Object);
-            mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
+        mockSubject1.Setup(s => s.Limit(1)).Returns(mockSubject2.Object);
+        mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
 
-            Person result;
-            if (async)
-            {
-                mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
-                mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
+        Person result;
+        if (async)
+        {
+            mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
+            mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
 
-                result = mockSubject1.Object.FirstOrDefaultAsync(cancellationToken).GetAwaiter().GetResult();
+            result = mockSubject1.Object.FirstOrDefaultAsync(cancellationToken).GetAwaiter().GetResult();
 
-            }
-            else
-            {
-                mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
-                mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
+        }
+        else
+        {
+            mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
+            mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
 
-                result = mockSubject1.Object.FirstOrDefault(cancellationToken);
-            }
-
-            result.FirstName.Should().Be("John");
+            result = mockSubject1.Object.FirstOrDefault(cancellationToken);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void FirstOrDefault_should_throw_when_find_is_null(
-            [Values(false, true)] bool async)
+        result.FirstName.Should().Be("John");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void FirstOrDefault_should_throw_when_find_is_null(
+        [Values(false, true)] bool async)
+    {
+        IFindFluent<Person, Person> subject = null;
+
+        Action action;
+        if (async)
         {
-            IFindFluent<Person, Person> subject = null;
-
-            Action action;
-            if (async)
-            {
-                action = () => subject.FirstOrDefaultAsync().GetAwaiter().GetResult();
-            }
-            else
-            {
-                action = () => subject.FirstOrDefault();
-            }
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+            action = () => subject.FirstOrDefaultAsync().GetAwaiter().GetResult();
+        }
+        else
+        {
+            action = () => subject.FirstOrDefault();
         }
 
-        [Fact]
-        public void Project_should_generate_the_correct_fields_when_a_BsonDocument_is_used()
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+    }
+
+    [Fact]
+    public void Project_should_generate_the_correct_fields_when_a_BsonDocument_is_used()
+    {
+        var subject = CreateSubject()
+            .Project(BsonDocument.Parse("{_id: 1, Tags: 1}"));
+
+        var expectedProjection = BsonDocument.Parse("{_id: 1, Tags: 1}");
+
+        AssertProjection(subject, expectedProjection);
+    }
+
+    [Fact]
+    public void Project_should_generate_the_correct_fields_when_a_string_is_used()
+    {
+        var subject = CreateSubject()
+            .Project("{_id: 1, Tags: 1}");
+
+        var expectedProjection = BsonDocument.Parse("{_id: 1, Tags: 1}");
+
+        AssertProjection(subject, expectedProjection);
+    }
+
+    [Fact]
+    public void Project_should_generate_the_correct_fields_and_assign_the_correct_result_serializer()
+    {
+        var subject = CreateSubject()
+            .Project(x => x.FirstName + " " + x.LastName);
+
+        var expectedProjection =
+            BsonDocument.Parse("{ _v : { $concat : ['$FirstName', ' ', '$LastName'] }, _id : 0 }");
+
+        AssertProjection(subject, expectedProjection);
+
+        var results = subject.ToList();
+        results.Should().Equal("John Doe");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Single_should_add_limit_and_call_ToCursor(
+        [Values(false, true)] bool async)
+    {
+        var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
+        var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
+        var findOptions = new FindOptions<Person, Person>();
+        var mockCursor = new Mock<IAsyncCursor<Person>>();
+        var firstBatch = new Person[]
         {
-            var subject = CreateSubject()
-                .Project(BsonDocument.Parse("{_id: 1, Tags: 1}"));
+            new Person { FirstName = "John" }
+        };
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = cancellationTokenSource.Token;
 
-            var expectedProjection = BsonDocument.Parse("{_id: 1, Tags: 1}");
+        mockSubject1.SetupGet(s => s.Options).Returns(findOptions);
+        mockSubject1.Setup(s => s.Limit(2)).Returns(mockSubject2.Object);
+        mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
 
-            AssertProjection(subject, expectedProjection);
+        Person result;
+        if (async)
+        {
+            mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
+            mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
+
+            result = mockSubject1.Object.SingleAsync(cancellationToken).GetAwaiter().GetResult();
+        }
+        else
+        {
+            mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
+            mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
+
+            result = mockSubject1.Object.Single(cancellationToken);
         }
 
-        [Fact]
-        public void Project_should_generate_the_correct_fields_when_a_string_is_used()
+        result.FirstName.Should().Be("John");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Single_should_throw_when_find_is_null(
+        [Values(false, true)] bool async)
+    {
+        IFindFluent<Person, Person> subject = null;
+
+        Action action;
+        if (async)
         {
-            var subject = CreateSubject()
-                .Project("{_id: 1, Tags: 1}");
-
-            var expectedProjection = BsonDocument.Parse("{_id: 1, Tags: 1}");
-
-            AssertProjection(subject, expectedProjection);
+            action = () => subject.SingleAsync().GetAwaiter().GetResult();
+        }
+        else
+        {
+            action = () => subject.Single();
         }
 
-        [Fact]
-        public void Project_should_generate_the_correct_fields_and_assign_the_correct_result_serializer()
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void SingleOrDefault_should_add_limit_and_call_ToCursor(
+        [Values(false, true)] bool async)
+    {
+        var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
+        var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
+        var findOptions = new FindOptions<Person, Person>();
+        var mockCursor = new Mock<IAsyncCursor<Person>>();
+        var firstBatch = new Person[]
         {
-            var subject = CreateSubject()
-                .Project(x => x.FirstName + " " + x.LastName);
+            new Person { FirstName = "John" }
+        };
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = cancellationTokenSource.Token;
 
-            var expectedProjection =
-                BsonDocument.Parse("{ _v : { $concat : ['$FirstName', ' ', '$LastName'] }, _id : 0 }");
+        mockSubject1.SetupGet(s => s.Options).Returns(findOptions);
+        mockSubject1.Setup(s => s.Limit(2)).Returns(mockSubject2.Object);
+        mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
 
-            AssertProjection(subject, expectedProjection);
+        Person result;
+        if (async)
+        {
+            mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
+            mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
 
-            var results = subject.ToList();
-            results.Should().Equal("John Doe");
+            result = mockSubject1.Object.SingleOrDefaultAsync(cancellationToken).GetAwaiter().GetResult();
+
+        }
+        else
+        {
+            mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
+            mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
+
+            result = mockSubject1.Object.SingleOrDefault(cancellationToken);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Single_should_add_limit_and_call_ToCursor(
-            [Values(false, true)] bool async)
+        result.FirstName.Should().Be("John");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void SingleOrDefault_should_throw_when_find_is_null(
+        [Values(false, true)] bool async)
+    {
+        IFindFluent<Person, Person> subject = null;
+
+        Action action;
+        if (async)
         {
-            var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
-            var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
-            var findOptions = new FindOptions<Person, Person>();
-            var mockCursor = new Mock<IAsyncCursor<Person>>();
-            var firstBatch = new Person[]
-            {
-                new Person { FirstName = "John" }
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
-
-            mockSubject1.SetupGet(s => s.Options).Returns(findOptions);
-            mockSubject1.Setup(s => s.Limit(2)).Returns(mockSubject2.Object);
-            mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
-
-            Person result;
-            if (async)
-            {
-                mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
-                mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
-
-                result = mockSubject1.Object.SingleAsync(cancellationToken).GetAwaiter().GetResult();
-            }
-            else
-            {
-                mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
-                mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
-
-                result = mockSubject1.Object.Single(cancellationToken);
-            }
-
-            result.FirstName.Should().Be("John");
+            action = () => subject.SingleOrDefaultAsync().GetAwaiter().GetResult();
+        }
+        else
+        {
+            action = () => subject.SingleOrDefault();
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Single_should_throw_when_find_is_null(
-            [Values(false, true)] bool async)
-        {
-            IFindFluent<Person, Person> subject = null;
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
+    }
 
-            Action action;
-            if (async)
-            {
-                action = () => subject.SingleAsync().GetAwaiter().GetResult();
-            }
-            else
-            {
-                action = () => subject.Single();
-            }
+    [Fact]
+    public void SortBy_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortBy(x => x.FirstName);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
-        }
+        var expectedSort = BsonDocument.Parse("{FirstName: 1}");
 
-        [Theory]
-        [ParameterAttributeData]
-        public void SingleOrDefault_should_add_limit_and_call_ToCursor(
-            [Values(false, true)] bool async)
-        {
-            var mockSubject1 = new Mock<IFindFluent<Person, Person>>();
-            var mockSubject2 = new Mock<IFindFluent<Person, Person>>();
-            var findOptions = new FindOptions<Person, Person>();
-            var mockCursor = new Mock<IAsyncCursor<Person>>();
-            var firstBatch = new Person[]
-            {
-                new Person { FirstName = "John" }
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
+        AssertSort(subject, expectedSort);
+    }
 
-            mockSubject1.SetupGet(s => s.Options).Returns(findOptions);
-            mockSubject1.Setup(s => s.Limit(2)).Returns(mockSubject2.Object);
-            mockCursor.SetupGet(c => c.Current).Returns(firstBatch);
+    [Fact]
+    public void SortBy_ThenBy_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortBy(x => x.FirstName).ThenBy(x => x.LastName);
 
-            Person result;
-            if (async)
-            {
-                mockSubject2.Setup(s => s.ToCursorAsync(cancellationToken)).Returns(Task.FromResult(mockCursor.Object));
-                mockCursor.Setup(c => c.MoveNextAsync(cancellationToken)).Returns(Task.FromResult(true));
+        var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: 1}");
 
-                result = mockSubject1.Object.SingleOrDefaultAsync(cancellationToken).GetAwaiter().GetResult();
+        AssertSort(subject, expectedSort);
+    }
 
-            }
-            else
-            {
-                mockSubject2.Setup(s => s.ToCursor(cancellationToken)).Returns(mockCursor.Object);
-                mockCursor.Setup(c => c.MoveNext(cancellationToken)).Returns(true);
+    [Fact]
+    public void SortBy_ThenByDescending_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortBy(x => x.FirstName).ThenByDescending(x => x.LastName);
 
-                result = mockSubject1.Object.SingleOrDefault(cancellationToken);
-            }
+        var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: -1}");
 
-            result.FirstName.Should().Be("John");
-        }
+        AssertSort(subject, expectedSort);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void SingleOrDefault_should_throw_when_find_is_null(
-            [Values(false, true)] bool async)
-        {
-            IFindFluent<Person, Person> subject = null;
+    [Fact]
+    public void SortBy_ThenBy_ThenBy_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortBy(x => x.FirstName).ThenBy(x => x.LastName).ThenBy(x => x.Age);
 
-            Action action;
-            if (async)
-            {
-                action = () => subject.SingleOrDefaultAsync().GetAwaiter().GetResult();
-            }
-            else
-            {
-                action = () => subject.SingleOrDefault();
-            }
+        var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: 1, Age: 1}");
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
-        }
+        AssertSort(subject, expectedSort);
+    }
 
-        [Fact]
-        public void SortBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName);
+    [Fact]
+    public void SortByDescending_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortByDescending(x => x.FirstName);
 
-            var expectedSort = BsonDocument.Parse("{FirstName: 1}");
+        var expectedSort = BsonDocument.Parse("{FirstName: -1}");
 
-            AssertSort(subject, expectedSort);
-        }
+        AssertSort(subject, expectedSort);
+    }
 
-        [Fact]
-        public void SortBy_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName).ThenBy(x => x.LastName);
+    [Fact]
+    public void SortByDescending_ThenBy_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortByDescending(x => x.FirstName).ThenBy(x => x.LastName);
 
-            var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: 1}");
+        var expectedSort = BsonDocument.Parse("{FirstName: -1, LastName: 1}");
 
-            AssertSort(subject, expectedSort);
-        }
+        AssertSort(subject, expectedSort);
+    }
 
-        [Fact]
-        public void SortBy_ThenByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName).ThenByDescending(x => x.LastName);
+    [Fact]
+    public void SortByDescending_ThenByDescending_should_generate_the_correct_sort()
+    {
+        var subject = CreateSubject();
+        subject.SortByDescending(x => x.FirstName).ThenByDescending(x => x.LastName);
 
-            var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: -1}");
+        var expectedSort = BsonDocument.Parse("{FirstName: -1, LastName: -1}");
 
-            AssertSort(subject, expectedSort);
-        }
+        AssertSort(subject, expectedSort);
+    }
 
-        [Fact]
-        public void SortBy_ThenBy_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName).ThenBy(x => x.LastName).ThenBy(x => x.Age);
+    private static void AssertProjection<TResult>(IFindFluent<Person, TResult> subject, BsonDocument expectedProjection)
+    {
+        Assert.Equal(expectedProjection, subject.Options.Projection.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry, renderForFind: true)).Document);
+    }
 
-            var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: 1, Age: 1}");
+    private static void AssertSort(IFindFluent<Person, Person> subject, BsonDocument expectedSort)
+    {
+        Assert.Equal(expectedSort, subject.Options.Sort.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry)));
+    }
 
-            AssertSort(subject, expectedSort);
-        }
+    private IMongoCollection<Person> CreateCollection()
+    {
+        var collection = GetCollection<Person>();
 
-        [Fact]
-        public void SortByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortByDescending(x => x.FirstName);
+        CreateCollection(
+            collection,
+            new Person { FirstName = "John", LastName = "Doe", Age = 21 });
 
-            var expectedSort = BsonDocument.Parse("{FirstName: -1}");
+        return collection;
+    }
 
-            AssertSort(subject, expectedSort);
-        }
+    private IFindFluent<Person, Person> CreateSubject()
+    {
+        var collection = CreateCollection();
+        return collection.Find("{}");
+    }
 
-        [Fact]
-        public void SortByDescending_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortByDescending(x => x.FirstName).ThenBy(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: -1, LastName: 1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByDescending_ThenByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortByDescending(x => x.FirstName).ThenByDescending(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: -1, LastName: -1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        private static void AssertProjection<TResult>(IFindFluent<Person, TResult> subject, BsonDocument expectedProjection)
-        {
-            Assert.Equal(expectedProjection, subject.Options.Projection.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry, renderForFind: true)).Document);
-        }
-
-        private static void AssertSort(IFindFluent<Person, Person> subject, BsonDocument expectedSort)
-        {
-            Assert.Equal(expectedSort, subject.Options.Sort.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry)));
-        }
-
-        private IMongoCollection<Person> CreateCollection()
-        {
-            var collection = GetCollection<Person>();
-
-            CreateCollection(
-                collection,
-                new Person { FirstName = "John", LastName = "Doe", Age = 21 });
-
-            return collection;
-        }
-
-        private IFindFluent<Person, Person> CreateSubject()
-        {
-            var collection = CreateCollection();
-            return collection.Find("{}");
-        }
-
-        public class Person
-        {
-            public string FirstName;
-            public string LastName;
-            public int Age;
-        }
+    public class Person
+    {
+        public string FirstName;
+        public string LastName;
+        public int Age;
     }
 }

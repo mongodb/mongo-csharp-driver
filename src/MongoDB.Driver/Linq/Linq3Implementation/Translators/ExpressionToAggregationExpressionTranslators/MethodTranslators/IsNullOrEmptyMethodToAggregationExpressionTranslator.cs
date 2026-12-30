@@ -19,25 +19,24 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class IsNullOrEmptyMethodToAggregationExpressionTranslator
 {
-    internal static class IsNullOrEmptyMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(StringMethod.IsNullOrEmpty))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var stringExpression = arguments[0];
+            var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
+            var ast = AstExpression.In(stringTranslation.Ast, new BsonArray { BsonNull.Value, "" });
 
-            if (method.Is(StringMethod.IsNullOrEmpty))
-            {
-                var stringExpression = arguments[0];
-                var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
-                var ast = AstExpression.In(stringTranslation.Ast, new BsonArray { BsonNull.Value, "" });
-
-                return new TranslatedExpression(expression, ast, new BooleanSerializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, new BooleanSerializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

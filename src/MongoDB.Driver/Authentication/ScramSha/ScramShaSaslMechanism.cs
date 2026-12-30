@@ -18,102 +18,101 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Driver.Authentication.ScramSha;
+
+internal sealed class ScramShaSaslMechanism : ISaslMechanism
 {
-    internal sealed class ScramShaSaslMechanism : ISaslMechanism
+    public const string ScramSha1MechanismName = "SCRAM-SHA-1";
+    public const string ScramSha256MechanismName = "SCRAM-SHA-256";
+
+    public static ScramShaSaslMechanism CreateScramSha1Mechanism(SaslContext context)
+        => CreateScramSha1Mechanism(context, DefaultRandom.Instance);
+
+    internal static ScramShaSaslMechanism CreateScramSha1Mechanism(SaslContext context, IRandom random)
+        => Create(context, ScramSha1MechanismName, new ScramSha1Algorithm(), random);
+
+    public static ScramShaSaslMechanism CreateScramSha256Mechanism(SaslContext context)
+        => CreateScramSha256Mechanism(context, DefaultRandom.Instance);
+
+    internal static ScramShaSaslMechanism CreateScramSha256Mechanism(SaslContext context, IRandom random)
+        => Create(context, ScramSha256MechanismName, new ScramSha256Algorithm(), random);
+
+    private static ScramShaSaslMechanism Create(
+        SaslContext context,
+        string mechanismName,
+        IScramShaAlgorithm algorithm,
+        IRandom random)
     {
-        public const string ScramSha1MechanismName = "SCRAM-SHA-1";
-        public const string ScramSha256MechanismName = "SCRAM-SHA-256";
-
-        public static ScramShaSaslMechanism CreateScramSha1Mechanism(SaslContext context)
-            => CreateScramSha1Mechanism(context, DefaultRandom.Instance);
-
-        internal static ScramShaSaslMechanism CreateScramSha1Mechanism(SaslContext context, IRandom random)
-            => Create(context, ScramSha1MechanismName, new ScramSha1Algorithm(), random);
-
-        public static ScramShaSaslMechanism CreateScramSha256Mechanism(SaslContext context)
-            => CreateScramSha256Mechanism(context, DefaultRandom.Instance);
-
-        internal static ScramShaSaslMechanism CreateScramSha256Mechanism(SaslContext context, IRandom random)
-            => Create(context, ScramSha256MechanismName, new ScramSha256Algorithm(), random);
-
-        private static ScramShaSaslMechanism Create(
-            SaslContext context,
-            string mechanismName,
-            IScramShaAlgorithm algorithm,
-            IRandom random)
+        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(random, nameof(random));
+        if (context.Mechanism != mechanismName)
         {
-            Ensure.IsNotNull(context, nameof(context));
-            Ensure.IsNotNull(random, nameof(random));
-            if (context.Mechanism != mechanismName)
-            {
-                throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
-            }
-
-            UsernamePasswordCredential credential;
-            if (context.IdentityEvidence is PasswordEvidence passwordEvidence)
-            {
-                credential = new UsernamePasswordCredential(
-                    context.Identity.Source,
-                    context.Identity.Username,
-                    passwordEvidence.ToInsecureString());
-            }
-            else
-            {
-                throw new NotSupportedException($"{mechanismName} auth mechanism require password.");
-            }
-
-            return new ScramShaSaslMechanism(mechanismName, algorithm, credential, random, new ScramCache());
+            throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
         }
 
-        private readonly IScramShaAlgorithm _algorithm;
-        private readonly ScramCache _cache;
-        private readonly UsernamePasswordCredential _credential;
-        private readonly IRandom _random;
-
-        private ScramShaSaslMechanism(
-            string mechanismName,
-            IScramShaAlgorithm algorithm,
-            UsernamePasswordCredential credential,
-            IRandom random,
-            ScramCache cache)
+        UsernamePasswordCredential credential;
+        if (context.IdentityEvidence is PasswordEvidence passwordEvidence)
         {
-            Name = mechanismName;
-            _algorithm = algorithm;
-            _credential = credential;
-            _random = random;
-            _cache = cache;
+            credential = new UsernamePasswordCredential(
+                context.Identity.Source,
+                context.Identity.Username,
+                passwordEvidence.ToInsecureString());
+        }
+        else
+        {
+            throw new NotSupportedException($"{mechanismName} auth mechanism require password.");
         }
 
-        public string DatabaseName => _credential.Source;
+        return new ScramShaSaslMechanism(mechanismName, algorithm, credential, random, new ScramCache());
+    }
 
-        public string Name { get; }
+    private readonly IScramShaAlgorithm _algorithm;
+    private readonly ScramCache _cache;
+    private readonly UsernamePasswordCredential _credential;
+    private readonly IRandom _random;
 
-        public ISaslStep CreateSpeculativeAuthenticationStep()
-            => Initialize(null, null);
+    private ScramShaSaslMechanism(
+        string mechanismName,
+        IScramShaAlgorithm algorithm,
+        UsernamePasswordCredential credential,
+        IRandom random,
+        ScramCache cache)
+    {
+        Name = mechanismName;
+        _algorithm = algorithm;
+        _credential = credential;
+        _random = random;
+        _cache = cache;
+    }
 
-        public BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand)
-        {
-            startCommand.Add("options", new BsonDocument("skipEmptyExchange", true));
-            return startCommand;
-        }
+    public string DatabaseName => _credential.Source;
 
-        public ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description)
-            => new ScramShaFirstSaslStep(_algorithm, _credential, _random, _cache);
+    public string Name { get; }
 
-        public void OnReAuthenticationRequired()
-        {
-        }
+    public ISaslStep CreateSpeculativeAuthenticationStep()
+        => Initialize(null, null);
 
-        public bool TryHandleAuthenticationException(
-            MongoException exception,
-            ISaslStep step,
-            SaslConversation conversation,
-            ConnectionDescription description,
-            out ISaslStep nextStep)
-        {
-            nextStep = null;
-            return false;
-        }
+    public BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand)
+    {
+        startCommand.Add("options", new BsonDocument("skipEmptyExchange", true));
+        return startCommand;
+    }
+
+    public ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description)
+        => new ScramShaFirstSaslStep(_algorithm, _credential, _random, _cache);
+
+    public void OnReAuthenticationRequired()
+    {
+    }
+
+    public bool TryHandleAuthenticationException(
+        MongoException exception,
+        ISaslStep step,
+        SaslConversation conversation,
+        ConnectionDescription description,
+        out ISaslStep nextStep)
+    {
+        nextStep = null;
+        return false;
     }
 }

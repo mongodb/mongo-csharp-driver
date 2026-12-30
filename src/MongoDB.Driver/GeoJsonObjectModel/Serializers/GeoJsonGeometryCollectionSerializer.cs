@@ -18,121 +18,120 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonGeometryCollection value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonGeometryCollectionSerializer<TCoordinates> : ClassSerializerBase<GeoJsonGeometryCollection<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
-    /// <summary>
-    /// Represents a serializer for a GeoJsonGeometryCollection value.
-    /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonGeometryCollectionSerializer<TCoordinates> : ClassSerializerBase<GeoJsonGeometryCollection<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    private static class Flags
     {
-        private static class Flags
+        public const long Geometries = 16;
+    }
+
+    private readonly IBsonSerializer<GeoJsonGeometry<TCoordinates>> _geometrySerializer;
+    private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonGeometryCollectionSerializer{TCoordinates}"/> class.
+    /// </summary>
+    public GeoJsonGeometryCollectionSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
+    {
+    }
+
+    internal GeoJsonGeometryCollectionSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _geometrySerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonGeometry<TCoordinates>>();
+        _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
+        (
+            serializationDomain,
+            "GeometryCollection",
+            new SerializerHelper.Member("geometries", Flags.Geometries)
+        );
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonGeometryCollectionSerializer<TCoordinates> other &&
+            object.Equals(_geometrySerializer, other._geometrySerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonGeometryCollection<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var geoJsonObjectArgs = new GeoJsonObjectArgs<TCoordinates>();
+        List<GeoJsonGeometry<TCoordinates>> geometries = null;
+
+        _helper.DeserializeMembers(context, (elementName, flag) =>
         {
-            public const long Geometries = 16;
-        }
-
-        private readonly IBsonSerializer<GeoJsonGeometry<TCoordinates>> _geometrySerializer;
-        private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonGeometryCollectionSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonGeometryCollectionSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
-        {
-        }
-
-        internal GeoJsonGeometryCollectionSerializer(IBsonSerializationDomain serializationDomain)
-        {
-            _geometrySerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonGeometry<TCoordinates>>();
-            _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
-            (
-                serializationDomain,
-                "GeometryCollection",
-                new SerializerHelper.Member("geometries", Flags.Geometries)
-            );
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonGeometryCollectionSerializer<TCoordinates> other &&
-                object.Equals(_geometrySerializer, other._geometrySerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonGeometryCollection<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var geoJsonObjectArgs = new GeoJsonObjectArgs<TCoordinates>();
-            List<GeoJsonGeometry<TCoordinates>> geometries = null;
-
-            _helper.DeserializeMembers(context, (elementName, flag) =>
+            switch (flag)
             {
-                switch (flag)
-                {
-                    case Flags.Geometries: geometries = DeserializeGeometries(context); break;
-                    default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonObjectArgs); break;
-                }
-            });
-
-            return new GeoJsonGeometryCollection<TCoordinates>(geoJsonObjectArgs, geometries);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonGeometryCollection<TCoordinates> value)
-        {
-            _helper.SerializeMembers(context, value, SerializeDerivedMembers);
-        }
-
-        private List<GeoJsonGeometry<TCoordinates>> DeserializeGeometries(BsonDeserializationContext context)
-        {
-            var bsonReader = context.Reader;
-
-            bsonReader.ReadStartArray();
-            var geometries = new List<GeoJsonGeometry<TCoordinates>>();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var geometry = _geometrySerializer.Deserialize(context);
-                geometries.Add(geometry);
+                case Flags.Geometries: geometries = DeserializeGeometries(context); break;
+                default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonObjectArgs); break;
             }
-            bsonReader.ReadEndArray();
+        });
 
-            return geometries;
-        }
+        return new GeoJsonGeometryCollection<TCoordinates>(geoJsonObjectArgs, geometries);
+    }
 
-        private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonGeometryCollection<TCoordinates> value)
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonGeometryCollection<TCoordinates> value)
+    {
+        _helper.SerializeMembers(context, value, SerializeDerivedMembers);
+    }
+
+    private List<GeoJsonGeometry<TCoordinates>> DeserializeGeometries(BsonDeserializationContext context)
+    {
+        var bsonReader = context.Reader;
+
+        bsonReader.ReadStartArray();
+        var geometries = new List<GeoJsonGeometry<TCoordinates>>();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
-            SerializeGeometries(context, value.Geometries);
+            var geometry = _geometrySerializer.Deserialize(context);
+            geometries.Add(geometry);
         }
+        bsonReader.ReadEndArray();
 
-        private void SerializeGeometries(BsonSerializationContext context, IEnumerable<GeoJsonGeometry<TCoordinates>> geometries)
+        return geometries;
+    }
+
+    private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonGeometryCollection<TCoordinates> value)
+    {
+        SerializeGeometries(context, value.Geometries);
+    }
+
+    private void SerializeGeometries(BsonSerializationContext context, IEnumerable<GeoJsonGeometry<TCoordinates>> geometries)
+    {
+        var bsonWriter = context.Writer;
+
+        bsonWriter.WriteName("geometries");
+        bsonWriter.WriteStartArray();
+        foreach (var geometry in geometries)
         {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteName("geometries");
-            bsonWriter.WriteStartArray();
-            foreach (var geometry in geometries)
-            {
-                _geometrySerializer.Serialize(context, geometry);
-            }
-            bsonWriter.WriteEndArray();
+            _geometrySerializer.Serialize(context, geometry);
         }
+        bsonWriter.WriteEndArray();
     }
 }

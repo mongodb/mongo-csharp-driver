@@ -16,32 +16,31 @@
 using System;
 using System.Linq;
 
-namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
+namespace MongoDB.Bson.TestHelpers.JsonDrivenTests;
+
+public static class JsonDrivenHelper
 {
-    public static class JsonDrivenHelper
+    public static void EnsureAllFieldsAreValid(BsonDocument document, params string[] expectedNames)
     {
-        public static void EnsureAllFieldsAreValid(BsonDocument document, params string[] expectedNames)
+        foreach (var actualName in document.Names)
         {
-            foreach (var actualName in document.Names)
+            if (!expectedNames.Contains(actualName))
             {
-                if (!expectedNames.Contains(actualName))
-                {
-                    throw new FormatException($"Invalid field: {actualName}.");
-                }
+                throw new FormatException($"Invalid field: {actualName}.");
             }
         }
+    }
 
-        public static void EnsureFieldEquals(BsonDocument document, string name, BsonValue value)
+    public static void EnsureFieldEquals(BsonDocument document, string name, BsonValue value)
+    {
+        if (!document.Contains(name))
         {
-            if (!document.Contains(name))
-            {
-                throw new FormatException($"Missing field: \"{name}\".");
-            }
+            throw new FormatException($"Missing field: \"{name}\".");
+        }
 
-            if (!document[name].Equals(value))
-            {
-                throw new FormatException($"Field \"{name}\" has an invalid value: {value.ToJson()}.");
-            }
+        if (!document[name].Equals(value))
+        {
+            throw new FormatException($"Field \"{name}\" has an invalid value: {value.ToJson()}.");
         }
     }
 }

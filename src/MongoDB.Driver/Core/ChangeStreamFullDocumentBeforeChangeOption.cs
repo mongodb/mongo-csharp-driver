@@ -13,34 +13,33 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Change stream FullDocumentBeforeChange option.
+/// </summary>
+public enum ChangeStreamFullDocumentBeforeChangeOption
 {
     /// <summary>
-    /// Change stream FullDocumentBeforeChange option.
+    /// Do not send this option to the server.
+    /// Server's default is to not return the full document before change.
     /// </summary>
-    public enum ChangeStreamFullDocumentBeforeChangeOption
-    {
-        /// <summary>
-        /// Do not send this option to the server.
-        /// Server's default is to not return the full document before change.
-        /// </summary>
-        Default = 0,
+    Default = 0,
 
-        /// <summary>
-        /// Do not return the full document before change.
-        /// </summary>
-        Off,
+    /// <summary>
+    /// Do not return the full document before change.
+    /// </summary>
+    Off,
 
-        /// <summary>
-        /// Returns the pre-image of the modified document for replace, update and delete
-        /// change events if the pre-image for this event is available.
-        /// </summary>
-        WhenAvailable,
+    /// <summary>
+    /// Returns the pre-image of the modified document for replace, update and delete
+    /// change events if the pre-image for this event is available.
+    /// </summary>
+    WhenAvailable,
 
-        /// <summary>
-        /// Same behavior as 'whenAvailable' except that
-        /// an error is raised if the pre-image is not available.
-        /// </summary>
-        Required
-    }
+    /// <summary>
+    /// Same behavior as 'whenAvailable' except that
+    /// an error is raised if the pre-image is not available.
+    /// </summary>
+    Required
 }

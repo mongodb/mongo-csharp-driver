@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstSampleStage : AstStage
 {
-    internal sealed class AstSampleStage : AstStage
+    private readonly long _size;
+
+    public AstSampleStage(long size)
     {
-        private readonly long _size;
+        _size = Ensure.IsGreaterThanZero(size, nameof(size));
+    }
 
-        public AstSampleStage(long size)
-        {
-            _size = Ensure.IsGreaterThanZero(size, nameof(size));
-        }
+    public override AstNodeType NodeType => AstNodeType.SampleStage;
+    public long SampleSize => _size;
 
-        public override AstNodeType NodeType => AstNodeType.SampleStage;
-        public long SampleSize => _size;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSampleStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSampleStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$sample", new BsonDocument("size", _size));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$sample", new BsonDocument("size", _size));
     }
 }

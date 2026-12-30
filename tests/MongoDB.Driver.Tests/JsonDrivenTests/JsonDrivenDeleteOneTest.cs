@@ -21,85 +21,84 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenDeleteOneTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenDeleteOneTest : JsonDrivenCollectionTest
+    private FilterDefinition<BsonDocument> _filter;
+    private readonly DeleteOptions _options = new DeleteOptions();
+    private DeleteResult _result;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenDeleteOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private FilterDefinition<BsonDocument> _filter;
-        private readonly DeleteOptions _options = new DeleteOptions();
-        private DeleteResult _result;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenDeleteOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        foreach (var aspect in _expectedResult.AsBsonDocument)
         {
+            AssertResultAspect(aspect.Name, aspect.Value);
+        }
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = _collection.DeleteOne(_filter, _options, cancellationToken);
+        }
+        else
+        {
+            _result = _collection.DeleteOne(_session, _filter, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = await _collection.DeleteOneAsync(_filter, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            _result = await _collection.DeleteOneAsync(_session, _filter, _options, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
+        base.SetArgument(name, value);
+    }
+
+    private void AssertResultAspect(string name, BsonValue expectedValue)
+    {
+        switch (name)
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
-            base.Arrange(document);
-        }
+            case "deletedCount":
+                _result.DeletedCount.Should().Be(expectedValue.ToInt64());
+                break;
 
-        protected override void AssertResult()
-        {
-            foreach (var aspect in _expectedResult.AsBsonDocument)
-            {
-                AssertResultAspect(aspect.Name, aspect.Value);
-            }
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = _collection.DeleteOne(_filter, _options, cancellationToken);
-            }
-            else
-            {
-                _result = _collection.DeleteOne(_session, _filter, _options, cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = await _collection.DeleteOneAsync(_filter, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                _result = await _collection.DeleteOneAsync(_session, _filter, _options, cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private void AssertResultAspect(string name, BsonValue expectedValue)
-        {
-            switch (name)
-            {
-                case "deletedCount":
-                    _result.DeletedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                default:
-                    throw new FormatException($"Invalid DeleteOne result aspect: {name}.");
-            }
+            default:
+                throw new FormatException($"Invalid DeleteOne result aspect: {name}.");
         }
     }
 }

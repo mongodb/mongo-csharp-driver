@@ -16,28 +16,27 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal class TranslatedFilterField
 {
-    internal class TranslatedFilterField
+    private readonly AstFilterField _ast;
+    private readonly IBsonSerializer _serializer;
+
+    public TranslatedFilterField(AstFilterField ast, IBsonSerializer serializer)
     {
-        private readonly AstFilterField _ast;
-        private readonly IBsonSerializer _serializer;
-
-        public TranslatedFilterField(AstFilterField ast, IBsonSerializer serializer)
-        {
-            _ast = ast;
-            _serializer = serializer;
-        }
-
-        public AstFilterField Ast => _ast;
-        public IBsonSerializer Serializer => _serializer;
-
-        public TranslatedFilterField SubField(string subFieldName, IBsonSerializer subFieldSerializer)
-        {
-            var astSubField = _ast.SubField(subFieldName);
-            return new TranslatedFilterField(astSubField, subFieldSerializer);
-        }
-
-        public override string ToString() => _ast.ToString();
+        _ast = ast;
+        _serializer = serializer;
     }
+
+    public AstFilterField Ast => _ast;
+    public IBsonSerializer Serializer => _serializer;
+
+    public TranslatedFilterField SubField(string subFieldName, IBsonSerializer subFieldSerializer)
+    {
+        var astSubField = _ast.SubField(subFieldName);
+        return new TranslatedFilterField(astSubField, subFieldSerializer);
+    }
+
+    public override string ToString() => _ast.ToString();
 }

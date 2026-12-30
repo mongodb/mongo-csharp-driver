@@ -17,25 +17,24 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+// Regression test for CSHARP-350.
+public class JsonElementNameWithSpecialCharactersTests
 {
-    // Regression test for CSHARP-350.
-    public class JsonElementNameWithSpecialCharactersTests
+    [Fact]
+    public void TestNamesWithUnderscoreAndDollar()
     {
-        [Fact]
-        public void TestNamesWithUnderscoreAndDollar()
+        var names = new string[]
         {
-            var names = new string[]
-            {
-                "_x", "x_", "x_x", "_x_",
-                "$x", "x$", "x$x", "$x$"
-            };
-            foreach (var name in names)
-            {
-                var json = string.Format("{{ {0} : 1 }}", name); ;
-                var document = BsonSerializer.Deserialize<BsonDocument>(json);
-                Assert.Equal(1, document[name].AsInt32);
-            }
+            "_x", "x_", "x_x", "_x_",
+            "$x", "x$", "x$x", "$x$"
+        };
+        foreach (var name in names)
+        {
+            var json = string.Format("{{ {0} : 1 }}", name); ;
+            var document = BsonSerializer.Deserialize<BsonDocument>(json);
+            Assert.Equal(1, document[name].AsInt32);
         }
     }
 }

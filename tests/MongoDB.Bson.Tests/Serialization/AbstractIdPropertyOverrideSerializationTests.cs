@@ -16,28 +16,27 @@
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-803.
+public class AbstractIdPropertyOverrideSerializationTests
 {
-    // Regression test for CSHARP-803.
-    public class AbstractIdPropertyOverrideSerializationTests
+    private abstract class BaseClassWithProperty
     {
-        private abstract class BaseClassWithProperty
-        {
-            public abstract int Id { get; set; }
-        }
+        public abstract int Id { get; set; }
+    }
 
-        private class PropertyImpl : BaseClassWithProperty
-        {
-            public override int Id { get; set; }
-        }
+    private class PropertyImpl : BaseClassWithProperty
+    {
+        public override int Id { get; set; }
+    }
 
-        [Fact]
-        public void TestSerialization()
-        {
-            var impl = new PropertyImpl { Id = 1 };
-            var doc = impl.ToBsonDocument();
-            var expected = new BsonDocument("_id", 1);
-            Assert.Equal(expected, doc);
-        }
+    [Fact]
+    public void TestSerialization()
+    {
+        var impl = new PropertyImpl { Id = 1 };
+        var doc = impl.ToBsonDocument();
+        var expected = new BsonDocument("_id", 1);
+        Assert.Equal(expected, doc);
     }
 }

@@ -13,21 +13,20 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// IExtensionManager extensions.
+/// </summary>
+public static class ExtensionManagerExtensions
 {
     /// <summary>
-    /// IExtensionManager extensions.
+    /// Registers the AutoEncryption Provider.
     /// </summary>
-    public static class ExtensionManagerExtensions
+    /// <param name="extensionManager">The extension manager.</param>
+    public static IExtensionManager AddAutoEncryption(this IExtensionManager extensionManager)
     {
-        /// <summary>
-        /// Registers the AutoEncryption Provider.
-        /// </summary>
-        /// <param name="extensionManager">The extension manager.</param>
-        public static IExtensionManager AddAutoEncryption(this IExtensionManager extensionManager)
-        {
-            extensionManager.AutoEncryptionProvider.Register(AutoEncryptionLibMongoCryptController.Create);
-            return extensionManager;
-        }
+        extensionManager.AutoEncryptionProvider.Register(AutoEncryptionLibMongoCryptController.Create);
+        return extensionManager;
     }
 }

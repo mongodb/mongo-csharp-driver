@@ -27,59 +27,196 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator
 {
-    internal static class StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator
+    private static readonly IReadOnlyMethodInfoSet s_translatableOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_withComparisonTypeOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_withIgnoreCaseAndCultureOverloads;
+
+    static StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator()
     {
-        private static readonly IReadOnlyMethodInfoSet __translatableOverloads;
-        private static readonly IReadOnlyMethodInfoSet __withComparisonTypeOverloads;
-        private static readonly IReadOnlyMethodInfoSet __withIgnoreCaseAndCultureOverloads;
+        s_translatableOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.StartsWithWithChar,
+            StringMethod.StartsWithWithString,
+            StringMethod.StartsWithWithStringAndComparisonType,
+            StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture,
+            StringMethod.ContainsWithChar,
+            StringMethod.ContainsWithCharAndComparisonType,
+            StringMethod.ContainsWithString,
+            StringMethod.ContainsWithStringAndComparisonType,
+            StringMethod.EndsWithWithChar,
+            StringMethod.EndsWithWithString,
+            StringMethod.EndsWithWithStringAndComparisonType,
+            StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture
+        ]);
 
-        static StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator()
+        s_withComparisonTypeOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.StartsWithWithStringAndComparisonType,
+            StringMethod.ContainsWithCharAndComparisonType,
+            StringMethod.ContainsWithStringAndComparisonType,
+            StringMethod.EndsWithWithStringAndComparisonType
+        ]);
+
+        s_withIgnoreCaseAndCultureOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture,
+            StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture
+        ]);
+    }
+
+    public static bool CanTranslate(MethodCallExpression expression)
+    {
+        var method = expression.Method;
+
+        if (method.IsOneOf(s_translatableOverloads))
         {
-            __translatableOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.StartsWithWithChar,
-                StringMethod.StartsWithWithString,
-                StringMethod.StartsWithWithStringAndComparisonType,
-                StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture,
-                StringMethod.ContainsWithChar,
-                StringMethod.ContainsWithCharAndComparisonType,
-                StringMethod.ContainsWithString,
-                StringMethod.ContainsWithStringAndComparisonType,
-                StringMethod.EndsWithWithChar,
-                StringMethod.EndsWithWithString,
-                StringMethod.EndsWithWithStringAndComparisonType,
-                StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture
-            ]);
-
-            __withComparisonTypeOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.StartsWithWithStringAndComparisonType,
-                StringMethod.ContainsWithCharAndComparisonType,
-                StringMethod.ContainsWithStringAndComparisonType,
-                StringMethod.EndsWithWithStringAndComparisonType
-            ]);
-
-            __withIgnoreCaseAndCultureOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture,
-                StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture
-            ]);
+            return true;
         }
 
-        public static bool CanTranslate(MethodCallExpression expression)
+        // on .NET Framework string.Contains(char) compiles to Enumerable.Contains<char>(string, char)
+        // on all frameworks we will translate Enumerable.Contains<char>(string, char) the same as string.Contains(char)
+        if (method.Is(EnumerableMethod.Contains) && expression.Arguments[0].Type == typeof(string))
         {
-            var method = expression.Method;
+            return true;
+        }
 
-            if (method.IsOneOf(__translatableOverloads))
+        return false;
+    }
+
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (CanTranslate(expression))
+        {
+            Expression objectExpression;
+            if (method.Is(EnumerableMethod.Contains))
             {
-                return true;
+                objectExpression = arguments[0];
+                arguments = new ReadOnlyCollection<Expression>(arguments.Skip(1).ToList());
+
+                if (objectExpression.Type != typeof(string))
+                {
+                    throw new ExpressionNotSupportedException(objectExpression, expression, because: "type implementing IEnumerable<char> is not string");
+                }
+            }
+            else
+            {
+                objectExpression = expression.Object;
             }
 
-            // on .NET Framework string.Contains(char) compiles to Enumerable.Contains<char>(string, char)
-            // on all frameworks we will translate Enumerable.Contains<char>(string, char) the same as string.Contains(char)
-            if (method.Is(EnumerableMethod.Contains) && expression.Arguments[0].Type == typeof(string))
+            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+            var valueExpression = arguments[0];
+            TranslatedExpression valueTranslation;
+            if (valueExpression.Type == typeof(char) &&
+                valueExpression is ConstantExpression constantValueExpression)
+            {
+                var c = (char)constantValueExpression.Value;
+                var value = new string(c, 1);
+                valueTranslation = new TranslatedExpression(valueExpression, value, objectTranslation.Serializer);
+            }
+            else
+            {
+                valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+                if (valueTranslation.Serializer is IRepresentationConfigurable representationConfigurable &&
+                    representationConfigurable.Representation != BsonType.String)
+                {
+                    throw new ExpressionNotSupportedException(valueExpression, expression, because: "it is not serialized as a string");
+                }
+            }
+            bool ignoreCase = false;
+            if (IsWithComparisonTypeMethod(method))
+            {
+                var comparisonTypeExpression = arguments[1];
+                ignoreCase = GetIgnoreCaseFromComparisonType(comparisonTypeExpression);
+            }
+            if (IsWithIgnoreCaseAndCultureMethod(method))
+            {
+                var ignoreCaseExpression = arguments[1];
+                var cultureExpression = arguments[2];
+                ignoreCase = GetIgnoreCaseFromIgnoreCaseAndCulture(ignoreCaseExpression, cultureExpression);
+            }
+            var stringAst = objectTranslation.Ast;
+            var substringAst = valueTranslation.Ast;
+            if (ignoreCase)
+            {
+                stringAst = AstExpression.ToLower(stringAst);
+                substringAst = AstExpression.ToLower(substringAst);
+            }
+            var ast = CreateAst(method.Name, stringAst, substringAst);
+            return new TranslatedExpression(expression, ast, new BooleanSerializer());
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+
+        static AstExpression CreateAst(string methodName, AstExpression stringAst, AstExpression substringAst)
+        {
+            return methodName switch
+            {
+                "StartsWith" => CreateStartsWithAst(stringAst, substringAst),
+                "Contains" => CreateContainsAst(stringAst, substringAst),
+                "EndsWith" => CreateEndsWithAst(stringAst, substringAst),
+                _ => throw new InvalidOperationException()
+            };
+
+            static AstExpression CreateStartsWithAst(AstExpression stringAst, AstExpression substringAst)
+            {
+                return AstExpression.Eq(AstExpression.IndexOfCP(stringAst, substringAst), 0);
+            }
+
+            static AstExpression CreateContainsAst(AstExpression stringAst, AstExpression substringAst)
+            {
+                return AstExpression.Gte(AstExpression.IndexOfCP(stringAst, substringAst), 0);
+            }
+
+            static AstExpression CreateEndsWithAst(AstExpression stringAst, AstExpression substringAst)
+            {
+                var (stringVar, stringSimpleAst) = AstExpression.UseVarIfNotSimple("string", stringAst);
+                var (substringVar, substringSimpleAst) = AstExpression.UseVarIfNotSimple("substring", substringAst);
+                var startAst = AstExpression.Subtract(AstExpression.StrLenCP(stringSimpleAst), AstExpression.StrLenCP(substringSimpleAst));
+                var startVar = AstExpression.Var("start");
+                var ast = AstExpression.Let(
+                    var: AstExpression.VarBinding(startVar, startAst),
+                    @in: AstExpression.And(
+                        AstExpression.Gte(startVar, 0),
+                        AstExpression.Eq(AstExpression.IndexOfCP(stringSimpleAst, substringSimpleAst, startVar), startVar)));
+                return AstExpression.Let(stringVar, substringVar, ast);
+            }
+        }
+
+        bool GetIgnoreCaseFromComparisonType(Expression comparisonTypeExpression)
+        {
+            var comparisonType = comparisonTypeExpression.GetConstantValue<StringComparison>(containingExpression: expression);
+            switch (comparisonType)
+            {
+                case StringComparison.CurrentCulture: return false;
+                case StringComparison.CurrentCultureIgnoreCase: return true;
+            }
+
+            throw new ExpressionNotSupportedException(comparisonTypeExpression, expression, because: $"{comparisonType} is not supported");
+        }
+
+        bool GetIgnoreCaseFromIgnoreCaseAndCulture(Expression ignoreCaseExpression, Expression cultureExpression)
+        {
+            var ignoreCase = ignoreCaseExpression.GetConstantValue<bool>(containingExpression: expression);
+            var culture = cultureExpression.GetConstantValue<CultureInfo>(containingExpression: expression);
+
+            if (culture != CultureInfo.CurrentCulture)
+            {
+                throw new ExpressionNotSupportedException(cultureExpression, expression, because: "the supplied culture is not the current culture");
+            }
+
+            return ignoreCase;
+        }
+
+        bool IsWithComparisonTypeMethod(MethodInfo method)
+        {
+            if (method.IsOneOf(s_withComparisonTypeOverloads))
             {
                 return true;
             }
@@ -87,152 +224,14 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             return false;
         }
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        bool IsWithIgnoreCaseAndCultureMethod(MethodInfo method)
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (CanTranslate(expression))
+            if (method.IsOneOf(s_withIgnoreCaseAndCultureOverloads))
             {
-                Expression objectExpression;
-                if (method.Is(EnumerableMethod.Contains))
-                {
-                    objectExpression = arguments[0];
-                    arguments = new ReadOnlyCollection<Expression>(arguments.Skip(1).ToList());
-
-                    if (objectExpression.Type != typeof(string))
-                    {
-                        throw new ExpressionNotSupportedException(objectExpression, expression, because: "type implementing IEnumerable<char> is not string");
-                    }
-                }
-                else
-                {
-                    objectExpression = expression.Object;
-                }
-
-                var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
-                var valueExpression = arguments[0];
-                TranslatedExpression valueTranslation;
-                if (valueExpression.Type == typeof(char) &&
-                    valueExpression is ConstantExpression constantValueExpression)
-                {
-                    var c = (char)constantValueExpression.Value;
-                    var value = new string(c, 1);
-                    valueTranslation = new TranslatedExpression(valueExpression, value, objectTranslation.Serializer);
-                }
-                else
-                {
-                    valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                    if (valueTranslation.Serializer is IRepresentationConfigurable representationConfigurable &&
-                        representationConfigurable.Representation != BsonType.String)
-                    {
-                        throw new ExpressionNotSupportedException(valueExpression, expression, because: "it is not serialized as a string");
-                    }
-                }
-                bool ignoreCase = false;
-                if (IsWithComparisonTypeMethod(method))
-                {
-                    var comparisonTypeExpression = arguments[1];
-                    ignoreCase = GetIgnoreCaseFromComparisonType(comparisonTypeExpression);
-                }
-                if (IsWithIgnoreCaseAndCultureMethod(method))
-                {
-                    var ignoreCaseExpression = arguments[1];
-                    var cultureExpression = arguments[2];
-                    ignoreCase = GetIgnoreCaseFromIgnoreCaseAndCulture(ignoreCaseExpression, cultureExpression);
-                }
-                var stringAst = objectTranslation.Ast;
-                var substringAst = valueTranslation.Ast;
-                if (ignoreCase)
-                {
-                    stringAst = AstExpression.ToLower(stringAst);
-                    substringAst = AstExpression.ToLower(substringAst);
-                }
-                var ast = CreateAst(method.Name, stringAst, substringAst);
-                return new TranslatedExpression(expression, ast, new BooleanSerializer());
+                return true;
             }
 
-            throw new ExpressionNotSupportedException(expression);
-
-            static AstExpression CreateAst(string methodName, AstExpression stringAst, AstExpression substringAst)
-            {
-                return methodName switch
-                {
-                    "StartsWith" => CreateStartsWithAst(stringAst, substringAst),
-                    "Contains" => CreateContainsAst(stringAst, substringAst),
-                    "EndsWith" => CreateEndsWithAst(stringAst, substringAst),
-                    _ => throw new InvalidOperationException()
-                };
-
-                static AstExpression CreateStartsWithAst(AstExpression stringAst, AstExpression substringAst)
-                {
-                    return AstExpression.Eq(AstExpression.IndexOfCP(stringAst, substringAst), 0);
-                }
-
-                static AstExpression CreateContainsAst(AstExpression stringAst, AstExpression substringAst)
-                {
-                    return AstExpression.Gte(AstExpression.IndexOfCP(stringAst, substringAst), 0);
-                }
-
-                static AstExpression CreateEndsWithAst(AstExpression stringAst, AstExpression substringAst)
-                {
-                    var (stringVar, stringSimpleAst) = AstExpression.UseVarIfNotSimple("string", stringAst);
-                    var (substringVar, substringSimpleAst) = AstExpression.UseVarIfNotSimple("substring", substringAst);
-                    var startAst = AstExpression.Subtract(AstExpression.StrLenCP(stringSimpleAst), AstExpression.StrLenCP(substringSimpleAst));
-                    var startVar = AstExpression.Var("start");
-                    var ast = AstExpression.Let(
-                        var: AstExpression.VarBinding(startVar, startAst),
-                        @in: AstExpression.And(
-                            AstExpression.Gte(startVar, 0),
-                            AstExpression.Eq(AstExpression.IndexOfCP(stringSimpleAst, substringSimpleAst, startVar), startVar)));
-                    return AstExpression.Let(stringVar, substringVar, ast);
-                }
-            }
-
-            bool GetIgnoreCaseFromComparisonType(Expression comparisonTypeExpression)
-            {
-                var comparisonType = comparisonTypeExpression.GetConstantValue<StringComparison>(containingExpression: expression);
-                switch (comparisonType)
-                {
-                    case StringComparison.CurrentCulture: return false;
-                    case StringComparison.CurrentCultureIgnoreCase: return true;
-                }
-
-                throw new ExpressionNotSupportedException(comparisonTypeExpression, expression, because: $"{comparisonType} is not supported");
-            }
-
-            bool GetIgnoreCaseFromIgnoreCaseAndCulture(Expression ignoreCaseExpression, Expression cultureExpression)
-            {
-                var ignoreCase = ignoreCaseExpression.GetConstantValue<bool>(containingExpression: expression);
-                var culture = cultureExpression.GetConstantValue<CultureInfo>(containingExpression: expression);
-
-                if (culture != CultureInfo.CurrentCulture)
-                {
-                    throw new ExpressionNotSupportedException(cultureExpression, expression, because: "the supplied culture is not the current culture");
-                }
-
-                return ignoreCase;
-            }
-
-            bool IsWithComparisonTypeMethod(MethodInfo method)
-            {
-                if (method.IsOneOf(__withComparisonTypeOverloads))
-                {
-                    return true;
-                }
-
-                return false;
-            }
-
-            bool IsWithIgnoreCaseAndCultureMethod(MethodInfo method)
-            {
-                if (method.IsOneOf(__withIgnoreCaseAndCultureOverloads))
-                {
-                    return true;
-                }
-
-                return false;
-            }
+            return false;
         }
     }
 }

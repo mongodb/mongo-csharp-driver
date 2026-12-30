@@ -15,21 +15,20 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies that the class's IdMember should be null.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+public class BsonNoIdAttribute : Attribute, IBsonPostProcessingAttribute
 {
     /// <summary>
-    /// Specifies that the class's IdMember should be null.
+    /// Applies the post processing attribute to the class map.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
-    public class BsonNoIdAttribute : Attribute, IBsonPostProcessingAttribute
+    /// <param name="classMap">The class map.</param>
+    public void PostProcess(BsonClassMap classMap)
     {
-        /// <summary>
-        /// Applies the post processing attribute to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void PostProcess(BsonClassMap classMap)
-        {
-            classMap.SetIdMember(null);
-        }
+        classMap.SetIdMember(null);
     }
 }

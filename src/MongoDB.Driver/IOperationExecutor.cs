@@ -17,32 +17,31 @@ using System;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal interface IOperationExecutor : IDisposable
 {
-    internal interface IOperationExecutor : IDisposable
-    {
-        TResult ExecuteReadOperation<TResult>(
-            OperationContext operationContext,
-            IReadOperation<TResult> operation,
-            ReadPreference readPreference,
-            bool allowChannelPinning);
+    TResult ExecuteReadOperation<TResult>(
+        OperationContext operationContext,
+        IReadOperation<TResult> operation,
+        ReadPreference readPreference,
+        bool allowChannelPinning);
 
-        Task<TResult> ExecuteReadOperationAsync<TResult>(
-            OperationContext operationContext,
-            IReadOperation<TResult> operation,
-            ReadPreference readPreference,
-            bool allowChannelPinning);
+    Task<TResult> ExecuteReadOperationAsync<TResult>(
+        OperationContext operationContext,
+        IReadOperation<TResult> operation,
+        ReadPreference readPreference,
+        bool allowChannelPinning);
 
-        TResult ExecuteWriteOperation<TResult>(
-            OperationContext operationContext,
-            IWriteOperation<TResult> operation,
-            bool allowChannelPinning);
+    TResult ExecuteWriteOperation<TResult>(
+        OperationContext operationContext,
+        IWriteOperation<TResult> operation,
+        bool allowChannelPinning);
 
-        Task<TResult> ExecuteWriteOperationAsync<TResult>(
-            OperationContext operationContext,
-            IWriteOperation<TResult> operation,
-            bool allowChannelPinning);
+    Task<TResult> ExecuteWriteOperationAsync<TResult>(
+        OperationContext operationContext,
+        IWriteOperation<TResult> operation,
+        bool allowChannelPinning);
 
-        IClientSessionHandle StartImplicitSession();
-    }
+    IClientSessionHandle StartImplicitSession();
 }

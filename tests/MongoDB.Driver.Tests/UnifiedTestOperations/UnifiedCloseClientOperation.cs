@@ -19,53 +19,52 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.TestHelpers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedCloseClientOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedCloseClientOperation : IUnifiedEntityTestOperation
+    private readonly IMongoClient _client;
+
+    public UnifiedCloseClientOperation(IMongoClient client)
     {
-        private readonly IMongoClient _client;
-
-        public UnifiedCloseClientOperation(IMongoClient client)
-        {
-            _client = client;
-        }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
-        {
-            try
-            {
-                _client.Dispose();
-                return OperationResult.Empty();
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(Execute(cancellationToken));
+        _client = client;
     }
 
-    public class UnifiedCloseClientOperationBuilder
+    public OperationResult Execute(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCloseClientOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            _client.Dispose();
+            return OperationResult.Empty();
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+
+    public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Execute(cancellationToken));
+}
+
+public class UnifiedCloseClientOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedCloseClientOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedCloseClientOperation Build(string targetClientId, BsonDocument arguments)
+    {
+        if (arguments?.ElementCount > 0)
+        {
+            throw new FormatException($"{nameof(UnifiedCloseClientOperationBuilder)} does not expected any arguments.");
         }
 
-        public UnifiedCloseClientOperation Build(string targetClientId, BsonDocument arguments)
-        {
-            if (arguments?.ElementCount > 0)
-            {
-                throw new FormatException($"{nameof(UnifiedCloseClientOperationBuilder)} does not expected any arguments.");
-            }
+        var client = _entityMap.Clients[targetClientId];
 
-            var client = _entityMap.Clients[targetClientId];
-
-            return new(client);
-        }
+        return new(client);
     }
 }

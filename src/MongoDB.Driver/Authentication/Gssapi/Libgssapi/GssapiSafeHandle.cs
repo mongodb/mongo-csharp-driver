@@ -16,14 +16,13 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
-{
-    internal abstract class GssapiSafeHandle : SafeHandle
-    {
-        protected GssapiSafeHandle() : base(IntPtr.Zero, true)
-        {
-        }
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
 
-        public override bool IsInvalid => handle == IntPtr.Zero;
+internal abstract class GssapiSafeHandle : SafeHandle
+{
+    protected GssapiSafeHandle() : base(IntPtr.Zero, true)
+    {
     }
+
+    public override bool IsInvalid => handle == IntPtr.Zero;
 }

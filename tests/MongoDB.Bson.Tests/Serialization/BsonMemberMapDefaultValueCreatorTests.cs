@@ -17,66 +17,65 @@ using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class BsonMemberMapDefaultValueCreatorTests
 {
-    public class BsonMemberMapDefaultValueCreatorTests
+    private class C
     {
-        private class C
-        {
-            public int Id { get; set; }
-            public List<int> L { get; set; }
-        }
+        public int Id { get; set; }
+        public List<int> L { get; set; }
+    }
 
-        static BsonMemberMapDefaultValueCreatorTests()
+    static BsonMemberMapDefaultValueCreatorTests()
+    {
+        BsonClassMap.RegisterClassMap<C>(cm =>
         {
-            BsonClassMap.RegisterClassMap<C>(cm =>
-            {
-                cm.AutoMap();
-                cm.GetMemberMap(c => c.L).SetDefaultValue(() => new List<int>());
-            });
-        }
+            cm.AutoMap();
+            cm.GetMemberMap(c => c.L).SetDefaultValue(() => new List<int>());
+        });
+    }
 
-        [Fact]
-        public void TestEachDefaultValueIsNewInstance()
-        {
-            var json = "{ _id : 1 }";
-            var c = BsonSerializer.Deserialize<C>(json);
-            var d = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(c.L);
-            Assert.NotNull(d.L);
-            Assert.NotSame(c.L, d.L);
-        }
+    [Fact]
+    public void TestEachDefaultValueIsNewInstance()
+    {
+        var json = "{ _id : 1 }";
+        var c = BsonSerializer.Deserialize<C>(json);
+        var d = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(c.L);
+        Assert.NotNull(d.L);
+        Assert.NotSame(c.L, d.L);
+    }
 
-        [Fact]
-        public void TestModifyingEmptyListDoesNotCorruptDefaultValue()
-        {
-            var json = "{ _id : 1 }";
-            var c1 = BsonSerializer.Deserialize<C>(json);
-            c1.L.Add(1);
-            var c2 = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(1, c1.L.Count);
-            Assert.Equal(0, c2.L.Count);
-        }
+    [Fact]
+    public void TestModifyingEmptyListDoesNotCorruptDefaultValue()
+    {
+        var json = "{ _id : 1 }";
+        var c1 = BsonSerializer.Deserialize<C>(json);
+        c1.L.Add(1);
+        var c2 = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(1, c1.L.Count);
+        Assert.Equal(0, c2.L.Count);
+    }
 
-        [Fact]
-        public void TestValueMissing()
-        {
-            var json = "{ _id : 1 }";
-            var c = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(1, c.Id);
-            Assert.NotNull(c.L);
-            Assert.Equal(0, c.L.Count);
-        }
+    [Fact]
+    public void TestValueMissing()
+    {
+        var json = "{ _id : 1 }";
+        var c = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(1, c.Id);
+        Assert.NotNull(c.L);
+        Assert.Equal(0, c.L.Count);
+    }
 
-        [Fact]
-        public void TestValuePresent()
-        {
-            var json = "{ _id : 1, L : [1] }";
-            var c = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(1, c.Id);
-            Assert.NotNull(c.L);
-            Assert.Equal(1, c.L.Count);
-            Assert.Equal(1, c.L[0]);
-        }
+    [Fact]
+    public void TestValuePresent()
+    {
+        var json = "{ _id : 1, L : [1] }";
+        var c = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(1, c.Id);
+        Assert.NotNull(c.L);
+        Assert.Equal(1, c.L.Count);
+        Assert.Equal(1, c.L[0]);
     }
 }

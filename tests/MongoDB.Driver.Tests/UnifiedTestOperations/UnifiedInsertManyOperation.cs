@@ -20,120 +20,119 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedInsertManyOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedInsertManyOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly List<BsonDocument> _documents;
+    private readonly InsertManyOptions _options;
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedInsertManyOperation(
+        IClientSessionHandle session,
+        IMongoCollection<BsonDocument> collection,
+        List<BsonDocument> documents,
+        InsertManyOptions options)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly List<BsonDocument> _documents;
-        private readonly InsertManyOptions _options;
-        private readonly IClientSessionHandle _session;
+        _session = session;
+        _collection = collection;
+        _documents = documents;
+        _options = options;
+    }
 
-        public UnifiedInsertManyOperation(
-            IClientSessionHandle session,
-            IMongoCollection<BsonDocument> collection,
-            List<BsonDocument> documents,
-            InsertManyOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _session = session;
-            _collection = collection;
-            _documents = documents;
-            _options = options;
+            var result = _session == null
+                ? _collection.InsertMany(_documents, _options, cancellationToken)
+                : _collection.InsertMany(_session, _documents, _options, cancellationToken);
+
+            return OperationResult.FromResult(CreateResult(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _session == null
-                    ? _collection.InsertMany(_documents, _options, cancellationToken)
-                    : _collection.InsertMany(_session, _documents, _options, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _session == null
-                    ? await _collection.InsertManyAsync(_documents, _options, cancellationToken)
-                    : await _collection.InsertManyAsync(_session, _documents, _options, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        private static BsonDocument CreateResult(InsertManyResult result)
-        {
-            if (!result.IsAcknowledged)
-            {
-                return null;
-            }
-
-            var insertedIds = new BsonDocument(result.InsertedIds.Select(kv => new BsonElement(kv.Key.ToString(), BsonValue.Create(kv.Value))));
-            return new BsonDocument("insertedIds", insertedIds);
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedInsertManyOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedInsertManyOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _session == null
+                ? await _collection.InsertManyAsync(_documents, _options, cancellationToken)
+                : await _collection.InsertManyAsync(_session, _documents, _options, cancellationToken);
+
+            return OperationResult.FromResult(CreateResult(result));
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+
+    private static BsonDocument CreateResult(InsertManyResult result)
+    {
+        if (!result.IsAcknowledged)
+        {
+            return null;
         }
 
-        public UnifiedInsertManyOperation Build(string targetCollectionId, BsonDocument arguments)
+        var insertedIds = new BsonDocument(result.InsertedIds.Select(kv => new BsonElement(kv.Key.ToString(), BsonValue.Create(kv.Value))));
+        return new BsonDocument("insertedIds", insertedIds);
+    }
+}
+
+public class UnifiedInsertManyOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedInsertManyOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedInsertManyOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        List<BsonDocument> documents = null;
+        InsertManyOptions options = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
-
-            List<BsonDocument> documents = null;
-            InsertManyOptions options = null;
-            IClientSessionHandle session = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "bypassDocumentValidation":
-                        options ??= new();
-                        options.BypassDocumentValidation = argument.Value.AsBoolean;
-                        break;
-                    case "comment":
-                        options ??= new InsertManyOptions();
-                        options.Comment = argument.Value;
-                        break;
-                    case "documents":
-                        documents = argument.Value.AsBsonArray.Cast<BsonDocument>().ToList();
-                        break;
-                    case "ordered":
-                        options ??= new InsertManyOptions();
-                        options.IsOrdered = argument.Value.AsBoolean;
-                        break;
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    case "timeoutMS":
-                        options ??= new InsertManyOptions();
-                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid InsertManyOperation argument name: '{argument.Name}'.");
-                }
+                case "bypassDocumentValidation":
+                    options ??= new();
+                    options.BypassDocumentValidation = argument.Value.AsBoolean;
+                    break;
+                case "comment":
+                    options ??= new InsertManyOptions();
+                    options.Comment = argument.Value;
+                    break;
+                case "documents":
+                    documents = argument.Value.AsBsonArray.Cast<BsonDocument>().ToList();
+                    break;
+                case "ordered":
+                    options ??= new InsertManyOptions();
+                    options.IsOrdered = argument.Value.AsBoolean;
+                    break;
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                case "timeoutMS":
+                    options ??= new InsertManyOptions();
+                    options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                    break;
+                default:
+                    throw new FormatException($"Invalid InsertManyOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedInsertManyOperation(session, collection, documents, options);
         }
+
+        return new UnifiedInsertManyOperation(session, collection, documents, options);
     }
 }

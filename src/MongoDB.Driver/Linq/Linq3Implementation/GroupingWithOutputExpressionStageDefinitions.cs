@@ -28,175 +28,174 @@ using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation
+namespace MongoDB.Driver.Linq.Linq3Implementation;
+
+internal abstract class GroupingWithOutputExpressionStageDefinition<TInput, TGrouping, TOutput> : PipelineStageDefinition<TInput, TOutput>
 {
-    internal abstract class GroupingWithOutputExpressionStageDefinition<TInput, TGrouping, TOutput> : PipelineStageDefinition<TInput, TOutput>
+    protected readonly Expression<Func<TGrouping, TOutput>> _output;
+
+    public GroupingWithOutputExpressionStageDefinition(Expression<Func<TGrouping, TOutput>> output)
     {
-        protected readonly Expression<Func<TGrouping, TOutput>> _output;
-
-        public GroupingWithOutputExpressionStageDefinition(Expression<Func<TGrouping, TOutput>> output)
-        {
-            _output = output;
-        }
-
-        public override RenderedPipelineStageDefinition<TOutput> Render(RenderArgs<TInput> args)
-        {
-            var inputSerializer = args.DocumentSerializer;
-            var groupingStage = RenderGroupingStage(args.SerializationDomain, inputSerializer, args.TranslationOptions, out var groupingSerializer);
-            var projectStage = RenderProjectStage(args.SerializationDomain, groupingSerializer, args.TranslationOptions, out var outputSerializer);
-            var optimizedStages = OptimizeGroupingStages(groupingStage, projectStage, inputSerializer, outputSerializer, args.TranslationOptions);
-            var renderedStages = optimizedStages.Select(x => x.Render().AsBsonDocument);
-
-            return new RenderedPipelineStageDefinition<TOutput>(OperatorName, renderedStages, outputSerializer);
-        }
-
-        protected abstract AstStage RenderGroupingStage(
-            IBsonSerializationDomain serializationDomain,
-            IBsonSerializer<TInput> inputSerializer,
-            ExpressionTranslationOptions translationOptions,
-            out IBsonSerializer<TGrouping> groupingOutputSerializer);
-
-        private AstStage RenderProjectStage(
-            IBsonSerializationDomain serializationDomain,
-            IBsonSerializer<TGrouping> inputSerializer,
-            ExpressionTranslationOptions translationOptions,
-            out IBsonSerializer<TOutput> outputSerializer)
-        {
-            var partiallyEvaluatedOutput = (Expression<Func<TGrouping, TOutput>>)LinqExpressionPreprocessor.Preprocess(_output);
-            var parameter = partiallyEvaluatedOutput.Parameters.Single();
-            var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedOutput, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
-            var outputTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedOutput, inputSerializer, asRoot: true);
-            var (projectStage, projectSerializer) = ProjectionHelper.CreateProjectStage(outputTranslation);
-            outputSerializer = (IBsonSerializer<TOutput>)projectSerializer;
-            return projectStage;
-        }
-
-        private IReadOnlyList<AstStage> OptimizeGroupingStages(AstStage groupingStage, AstStage projectStage, IBsonSerializer inputSerializer, IBsonSerializer outputSerializer, ExpressionTranslationOptions translationOptions)
-        {
-            var pipeline = new AstPipeline([groupingStage, projectStage]);
-            var optimizedPipeline = AstPipelineOptimizer.Optimize(pipeline, translationOptions);
-            return optimizedPipeline.Stages;
-        }
+        _output = output;
     }
 
-    internal sealed class BucketWithOutputExpressionStageDefinition<TInput, TValue, TOutput> : GroupingWithOutputExpressionStageDefinition<TInput, IGrouping<TValue, TInput>, TOutput>
+    public override RenderedPipelineStageDefinition<TOutput> Render(RenderArgs<TInput> args)
     {
-        private readonly IReadOnlyList<TValue> _boundaries;
-        private readonly Expression<Func<TInput, TValue>> _groupBy;
-        private readonly AggregateBucketOptions<TValue> _options;
+        var inputSerializer = args.DocumentSerializer;
+        var groupingStage = RenderGroupingStage(args.SerializationDomain, inputSerializer, args.TranslationOptions, out var groupingSerializer);
+        var projectStage = RenderProjectStage(args.SerializationDomain, groupingSerializer, args.TranslationOptions, out var outputSerializer);
+        var optimizedStages = OptimizeGroupingStages(groupingStage, projectStage, inputSerializer, outputSerializer, args.TranslationOptions);
+        var renderedStages = optimizedStages.Select(x => x.Render().AsBsonDocument);
 
-        public BucketWithOutputExpressionStageDefinition(
-            Expression<Func<TInput, TValue>> groupBy,
-            IEnumerable<TValue> boundaries,
-            Expression<Func<IGrouping<TValue, TInput>, TOutput>> output,
-            AggregateBucketOptions<TValue> options)
-            : base(output)
-        {
-            _groupBy = groupBy;
-            _boundaries = boundaries.ToArray();
-            _options = options;
-        }
-
-        public override string OperatorName => "$bucket";
-
-        protected override AstStage RenderGroupingStage(IBsonSerializationDomain serializationDomain,
-            IBsonSerializer<TInput> inputSerializer,
-            ExpressionTranslationOptions translationOptions,
-            out IBsonSerializer<IGrouping<TValue, TInput>> groupingOutputSerializer)
-        {
-            var partiallyEvaluatedGroupBy = (Expression<Func<TInput, TValue>>)LinqExpressionPreprocessor.Preprocess(_groupBy);
-            var parameter = partiallyEvaluatedGroupBy.Parameters.Single();
-            var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedGroupBy, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
-            var groupByTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedGroupBy, inputSerializer, asRoot: true);
-
-            var valueSerializer = (IBsonSerializer<TValue>)groupByTranslation.Serializer;
-            var serializedBoundaries = SerializationHelper.SerializeValues(valueSerializer, _boundaries);
-            var serializedDefault = _options != null && _options.DefaultBucket.HasValue ? SerializationHelper.SerializeValue(valueSerializer, _options.DefaultBucket.Value) : null;
-            var pushElements = AstExpression.AccumulatorField("_elements", AstUnaryAccumulatorOperator.Push, AstExpression.RootVar);
-            groupingOutputSerializer = IGroupingSerializer.Create(valueSerializer, inputSerializer);
-
-            return AstStage.Bucket(
-                groupByTranslation.Ast,
-                serializedBoundaries,
-                serializedDefault,
-                new[] { pushElements });
-        }
+        return new RenderedPipelineStageDefinition<TOutput>(OperatorName, renderedStages, outputSerializer);
     }
 
-    internal sealed class BucketAutoWithOutputExpressionStageDefinition<TInput, TValue, TOutput> : GroupingWithOutputExpressionStageDefinition<TInput, IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>
+    protected abstract AstStage RenderGroupingStage(
+        IBsonSerializationDomain serializationDomain,
+        IBsonSerializer<TInput> inputSerializer,
+        ExpressionTranslationOptions translationOptions,
+        out IBsonSerializer<TGrouping> groupingOutputSerializer);
+
+    private AstStage RenderProjectStage(
+        IBsonSerializationDomain serializationDomain,
+        IBsonSerializer<TGrouping> inputSerializer,
+        ExpressionTranslationOptions translationOptions,
+        out IBsonSerializer<TOutput> outputSerializer)
     {
-        private readonly int _buckets;
-        private readonly Expression<Func<TInput, TValue>> _groupBy;
-        private readonly AggregateBucketAutoOptions _options;
-
-        public BucketAutoWithOutputExpressionStageDefinition(
-            Expression<Func<TInput, TValue>> groupBy,
-            int buckets,
-            Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>> output,
-            AggregateBucketAutoOptions options)
-            : base(output)
-        {
-            _groupBy = groupBy;
-            _buckets = buckets;
-            _options = options;
-        }
-
-        public override string OperatorName => "$bucketAuto";
-
-        protected override AstStage RenderGroupingStage(
-            IBsonSerializationDomain serializationDomain,
-            IBsonSerializer<TInput> inputSerializer,
-            ExpressionTranslationOptions translationOptions,
-            out IBsonSerializer<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>> groupingOutputSerializer)
-        {
-            var partiallyEvaluatedGroupBy = (Expression<Func<TInput, TValue>>)LinqExpressionPreprocessor.Preprocess(_groupBy);
-            var parameter = partiallyEvaluatedGroupBy.Parameters.Single();
-            var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedGroupBy, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
-            var groupByTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedGroupBy, inputSerializer, asRoot: true);
-
-            var valueSerializer = (IBsonSerializer<TValue>)groupByTranslation.Serializer;
-            var keySerializer = AggregateBucketAutoResultIdSerializer.Create(valueSerializer);
-            var serializedGranularity = _options != null && _options.Granularity.HasValue ? _options.Granularity.Value.Value : null;
-            var pushElements = AstExpression.AccumulatorField("_elements", AstUnaryAccumulatorOperator.Push, AstExpression.RootVar);
-            groupingOutputSerializer = IGroupingSerializer.Create(keySerializer, inputSerializer);
-
-            return AstStage.BucketAuto(
-                groupByTranslation.Ast,
-                _buckets,
-                serializedGranularity,
-                new[] { pushElements });
-        }
+        var partiallyEvaluatedOutput = (Expression<Func<TGrouping, TOutput>>)LinqExpressionPreprocessor.Preprocess(_output);
+        var parameter = partiallyEvaluatedOutput.Parameters.Single();
+        var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedOutput, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
+        var outputTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedOutput, inputSerializer, asRoot: true);
+        var (projectStage, projectSerializer) = ProjectionHelper.CreateProjectStage(outputTranslation);
+        outputSerializer = (IBsonSerializer<TOutput>)projectSerializer;
+        return projectStage;
     }
 
-    internal sealed class GroupWithOutputExpressionStageDefinition<TInput, TValue, TOutput> : GroupingWithOutputExpressionStageDefinition<TInput, IGrouping<TValue, TInput>, TOutput>
+    private IReadOnlyList<AstStage> OptimizeGroupingStages(AstStage groupingStage, AstStage projectStage, IBsonSerializer inputSerializer, IBsonSerializer outputSerializer, ExpressionTranslationOptions translationOptions)
     {
-        private readonly Expression<Func<TInput, TValue>> _groupBy;
+        var pipeline = new AstPipeline([groupingStage, projectStage]);
+        var optimizedPipeline = AstPipelineOptimizer.Optimize(pipeline, translationOptions);
+        return optimizedPipeline.Stages;
+    }
+}
 
-        public GroupWithOutputExpressionStageDefinition(
-            Expression<Func<TInput, TValue>> groupBy,
-            Expression<Func<IGrouping<TValue, TInput>, TOutput>> output)
-            : base(output)
-        {
-            _groupBy = groupBy;
-        }
+internal sealed class BucketWithOutputExpressionStageDefinition<TInput, TValue, TOutput> : GroupingWithOutputExpressionStageDefinition<TInput, IGrouping<TValue, TInput>, TOutput>
+{
+    private readonly IReadOnlyList<TValue> _boundaries;
+    private readonly Expression<Func<TInput, TValue>> _groupBy;
+    private readonly AggregateBucketOptions<TValue> _options;
 
-        public override string OperatorName => "$group";
+    public BucketWithOutputExpressionStageDefinition(
+        Expression<Func<TInput, TValue>> groupBy,
+        IEnumerable<TValue> boundaries,
+        Expression<Func<IGrouping<TValue, TInput>, TOutput>> output,
+        AggregateBucketOptions<TValue> options)
+        : base(output)
+    {
+        _groupBy = groupBy;
+        _boundaries = boundaries.ToArray();
+        _options = options;
+    }
 
-        protected override AstStage RenderGroupingStage(
-            IBsonSerializationDomain serializationDomain,
-            IBsonSerializer<TInput> inputSerializer,
-            ExpressionTranslationOptions translationOptions,
-            out IBsonSerializer<IGrouping<TValue, TInput>> groupingOutputSerializer)
-        {
-            var partiallyEvaluatedGroupBy = (Expression<Func<TInput, TValue>>)LinqExpressionPreprocessor.Preprocess(_groupBy);
-            var parameter = partiallyEvaluatedGroupBy.Parameters.Single();
-            var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedGroupBy, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
-            var groupByTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedGroupBy, inputSerializer, asRoot: true);
-            var pushElements = AstExpression.AccumulatorField("_elements", AstUnaryAccumulatorOperator.Push, AstExpression.RootVar);
-            var groupBySerializer = (IBsonSerializer<TValue>)groupByTranslation.Serializer;
-            groupingOutputSerializer = IGroupingSerializer.Create(groupBySerializer, inputSerializer);
+    public override string OperatorName => "$bucket";
 
-            return AstStage.Group(groupByTranslation.Ast, pushElements);
-        }
+    protected override AstStage RenderGroupingStage(IBsonSerializationDomain serializationDomain,
+        IBsonSerializer<TInput> inputSerializer,
+        ExpressionTranslationOptions translationOptions,
+        out IBsonSerializer<IGrouping<TValue, TInput>> groupingOutputSerializer)
+    {
+        var partiallyEvaluatedGroupBy = (Expression<Func<TInput, TValue>>)LinqExpressionPreprocessor.Preprocess(_groupBy);
+        var parameter = partiallyEvaluatedGroupBy.Parameters.Single();
+        var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedGroupBy, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
+        var groupByTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedGroupBy, inputSerializer, asRoot: true);
+
+        var valueSerializer = (IBsonSerializer<TValue>)groupByTranslation.Serializer;
+        var serializedBoundaries = SerializationHelper.SerializeValues(valueSerializer, _boundaries);
+        var serializedDefault = _options != null && _options.DefaultBucket.HasValue ? SerializationHelper.SerializeValue(valueSerializer, _options.DefaultBucket.Value) : null;
+        var pushElements = AstExpression.AccumulatorField("_elements", AstUnaryAccumulatorOperator.Push, AstExpression.RootVar);
+        groupingOutputSerializer = IGroupingSerializer.Create(valueSerializer, inputSerializer);
+
+        return AstStage.Bucket(
+            groupByTranslation.Ast,
+            serializedBoundaries,
+            serializedDefault,
+            new[] { pushElements });
+    }
+}
+
+internal sealed class BucketAutoWithOutputExpressionStageDefinition<TInput, TValue, TOutput> : GroupingWithOutputExpressionStageDefinition<TInput, IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>
+{
+    private readonly int _buckets;
+    private readonly Expression<Func<TInput, TValue>> _groupBy;
+    private readonly AggregateBucketAutoOptions _options;
+
+    public BucketAutoWithOutputExpressionStageDefinition(
+        Expression<Func<TInput, TValue>> groupBy,
+        int buckets,
+        Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>> output,
+        AggregateBucketAutoOptions options)
+        : base(output)
+    {
+        _groupBy = groupBy;
+        _buckets = buckets;
+        _options = options;
+    }
+
+    public override string OperatorName => "$bucketAuto";
+
+    protected override AstStage RenderGroupingStage(
+        IBsonSerializationDomain serializationDomain,
+        IBsonSerializer<TInput> inputSerializer,
+        ExpressionTranslationOptions translationOptions,
+        out IBsonSerializer<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>> groupingOutputSerializer)
+    {
+        var partiallyEvaluatedGroupBy = (Expression<Func<TInput, TValue>>)LinqExpressionPreprocessor.Preprocess(_groupBy);
+        var parameter = partiallyEvaluatedGroupBy.Parameters.Single();
+        var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedGroupBy, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
+        var groupByTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedGroupBy, inputSerializer, asRoot: true);
+
+        var valueSerializer = (IBsonSerializer<TValue>)groupByTranslation.Serializer;
+        var keySerializer = AggregateBucketAutoResultIdSerializer.Create(valueSerializer);
+        var serializedGranularity = _options != null && _options.Granularity.HasValue ? _options.Granularity.Value.Value : null;
+        var pushElements = AstExpression.AccumulatorField("_elements", AstUnaryAccumulatorOperator.Push, AstExpression.RootVar);
+        groupingOutputSerializer = IGroupingSerializer.Create(keySerializer, inputSerializer);
+
+        return AstStage.BucketAuto(
+            groupByTranslation.Ast,
+            _buckets,
+            serializedGranularity,
+            new[] { pushElements });
+    }
+}
+
+internal sealed class GroupWithOutputExpressionStageDefinition<TInput, TValue, TOutput> : GroupingWithOutputExpressionStageDefinition<TInput, IGrouping<TValue, TInput>, TOutput>
+{
+    private readonly Expression<Func<TInput, TValue>> _groupBy;
+
+    public GroupWithOutputExpressionStageDefinition(
+        Expression<Func<TInput, TValue>> groupBy,
+        Expression<Func<IGrouping<TValue, TInput>, TOutput>> output)
+        : base(output)
+    {
+        _groupBy = groupBy;
+    }
+
+    public override string OperatorName => "$group";
+
+    protected override AstStage RenderGroupingStage(
+        IBsonSerializationDomain serializationDomain,
+        IBsonSerializer<TInput> inputSerializer,
+        ExpressionTranslationOptions translationOptions,
+        out IBsonSerializer<IGrouping<TValue, TInput>> groupingOutputSerializer)
+    {
+        var partiallyEvaluatedGroupBy = (Expression<Func<TInput, TValue>>)LinqExpressionPreprocessor.Preprocess(_groupBy);
+        var parameter = partiallyEvaluatedGroupBy.Parameters.Single();
+        var context = TranslationContext.Create(serializationDomain, partiallyEvaluatedGroupBy, initialNode: parameter, initialSerializer: inputSerializer, translationOptions: translationOptions);
+        var groupByTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, partiallyEvaluatedGroupBy, inputSerializer, asRoot: true);
+        var pushElements = AstExpression.AccumulatorField("_elements", AstUnaryAccumulatorOperator.Push, AstExpression.RootVar);
+        var groupBySerializer = (IBsonSerializer<TValue>)groupByTranslation.Serializer;
+        groupingOutputSerializer = IGroupingSerializer.Create(groupBySerializer, inputSerializer);
+
+        return AstStage.Group(groupByTranslation.Ast, pushElements);
     }
 }

@@ -15,41 +15,40 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the result of the $bucket stage.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public class AggregateBucketResult<TValue>
 {
     /// <summary>
-    /// Represents the result of the $bucket stage.
+    /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public class AggregateBucketResult<TValue>
+    /// <param name="id">The inclusive lower boundary of the bucket.</param>
+    /// <param name="count">The count.</param>
+    public AggregateBucketResult(TValue id, long count)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}"/> class.
-        /// </summary>
-        /// <param name="id">The inclusive lower boundary of the bucket.</param>
-        /// <param name="count">The count.</param>
-        public AggregateBucketResult(TValue id, long count)
-        {
-            Id = id;
-            Count = count;
-        }
-
-        /// <summary>
-        /// Gets the inclusive lower boundary of the bucket.
-        /// </summary>
-        /// <value>
-        /// The inclusive lower boundary of the bucket.
-        /// </value>
-        [BsonId]
-        public TValue Id { get; private set; }
-
-        /// <summary>
-        /// Gets the count.
-        /// </summary>
-        /// <value>
-        /// The count.
-        /// </value>
-        [BsonElement("count")]
-        public long Count { get; private set; }
+        Id = id;
+        Count = count;
     }
+
+    /// <summary>
+    /// Gets the inclusive lower boundary of the bucket.
+    /// </summary>
+    /// <value>
+    /// The inclusive lower boundary of the bucket.
+    /// </value>
+    [BsonId]
+    public TValue Id { get; private set; }
+
+    /// <summary>
+    /// Gets the count.
+    /// </summary>
+    /// <value>
+    /// The count.
+    /// </value>
+    [BsonElement("count")]
+    public long Count { get; private set; }
 }

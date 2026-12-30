@@ -16,29 +16,28 @@
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Bson.Tests
-{
-    // Regression test for CSHARP-338.
-    public class BsonDoubleNaNEqualityTests
-    {
-        [Fact]
-        public void TestBsonDoubleEquals()
-        {
-            var left = new BsonDouble(double.NaN);
-            var right = new BsonDouble(double.NaN);
-            Assert.False(left == right);
-            Assert.True(left != right);
-            Assert.True(left.Equals(right));
-        }
+namespace MongoDB.Bson.Tests;
 
-        [Fact]
-        public void TestBsonValueEquals()
-        {
-            var left = (BsonValue)new BsonDouble(double.NaN);
-            var right = (BsonValue)new BsonDouble(double.NaN);
-            Assert.False(left == right);
-            Assert.True(left != right);
-            Assert.True(left.Equals(right));
-        }
+// Regression test for CSHARP-338.
+public class BsonDoubleNaNEqualityTests
+{
+    [Fact]
+    public void TestBsonDoubleEquals()
+    {
+        var left = new BsonDouble(double.NaN);
+        var right = new BsonDouble(double.NaN);
+        Assert.False(left == right);
+        Assert.True(left != right);
+        Assert.True(left.Equals(right));
+    }
+
+    [Fact]
+    public void TestBsonValueEquals()
+    {
+        var left = (BsonValue)new BsonDouble(double.NaN);
+        var right = (BsonValue)new BsonDouble(double.NaN);
+        Assert.False(left == right);
+        Assert.True(left != right);
+        Assert.True(left.Equals(right));
     }
 }

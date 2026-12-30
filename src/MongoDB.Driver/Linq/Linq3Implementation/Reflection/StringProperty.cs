@@ -15,17 +15,16 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class StringProperty
 {
-    internal static class StringProperty
+    private static readonly PropertyInfo s_length;
+
+    static StringProperty()
     {
-        private static readonly PropertyInfo __Length;
-
-        static StringProperty()
-        {
-            __Length = ReflectionInfo.Property((string s) => s.Length);
-        }
-
-        public static PropertyInfo Length => __Length;
+        s_length = ReflectionInfo.Property((string s) => s.Length);
     }
+
+    public static PropertyInfo Length => s_length;
 }

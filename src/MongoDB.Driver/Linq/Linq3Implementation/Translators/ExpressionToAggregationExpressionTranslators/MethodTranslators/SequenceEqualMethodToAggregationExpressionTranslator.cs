@@ -19,45 +19,44 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SequenceEqualMethodToAggregationExpressionTranslator
 {
-    internal static class SequenceEqualMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableMethod.SequenceEqual, QueryableMethod.SequenceEqual))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var firstExpression = arguments[0];
+            var secondExpression = arguments[1];
 
-            if (method.IsOneOf(EnumerableMethod.SequenceEqual, QueryableMethod.SequenceEqual))
-            {
-                var firstExpression = arguments[0];
-                var secondExpression = arguments[1];
+            var firstTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, firstExpression);
+            var secondTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, secondExpression);
 
-                var firstTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, firstExpression);
-                var secondTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, secondExpression);
+            var (firstVarBinding, firstAst) = AstExpression.UseVarIfNotSimple("first", firstTranslation.Ast);
+            var (secondVarBinding, secondAst) = AstExpression.UseVarIfNotSimple("second", secondTranslation.Ast);
+            var pairVar = AstExpression.Var("pair");
 
-                var (firstVarBinding, firstAst) = AstExpression.UseVarIfNotSimple("first", firstTranslation.Ast);
-                var (secondVarBinding, secondAst) = AstExpression.UseVarIfNotSimple("second", secondTranslation.Ast);
-                var pairVar = AstExpression.Var("pair");
+            var ast = AstExpression.Let(
+                firstVarBinding,
+                secondVarBinding,
+                @in: AstExpression.And(
+                    AstExpression.Eq(AstExpression.Type(firstAst), "array"),
+                    AstExpression.Eq(AstExpression.Type(secondAst), "array"),
+                    AstExpression.Eq(AstExpression.Size(firstAst), AstExpression.Size(secondAst)),
+                    AstExpression.AllElementsTrue(
+                        AstExpression.Map(
+                            input: AstExpression.Zip([firstAst, secondAst]),
+                            @as: pairVar,
+                            @in: AstExpression.Eq(AstExpression.ArrayElemAt(pairVar, 0), AstExpression.ArrayElemAt(pairVar, 1)))))
+            );
 
-                var ast = AstExpression.Let(
-                    firstVarBinding,
-                    secondVarBinding,
-                    @in: AstExpression.And(
-                        AstExpression.Eq(AstExpression.Type(firstAst), "array"),
-                        AstExpression.Eq(AstExpression.Type(secondAst), "array"),
-                        AstExpression.Eq(AstExpression.Size(firstAst), AstExpression.Size(secondAst)),
-                        AstExpression.AllElementsTrue(
-                            AstExpression.Map(
-                                input: AstExpression.Zip([firstAst, secondAst]),
-                                @as: pairVar,
-                                @in: AstExpression.Eq(AstExpression.ArrayElemAt(pairVar, 0), AstExpression.ArrayElemAt(pairVar, 1)))))
-                );
-
-                return new TranslatedExpression(expression, ast, new BooleanSerializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, new BooleanSerializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

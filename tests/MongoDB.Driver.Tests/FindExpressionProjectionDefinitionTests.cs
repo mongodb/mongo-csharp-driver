@@ -20,70 +20,69 @@ using MongoDB.Bson.Serialization;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class FindExpressionProjectionDefinitionTests
 {
-    public class FindExpressionProjectionDefinitionTests
+    [Theory]
+    [ParameterAttributeData]
+    public void Projection_to_class_should_work(
+        [Values(false, true)] bool renderForFind)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void Projection_to_class_should_work(
-            [Values(false, true)] bool renderForFind)
+        var expectedRenderedProjection = renderForFind switch
         {
-            var expectedRenderedProjection = renderForFind switch
-            {
-                true => "{ A : 1, X : '$B', _id : 0 }",
-                false => "{ A : '$A', X : '$B', _id : 0 }"
-            };
+            true => "{ A : 1, X : '$B', _id : 0 }",
+            false => "{ A : '$A', X : '$B', _id : 0 }"
+        };
 
-            AssertProjection(
-                x => new Projection { A = x.A, X = x.B },
-                renderForFind,
-                expectedRenderedProjection);
-        }
+        AssertProjection(
+            x => new Projection { A = x.A, X = x.B },
+            renderForFind,
+            expectedRenderedProjection);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Projection_to_anonymous_type_should_work(
-            [Values(false, true)] bool renderForFind)
+    [Theory]
+    [ParameterAttributeData]
+    public void Projection_to_anonymous_type_should_work(
+        [Values(false, true)] bool renderForFind)
+    {
+        var expectedRenderedProjection = renderForFind switch
         {
-            var expectedRenderedProjection = renderForFind switch
-            {
-                true => "{ A : 1, X : '$B', _id : 0 }",
-                false => "{ A : '$A', X : '$B', _id : 0 }"
-            };
+            true => "{ A : 1, X : '$B', _id : 0 }",
+            false => "{ A : '$A', X : '$B', _id : 0 }"
+        };
 
-            AssertProjection(
-                x => new { x.A, X = x.B },
-                renderForFind,
-                expectedRenderedProjection);
-        }
+        AssertProjection(
+            x => new { x.A, X = x.B },
+            renderForFind,
+            expectedRenderedProjection);
+    }
 
-        private void AssertProjection<TProjection>(
-            Expression<Func<Document, TProjection>> expression,
-            bool renderForFind,
-            string expectedRenderedProjection)
-        {
-            var projection = new FindExpressionProjectionDefinition<Document, TProjection>(expression);
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var documentSerializer = serializerRegistry.GetSerializer<Document>();
+    private void AssertProjection<TProjection>(
+        Expression<Func<Document, TProjection>> expression,
+        bool renderForFind,
+        string expectedRenderedProjection)
+    {
+        var projection = new FindExpressionProjectionDefinition<Document, TProjection>(expression);
+        var serializerRegistry = BsonSerializer.SerializerRegistry;
+        var documentSerializer = serializerRegistry.GetSerializer<Document>();
 
-            var renderedProjection = projection.Render(new RenderArgs<Document>(documentSerializer, serializerRegistry, renderForFind: renderForFind));
+        var renderedProjection = projection.Render(new RenderArgs<Document>(documentSerializer, serializerRegistry, renderForFind: renderForFind));
 
-            renderedProjection.Document.Should().BeEquivalentTo(expectedRenderedProjection);
-        }
+        renderedProjection.Document.Should().BeEquivalentTo(expectedRenderedProjection);
+    }
 
-        private class Document
-        {
-            public string A { get; set; }
+    private class Document
+    {
+        public string A { get; set; }
 
-            public int B { get; set; }
-        }
+        public int B { get; set; }
+    }
 
-        private class Projection
-        {
-            public string A { get; set; }
+    private class Projection
+    {
+        public string A { get; set; }
 
-            public int X { get; set; }
-        }
+        public int X { get; set; }
     }
 }

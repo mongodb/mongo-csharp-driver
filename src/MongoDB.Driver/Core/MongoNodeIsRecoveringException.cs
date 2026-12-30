@@ -16,57 +16,56 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB node is recovering exception.
+/// </summary>
+public class MongoNodeIsRecoveringException : MongoCommandException
 {
-    /// <summary>
-    /// Represents a MongoDB node is recovering exception.
-    /// </summary>
-    public class MongoNodeIsRecoveringException : MongoCommandException
+    #region static
+    private static string CreateMessage(BsonDocument result)
     {
-        #region static
-        private static string CreateMessage(BsonDocument result)
-        {
-            var code = result.GetValue("code", -1).ToInt32();
-            var codeName = result.GetValue("codeName", null)?.AsString;
+        var code = result.GetValue("code", -1).ToInt32();
+        var codeName = result.GetValue("codeName", null)?.AsString;
 
-            if (codeName == null)
-            {
-                return $"Server returned node is recovering error (code = {code}).";
-            }
-            else
-            {
-                return $"Server returned node is recovering error (code = {code}, codeName = \"{codeName}\").";
-            }
+        if (codeName == null)
+        {
+            return $"Server returned node is recovering error (code = {code}).";
         }
-        #endregion
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoNodeIsRecoveringException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="command">The command.</param>
-        /// <param name="result">The result.</param>
-        public MongoNodeIsRecoveringException(ConnectionId connectionId, BsonDocument command, BsonDocument result)
-            : base(connectionId, CreateMessage(result), command, result)
+        else
         {
+            return $"Server returned node is recovering error (code = {code}, codeName = \"{codeName}\").";
         }
+    }
+    #endregion
 
-        /// <summary>
-        /// Gets whether it caused by shutdown or no.
-        /// </summary>
-        public bool IsShutdownError
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoNodeIsRecoveringException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="command">The command.</param>
+    /// <param name="result">The result.</param>
+    public MongoNodeIsRecoveringException(ConnectionId connectionId, BsonDocument command, BsonDocument result)
+        : base(connectionId, CreateMessage(result), command, result)
+    {
+    }
+
+    /// <summary>
+    /// Gets whether it caused by shutdown or no.
+    /// </summary>
+    public bool IsShutdownError
+    {
+        get
         {
-            get
+            var errorCode = (ServerErrorCode)Code;
+            switch (errorCode)
             {
-                var errorCode = (ServerErrorCode)Code;
-                switch (errorCode)
-                {
-                    case ServerErrorCode.InterruptedAtShutdown: // 1160
-                    case ServerErrorCode.ShutdownInProgress: // 91
-                        return true;
-                    default:
-                        return false;
-                }
+                case ServerErrorCode.InterruptedAtShutdown: // 1160
+                case ServerErrorCode.ShutdownInProgress: // 91
+                    return true;
+                default:
+                    return false;
             }
         }
     }

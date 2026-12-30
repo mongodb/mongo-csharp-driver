@@ -17,39 +17,38 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstOutStage : AstStage
 {
-    internal sealed class AstOutStage : AstStage
+    private readonly string _outputCollection;
+    private readonly string _outputDatabase;
+
+    public AstOutStage(string outputDatabase, string outputCollection)
     {
-        private readonly string _outputCollection;
-        private readonly string _outputDatabase;
+        _outputDatabase = outputDatabase;
+        _outputCollection = Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+    }
 
-        public AstOutStage(string outputDatabase, string outputCollection)
-        {
-            _outputDatabase = outputDatabase;
-            _outputCollection = Ensure.IsNotNull(outputCollection, nameof(outputCollection));
-        }
+    public override AstNodeType NodeType => AstNodeType.OutStage;
+    public string OutputCollection => _outputCollection;
+    public string OutputDatabase => _outputDatabase;
 
-        public override AstNodeType NodeType => AstNodeType.OutStage;
-        public string OutputCollection => _outputCollection;
-        public string OutputDatabase => _outputDatabase;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitOutStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitOutStage(this);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$out", RenderOutput());
+    }
 
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$out", RenderOutput());
-        }
-
-        private BsonValue RenderOutput()
-        {
-            return
-                _outputDatabase == null ?
-                    BsonString.Create(_outputCollection) :
-                    new BsonDocument { { "db", _outputDatabase }, { "coll", _outputCollection } };
-        }
+    private BsonValue RenderOutput()
+    {
+        return
+            _outputDatabase == null ?
+                BsonString.Create(_outputCollection) :
+                new BsonDocument { { "db", _outputDatabase }, { "coll", _outputCollection } };
     }
 }

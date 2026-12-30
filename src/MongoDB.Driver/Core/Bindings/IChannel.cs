@@ -23,38 +23,37 @@ using MongoDB.Driver.Core.WireProtocol;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal interface IChannel : IDisposable
 {
-    internal interface IChannel : IDisposable
-    {
-        IConnectionHandle Connection { get; }
-        ConnectionDescription ConnectionDescription { get; }
+    IConnectionHandle Connection { get; }
+    ConnectionDescription ConnectionDescription { get; }
 
-        TResult Command<TResult>(
-            OperationContext operationContext,
-            ReadPreference readPreference,
-            DatabaseNamespace databaseNamespace,
-            BsonDocument command,
-            IEnumerable<BatchableCommandMessageSection> commandPayloads,
-            Action<IMessageEncoderPostProcessor> postWriteAction,
-            CommandResponseHandling responseHandling,
-            IBsonSerializer<TResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings);
+    TResult Command<TResult>(
+        OperationContext operationContext,
+        ReadPreference readPreference,
+        DatabaseNamespace databaseNamespace,
+        BsonDocument command,
+        IEnumerable<BatchableCommandMessageSection> commandPayloads,
+        Action<IMessageEncoderPostProcessor> postWriteAction,
+        CommandResponseHandling responseHandling,
+        IBsonSerializer<TResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings);
 
-        Task<TResult> CommandAsync<TResult>(
-            OperationContext operationContext,
-            ReadPreference readPreference,
-            DatabaseNamespace databaseNamespace,
-            BsonDocument command,
-            IEnumerable<BatchableCommandMessageSection> commandPayloads,
-            Action<IMessageEncoderPostProcessor> postWriteAction,
-            CommandResponseHandling responseHandling,
-            IBsonSerializer<TResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings);
-    }
+    Task<TResult> CommandAsync<TResult>(
+        OperationContext operationContext,
+        ReadPreference readPreference,
+        DatabaseNamespace databaseNamespace,
+        BsonDocument command,
+        IEnumerable<BatchableCommandMessageSection> commandPayloads,
+        Action<IMessageEncoderPostProcessor> postWriteAction,
+        CommandResponseHandling responseHandling,
+        IBsonSerializer<TResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings);
+}
 
-    internal interface IChannelHandle : IChannel
-    {
-        IChannelHandle Fork();
-    }
+internal interface IChannelHandle : IChannel
+{
+    IChannelHandle Fork();
 }

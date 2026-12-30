@@ -22,46 +22,45 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-4244.
+public class WhereRootDocumentEqualityFilterTests : LinqIntegrationTest<WhereRootDocumentEqualityFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4244.
-    public class WhereRootDocumentEqualityFilterTests : LinqIntegrationTest<WhereRootDocumentEqualityFilterTests.ClassFixture>
+    public WhereRootDocumentEqualityFilterTests(ClassFixture fixture)
+        : base(fixture, server => server.VersionGreaterThanOrEqualTo("6.0"))
     {
-        public WhereRootDocumentEqualityFilterTests(ClassFixture fixture)
-            : base(fixture, server => server.VersionGreaterThanOrEqualTo("6.0"))
-        {
-        }
+    }
 
-        [Fact]
-        public void Where_with_root_should_work()
-        {
-            var collection = Fixture.Collection;
-            var person = new Person { Id = 2, Name = "Jane Doe" };
+    [Fact]
+    public void Where_with_root_should_work()
+    {
+        var collection = Fixture.Collection;
+        var person = new Person { Id = 2, Name = "Jane Doe" };
 
-            var queryable = collection
-                .AsQueryable()
-                .Where(p => p == person);
+        var queryable = collection
+            .AsQueryable()
+            .Where(p => p == person);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { $expr : { $eq : ['$$ROOT', { _id : 2, Name : 'Jane Doe' }] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { $expr : { $eq : ['$$ROOT', { _id : 2, Name : 'Jane Doe' }] } } }");
 
-            var results = queryable.ToList();
-            results.Single().ShouldBeEquivalentTo(person);
-        }
+        var results = queryable.ToList();
+        results.Single().ShouldBeEquivalentTo(person);
+    }
 
-        public class Person
-        {
-            public int Id { get; set; }
-            public string Name { get; set; }
-        }
+    public class Person
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Person>
-        {
-            protected override IEnumerable<Person> InitialData =>
-            [
-                new Person { Id = 1, Name = "John Doe" },
-                new Person { Id = 2, Name = "Jane Doe" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Person>
+    {
+        protected override IEnumerable<Person> InitialData =>
+        [
+            new Person { Id = 1, Name = "John Doe" },
+            new Person { Id = 2, Name = "Jane Doe" }
+        ];
     }
 }

@@ -19,39 +19,38 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class RoundMethodToAggregationExpressionTranslator
 {
-    internal static class RoundMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MathMethod.RoundOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var argumentExpression = arguments[0];
+            var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
 
-            if (method.IsOneOf(MathMethod.RoundOverloads))
+            var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
+            AstExpression ast;
+            if (method.IsOneOf(MathMethod.RoundWithPlaceOverloads))
             {
-                var argumentExpression = arguments[0];
-                var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
-
-                var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
-                AstExpression ast;
-                if (method.IsOneOf(MathMethod.RoundWithPlaceOverloads))
-                {
-                    var placeExpression = arguments[1];
-                    var placeTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, placeExpression);
-                    SerializationHelper.EnsureRepresentationIsNumeric(expression, placeExpression, placeTranslation);
-                    ast = AstExpression.Round(argumentAst, placeTranslation.Ast);
-                }
-                else
-                {
-                    ast = AstExpression.Round(argumentAst);
-                }
-
-                return new TranslatedExpression(expression, ast, argumentTranslation.Serializer);
+                var placeExpression = arguments[1];
+                var placeTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, placeExpression);
+                SerializationHelper.EnsureRepresentationIsNumeric(expression, placeExpression, placeTranslation);
+                ast = AstExpression.Round(argumentAst, placeTranslation.Ast);
+            }
+            else
+            {
+                ast = AstExpression.Round(argumentAst);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, argumentTranslation.Serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

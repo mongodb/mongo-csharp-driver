@@ -23,32 +23,31 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoServerExceptionTests
 {
-    public class MongoServerExceptionTests
+    private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+    private readonly Exception _innerException = new Exception("inner");
+    private readonly string _message = "message";
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
-        private readonly Exception _innerException = new Exception("inner");
-        private readonly string _message = "message";
+        var subject = new MongoServerException(_connectionId, _message);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoServerException(_connectionId, _message);
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().BeSameAs(_message);
+    }
 
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().BeSameAs(_message);
-        }
+    [Fact]
+    public void constructor_with_innerException_should_initialize_subject()
+    {
+        var subject = new MongoServerException(_connectionId, _message, _innerException);
 
-        [Fact]
-        public void constructor_with_innerException_should_initialize_subject()
-        {
-            var subject = new MongoServerException(_connectionId, _message, _innerException);
-
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.InnerException.Should().BeSameAs(_innerException);
-            subject.Message.Should().BeSameAs(_message);
-        }
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.InnerException.Should().BeSameAs(_innerException);
+        subject.Message.Should().BeSameAs(_message);
     }
 }

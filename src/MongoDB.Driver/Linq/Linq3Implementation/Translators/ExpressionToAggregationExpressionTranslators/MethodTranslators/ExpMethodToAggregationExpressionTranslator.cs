@@ -19,28 +19,27 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ExpMethodToAggregationExpressionTranslator
 {
-    internal static class ExpMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MathMethod.Exp))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var argumentExpression = arguments[0];
+            var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
 
-            if (method.Is(MathMethod.Exp))
-            {
-                var argumentExpression = arguments[0];
-                var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
+            var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
+            var ast = AstExpression.Exp(argumentAst);
 
-                var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
-                var ast = AstExpression.Exp(argumentAst);
-
-                return new TranslatedExpression(expression, ast, new DoubleSerializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, new DoubleSerializer());
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

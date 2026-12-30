@@ -16,34 +16,33 @@
 using System.IO;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+/// <summary>
+/// Abstraction for static methods in <see cref="System.IO.File" />.
+/// </summary>
+internal interface IFile
 {
-    /// <summary>
-    /// Abstraction for static methods in <see cref="System.IO.File" />.
-    /// </summary>
-    internal interface IFile
+    bool Exists(string path);
+
+    string ReadAllText(string path);
+
+    Task<string> ReadAllTextAsync(string path);
+}
+
+internal sealed class FileWrapper : IFile
+{
+    public bool Exists(string path) => File.Exists(path);
+
+    public string ReadAllText(string path)
     {
-        bool Exists(string path);
-
-        string ReadAllText(string path);
-
-        Task<string> ReadAllTextAsync(string path);
+        using var streamReader = new StreamReader(path, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return streamReader.ReadToEnd();
     }
 
-    internal sealed class FileWrapper : IFile
+    public async Task<string> ReadAllTextAsync(string path)
     {
-        public bool Exists(string path) => File.Exists(path);
-
-        public string ReadAllText(string path)
-        {
-            using var streamReader = new StreamReader(path, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-            return streamReader.ReadToEnd();
-        }
-
-        public async Task<string> ReadAllTextAsync(string path)
-        {
-            using var streamReader = new StreamReader(path, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-            return await streamReader.ReadToEndAsync().ConfigureAwait(false);
-        }
+        using var streamReader = new StreamReader(path, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return await streamReader.ReadToEndAsync().ConfigureAwait(false);
     }
 }

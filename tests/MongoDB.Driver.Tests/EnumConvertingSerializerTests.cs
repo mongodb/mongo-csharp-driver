@@ -18,91 +18,90 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class EnumConvertingSerializerTests
 {
-    public class EnumConvertingSerializerTests
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        [Fact]
-        public void Equals_derived_should_return_false()
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+        var y = new DerivedFromEnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+        var y = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var serializer1 = new Int32Serializer(Bson.BsonType.Int32);
+        var serializer2 = new Int32Serializer(Bson.BsonType.String);
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(serializer1);
+        var y = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(serializer2);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    internal class DerivedFromEnumConvertingSerializer<TFrom, TTo> : FieldValueSerializerHelper.EnumConvertingSerializer<TFrom, TTo>
+    {
+        public DerivedFromEnumConvertingSerializer(IBsonSerializer<TTo> serializer) : base(serializer)
         {
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-            var y = new DerivedFromEnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-            var y = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var serializer1 = new Int32Serializer(Bson.BsonType.Int32);
-            var serializer2 = new Int32Serializer(Bson.BsonType.String);
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(serializer1);
-            var y = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(serializer2);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new FieldValueSerializerHelper.EnumConvertingSerializer<int, int>(Int32Serializer.Instance);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        internal class DerivedFromEnumConvertingSerializer<TFrom, TTo> : FieldValueSerializerHelper.EnumConvertingSerializer<TFrom, TTo>
-        {
-            public DerivedFromEnumConvertingSerializer(IBsonSerializer<TTo> serializer) : base(serializer)
-            {
-            }
         }
     }
 }

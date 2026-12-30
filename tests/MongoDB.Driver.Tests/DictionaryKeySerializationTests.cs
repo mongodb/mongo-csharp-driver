@@ -20,53 +20,52 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-624.
+public class DictionaryKeySerializationTests
 {
-    // Regression test for CSHARP-624.
-    public class DictionaryKeySerializationTests
+    private class C
     {
-        private class C
-        {
-            public int Id;
-            public Hashtable D;
-            public Dictionary<object, int> G;
-        }
+        public int Id;
+        public Hashtable D;
+        public Dictionary<object, int> G;
+    }
 
-        [Theory]
-        [InlineData("x")]
-        [InlineData("x$")]
-        [InlineData("")]
-        [InlineData("$")]
-        [InlineData("$x")]
-        [InlineData(".")]
-        [InlineData("x.")]
-        [InlineData(".y")]
-        [InlineData("x.y")]
-        public void TestValidKeys(string key)
-        {
-            var c = new C { Id = 1, D = new Hashtable { { key, 2 } }, G = new Dictionary<object, int> { { key, 3 } } };
-            var json = c.ToJson();
-            var expected = "{ '_id' : 1, 'D' : { '#' : 2 }, 'G' : { '#' : 3 } }".Replace("#", key).Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Theory]
+    [InlineData("x")]
+    [InlineData("x$")]
+    [InlineData("")]
+    [InlineData("$")]
+    [InlineData("$x")]
+    [InlineData(".")]
+    [InlineData("x.")]
+    [InlineData(".y")]
+    [InlineData("x.y")]
+    public void TestValidKeys(string key)
+    {
+        var c = new C { Id = 1, D = new Hashtable { { key, 2 } }, G = new Dictionary<object, int> { { key, 3 } } };
+        var json = c.ToJson();
+        var expected = "{ '_id' : 1, 'D' : { '#' : 2 }, 'G' : { '#' : 3 } }".Replace("#", key).Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.Equal(1, rehydrated.Id);
-            Assert.Equal(1, rehydrated.D.Count);
-            Assert.Equal(key, rehydrated.D.Keys.Cast<object>().First());
-            Assert.Equal(2, rehydrated.D[key]);
-            Assert.Equal(1, rehydrated.G.Count);
-            Assert.Equal(key, rehydrated.G.Keys.First());
-            Assert.Equal(3, rehydrated.G[key]);
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.Equal(1, rehydrated.Id);
+        Assert.Equal(1, rehydrated.D.Count);
+        Assert.Equal(key, rehydrated.D.Keys.Cast<object>().First());
+        Assert.Equal(2, rehydrated.D[key]);
+        Assert.Equal(1, rehydrated.G.Count);
+        Assert.Equal(key, rehydrated.G.Keys.First());
+        Assert.Equal(3, rehydrated.G[key]);
+    }
 
-        [Theory]
-        [InlineData(1, "1")]
-        [InlineData(1.5, "1.5")]
-        public void TestKeyIsNotAString(object key, string keyAsString)
-        {
-            var c = new C { Id = 1, D = new Hashtable { { key, 2 } }, G = new Dictionary<object, int> { { key, 3 } } };
-            Assert.Throws<BsonSerializationException>(() => c.ToBson());
-        }
+    [Theory]
+    [InlineData(1, "1")]
+    [InlineData(1.5, "1.5")]
+    public void TestKeyIsNotAString(object key, string keyAsString)
+    {
+        var c = new C { Id = 1, D = new Hashtable { { key, 2 } }, G = new Dictionary<object, int> { { key, 3 } } };
+        Assert.Throws<BsonSerializationException>(() => c.ToBson());
     }
 }

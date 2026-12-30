@@ -21,45 +21,44 @@ using MongoDB.Driver.Core.Helpers;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+public class RandomServerSelectorTests
 {
-    public class RandomServerSelectorTests
+    private readonly ClusterDescription _description;
+
+    public RandomServerSelectorTests()
     {
-        private readonly ClusterDescription _description;
+        var clusterId = new ClusterId();
+        _description = new ClusterDescription(
+            clusterId,
+            false,
+            null,
+            ClusterType.Unknown,
+            [
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27017), averageRoundTripTime: TimeSpan.FromMilliseconds(10)),
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27018), averageRoundTripTime: TimeSpan.FromMilliseconds(30)),
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27019), averageRoundTripTime: TimeSpan.FromMilliseconds(20))
+            ]);
+    }
 
-        public RandomServerSelectorTests()
-        {
-            var clusterId = new ClusterId();
-            _description = new ClusterDescription(
-                clusterId,
-                false,
-                null,
-                ClusterType.Unknown,
-                [
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27017), averageRoundTripTime: TimeSpan.FromMilliseconds(10)),
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27018), averageRoundTripTime: TimeSpan.FromMilliseconds(30)),
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27019), averageRoundTripTime: TimeSpan.FromMilliseconds(20))
-                ]);
-        }
+    [Fact]
+    public void Should_select_a_random_server()
+    {
+        var subject = new RandomServerSelector();
 
-        [Fact]
-        public void Should_select_a_random_server()
-        {
-            var subject = new RandomServerSelector();
+        var result = subject.SelectServers(_description, _description.Servers).ToList();
 
-            var result = subject.SelectServers(_description, _description.Servers).ToList();
+        result.Count.Should().Be(1);
+    }
 
-            result.Count.Should().Be(1);
-        }
+    [Fact]
+    public void Should_select_no_servers_when_none_exist()
+    {
+        var subject = new RandomServerSelector();
 
-        [Fact]
-        public void Should_select_no_servers_when_none_exist()
-        {
-            var subject = new RandomServerSelector();
+        var result = subject.SelectServers(_description, Enumerable.Empty<ServerDescription>()).ToList();
 
-            var result = subject.SelectServers(_description, Enumerable.Empty<ServerDescription>()).ToList();
-
-            result.Should().BeEmpty();
-        }
+        result.Should().BeEmpty();
     }
 }

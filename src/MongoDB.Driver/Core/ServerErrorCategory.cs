@@ -19,26 +19,25 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the category for an error from the server.
+/// </summary>
+public enum ServerErrorCategory
 {
     /// <summary>
-    /// Represents the category for an error from the server.
+    /// An error without a category.
     /// </summary>
-    public enum ServerErrorCategory
-    {
-        /// <summary>
-        /// An error without a category.
-        /// </summary>
-        Uncategorized,
+    Uncategorized,
 
-        /// <summary>
-        /// A duplicate key error.
-        /// </summary>
-        DuplicateKey,
+    /// <summary>
+    /// A duplicate key error.
+    /// </summary>
+    DuplicateKey,
 
-        /// <summary>
-        /// An execution timeout error.
-        /// </summary>
-        ExecutionTimeout
-    }
+    /// <summary>
+    /// An execution timeout error.
+    /// </summary>
+    ExecutionTimeout
 }

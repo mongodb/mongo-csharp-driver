@@ -25,91 +25,90 @@ using MongoDB.Driver.Core.Servers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Driver.Core.ConnectionPools;
+
+public class ExclusiveConnectionPoolFactoryTests
 {
-    public class ExclusiveConnectionPoolFactoryTests
+    private readonly IConnectionFactory _connectionFactory;
+    private readonly IConnectionExceptionHandler _connectionExceptionHandler;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly DnsEndPoint _endPoint;
+    private readonly ServerId _serverId;
+    private readonly ConnectionPoolSettings _settings;
+
+    public ExclusiveConnectionPoolFactoryTests()
     {
-        private readonly IConnectionFactory _connectionFactory;
-        private readonly IConnectionExceptionHandler _connectionExceptionHandler;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly DnsEndPoint _endPoint;
-        private readonly ServerId _serverId;
-        private readonly ConnectionPoolSettings _settings;
+        _connectionFactory = new Mock<IConnectionFactory>().Object;
+        _connectionExceptionHandler = new Mock<IConnectionExceptionHandler>().Object;
 
-        public ExclusiveConnectionPoolFactoryTests()
-        {
-            _connectionFactory = new Mock<IConnectionFactory>().Object;
-            _connectionExceptionHandler = new Mock<IConnectionExceptionHandler>().Object;
+        _endPoint = new DnsEndPoint("localhost", 27017);
+        _serverId = new ServerId(new ClusterId(), _endPoint);
+        _eventSubscriber = new Mock<IEventSubscriber>().Object;
+        _settings = new ConnectionPoolSettings(
+            maintenanceInterval: Timeout.InfiniteTimeSpan,
+            maxConnections: 4,
+            minConnections: 2);
+    }
 
-            _endPoint = new DnsEndPoint("localhost", 27017);
-            _serverId = new ServerId(new ClusterId(), _endPoint);
-            _eventSubscriber = new Mock<IEventSubscriber>().Object;
-            _settings = new ConnectionPoolSettings(
-                maintenanceInterval: Timeout.InfiniteTimeSpan,
-                maxConnections: 4,
-                minConnections: 2);
-        }
+    [Fact]
+    public void Constructor_should_throw_when_settings_is_null()
+    {
+        Action act = () => new ExclusiveConnectionPoolFactory(null, _connectionFactory, _eventSubscriber, null);
 
-        [Fact]
-        public void Constructor_should_throw_when_settings_is_null()
-        {
-            Action act = () => new ExclusiveConnectionPoolFactory(null, _connectionFactory, _eventSubscriber, null);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void Constructor_should_throw_when_connectionFactory_is_null()
+    {
+        Action act = () => new ExclusiveConnectionPoolFactory(_settings, null, _eventSubscriber, null);
 
-        [Fact]
-        public void Constructor_should_throw_when_connectionFactory_is_null()
-        {
-            Action act = () => new ExclusiveConnectionPoolFactory(_settings, null, _eventSubscriber, null);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void Constructor_should_throw_when_eventSubscriber_is_null()
+    {
+        Action act = () => new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, null, null);
 
-        [Fact]
-        public void Constructor_should_throw_when_eventSubscriber_is_null()
-        {
-            Action act = () => new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, null, null);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void CreateConnectionPool_should_throw_when_serverId_is_null()
+    {
+        var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
 
-        [Fact]
-        public void CreateConnectionPool_should_throw_when_serverId_is_null()
-        {
-            var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
+        Action act = () => subject.CreateConnectionPool(null, _endPoint, _connectionExceptionHandler);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            Action act = () => subject.CreateConnectionPool(null, _endPoint, _connectionExceptionHandler);
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void CreateConnectionPool_should_throw_when_endPoint_is_null()
+    {
+        var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
 
-        [Fact]
-        public void CreateConnectionPool_should_throw_when_endPoint_is_null()
-        {
-            var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
+        Action act = () => subject.CreateConnectionPool(_serverId, null, _connectionExceptionHandler);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            Action act = () => subject.CreateConnectionPool(_serverId, null, _connectionExceptionHandler);
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void CreateConnectionPool_should_throw_when_exception_handler_is_null()
+    {
+        var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
 
-        [Fact]
-        public void CreateConnectionPool_should_throw_when_exception_handler_is_null()
-        {
-            var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
+        Action act = () => subject.CreateConnectionPool(null, _endPoint, null);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            Action act = () => subject.CreateConnectionPool(null, _endPoint, null);
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void CreateConnectionPool_should_return_a_ConnectionPool()
+    {
+        var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
 
-        [Fact]
-        public void CreateConnectionPool_should_return_a_ConnectionPool()
-        {
-            var subject = new ExclusiveConnectionPoolFactory(_settings, _connectionFactory, _eventSubscriber, null);
+        var result = subject.CreateConnectionPool(_serverId, _endPoint, _connectionExceptionHandler);
 
-            var result = subject.CreateConnectionPool(_serverId, _endPoint, _connectionExceptionHandler);
-
-            result.Should().NotBeNull();
-            result.Should().BeOfType<ExclusiveConnectionPool>();
-        }
+        result.Should().NotBeNull();
+        result.Should().BeOfType<ExclusiveConnectionPool>();
     }
 }

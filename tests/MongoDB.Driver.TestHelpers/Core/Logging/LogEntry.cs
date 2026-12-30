@@ -19,48 +19,47 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Core.Logging;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Driver.Core.TestHelpers.Logging;
+
+public sealed class LogEntry
 {
-    public sealed class LogEntry
+    private readonly Lazy<string> _formatedMessage;
+
+    public DateTime Timestamp { get; }
+    public LogLevel LogLevel { get; }
+    public string Category { get; }
+    public int ClusterId { get; }
+    public IEnumerable<KeyValuePair<string, object>> State { get; }
+    public Exception Exception { get; }
+    public Func<object, Exception, string> Formatter { get; }
+
+    public string Message { get; }
+    public string FormattedMessage => _formatedMessage.Value;
+
+    public LogEntry(LogLevel logLevel,
+        string category,
+        IEnumerable<KeyValuePair<string, object>> state,
+        Exception exception,
+        Func<object, Exception, string> formatter)
     {
-        private readonly Lazy<string> _formatedMessage;
+        Timestamp = DateTime.UtcNow;
+        LogLevel = logLevel;
+        Category = category;
+        State = state;
+        Exception = exception;
+        Formatter = formatter;
+        _formatedMessage = new Lazy<string>(() => Formatter(State, Exception));
 
-        public DateTime Timestamp { get; }
-        public LogLevel LogLevel { get; }
-        public string Category { get; }
-        public int ClusterId { get; }
-        public IEnumerable<KeyValuePair<string, object>> State { get; }
-        public Exception Exception { get; }
-        public Func<object, Exception, string> Formatter { get; }
-
-        public string Message { get; }
-        public string FormattedMessage => _formatedMessage.Value;
-
-        public LogEntry(LogLevel logLevel,
-            string category,
-            IEnumerable<KeyValuePair<string, object>> state,
-            Exception exception,
-            Func<object, Exception, string> formatter)
-        {
-            Timestamp = DateTime.UtcNow;
-            LogLevel = logLevel;
-            Category = category;
-            State = state;
-            Exception = exception;
-            Formatter = formatter;
-            _formatedMessage = new Lazy<string>(() => Formatter(State, Exception));
-
-            ClusterId = GetParameter(StructuredLogTemplateProviders.TopologyId) is int clusterId ? clusterId : -1;
-            Message = GetParameter(StructuredLogTemplateProviders.Message) as string;
-        }
-
-        public object GetParameter(string key) =>
-            State.FirstOrDefault(s => s.Key == key).Value;
-
-        public T GetParameter<T>(string key) where T : class =>
-            GetParameter(key) as T;
-
-        public override string ToString() =>
-            $"{Timestamp.ToString("hh:mm:ss.FFFFFFF")}_{LogLevel}<{Category}> {FormattedMessage}";
+        ClusterId = GetParameter(StructuredLogTemplateProviders.TopologyId) is int clusterId ? clusterId : -1;
+        Message = GetParameter(StructuredLogTemplateProviders.Message) as string;
     }
+
+    public object GetParameter(string key) =>
+        State.FirstOrDefault(s => s.Key == key).Value;
+
+    public T GetParameter<T>(string key) where T : class =>
+        GetParameter(key) as T;
+
+    public override string ToString() =>
+        $"{Timestamp.ToString("hh:mm:ss.FFFFFFF")}_{LogLevel}<{Category}> {FormattedMessage}";
 }

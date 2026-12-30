@@ -25,60 +25,59 @@ using MongoDB.Driver.Core.TestHelpers.Logging;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class CustomServerSelectorTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class CustomServerSelectorTests : LoggableTestClass
+    public CustomServerSelectorTests(ITestOutputHelper output) : base(output)
     {
-        public CustomServerSelectorTests(ITestOutputHelper output) : base(output)
-        {
-        }
+    }
 
-        [Fact]
-        public void Should_call_custom_server_selector()
-        {
-            var eventCapturer = new EventCapturer()
-                .Capture<ClusterSelectingServerEvent>()
-                .Capture<ClusterSelectedServerEvent>();
-            var customServerSelector = new CustomServerSelector();
-            using (var client = DriverTestConfiguration.CreateMongoClient(
-                clientSettings =>
-                {
-                    clientSettings.ClusterConfigurator =
-                        c =>
-                        {
-                            c.ConfigureCluster(s => s.With(postServerSelector: customServerSelector));
-                            c.Subscribe(eventCapturer);
-                        };
-                    clientSettings.LoggingSettings = LoggingSettings;
-                }))
+    [Fact]
+    public void Should_call_custom_server_selector()
+    {
+        var eventCapturer = new EventCapturer()
+            .Capture<ClusterSelectingServerEvent>()
+            .Capture<ClusterSelectedServerEvent>();
+        var customServerSelector = new CustomServerSelector();
+        using (var client = DriverTestConfiguration.CreateMongoClient(
+            clientSettings =>
             {
-                var collection = client
-                    .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .WithReadPreference(ReadPreference.Nearest);
-
-                customServerSelector.CustomSelectorWasCalled = false;
-                eventCapturer.Clear();
-
-                collection.CountDocuments(new BsonDocument());
-
-                customServerSelector.CustomSelectorWasCalled.Should().BeTrue();
-                eventCapturer.Next().Should().BeOfType<ClusterSelectingServerEvent>();
-                eventCapturer.Next().Should().BeOfType<ClusterSelectedServerEvent>();
-            }
-        }
-
-        private class CustomServerSelector : IServerSelector
+                clientSettings.ClusterConfigurator =
+                    c =>
+                    {
+                        c.ConfigureCluster(s => s.With(postServerSelector: customServerSelector));
+                        c.Subscribe(eventCapturer);
+                    };
+                clientSettings.LoggingSettings = LoggingSettings;
+            }))
         {
-            public bool CustomSelectorWasCalled { get; set; }
+            var collection = client
+                .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
+                .WithReadPreference(ReadPreference.Nearest);
 
-            public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-            {
-                CustomSelectorWasCalled = true;
+            customServerSelector.CustomSelectorWasCalled = false;
+            eventCapturer.Clear();
 
-                return servers;
-            }
+            collection.CountDocuments(new BsonDocument());
+
+            customServerSelector.CustomSelectorWasCalled.Should().BeTrue();
+            eventCapturer.Next().Should().BeOfType<ClusterSelectingServerEvent>();
+            eventCapturer.Next().Should().BeOfType<ClusterSelectedServerEvent>();
+        }
+    }
+
+    private class CustomServerSelector : IServerSelector
+    {
+        public bool CustomSelectorWasCalled { get; set; }
+
+        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+        {
+            CustomSelectorWasCalled = true;
+
+            return servers;
         }
     }
 }

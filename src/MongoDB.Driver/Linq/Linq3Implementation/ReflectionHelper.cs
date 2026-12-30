@@ -17,26 +17,25 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation
+namespace MongoDB.Driver.Linq.Linq3Implementation;
+
+internal static class ReflectionHelper
 {
-    internal static class ReflectionHelper
+    public static Type GetCollectionElementType(Type enumerableType)
     {
-        public static Type GetCollectionElementType(Type enumerableType)
+        if (enumerableType.IsArray)
         {
-            if (enumerableType.IsArray)
-            {
-                return enumerableType.GetElementType();
-            }
-
-            foreach (var @interface in enumerableType.GetInterfaces())
-            {
-                if (@interface.IsConstructedGenericType && @interface.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-                {
-                    return @interface.GetGenericArguments()[0];
-                }
-            }
-
-            throw new ArgumentException($"Type {enumerableType} does not implement IEnumerable<T>.", nameof(enumerableType));
+            return enumerableType.GetElementType();
         }
+
+        foreach (var @interface in enumerableType.GetInterfaces())
+        {
+            if (@interface.IsConstructedGenericType && @interface.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            {
+                return @interface.GetGenericArguments()[0];
+            }
+        }
+
+        throw new ArgumentException($"Type {enumerableType} does not implement IEnumerable<T>.", nameof(enumerableType));
     }
 }

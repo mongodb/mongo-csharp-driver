@@ -16,58 +16,57 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// The time unit to use in DateTime SetWindowFields windows.
+/// </summary>
+public enum WindowTimeUnit
 {
     /// <summary>
-    /// The time unit to use in DateTime SetWindowFields windows.
+    /// Weeks.
     /// </summary>
-    public enum WindowTimeUnit
+    Week,
+
+    /// <summary>
+    /// Days.
+    /// </summary>
+    Day,
+
+    /// <summary>
+    /// Hours.
+    /// </summary>
+    Hour,
+
+    /// <summary>
+    /// Minutes.
+    /// </summary>
+    Minute,
+
+    /// <summary>
+    /// Seconds.
+    /// </summary>
+    Second,
+
+    /// <summary>
+    /// Milliseconds.
+    /// </summary>
+    Millisecond
+}
+
+internal static class WindowTimeUnitExtensions
+{
+    public static BsonValue Render(this WindowTimeUnit unit)
     {
-        /// <summary>
-        /// Weeks.
-        /// </summary>
-        Week,
-
-        /// <summary>
-        /// Days.
-        /// </summary>
-        Day,
-
-        /// <summary>
-        /// Hours.
-        /// </summary>
-        Hour,
-
-        /// <summary>
-        /// Minutes.
-        /// </summary>
-        Minute,
-
-        /// <summary>
-        /// Seconds.
-        /// </summary>
-        Second,
-
-        /// <summary>
-        /// Milliseconds.
-        /// </summary>
-        Millisecond
-    }
-
-    internal static class WindowTimeUnitExtensions
-    {
-        public static BsonValue Render(this WindowTimeUnit unit)
+        return unit switch
         {
-            return unit switch
-            {
-                WindowTimeUnit.Week => "week",
-                WindowTimeUnit.Day => "day",
-                WindowTimeUnit.Hour => "hour",
-                WindowTimeUnit.Minute => "minute",
-                WindowTimeUnit.Second => "second",
-                WindowTimeUnit.Millisecond => "millisecond",
-                _ => throw new ArgumentException($"Invalid WindowTimeUnit : {unit}.", nameof(unit))
-            };
-        }
+            WindowTimeUnit.Week => "week",
+            WindowTimeUnit.Day => "day",
+            WindowTimeUnit.Hour => "hour",
+            WindowTimeUnit.Minute => "minute",
+            WindowTimeUnit.Second => "second",
+            WindowTimeUnit.Millisecond => "millisecond",
+            _ => throw new ArgumentException($"Invalid WindowTimeUnit : {unit}.", nameof(unit))
+        };
     }
 }

@@ -20,27 +20,26 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class HasFlagMethodToFilterTranslator
 {
-    internal static class HasFlagMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumMethod.HasFlag))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = expression.Object;
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
 
-            if (method.Is(EnumMethod.HasFlag))
-            {
-                var fieldExpression = expression.Object;
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-
-                var flagExpression = arguments[0];
-                var flag = flagExpression.GetConstantValue<object>(containingExpression: expression);
-                var serializedFlag = SerializationHelper.SerializeValue(fieldTranslation.Serializer, flag);
-                return AstFilter.BitsAllSet(fieldTranslation.Ast, serializedFlag);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var flagExpression = arguments[0];
+            var flag = flagExpression.GetConstantValue<object>(containingExpression: expression);
+            var serializedFlag = SerializationHelper.SerializeValue(fieldTranslation.Serializer, flag);
+            return AstFilter.BitsAllSet(fieldTranslation.Ast, serializedFlag);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

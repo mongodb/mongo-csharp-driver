@@ -20,39 +20,38 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-102.
+public class IndexerPropertyIgnoredInClassMapTests
 {
-    // Regression test for CSHARP-102.
-    public class IndexerPropertyIgnoredInClassMapTests
+    private class Test
     {
-        private class Test
+        public ObjectId Id { get; set; }
+        public string Normal { get; set; }
+        public string this[string item]
         {
-            public ObjectId Id { get; set; }
-            public string Normal { get; set; }
-            public string this[string item]
-            {
-                get { return "ignored"; }
-                set { throw new InvalidOperationException(); }
-            }
+            get { return "ignored"; }
+            set { throw new InvalidOperationException(); }
         }
+    }
 
-        [Fact]
-        public void TestClassMap()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
-            Assert.Equal(2, classMap.AllMemberMaps.Count());
-            Assert.True(classMap.AllMemberMaps.Any(m => m.MemberName == "Id"));
-            Assert.True(classMap.AllMemberMaps.Any(m => m.MemberName == "Normal"));
-            Assert.Equal("Id", classMap.IdMemberMap.MemberName);
+    [Fact]
+    public void TestClassMap()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+        Assert.Equal(2, classMap.AllMemberMaps.Count());
+        Assert.True(classMap.AllMemberMaps.Any(m => m.MemberName == "Id"));
+        Assert.True(classMap.AllMemberMaps.Any(m => m.MemberName == "Normal"));
+        Assert.Equal("Id", classMap.IdMemberMap.MemberName);
 
-            var test = new Test { Normal = "normal" };
-            var json = test.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ '_id' : ObjectId('000000000000000000000000'), 'Normal' : 'normal' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var test = new Test { Normal = "normal" };
+        var json = test.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ '_id' : ObjectId('000000000000000000000000'), 'Normal' : 'normal' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = test.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<Test>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = test.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<Test>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

@@ -16,47 +16,46 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents insert one operation in the scope of BulkWrite operation.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class BulkWriteInsertOneModel<TDocument> : BulkWriteModel
 {
     /// <summary>
-    /// Represents insert one operation in the scope of BulkWrite operation.
+    /// Initializes a new instance of the <see cref="BulkWriteInsertOneModel{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class BulkWriteInsertOneModel<TDocument> : BulkWriteModel
+    /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
+    /// <param name="document">The document.</param>
+    public BulkWriteInsertOneModel(
+        string collectionNamespace,
+        TDocument document)
+        : this(CollectionNamespace.FromFullName(collectionNamespace), document)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteInsertOneModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
-        /// <param name="document">The document.</param>
-        public BulkWriteInsertOneModel(
-            string collectionNamespace,
-            TDocument document)
-            : this(CollectionNamespace.FromFullName(collectionNamespace), document)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteInsertOneModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
-        /// <param name="document">The document.</param>
-        public BulkWriteInsertOneModel(
-            CollectionNamespace collectionNamespace,
-            TDocument document)
-        : base(collectionNamespace)
-        {
-            Document = document;
-        }
-
-        /// <summary>
-        /// The document to insert
-        /// </summary>
-        public TDocument Document { get; }
-
-        internal override bool IsMulti => false;
-
-        internal override void Render(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, IBulkWriteModelRenderer renderer)
-            => renderer.RenderInsertOne(renderArgs, serializationContext, this);
     }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BulkWriteInsertOneModel{TDocument}"/> class.
+    /// </summary>
+    /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
+    /// <param name="document">The document.</param>
+    public BulkWriteInsertOneModel(
+        CollectionNamespace collectionNamespace,
+        TDocument document)
+    : base(collectionNamespace)
+    {
+        Document = document;
+    }
+
+    /// <summary>
+    /// The document to insert
+    /// </summary>
+    public TDocument Document { get; }
+
+    internal override bool IsMulti => false;
+
+    internal override void Render(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, IBulkWriteModelRenderer renderer)
+        => renderer.RenderInsertOne(renderArgs, serializationContext, this);
 }

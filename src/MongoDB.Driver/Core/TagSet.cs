@@ -19,99 +19,98 @@ using System.Linq;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a replica set member tag set.
+/// </summary>
+public sealed class TagSet : IEquatable<TagSet>
 {
+    private readonly IReadOnlyList<Tag> _tags;
+
     /// <summary>
-    /// Represents a replica set member tag set.
+    /// Initializes a new instance of the <see cref="TagSet"/> class.
     /// </summary>
-    public sealed class TagSet : IEquatable<TagSet>
+    public TagSet()
     {
-        private readonly IReadOnlyList<Tag> _tags;
+        _tags = new Tag[0];
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TagSet"/> class.
-        /// </summary>
-        public TagSet()
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TagSet"/> class.
+    /// </summary>
+    /// <param name="tags">The tags.</param>
+    public TagSet(IEnumerable<Tag> tags)
+    {
+        _tags = Ensure.IsNotNull(tags, nameof(tags)).OrderBy(t => t.Name).ThenBy(t => t.Value).ToArray();
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the tag set is empty.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the tag set is empty; otherwise, <c>false</c>.
+    /// </value>
+    public bool IsEmpty
+    {
+        get { return _tags.Count == 0; }
+    }
+
+    /// <summary>
+    /// Gets the tags.
+    /// </summary>
+    /// <value>
+    /// The tags.
+    /// </value>
+    public IReadOnlyList<Tag> Tags
+    {
+        get { return _tags; }
+    }
+
+    /// <summary>
+    /// Determines whether the tag set contains all of the required tags.
+    /// </summary>
+    /// <param name="required">The required tags.</param>
+    /// <returns>True if the tag set contains all of the required tags.</returns>
+    public bool ContainsAll(TagSet required)
+    {
+        return required.Tags.All(t => _tags.Contains(t));
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as TagSet);
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(TagSet other)
+    {
+        if (other == null)
         {
-            _tags = new Tag[0];
+            return false;
         }
+        return _tags.SequenceEqual(other._tags);
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TagSet"/> class.
-        /// </summary>
-        /// <param name="tags">The tags.</param>
-        public TagSet(IEnumerable<Tag> tags)
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .HashElements(_tags)
+            .GetHashCode();
+    }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        if (_tags.Count == 0)
         {
-            _tags = Ensure.IsNotNull(tags, nameof(tags)).OrderBy(t => t.Name).ThenBy(t => t.Value).ToArray();
+            return "{ }";
         }
-
-        /// <summary>
-        /// Gets a value indicating whether the tag set is empty.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if the tag set is empty; otherwise, <c>false</c>.
-        /// </value>
-        public bool IsEmpty
+        else
         {
-            get { return _tags.Count == 0; }
-        }
-
-        /// <summary>
-        /// Gets the tags.
-        /// </summary>
-        /// <value>
-        /// The tags.
-        /// </value>
-        public IReadOnlyList<Tag> Tags
-        {
-            get { return _tags; }
-        }
-
-        /// <summary>
-        /// Determines whether the tag set contains all of the required tags.
-        /// </summary>
-        /// <param name="required">The required tags.</param>
-        /// <returns>True if the tag set contains all of the required tags.</returns>
-        public bool ContainsAll(TagSet required)
-        {
-            return required.Tags.All(t => _tags.Contains(t));
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as TagSet);
-        }
-
-        /// <inheritdoc/>
-        public bool Equals(TagSet other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-            return _tags.SequenceEqual(other._tags);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return new Hasher()
-                .HashElements(_tags)
-                .GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            if (_tags.Count == 0)
-            {
-                return "{ }";
-            }
-            else
-            {
-                return string.Format("{{ {0} }}", string.Join(", ", _tags.Select(t => t.ToString()).ToArray()));
-            }
+            return string.Format("{{ {0} }}", string.Join(", ", _tags.Select(t => t.ToString()).ToArray()));
         }
     }
 }

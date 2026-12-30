@@ -20,55 +20,54 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertDifferentLsidOnLastTwoCommandsOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertDifferentLsidOnLastTwoCommandsOperation : IUnifiedSpecialTestOperation
+    private readonly EventCapturer _eventCapturer;
+
+    public UnifiedAssertDifferentLsidOnLastTwoCommandsOperation(EventCapturer eventCapturer)
     {
-        private readonly EventCapturer _eventCapturer;
-
-        public UnifiedAssertDifferentLsidOnLastTwoCommandsOperation(EventCapturer eventCapturer)
-        {
-            _eventCapturer = eventCapturer;
-        }
-
-        public void Execute()
-        {
-            var lastTwoLsids = _eventCapturer
-                .Events
-                .Skip(_eventCapturer.Events.Count - 2)
-                .Select(commandStartedEvent => ((CommandStartedEvent)commandStartedEvent).Command["lsid"])
-                .ToList();
-
-            lastTwoLsids[0].Should().NotBe(lastTwoLsids[1]);
-        }
+        _eventCapturer = eventCapturer;
     }
 
-    public class UnifiedAssertDifferentLsidOnLastTwoCommandsOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        var lastTwoLsids = _eventCapturer
+            .Events
+            .Skip(_eventCapturer.Events.Count - 2)
+            .Select(commandStartedEvent => ((CommandStartedEvent)commandStartedEvent).Command["lsid"])
+            .ToList();
 
-        public UnifiedAssertDifferentLsidOnLastTwoCommandsOperationBuilder(UnifiedEntityMap entityMap)
+        lastTwoLsids[0].Should().NotBe(lastTwoLsids[1]);
+    }
+}
+
+public class UnifiedAssertDifferentLsidOnLastTwoCommandsOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertDifferentLsidOnLastTwoCommandsOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertDifferentLsidOnLastTwoCommandsOperation Build(BsonDocument arguments)
+    {
+        EventCapturer eventCapturer = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertDifferentLsidOnLastTwoCommandsOperation Build(BsonDocument arguments)
-        {
-            EventCapturer eventCapturer = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "client":
-                        eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertDifferentLsidOnLastTwoCommandsOperation argument name: '{argument.Name}'.");
-                }
+                case "client":
+                    eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertDifferentLsidOnLastTwoCommandsOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertDifferentLsidOnLastTwoCommandsOperation(eventCapturer);
         }
+
+        return new UnifiedAssertDifferentLsidOnLastTwoCommandsOperation(eventCapturer);
     }
 }

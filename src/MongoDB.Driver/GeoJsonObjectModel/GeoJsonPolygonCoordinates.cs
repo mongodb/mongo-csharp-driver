@@ -20,67 +20,66 @@ using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents the coordinates of a GeoJson Polygon object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonPolygonCoordinatesSerializer<>))]
+public class GeoJsonPolygonCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonLinearRingCoordinates<TCoordinates> _exterior;
+    private readonly ReadOnlyCollection<GeoJsonLinearRingCoordinates<TCoordinates>> _holes;
+
     /// <summary>
-    /// Represents the coordinates of a GeoJson Polygon object.
+    /// Initializes a new instance of the <see cref="GeoJsonPolygonCoordinates{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonPolygonCoordinatesSerializer<>))]
-    public class GeoJsonPolygonCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="exterior">The exterior.</param>
+    public GeoJsonPolygonCoordinates(GeoJsonLinearRingCoordinates<TCoordinates> exterior)
+        : this(exterior, new GeoJsonLinearRingCoordinates<TCoordinates>[0])
     {
-        private readonly GeoJsonLinearRingCoordinates<TCoordinates> _exterior;
-        private readonly ReadOnlyCollection<GeoJsonLinearRingCoordinates<TCoordinates>> _holes;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPolygonCoordinates{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="exterior">The exterior.</param>
-        public GeoJsonPolygonCoordinates(GeoJsonLinearRingCoordinates<TCoordinates> exterior)
-            : this(exterior, new GeoJsonLinearRingCoordinates<TCoordinates>[0])
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonPolygonCoordinates{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="exterior">The exterior.</param>
+    /// <param name="holes">The holes.</param>
+    public GeoJsonPolygonCoordinates(GeoJsonLinearRingCoordinates<TCoordinates> exterior, IEnumerable<GeoJsonLinearRingCoordinates<TCoordinates>> holes)
+    {
+        if (exterior == null)
         {
+            throw new ArgumentNullException("exterior");
+        }
+        if (holes == null)
+        {
+            throw new ArgumentNullException("holes");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPolygonCoordinates{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="exterior">The exterior.</param>
-        /// <param name="holes">The holes.</param>
-        public GeoJsonPolygonCoordinates(GeoJsonLinearRingCoordinates<TCoordinates> exterior, IEnumerable<GeoJsonLinearRingCoordinates<TCoordinates>> holes)
+        var holesArray = holes.ToArray();
+        if (holesArray.Contains(null))
         {
-            if (exterior == null)
-            {
-                throw new ArgumentNullException("exterior");
-            }
-            if (holes == null)
-            {
-                throw new ArgumentNullException("holes");
-            }
-
-            var holesArray = holes.ToArray();
-            if (holesArray.Contains(null))
-            {
-                throw new ArgumentException("One of the holes is null.", "holes");
-            }
-
-            _exterior = exterior;
-            _holes = new ReadOnlyCollection<GeoJsonLinearRingCoordinates<TCoordinates>>(holesArray);
+            throw new ArgumentException("One of the holes is null.", "holes");
         }
 
-        /// <summary>
-        /// Gets the exterior.
-        /// </summary>
-        public GeoJsonLinearRingCoordinates<TCoordinates> Exterior
-        {
-            get { return _exterior; }
-        }
+        _exterior = exterior;
+        _holes = new ReadOnlyCollection<GeoJsonLinearRingCoordinates<TCoordinates>>(holesArray);
+    }
 
-        /// <summary>
-        /// Gets the holes.
-        /// </summary>
-        public ReadOnlyCollection<GeoJsonLinearRingCoordinates<TCoordinates>> Holes
-        {
-            get { return _holes; }
-        }
+    /// <summary>
+    /// Gets the exterior.
+    /// </summary>
+    public GeoJsonLinearRingCoordinates<TCoordinates> Exterior
+    {
+        get { return _exterior; }
+    }
+
+    /// <summary>
+    /// Gets the holes.
+    /// </summary>
+    public ReadOnlyCollection<GeoJsonLinearRingCoordinates<TCoordinates>> Holes
+    {
+        get { return _holes; }
     }
 }

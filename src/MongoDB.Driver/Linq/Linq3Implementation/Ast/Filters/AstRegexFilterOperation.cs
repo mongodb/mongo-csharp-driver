@@ -17,35 +17,34 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstRegexFilterOperation : AstFilterOperation
 {
-    internal sealed class AstRegexFilterOperation : AstFilterOperation
+    private readonly string _options;
+    private readonly string _pattern;
+
+    public AstRegexFilterOperation(string pattern, string options)
     {
-        private readonly string _options;
-        private readonly string _pattern;
+        _pattern = Ensure.IsNotNull(pattern, nameof(pattern));
+        _options = options;
+    }
 
-        public AstRegexFilterOperation(string pattern, string options)
+    public override AstNodeType NodeType => AstNodeType.RegexFilterOperation;
+    public string Options => _options;
+    public string Pattern => _pattern;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitRegexFilterOperation(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _pattern = Ensure.IsNotNull(pattern, nameof(pattern));
-            _options = options;
-        }
-
-        public override AstNodeType NodeType => AstNodeType.RegexFilterOperation;
-        public string Options => _options;
-        public string Pattern => _pattern;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitRegexFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$regex", _pattern },
-                { "$options", _options, _options != null },
-            };
-        }
+            { "$regex", _pattern },
+            { "$options", _options, _options != null },
+        };
     }
 }

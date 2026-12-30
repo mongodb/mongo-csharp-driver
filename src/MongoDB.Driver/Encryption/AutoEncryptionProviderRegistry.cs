@@ -15,42 +15,41 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// AutoEncryption Provider Registry.
+/// </summary>
+internal sealed class AutoEncryptionProviderRegistry : IAutoEncryptionProviderRegistry
 {
-    /// <summary>
-    /// AutoEncryption Provider Registry.
-    /// </summary>
-    internal sealed class AutoEncryptionProviderRegistry : IAutoEncryptionProviderRegistry
+    internal static AutoEncryptionProviderRegistry CreateDefaultInstance() => new AutoEncryptionProviderRegistry();
+
+    private Func<IMongoClient, AutoEncryptionOptions, IAutoEncryptionLibMongoCryptController> _autoCryptClientControllerFactory;
+
+    public void Register(Func<IMongoClient, AutoEncryptionOptions, IAutoEncryptionLibMongoCryptController> factory)
     {
-        internal static AutoEncryptionProviderRegistry CreateDefaultInstance() => new AutoEncryptionProviderRegistry();
-
-        private Func<IMongoClient, AutoEncryptionOptions, IAutoEncryptionLibMongoCryptController> _autoCryptClientControllerFactory;
-
-        public void Register(Func<IMongoClient, AutoEncryptionOptions, IAutoEncryptionLibMongoCryptController> factory)
+        // This allows Register to be called more than once as long as the exact same reference is passed
+        // each time. This removes a significant synchronization burden from the caller when multiple services
+        // may all need to initialize the registry.
+        // It is the responsibility of the caller to ensure that the same reference is used for multiple calls.
+        if (ReferenceEquals(factory, _autoCryptClientControllerFactory))
         {
-            // This allows Register to be called more than once as long as the exact same reference is passed
-            // each time. This removes a significant synchronization burden from the caller when multiple services
-            // may all need to initialize the registry.
-            // It is the responsibility of the caller to ensure that the same reference is used for multiple calls.
-            if (ReferenceEquals(factory, _autoCryptClientControllerFactory))
-            {
-                return;
-            }
-
-            if (_autoCryptClientControllerFactory != null)
-            {
-                throw new MongoConfigurationException("AutoEncryption Provider already registered.");
-            }
-            _autoCryptClientControllerFactory = factory;
+            return;
         }
 
-        public IAutoEncryptionLibMongoCryptController CreateAutoCryptClientController(IMongoClient client, AutoEncryptionOptions autoEncryptionOptions)
+        if (_autoCryptClientControllerFactory != null)
         {
-            if (_autoCryptClientControllerFactory == null)
-            {
-                throw new MongoConfigurationException("No AutoEncryption provider has been registered.");
-            }
-            return _autoCryptClientControllerFactory(client, autoEncryptionOptions);
+            throw new MongoConfigurationException("AutoEncryption Provider already registered.");
         }
+        _autoCryptClientControllerFactory = factory;
+    }
+
+    public IAutoEncryptionLibMongoCryptController CreateAutoCryptClientController(IMongoClient client, AutoEncryptionOptions autoEncryptionOptions)
+    {
+        if (_autoCryptClientControllerFactory == null)
+        {
+            throw new MongoConfigurationException("No AutoEncryption provider has been registered.");
+        }
+        return _autoCryptClientControllerFactory(client, autoEncryptionOptions);
     }
 }

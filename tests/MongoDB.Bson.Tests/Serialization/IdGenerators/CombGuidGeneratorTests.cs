@@ -20,39 +20,38 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.IdGenerators;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class CombGuidGeneratorTests
 {
-    public class CombGuidGeneratorTests
+    private readonly CombGuidGenerator _generator = new CombGuidGenerator();
+
+    [Fact]
+    public void TestNewCombGuid()
     {
-        private readonly CombGuidGenerator _generator = new CombGuidGenerator();
+        var guid = Guid.NewGuid();
+        var timestamp = new DateTime(2013, 4, 2, 0, 0, 0, 500, DateTimeKind.Utc); // half a second past midnight
+        var combGuid = _generator.NewCombGuid(guid, timestamp);
 
-        [Fact]
-        public void TestNewCombGuid()
-        {
-            var guid = Guid.NewGuid();
-            var timestamp = new DateTime(2013, 4, 2, 0, 0, 0, 500, DateTimeKind.Utc); // half a second past midnight
-            var combGuid = _generator.NewCombGuid(guid, timestamp);
+        var expectedDays = (short)(timestamp.Date - new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc)).Days;
+        var expectedTimeTicks = 150; // half a second in SQL Server resolution
 
-            var expectedDays = (short)(timestamp.Date - new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc)).Days;
-            var expectedTimeTicks = 150; // half a second in SQL Server resolution
+        var bytes = combGuid.ToByteArray();
+        Array.Reverse(bytes, 10, 2);
+        Array.Reverse(bytes, 12, 4);
+        var days = BinaryPrimitives.ReadInt16LittleEndian(new ReadOnlySpan<byte>(bytes, 10, 2));
+        var timeTicks = BinaryPrimitives.ReadInt32LittleEndian(new ReadOnlySpan<byte>(bytes, 12, 4));
 
-            var bytes = combGuid.ToByteArray();
-            Array.Reverse(bytes, 10, 2);
-            Array.Reverse(bytes, 12, 4);
-            var days = BinaryPrimitives.ReadInt16LittleEndian(new ReadOnlySpan<byte>(bytes, 10, 2));
-            var timeTicks = BinaryPrimitives.ReadInt32LittleEndian(new ReadOnlySpan<byte>(bytes, 12, 4));
+        Assert.True(guid.ToByteArray().Take(10).SequenceEqual(bytes.Take(10))); // first 10 bytes are from the base Guid
+        Assert.Equal(expectedDays, days);
+        Assert.Equal(expectedTimeTicks, timeTicks);
+    }
 
-            Assert.True(guid.ToByteArray().Take(10).SequenceEqual(bytes.Take(10))); // first 10 bytes are from the base Guid
-            Assert.Equal(expectedDays, days);
-            Assert.Equal(expectedTimeTicks, timeTicks);
-        }
-
-        [Fact]
-        public void TestIsEmpty()
-        {
-            Assert.True(_generator.IsEmpty(null));
-            Assert.True(_generator.IsEmpty(Guid.Empty));
-            Assert.False(_generator.IsEmpty(Guid.NewGuid()));
-        }
+    [Fact]
+    public void TestIsEmpty()
+    {
+        Assert.True(_generator.IsEmpty(null));
+        Assert.True(_generator.IsEmpty(Guid.Empty));
+        Assert.False(_generator.IsEmpty(Guid.NewGuid()));
     }
 }

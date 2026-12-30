@@ -18,126 +18,125 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedDeleteOneOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedDeleteOneOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly FilterDefinition<BsonDocument> _filter;
+    private readonly DeleteOptions _options;
+    private readonly IClientSessionHandle _session = null;
+
+    public UnifiedDeleteOneOperation(
+        IMongoCollection<BsonDocument> collection,
+        FilterDefinition<BsonDocument> filter,
+        DeleteOptions options,
+        IClientSessionHandle session)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
-        private readonly DeleteOptions _options;
-        private readonly IClientSessionHandle _session = null;
+        _collection = collection;
+        _filter = filter;
+        _options = options;
+        _session = session;
+    }
 
-        public UnifiedDeleteOneOperation(
-            IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
-            DeleteOptions options,
-            IClientSessionHandle session)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = collection;
-            _filter = filter;
-            _options = options;
-            _session = session;
+            var result = _session == null
+                ? _collection.DeleteOne(_filter, _options, cancellationToken)
+                : _collection.DeleteOne(_session, _filter, _options, cancellationToken);
+
+            return new UnifiedDeleteOneOperationResultConverter().Convert(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _session == null
-                    ? _collection.DeleteOne(_filter, _options, cancellationToken)
-                    : _collection.DeleteOne(_session, _filter, _options, cancellationToken);
-
-                return new UnifiedDeleteOneOperationResultConverter().Convert(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _session == null
-                    ? await _collection.DeleteOneAsync(_filter, _options, cancellationToken)
-                    : await _collection.DeleteOneAsync(_session, _filter, _options, cancellationToken);
-
-                return new UnifiedDeleteOneOperationResultConverter().Convert(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedDeleteOneOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedDeleteOneOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _session == null
+                ? await _collection.DeleteOneAsync(_filter, _options, cancellationToken)
+                : await _collection.DeleteOneAsync(_session, _filter, _options, cancellationToken);
+
+            return new UnifiedDeleteOneOperationResultConverter().Convert(result);
         }
-
-        public UnifiedDeleteOneOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
-
-            FilterDefinition<BsonDocument> filter = null;
-            DeleteOptions options = null;
-            IClientSessionHandle session = null;
-
-            foreach (var argument in arguments)
-            {
-                switch (argument.Name)
-                {
-                    case "collation":
-                        options ??= new DeleteOptions();
-                        options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
-                        break;
-                    case "comment":
-                        options ??= new DeleteOptions();
-                        options.Comment = argument.Value;
-                        break;
-                    case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
-                        break;
-                    case "hint":
-                        options ??= new DeleteOptions();
-                        options.Hint = argument.Value;
-                        break;
-                    case "let":
-                        options ??= new DeleteOptions();
-                        options.Let = argument.Value.AsBsonDocument;
-                        break;
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    case "timeoutMS":
-                        options ??= new DeleteOptions();
-                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid DeleteOneOperation argument name: '{argument.Name}'.");
-                }
-            }
-
-            return new UnifiedDeleteOneOperation(collection, filter, options, session);
+            return OperationResult.FromException(exception);
         }
     }
+}
 
-    public class UnifiedDeleteOneOperationResultConverter
+public class UnifiedDeleteOneOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedDeleteOneOperationBuilder(UnifiedEntityMap entityMap)
     {
-        public OperationResult Convert(DeleteResult result)
-        {
-            var document = new BsonDocument
-            {
-                { "deletedCount", () => result.DeletedCount, result.IsAcknowledged }
-            };
+        _entityMap = entityMap;
+    }
 
-            return OperationResult.FromResult(document);
+    public UnifiedDeleteOneOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        FilterDefinition<BsonDocument> filter = null;
+        DeleteOptions options = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
+            {
+                case "collation":
+                    options ??= new DeleteOptions();
+                    options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
+                    break;
+                case "comment":
+                    options ??= new DeleteOptions();
+                    options.Comment = argument.Value;
+                    break;
+                case "filter":
+                    filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                    break;
+                case "hint":
+                    options ??= new DeleteOptions();
+                    options.Hint = argument.Value;
+                    break;
+                case "let":
+                    options ??= new DeleteOptions();
+                    options.Let = argument.Value.AsBsonDocument;
+                    break;
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                case "timeoutMS":
+                    options ??= new DeleteOptions();
+                    options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                    break;
+                default:
+                    throw new FormatException($"Invalid DeleteOneOperation argument name: '{argument.Name}'.");
+            }
         }
+
+        return new UnifiedDeleteOneOperation(collection, filter, options, session);
+    }
+}
+
+public class UnifiedDeleteOneOperationResultConverter
+{
+    public OperationResult Convert(DeleteResult result)
+    {
+        var document = new BsonDocument
+        {
+            { "deletedCount", () => result.DeletedCount, result.IsAcknowledged }
+        };
+
+        return OperationResult.FromResult(document);
     }
 }

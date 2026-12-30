@@ -17,28 +17,27 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.WireProtocol;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal class NoopBinaryDocumentFieldCryptor : IBinaryDocumentFieldDecryptor, IBinaryCommandFieldEncryptor
 {
-    internal class NoopBinaryDocumentFieldCryptor : IBinaryDocumentFieldDecryptor, IBinaryCommandFieldEncryptor
+    public byte[] DecryptFields(byte[] encryptedDocumentBytes, CancellationToken cancellationToken)
     {
-        public byte[] DecryptFields(byte[] encryptedDocumentBytes, CancellationToken cancellationToken)
-        {
-            return encryptedDocumentBytes;
-        }
+        return encryptedDocumentBytes;
+    }
 
-        public Task<byte[]> DecryptFieldsAsync(byte[] encryptedDocumentBytes, CancellationToken cancellationToken)
-        {
-            return Task.FromResult(encryptedDocumentBytes);
-        }
+    public Task<byte[]> DecryptFieldsAsync(byte[] encryptedDocumentBytes, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(encryptedDocumentBytes);
+    }
 
-        public byte[] EncryptFields(string databaseName, byte[] unencryptedCommandBytes, CancellationToken cancellationToken)
-        {
-            return unencryptedCommandBytes;
-        }
+    public byte[] EncryptFields(string databaseName, byte[] unencryptedCommandBytes, CancellationToken cancellationToken)
+    {
+        return unencryptedCommandBytes;
+    }
 
-        public Task<byte[]> EncryptFieldsAsync(string databaseName, byte[] unencryptedCommandBytes, CancellationToken cancellationToken)
-        {
-            return Task.FromResult(unencryptedCommandBytes);
-        }
+    public Task<byte[]> EncryptFieldsAsync(string databaseName, byte[] unencryptedCommandBytes, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(unencryptedCommandBytes);
     }
 }

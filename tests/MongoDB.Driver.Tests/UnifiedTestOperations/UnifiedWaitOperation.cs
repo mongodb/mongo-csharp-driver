@@ -19,58 +19,57 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedWaitOperation : IUnifiedEntityTestOperation
 {
-    public sealed class UnifiedWaitOperation : IUnifiedEntityTestOperation
+    private readonly TimeSpan _waitInterval;
+
+    public UnifiedWaitOperation(TimeSpan? waitInterval)
     {
-        private readonly TimeSpan _waitInterval;
-
-        public UnifiedWaitOperation(TimeSpan? waitInterval)
-        {
-            _waitInterval = Ensure.HasValue(waitInterval, nameof(waitInterval)).Value;
-        }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
-        {
-            ThreadHelper.Sleep(_waitInterval, cancellationToken);
-
-            return OperationResult.Empty();
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            await Task.Delay(_waitInterval, cancellationToken);
-
-            return OperationResult.Empty();
-        }
+        _waitInterval = Ensure.HasValue(waitInterval, nameof(waitInterval)).Value;
     }
 
-    public sealed class UnifiedWaitOperationBuilder
+    public OperationResult Execute(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
+        ThreadHelper.Sleep(_waitInterval, cancellationToken);
 
-        public UnifiedWaitOperationBuilder(UnifiedEntityMap entityMap)
+        return OperationResult.Empty();
+    }
+
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
+    {
+        await Task.Delay(_waitInterval, cancellationToken);
+
+        return OperationResult.Empty();
+    }
+}
+
+public sealed class UnifiedWaitOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedWaitOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedWaitOperation Build(BsonDocument arguments)
+    {
+        TimeSpan? ms = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedWaitOperation Build(BsonDocument arguments)
-        {
-            TimeSpan? ms = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "ms":
-                        ms = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedWaitOperation)} argument name: '{argument.Name}'.");
-                }
+                case "ms":
+                    ms = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedWaitOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedWaitOperation(ms);
         }
+
+        return new UnifiedWaitOperation(ms);
     }
 }

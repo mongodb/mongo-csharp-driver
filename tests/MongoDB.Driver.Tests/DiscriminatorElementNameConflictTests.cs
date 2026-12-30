@@ -18,31 +18,30 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-4040.
+public class DiscriminatorElementNameConflictTests
 {
-    // Regression test for CSHARP-4040.
-    public class DiscriminatorElementNameConflictTests
+    private class BaseDocument
     {
-        private class BaseDocument
-        {
-            [BsonId] public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        [BsonId] public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
 
-            [BsonElement("_t")]
-            public string Field1 { get; set; }
-        }
+        [BsonElement("_t")]
+        public string Field1 { get; set; }
+    }
 
-        private class DerivedDocument : BaseDocument { }
+    private class DerivedDocument : BaseDocument { }
 
-        [Fact]
-        public void BsonClassMapSerializer_serialization_when_using_field_with_same_element_name_as_discriminator_should_throw()
-        {
-            var obj = new DerivedDocument { Field1 = "field1" };
+    [Fact]
+    public void BsonClassMapSerializer_serialization_when_using_field_with_same_element_name_as_discriminator_should_throw()
+    {
+        var obj = new DerivedDocument { Field1 = "field1" };
 
-            var recordedException = Record.Exception(() => obj.ToJson(typeof(BaseDocument)));
-            recordedException.Should().NotBeNull();
-            recordedException.Should().BeOfType<BsonSerializationException>();
-            recordedException.Message.Should().Be("The discriminator element name cannot be _t because it is already being used" +
-                                                  " by the property Field1 of type MongoDB.Driver.Tests.DiscriminatorElementNameConflictTests+DerivedDocument");
-        }
+        var recordedException = Record.Exception(() => obj.ToJson(typeof(BaseDocument)));
+        recordedException.Should().NotBeNull();
+        recordedException.Should().BeOfType<BsonSerializationException>();
+        recordedException.Message.Should().Be("The discriminator element name cannot be _t because it is already being used" +
+                                              " by the property Field1 of type MongoDB.Driver.Tests.DiscriminatorElementNameConflictTests+DerivedDocument");
     }
 }

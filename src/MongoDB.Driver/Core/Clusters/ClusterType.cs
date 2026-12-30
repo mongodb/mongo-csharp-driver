@@ -13,36 +13,35 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+/// <summary>
+/// Represents the type of a cluster.
+/// </summary>
+public enum ClusterType
 {
     /// <summary>
-    /// Represents the type of a cluster.
+    /// The type of the cluster is unknown.
     /// </summary>
-    public enum ClusterType
-    {
-        /// <summary>
-        /// The type of the cluster is unknown.
-        /// </summary>
-        Unknown,
+    Unknown,
 
-        /// <summary>
-        /// The cluster is a standalone cluster.
-        /// </summary>
-        Standalone,
+    /// <summary>
+    /// The cluster is a standalone cluster.
+    /// </summary>
+    Standalone,
 
-        /// <summary>
-        /// The cluster is a replica set.
-        /// </summary>
-        ReplicaSet,
+    /// <summary>
+    /// The cluster is a replica set.
+    /// </summary>
+    ReplicaSet,
 
-        /// <summary>
-        /// The cluster is a sharded cluster.
-        /// </summary>
-        Sharded,
+    /// <summary>
+    /// The cluster is a sharded cluster.
+    /// </summary>
+    Sharded,
 
-        /// <summary>
-        /// The cluster is in a load balanced mode.
-        /// </summary>
-        LoadBalanced
-    }
+    /// <summary>
+    /// The cluster is in a load balanced mode.
+    /// </summary>
+    LoadBalanced
 }

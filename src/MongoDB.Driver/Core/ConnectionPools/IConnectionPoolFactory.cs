@@ -17,15 +17,14 @@ using System;
 using System.Net;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.ConnectionPools
-{
-    internal interface IConnectionExceptionHandler
-    {
-        void HandleExceptionOnOpen(Exception exception);
-    }
+namespace MongoDB.Driver.Core.ConnectionPools;
 
-    internal interface IConnectionPoolFactory
-    {
-        IConnectionPool CreateConnectionPool(ServerId serverId, EndPoint endPoint, IConnectionExceptionHandler connectionExceptionHandler);
-    }
+internal interface IConnectionExceptionHandler
+{
+    void HandleExceptionOnOpen(Exception exception);
+}
+
+internal interface IConnectionPoolFactory
+{
+    IConnectionPool CreateConnectionPool(ServerId serverId, EndPoint endPoint, IConnectionExceptionHandler connectionExceptionHandler);
 }

@@ -26,50 +26,49 @@ using MongoDB.Driver.TestHelpers;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class ReadConcernIntegrationTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class ReadConcernIntegrationTests : LoggableTestClass
+    public ReadConcernIntegrationTests(ITestOutputHelper output) : base(output)
     {
-        public ReadConcernIntegrationTests(ITestOutputHelper output) : base(output)
-        {
-        }
+    }
 
-        [Fact]
-        public void Find_with_snapshot_session_and_non_default_collection_readConcern_should_not_produce_duplicate_readConcern()
-        {
-            RequireServer.Check()
-                .Supports(Feature.SnapshotReads)
-                .ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
+    [Fact]
+    public void Find_with_snapshot_session_and_non_default_collection_readConcern_should_not_produce_duplicate_readConcern()
+    {
+        RequireServer.Check()
+            .Supports(Feature.SnapshotReads)
+            .ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
 
-            var eventCapturer = new EventCapturer()
-                .Capture<CommandStartedEvent>(e => e.CommandName == "find");
+        var eventCapturer = new EventCapturer()
+            .Capture<CommandStartedEvent>(e => e.CommandName == "find");
 
-            using var client = DriverTestConfiguration.CreateMongoClient(
-                settings =>
-                {
-                    settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
-                    settings.LoggingSettings = LoggingSettings;
-                });
+        using var client = DriverTestConfiguration.CreateMongoClient(
+            settings =>
+            {
+                settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
+                settings.LoggingSettings = LoggingSettings;
+            });
 
-            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            var collection = database
-                .GetCollection<BsonDocument>("snapshot_readconcern_test")
-                .WithReadConcern(ReadConcern.Local);
+        var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        var collection = database
+            .GetCollection<BsonDocument>("snapshot_readconcern_test")
+            .WithReadConcern(ReadConcern.Local);
 
-            var defaultCollection = collection.WithReadConcern(ReadConcern.Default).WithWriteConcern(WriteConcern.WMajority);
-            defaultCollection.DeleteMany(FilterDefinition<BsonDocument>.Empty);
-            defaultCollection.InsertOne(new BsonDocument("x", 1));
+        var defaultCollection = collection.WithReadConcern(ReadConcern.Default).WithWriteConcern(WriteConcern.WMajority);
+        defaultCollection.DeleteMany(FilterDefinition<BsonDocument>.Empty);
+        defaultCollection.InsertOne(new BsonDocument("x", 1));
 
-            var sessionOptions = new ClientSessionOptions { Snapshot = true };
-            using var session = client.StartSession(sessionOptions);
+        var sessionOptions = new ClientSessionOptions { Snapshot = true };
+        using var session = client.StartSession(sessionOptions);
 
-            var result = collection.Find(session, FilterDefinition<BsonDocument>.Empty).ToList();
+        var result = collection.Find(session, FilterDefinition<BsonDocument>.Empty).ToList();
 
-            result.Should().HaveCount(1);
+        result.Should().HaveCount(1);
 
-            var findEvent = eventCapturer.Events.OfType<CommandStartedEvent>().First();
-            findEvent.Command["readConcern"]["level"].AsString.Should().Be("snapshot");
-        }
+        var findEvent = eventCapturer.Events.OfType<CommandStartedEvent>().First();
+        findEvent.Command["readConcern"]["level"].AsString.Should().Be("snapshot");
     }
 }

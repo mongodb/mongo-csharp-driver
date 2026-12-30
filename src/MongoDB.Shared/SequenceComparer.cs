@@ -16,23 +16,22 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Shared
+namespace MongoDB.Shared;
+
+internal static class SequenceComparer
 {
-    internal static class SequenceComparer
+    public static bool Equals<TValue>(IEnumerable<TValue> x, IEnumerable<TValue> y)
     {
-        public static bool Equals<TValue>(IEnumerable<TValue> x, IEnumerable<TValue> y)
+        if (object.ReferenceEquals(x, y))
         {
-            if (object.ReferenceEquals(x, y))
-            {
-                return true;
-            }
-
-            if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
-            {
-                return false;
-            }
-
-            return x.SequenceEqual(y);
+            return true;
         }
+
+        if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
+        {
+            return false;
+        }
+
+        return x.SequenceEqual(y);
     }
 }

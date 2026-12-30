@@ -24,89 +24,57 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+/// <summary>
+/// Represents a factory for a binary stream over a TCP/IP connection.
+/// </summary>
+internal sealed class TcpStreamFactory : IStreamFactory
 {
-    /// <summary>
-    /// Represents a factory for a binary stream over a TCP/IP connection.
-    /// </summary>
-    internal sealed class TcpStreamFactory : IStreamFactory
+    private readonly TcpStreamSettings _settings;
+
+    public TcpStreamFactory()
     {
-        private readonly TcpStreamSettings _settings;
+        _settings = new TcpStreamSettings();
+    }
 
-        public TcpStreamFactory()
-        {
-            _settings = new TcpStreamSettings();
-        }
+    public TcpStreamFactory(TcpStreamSettings settings)
+    {
+        _settings = Ensure.IsNotNull(settings, nameof(settings));
+    }
 
-        public TcpStreamFactory(TcpStreamSettings settings)
-        {
-            _settings = Ensure.IsNotNull(settings, nameof(settings));
-        }
-
-        public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
-        {
+    public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
+    {
 #if NET472
-            Socket socket = null;
-            NetworkStream stream = null;
+        Socket socket = null;
+        NetworkStream stream = null;
 
-            try
-            {
-                socket = CreateSocket(endPoint);
-                Connect(socket, endPoint, cancellationToken);
-                stream = CreateNetworkStream(socket);
+        try
+        {
+            socket = CreateSocket(endPoint);
+            Connect(socket, endPoint, cancellationToken);
+            stream = CreateNetworkStream(socket);
 
-                return stream;
-            }
-            catch
-            {
-                socket?.Dispose();
-                stream?.Dispose();
+            return stream;
+        }
+        catch
+        {
+            socket?.Dispose();
+            stream?.Dispose();
 
-                throw;
-            }
+            throw;
+        }
 #else
-            var resolved = ResolveEndPoints(endPoint);
-            for (var i = 0; i < resolved.Length; i++)
-            {
-                Socket socket = null;
-                NetworkStream stream = null;
-
-                try
-                {
-                    socket = CreateSocket(resolved[i]);
-                    Connect(socket, resolved[i], cancellationToken);
-                    stream = CreateNetworkStream(socket);
-                    return stream;
-                }
-                catch
-                {
-                    socket?.Dispose();
-                    stream?.Dispose();
-
-                    // if we have tried all of them and still failed,
-                    // then blow up.
-                    if (i == resolved.Length - 1)
-                    {
-                        throw;
-                    }
-                }
-            }
-
-            // we should never get here...
-            throw new InvalidOperationException("Unable to resolve endpoint.");
-#endif
-        }
-
-        public async Task<Stream> CreateStreamAsync(EndPoint endPoint, CancellationToken cancellationToken)
+        var resolved = ResolveEndPoints(endPoint);
+        for (var i = 0; i < resolved.Length; i++)
         {
-#if NET472
             Socket socket = null;
             NetworkStream stream = null;
 
             try
             {
-                socket = CreateSocket(endPoint);
-                await ConnectAsync(socket, endPoint, cancellationToken).ConfigureAwait(false);
+                socket = CreateSocket(resolved[i]);
+                Connect(socket, resolved[i], cancellationToken);
                 stream = CreateNetworkStream(socket);
                 return stream;
             }
@@ -115,259 +83,290 @@ namespace MongoDB.Driver.Core.Connections
                 socket?.Dispose();
                 stream?.Dispose();
 
-                throw;
-            }
-#else
-            var resolved = await ResolveEndPointsAsync(endPoint).ConfigureAwait(false);
-            for (int i = 0; i < resolved.Length; i++)
-            {
-                Socket socket = null;
-                NetworkStream stream = null;
-
-                try
+                // if we have tried all of them and still failed,
+                // then blow up.
+                if (i == resolved.Length - 1)
                 {
-                    socket = CreateSocket(resolved[i]);
-                    await ConnectAsync(socket, resolved[i], cancellationToken).ConfigureAwait(false);
-                    stream = CreateNetworkStream(socket);
-                    return stream;
-                }
-                catch
-                {
-                    socket?.Dispose();
-                    stream?.Dispose();
-
-                    // if we have tried all of them and still failed,
-                    // then blow up.
-                    if (i == resolved.Length - 1)
-                    {
-                        throw;
-                    }
+                    throw;
                 }
             }
-
-            // we should never get here...
-            throw new InvalidOperationException("Unabled to resolve endpoint.");
-#endif
         }
 
-        private void ConfigureConnectedSocket(Socket socket)
+        // we should never get here...
+        throw new InvalidOperationException("Unable to resolve endpoint.");
+#endif
+    }
+
+    public async Task<Stream> CreateStreamAsync(EndPoint endPoint, CancellationToken cancellationToken)
+    {
+#if NET472
+        Socket socket = null;
+        NetworkStream stream = null;
+
+        try
         {
-            socket.NoDelay = true;
+            socket = CreateSocket(endPoint);
+            await ConnectAsync(socket, endPoint, cancellationToken).ConfigureAwait(false);
+            stream = CreateNetworkStream(socket);
+            return stream;
+        }
+        catch
+        {
+            socket?.Dispose();
+            stream?.Dispose();
+
+            throw;
+        }
+#else
+        var resolved = await ResolveEndPointsAsync(endPoint).ConfigureAwait(false);
+        for (int i = 0; i < resolved.Length; i++)
+        {
+            Socket socket = null;
+            NetworkStream stream = null;
+
+            try
+            {
+                socket = CreateSocket(resolved[i]);
+                await ConnectAsync(socket, resolved[i], cancellationToken).ConfigureAwait(false);
+                stream = CreateNetworkStream(socket);
+                return stream;
+            }
+            catch
+            {
+                socket?.Dispose();
+                stream?.Dispose();
+
+                // if we have tried all of them and still failed,
+                // then blow up.
+                if (i == resolved.Length - 1)
+                {
+                    throw;
+                }
+            }
+        }
+
+        // we should never get here...
+        throw new InvalidOperationException("Unabled to resolve endpoint.");
+#endif
+    }
+
+    private void ConfigureConnectedSocket(Socket socket)
+    {
+        socket.NoDelay = true;
 
 #pragma warning disable CS0618 // Type or member is obsolete
-            var useOperatingSystemBufferSizes = _settings.UseOperatingSystemBufferSizes;
+        var useOperatingSystemBufferSizes = _settings.UseOperatingSystemBufferSizes;
 #pragma warning restore CS0618 // Type or member is obsolete
 
-            if (!useOperatingSystemBufferSizes)
-            {
-                socket.ReceiveBufferSize = _settings.ReceiveBufferSize;
-                socket.SendBufferSize = _settings.SendBufferSize;
-            }
-
-            _settings.SocketConfigurator?.Invoke(socket);
+        if (!useOperatingSystemBufferSizes)
+        {
+            socket.ReceiveBufferSize = _settings.ReceiveBufferSize;
+            socket.SendBufferSize = _settings.SendBufferSize;
         }
 
-        private void Connect(Socket socket, EndPoint endPoint, CancellationToken cancellationToken)
-        {
-            // We are using asynchronous methods in sync code path here, because synchronous Connect does not support cancellationToken
-            // and the only workaround with disposing the socket from another thread could lead to deadlocks on Linux and Mac platforms.
-            // On other hand we do not want to delegate all work to async code path here,because on net472 socket.ConnectAsync
-            // does not use async machinery, and we would like to avoid it as well to minimize dependency on ThreadPool.
-            Task connectTask;
+        _settings.SocketConfigurator?.Invoke(socket);
+    }
+
+    private void Connect(Socket socket, EndPoint endPoint, CancellationToken cancellationToken)
+    {
+        // We are using asynchronous methods in sync code path here, because synchronous Connect does not support cancellationToken
+        // and the only workaround with disposing the socket from another thread could lead to deadlocks on Linux and Mac platforms.
+        // On other hand we do not want to delegate all work to async code path here,because on net472 socket.ConnectAsync
+        // does not use async machinery, and we would like to avoid it as well to minimize dependency on ThreadPool.
+        Task connectTask;
 #if NET472
-            if (endPoint is DnsEndPoint dnsEndPoint)
-            {
-                // mono doesn't support DnsEndPoint in its ConnectAsync method.
-                connectTask = socket.ConnectAsync(dnsEndPoint.Host, dnsEndPoint.Port);
-            }
-            else
-            {
-                connectTask = socket.ConnectAsync(endPoint);
-            }
-#else
+        if (endPoint is DnsEndPoint dnsEndPoint)
+        {
+            // mono doesn't support DnsEndPoint in its ConnectAsync method.
+            connectTask = socket.ConnectAsync(dnsEndPoint.Host, dnsEndPoint.Port);
+        }
+        else
+        {
             connectTask = socket.ConnectAsync(endPoint);
+        }
+#else
+        connectTask = socket.ConnectAsync(endPoint);
 #endif
+        try
+        {
+            connectTask.WaitTask(_settings.ConnectTimeout, cancellationToken);
+        }
+        catch (Exception ex)
+        {
             try
             {
-                connectTask.WaitTask(_settings.ConnectTimeout, cancellationToken);
+                connectTask.IgnoreExceptions();
+                socket.Dispose();
             }
-            catch (Exception ex)
+            catch { }
+
+            if (ex is TimeoutException)
             {
-                try
-                {
-                    connectTask.IgnoreExceptions();
-                    socket.Dispose();
-                }
-                catch { }
-
-                if (ex is TimeoutException)
-                {
-                    throw new TimeoutException($"Timed out connecting to {endPoint}. Timeout was {_settings.ConnectTimeout}.", ex.InnerException);
-                }
-
-                throw;
+                throw new TimeoutException($"Timed out connecting to {endPoint}. Timeout was {_settings.ConnectTimeout}.", ex.InnerException);
             }
-        }
 
-        private async Task ConnectAsync(Socket socket, EndPoint endPoint, CancellationToken cancellationToken)
-        {
-            Task connectTask;
+            throw;
+        }
+    }
+
+    private async Task ConnectAsync(Socket socket, EndPoint endPoint, CancellationToken cancellationToken)
+    {
+        Task connectTask;
 #if NET472
-            if (endPoint is DnsEndPoint dnsEndPoint)
-            {
-                // mono doesn't support DnsEndPoint in its ConnectAsync method.
-                connectTask = socket.ConnectAsync(dnsEndPoint.Host, dnsEndPoint.Port);
-            }
-            else
-            {
-                connectTask = socket.ConnectAsync(endPoint);
-            }
-#else
+        if (endPoint is DnsEndPoint dnsEndPoint)
+        {
+            // mono doesn't support DnsEndPoint in its ConnectAsync method.
+            connectTask = socket.ConnectAsync(dnsEndPoint.Host, dnsEndPoint.Port);
+        }
+        else
+        {
             connectTask = socket.ConnectAsync(endPoint);
+        }
+#else
+        connectTask = socket.ConnectAsync(endPoint);
 #endif
+        try
+        {
+            await connectTask.WaitAsync(_settings.ConnectTimeout, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
             try
             {
-                await connectTask.WaitAsync(_settings.ConnectTimeout, cancellationToken).ConfigureAwait(false);
+                connectTask.IgnoreExceptions();
+                socket.Dispose();
             }
-            catch (Exception ex)
+            catch { }
+
+            if (ex is TimeoutException)
             {
-                try
-                {
-                    connectTask.IgnoreExceptions();
-                    socket.Dispose();
-                }
-                catch { }
-
-                if (ex is TimeoutException)
-                {
-                    throw new TimeoutException($"Timed out connecting to {endPoint}. Timeout was {_settings.ConnectTimeout}.", ex.InnerException);
-                }
-
-                throw;
+                throw new TimeoutException($"Timed out connecting to {endPoint}. Timeout was {_settings.ConnectTimeout}.", ex.InnerException);
             }
+
+            throw;
+        }
+    }
+
+    private NetworkStream CreateNetworkStream(Socket socket)
+    {
+        ConfigureConnectedSocket(socket);
+        return new NetworkStream(socket, true);
+    }
+
+    private Socket CreateSocket(EndPoint endPoint)
+    {
+        var addressFamily = endPoint.AddressFamily;
+        if (addressFamily == AddressFamily.Unspecified || addressFamily == AddressFamily.Unknown)
+        {
+            addressFamily = _settings.AddressFamily;
         }
 
-        private NetworkStream CreateNetworkStream(Socket socket)
+        var socket = new Socket(addressFamily, SocketType.Stream, ProtocolType.Tcp);
+
+        try
         {
-            ConfigureConnectedSocket(socket);
-            return new NetworkStream(socket, true);
-        }
-
-        private Socket CreateSocket(EndPoint endPoint)
-        {
-            var addressFamily = endPoint.AddressFamily;
-            if (addressFamily == AddressFamily.Unspecified || addressFamily == AddressFamily.Unknown)
+            if (OperatingSystemHelper.CurrentOperatingSystem == OperatingSystemPlatform.Windows)
             {
-                addressFamily = _settings.AddressFamily;
-            }
-
-            var socket = new Socket(addressFamily, SocketType.Stream, ProtocolType.Tcp);
-
-            try
-            {
-                if (OperatingSystemHelper.CurrentOperatingSystem == OperatingSystemPlatform.Windows)
+                // Reviewing the .NET source, Socket.IOControl for IOControlCode.KeepAlivesValue will
+                // throw PlatformNotSupportedException on all platforms except for Windows.
+                // https://github.com/dotnet/runtime/blob/main/src/libraries/System.Net.Sockets/src/System/Net/Sockets/SocketPal.Unix.cs#L1346
+                var keepAliveValues = new KeepAliveValues
                 {
-                    // Reviewing the .NET source, Socket.IOControl for IOControlCode.KeepAlivesValue will
-                    // throw PlatformNotSupportedException on all platforms except for Windows.
-                    // https://github.com/dotnet/runtime/blob/main/src/libraries/System.Net.Sockets/src/System/Net/Sockets/SocketPal.Unix.cs#L1346
-                    var keepAliveValues = new KeepAliveValues
-                    {
-                        OnOff = 1,
-                        KeepAliveTime = 120000, // 120 seconds in milliseconds
-                        KeepAliveInterval = 10000 // 10 seconds in milliseconds
-                    };
+                    OnOff = 1,
+                    KeepAliveTime = 120000, // 120 seconds in milliseconds
+                    KeepAliveInterval = 10000 // 10 seconds in milliseconds
+                };
 #pragma warning disable CA1416 //  Validate platform compatibility
-                    socket.IOControl(IOControlCode.KeepAliveValues, keepAliveValues.ToBytes(), null);
+                socket.IOControl(IOControlCode.KeepAliveValues, keepAliveValues.ToBytes(), null);
 #pragma warning restore CA1416 //  Validate platform compatibility
-                }
-                else
-                {
-                    socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
-                }
             }
-            catch (PlatformNotSupportedException)
+            else
             {
-                // ignore PlatformNotSupportedException
+                socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
             }
-
-            return socket;
+        }
+        catch (PlatformNotSupportedException)
+        {
+            // ignore PlatformNotSupportedException
         }
 
-        private EndPoint[] ResolveEndPoints(EndPoint initial)
+        return socket;
+    }
+
+    private EndPoint[] ResolveEndPoints(EndPoint initial)
+    {
+        if (initial is not DnsEndPoint dnsInitial)
         {
-            if (initial is not DnsEndPoint dnsInitial)
-            {
-                return [initial];
-            }
-
-            if (IPAddress.TryParse(dnsInitial.Host, out var address))
-            {
-                return [new IPEndPoint(address, dnsInitial.Port)];
-            }
-
-            var preferred = initial.AddressFamily;
-            if (preferred is AddressFamily.Unspecified or AddressFamily.Unknown)
-            {
-                preferred = _settings.AddressFamily;
-            }
-
-            var hostAddresses = Dns.GetHostAddresses(dnsInitial.Host);
-            return hostAddresses
-                .Select(x => new IPEndPoint(x, dnsInitial.Port))
-                .OrderBy(x => x, new PreferredAddressFamilyComparer(preferred))
-                .ToArray();
+            return [initial];
         }
 
-        private async Task<EndPoint[]> ResolveEndPointsAsync(EndPoint initial)
+        if (IPAddress.TryParse(dnsInitial.Host, out var address))
         {
-            if (initial is not DnsEndPoint dnsInitial)
-            {
-                return [initial];
-            }
-
-            if (IPAddress.TryParse(dnsInitial.Host, out var address))
-            {
-                return [new IPEndPoint(address, dnsInitial.Port)];
-            }
-
-            var preferred = initial.AddressFamily;
-            if (preferred is AddressFamily.Unspecified or AddressFamily.Unknown)
-            {
-                preferred = _settings.AddressFamily;
-            }
-
-            return (await Dns.GetHostAddressesAsync(dnsInitial.Host).ConfigureAwait(false))
-                .Select(x => new IPEndPoint(x, dnsInitial.Port))
-                .OrderBy(x => x, new PreferredAddressFamilyComparer(preferred))
-                .ToArray();
+            return [new IPEndPoint(address, dnsInitial.Port)];
         }
 
-        private class PreferredAddressFamilyComparer : IComparer<EndPoint>
+        var preferred = initial.AddressFamily;
+        if (preferred is AddressFamily.Unspecified or AddressFamily.Unknown)
         {
-            private readonly AddressFamily _preferred;
+            preferred = _settings.AddressFamily;
+        }
 
-            public PreferredAddressFamilyComparer(AddressFamily preferred)
+        var hostAddresses = Dns.GetHostAddresses(dnsInitial.Host);
+        return hostAddresses
+            .Select(x => new IPEndPoint(x, dnsInitial.Port))
+            .OrderBy(x => x, new PreferredAddressFamilyComparer(preferred))
+            .ToArray();
+    }
+
+    private async Task<EndPoint[]> ResolveEndPointsAsync(EndPoint initial)
+    {
+        if (initial is not DnsEndPoint dnsInitial)
+        {
+            return [initial];
+        }
+
+        if (IPAddress.TryParse(dnsInitial.Host, out var address))
+        {
+            return [new IPEndPoint(address, dnsInitial.Port)];
+        }
+
+        var preferred = initial.AddressFamily;
+        if (preferred is AddressFamily.Unspecified or AddressFamily.Unknown)
+        {
+            preferred = _settings.AddressFamily;
+        }
+
+        return (await Dns.GetHostAddressesAsync(dnsInitial.Host).ConfigureAwait(false))
+            .Select(x => new IPEndPoint(x, dnsInitial.Port))
+            .OrderBy(x => x, new PreferredAddressFamilyComparer(preferred))
+            .ToArray();
+    }
+
+    private class PreferredAddressFamilyComparer : IComparer<EndPoint>
+    {
+        private readonly AddressFamily _preferred;
+
+        public PreferredAddressFamilyComparer(AddressFamily preferred)
+        {
+            _preferred = preferred;
+        }
+
+        public int Compare(EndPoint x, EndPoint y)
+        {
+            if (x.AddressFamily == y.AddressFamily)
             {
-                _preferred = preferred;
-            }
-
-            public int Compare(EndPoint x, EndPoint y)
-            {
-                if (x.AddressFamily == y.AddressFamily)
-                {
-                    return 0;
-                }
-                if (x.AddressFamily == _preferred)
-                {
-                    return -1;
-                }
-                else if (y.AddressFamily == _preferred)
-                {
-                    return 1;
-                }
-
                 return 0;
             }
+            if (x.AddressFamily == _preferred)
+            {
+                return -1;
+            }
+            else if (y.AddressFamily == _preferred)
+            {
+                return 1;
+            }
+
+            return 0;
         }
     }
 }

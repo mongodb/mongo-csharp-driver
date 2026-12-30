@@ -15,38 +15,37 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the _id value in the result of a $bucketAuto stage.
+/// </summary>
+/// <typeparam name="TValue">The type of the values.</typeparam>
+public class AggregateBucketAutoResultId<TValue>
 {
+    private readonly TValue _min;
+    private readonly TValue _max;
+
     /// <summary>
-    /// Represents the _id value in the result of a $bucketAuto stage.
+    /// Initializes a new instance of the <see cref="AggregateBucketAutoResultId{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the values.</typeparam>
-    public class AggregateBucketAutoResultId<TValue>
+    /// <param name="min">The minimum.</param>
+    /// <param name="max">The maximum.</param>
+    public AggregateBucketAutoResultId(TValue min, TValue max)
     {
-        private readonly TValue _min;
-        private readonly TValue _max;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateBucketAutoResultId{TValue}"/> class.
-        /// </summary>
-        /// <param name="min">The minimum.</param>
-        /// <param name="max">The maximum.</param>
-        public AggregateBucketAutoResultId(TValue min, TValue max)
-        {
-            _min = min;
-            _max = max;
-        }
-
-        /// <summary>
-        /// Gets the max value.
-        /// </summary>
-        [BsonElement("max")]
-        public TValue Max => _max;
-
-        /// <summary>
-        /// Gets the min value.
-        /// </summary>
-        [BsonElement("min")]
-        public TValue Min => _min;
+        _min = min;
+        _max = max;
     }
+
+    /// <summary>
+    /// Gets the max value.
+    /// </summary>
+    [BsonElement("max")]
+    public TValue Max => _max;
+
+    /// <summary>
+    /// Gets the min value.
+    /// </summary>
+    [BsonElement("min")]
+    public TValue Min => _min;
 }

@@ -19,63 +19,62 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class ClientSideProjectionSnippetsDeserializer
 {
-    internal static class ClientSideProjectionSnippetsDeserializer
+    public static IBsonSerializer Create(
+        Type projectionType,
+        IBsonSerializer[] snippetDeserializers,
+        Delegate projector)
     {
-        public static IBsonSerializer Create(
-            Type projectionType,
-            IBsonSerializer[] snippetDeserializers,
-            Delegate projector)
-        {
-            var deserializerType = typeof(ClientSideProjectionSnippetsDeserializer<>).MakeGenericType(projectionType);
-            return (IBsonSerializer)Activator.CreateInstance(deserializerType, [snippetDeserializers, projector]);
-        }
+        var deserializerType = typeof(ClientSideProjectionSnippetsDeserializer<>).MakeGenericType(projectionType);
+        return (IBsonSerializer)Activator.CreateInstance(deserializerType, [snippetDeserializers, projector]);
+    }
+}
+
+internal sealed class ClientSideProjectionSnippetsDeserializer<TProjection> : SerializerBase<TProjection>, IClientSideProjectionDeserializer
+{
+    private readonly IBsonSerializer[] _snippetDeserializers;
+    private readonly Func<object[], TProjection> _projector;
+
+    public ClientSideProjectionSnippetsDeserializer(IBsonSerializer[] snippetDeserializers, Func<object[], TProjection> projector)
+    {
+        _snippetDeserializers = snippetDeserializers;
+        _projector = projector;
     }
 
-    internal sealed class ClientSideProjectionSnippetsDeserializer<TProjection> : SerializerBase<TProjection>, IClientSideProjectionDeserializer
+    public override TProjection Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        private readonly IBsonSerializer[] _snippetDeserializers;
-        private readonly Func<object[], TProjection> _projector;
+        var snippets = DeserializeSnippets(context);
+        return _projector(snippets);
+    }
 
-        public ClientSideProjectionSnippetsDeserializer(IBsonSerializer[] snippetDeserializers, Func<object[], TProjection> projector)
+    private object[] DeserializeSnippets(BsonDeserializationContext context)
+    {
+        var reader = context.Reader;
+
+        reader.ReadStartDocument();
+        reader.ReadName("_snippets");
+        reader.ReadStartArray();
+        var snippets = new object[_snippetDeserializers.Length];
+        var i = 0;
+        while (reader.ReadBsonType() != BsonType.EndOfDocument)
         {
-            _snippetDeserializers = snippetDeserializers;
-            _projector = projector;
-        }
-
-        public override TProjection Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var snippets = DeserializeSnippets(context);
-            return _projector(snippets);
-        }
-
-        private object[] DeserializeSnippets(BsonDeserializationContext context)
-        {
-            var reader = context.Reader;
-
-            reader.ReadStartDocument();
-            reader.ReadName("_snippets");
-            reader.ReadStartArray();
-            var snippets = new object[_snippetDeserializers.Length];
-            var i = 0;
-            while (reader.ReadBsonType() != BsonType.EndOfDocument)
+            if (i >= _snippetDeserializers.Length)
             {
-                if (i >= _snippetDeserializers.Length)
-                {
-                    throw new BsonSerializationException($"Expected {_snippetDeserializers.Length} snippets but found more than that.");
-                }
-                snippets[i] = _snippetDeserializers[i].Deserialize(context);
-                i++;
+                throw new BsonSerializationException($"Expected {_snippetDeserializers.Length} snippets but found more than that.");
             }
-            if (i != _snippetDeserializers.Length)
-            {
-                throw new BsonSerializationException($"Expected {_snippetDeserializers.Length} snippets but found {i}.");
-            }
-            reader.ReadEndArray();
-            reader.ReadEndDocument();
-
-            return snippets;
+            snippets[i] = _snippetDeserializers[i].Deserialize(context);
+            i++;
         }
+        if (i != _snippetDeserializers.Length)
+        {
+            throw new BsonSerializationException($"Expected {_snippetDeserializers.Length} snippets but found {i}.");
+        }
+        reader.ReadEndArray();
+        reader.ReadEndDocument();
+
+        return snippets;
     }
 }

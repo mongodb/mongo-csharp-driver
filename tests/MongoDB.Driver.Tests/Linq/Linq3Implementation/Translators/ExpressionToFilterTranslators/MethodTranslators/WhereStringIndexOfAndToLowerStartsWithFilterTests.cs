@@ -21,61 +21,60 @@ using MongoDB.Driver.Linq.Linq3Implementation;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+[Trait("Category", "Integration")]
+// Regression test for CSHARP-3283.
+public class WhereStringIndexOfAndToLowerStartsWithFilterTests
 {
-    [Trait("Category", "Integration")]
-    // Regression test for CSHARP-3283.
-    public class WhereStringIndexOfAndToLowerStartsWithFilterTests
+    [Fact]
+    public void IndexOf_with_startIndex_should_result_in_expected_filter()
     {
-        [Fact]
-        public void IndexOf_with_startIndex_should_result_in_expected_filter()
+        var subject = CreateSubject();
+
+        var queryable = subject.Where(p => p.Name.IndexOf("John", 3) == 0);
+        var pipeline = Translate(queryable);
+
+        var expectedPipeline = new[]
         {
-            var subject = CreateSubject();
+            "{ $match : { Name : /^.{3}John/s } }"
+        };
+        pipeline.Should().Equal(expectedPipeline.Select(json => BsonDocument.Parse(json)));
+    }
 
-            var queryable = subject.Where(p => p.Name.IndexOf("John", 3) == 0);
-            var pipeline = Translate(queryable);
+    [Fact]
+    public void ToLower_StartsWith_impossible_match_should_result_in_expected_filter()
+    {
+        var subject = CreateSubject();
 
-            var expectedPipeline = new[]
-            {
-                "{ $match : { Name : /^.{3}John/s } }"
-            };
-            pipeline.Should().Equal(expectedPipeline.Select(json => BsonDocument.Parse(json)));
-        }
+        var queryable = subject.Where(p => p.Name.ToLower().StartsWith("joHN"));
+        var pipeline = Translate(queryable);
 
-        [Fact]
-        public void ToLower_StartsWith_impossible_match_should_result_in_expected_filter()
+        var expectedPipeline = new[]
         {
-            var subject = CreateSubject();
+            "{ $match : { _id : { $type : -1 } } }"
+        };
+        pipeline.Should().Equal(expectedPipeline.Select(json => BsonDocument.Parse(json)));
+    }
 
-            var queryable = subject.Where(p => p.Name.ToLower().StartsWith("joHN"));
-            var pipeline = Translate(queryable);
+    private IQueryable<Person> CreateSubject()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<Person>("test");
+        return collection.AsQueryable();
+    }
 
-            var expectedPipeline = new[]
-            {
-                "{ $match : { _id : { $type : -1 } } }"
-            };
-            pipeline.Should().Equal(expectedPipeline.Select(json => BsonDocument.Parse(json)));
-        }
+    private BsonDocument[] Translate<T>(IQueryable<T> queryable)
+    {
+        var queryProvider = (MongoQueryProvider<Person>)queryable.Provider;
+        var executableQuery = ExpressionToExecutableQueryTranslator.Translate<Person, IGrouping<int, Person>>(queryProvider, queryable.Expression, translationOptions: null);
+        return executableQuery.Pipeline.Ast.Render().AsBsonArray.Cast<BsonDocument>().ToArray();
+    }
 
-        private IQueryable<Person> CreateSubject()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<Person>("test");
-            return collection.AsQueryable();
-        }
-
-        private BsonDocument[] Translate<T>(IQueryable<T> queryable)
-        {
-            var queryProvider = (MongoQueryProvider<Person>)queryable.Provider;
-            var executableQuery = ExpressionToExecutableQueryTranslator.Translate<Person, IGrouping<int, Person>>(queryProvider, queryable.Expression, translationOptions: null);
-            return executableQuery.Pipeline.Ast.Render().AsBsonArray.Cast<BsonDocument>().ToArray();
-        }
-
-        public class Person
-        {
-            public int Id { get; set; }
-            public String Name { get; set; }
-        }
+    public class Person
+    {
+        public int Id { get; set; }
+        public String Name { get; set; }
     }
 }

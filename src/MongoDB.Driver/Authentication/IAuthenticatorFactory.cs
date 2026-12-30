@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+internal interface IAuthenticatorFactory
 {
-    internal interface IAuthenticatorFactory
-    {
-        IAuthenticator Create();
-    }
+    IAuthenticator Create();
 }

@@ -16,52 +16,51 @@
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+[Trait("Category", "Integration")]
+// Regression test for CSHARP-3425.
+public class StringToLowerEqualsFilterAndProjectionTests
 {
-    [Trait("Category", "Integration")]
-    // Regression test for CSHARP-3425.
-    public class StringToLowerEqualsFilterAndProjectionTests
+    [Fact]
+    public void ToLower_with_Equals_should_work_in_Where()
     {
-        [Fact]
-        public void ToLower_with_Equals_should_work_in_Where()
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<C>("test");
+
+        var queryable = collection.AsQueryable()
+            .Where(x => x.S.ToLower().Equals("abc"));
+
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<C>("test");
+            "{ $match : { S : /^abc$/is } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Where(x => x.S.ToLower().Equals("abc"));
+    [Fact]
+    public void ToLower_with_Equals_should_work_in_Select()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<C>("test");
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $match : { S : /^abc$/is } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = collection.AsQueryable()
+            .Select(x => new { Result = x.S.ToLower().Equals("abc") });
 
-        [Fact]
-        public void ToLower_with_Equals_should_work_in_Select()
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<C>("test");
+            "{ $project : { Result : { $eq : [{ $toLower : '$S' }, 'abc'] }, _id : 0 } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new { Result = x.S.ToLower().Equals("abc") });
-
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $project : { Result : { $eq : [{ $toLower : '$S' }, 'abc'] }, _id : 0 } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public string S { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public string S { get; set; }
     }
 }

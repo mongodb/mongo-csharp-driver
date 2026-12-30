@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+
+internal interface IMessageEncoderPostProcessor
 {
-    internal interface IMessageEncoderPostProcessor
-    {
-        void ChangeWriteConcernFromW0ToW1();
-    }
+    void ChangeWriteConcernFromW0ToW1();
 }

@@ -23,24 +23,23 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoNotPrimaryExceptionTests
 {
-    public class MongoNotPrimaryExceptionTests
+    private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+    private readonly BsonDocument _command = new BsonDocument("command", 1);
+    private readonly BsonDocument _serverResult = new BsonDocument("result", 1);
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
-        private readonly BsonDocument _command = new BsonDocument("command", 1);
-        private readonly BsonDocument _serverResult = new BsonDocument("result", 1);
+        var subject = new MongoNotPrimaryException(_connectionId, _command, _serverResult);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoNotPrimaryException(_connectionId, _command, _serverResult);
-
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().Be("Server returned not primary error.");
-            subject.Command.Should().BeSameAs(_command);
-            subject.Result.Should().Be(_serverResult);
-        }
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().Be("Server returned not primary error.");
+        subject.Command.Should().BeSameAs(_command);
+        subject.Result.Should().Be(_serverResult);
     }
 }

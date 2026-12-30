@@ -22,48 +22,47 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+public class AsMethodToPipelineTranslatorTests : LinqIntegrationTest<AsMethodToPipelineTranslatorTests.ClassFixture>
 {
-    public class AsMethodToPipelineTranslatorTests : LinqIntegrationTest<AsMethodToPipelineTranslatorTests.ClassFixture>
+    public AsMethodToPipelineTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AsMethodToPipelineTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void As_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void As_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Where(x => x.Name == "John")
-                .As(BsonDocumentSerializer.Instance);
+        var queryable = collection.AsQueryable()
+            .Where(x => x.Name == "John")
+            .As(BsonDocumentSerializer.Instance);
 
-            var stages = Translate(collection, queryable, out var outputSerializer);
-            AssertStages(
-                stages,
-                "{ $match : { Name : 'John' } }");
-            outputSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+        var stages = Translate(collection, queryable, out var outputSerializer);
+        AssertStages(
+            stages,
+            "{ $match : { Name : 'John' } }");
+        outputSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
 
-            var result = queryable.Single();
-            result.Should().BeOfType<BsonDocument>();
-            result.Should().Be("{ _id : 1, Name : 'John' }");
-        }
+        var result = queryable.Single();
+        result.Should().BeOfType<BsonDocument>();
+        result.Should().Be("{ _id : 1, Name : 'John' }");
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public string Name { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, Name = "John" },
-                new C { Id = 2, Name = "Jane" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, Name = "John" },
+            new C { Id = 2, Name = "Jane" }
+        ];
     }
 }

@@ -25,124 +25,123 @@ using MongoDB.Driver.Core.Servers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+public class BinaryConnectionFactoryTests
 {
-    public class BinaryConnectionFactoryTests
+    [Fact]
+    public void Constructor_should_throw_an_ArgumentNullException_when_settings_is_null()
     {
-        [Fact]
-        public void Constructor_should_throw_an_ArgumentNullException_when_settings_is_null()
-        {
-            var streamFactory = new Mock<IStreamFactory>().Object;
-            var eventSubscriber = new Mock<IEventSubscriber>().Object;
+        var streamFactory = new Mock<IStreamFactory>().Object;
+        var eventSubscriber = new Mock<IEventSubscriber>().Object;
 
-            var exception = Record.Exception(() => new BinaryConnectionFactory(
-                settings: null,
-                streamFactory,
-                eventSubscriber,
-                serverApi: null,
-                clientMetadata: new ClientMetadata(null, null),
-                loggerFactory: null,
-                tracingOptions: null,
-                socketReadTimeout: Timeout.InfiniteTimeSpan,
-                socketWriteTimeout: Timeout.InfiniteTimeSpan));
+        var exception = Record.Exception(() => new BinaryConnectionFactory(
+            settings: null,
+            streamFactory,
+            eventSubscriber,
+            serverApi: null,
+            clientMetadata: new ClientMetadata(null, null),
+            loggerFactory: null,
+            tracingOptions: null,
+            socketReadTimeout: Timeout.InfiniteTimeSpan,
+            socketWriteTimeout: Timeout.InfiniteTimeSpan));
 
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("settings");
-        }
-
-        [Fact]
-        public void Constructor_should_throw_an_ArgumentNullException_when_streamFactory_is_null()
-        {
-            var eventSubscriber = new Mock<IEventSubscriber>().Object;
-
-            var exception = Record.Exception(() => new BinaryConnectionFactory(
-                settings: new ConnectionSettings(),
-                streamFactory: null,
-                eventSubscriber,
-                serverApi: null,
-                clientMetadata: new ClientMetadata(null, null),
-                loggerFactory: null,
-                tracingOptions: null,
-                socketReadTimeout: Timeout.InfiniteTimeSpan,
-                socketWriteTimeout: Timeout.InfiniteTimeSpan));
-
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("streamFactory");
-        }
-
-        [Fact]
-        public void CreateConnection_should_throw_an_ArgumentNullException_when_serverId_is_null()
-        {
-            var streamFactory = new Mock<IStreamFactory>().Object;
-            var eventSubscriber = new Mock<IEventSubscriber>().Object;
-            var subject = new BinaryConnectionFactory(
-                new ConnectionSettings(),
-                streamFactory,
-                eventSubscriber,
-                serverApi: null,
-                clientMetadata: new ClientMetadata(null, null),
-                loggerFactory: null,
-                tracingOptions: null,
-                socketReadTimeout: Timeout.InfiniteTimeSpan,
-                socketWriteTimeout: Timeout.InfiniteTimeSpan);
-
-            var exception = Record.Exception(() => subject.CreateConnection(null, new DnsEndPoint("localhost", 27017)));
-
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("serverId");
-        }
-
-        [Fact]
-        public void CreateConnection_should_throw_an_ArgumentNullException_when_endPoint_is_null()
-        {
-            var streamFactory = new Mock<IStreamFactory>().Object;
-            var eventSubscriber = new Mock<IEventSubscriber>().Object;
-            var subject = new BinaryConnectionFactory(
-                new ConnectionSettings(),
-                streamFactory,
-                eventSubscriber,
-                serverApi: null,
-                clientMetadata: new ClientMetadata(null, null),
-                loggerFactory: null,
-                tracingOptions: null,
-                socketReadTimeout: Timeout.InfiniteTimeSpan,
-                socketWriteTimeout: Timeout.InfiniteTimeSpan);
-
-            var serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
-            var exception = Record.Exception(() => subject.CreateConnection(serverId, null));
-
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("endPoint");
-        }
-
-        [Fact]
-        public void CreateConnection_should_return_a_BinaryConnection()
-        {
-            var streamFactory = new Mock<IStreamFactory>().Object;
-            var eventSubscriber = new Mock<IEventSubscriber>().Object;
-            var serverApi = new ServerApi(ServerApiVersion.V1, true, true);
-            var subject = new BinaryConnectionFactory(
-                new ConnectionSettings(),
-                streamFactory,
-                eventSubscriber,
-                serverApi,
-                clientMetadata: new ClientMetadata(null, null),
-                loggerFactory: null,
-                tracingOptions: null,
-                socketReadTimeout: Timeout.InfiniteTimeSpan,
-                socketWriteTimeout: Timeout.InfiniteTimeSpan);
-
-            var serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
-
-            var connection = subject.CreateConnection(serverId, serverId.EndPoint);
-            connection.Should().NotBeNull();
-            connection.Should().BeOfType<BinaryConnection>();
-        }
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("settings");
     }
 
-    public static class BinaryConnectionFactoryReflector
+    [Fact]
+    public void Constructor_should_throw_an_ArgumentNullException_when_streamFactory_is_null()
     {
-        internal static ConnectionSettings _settings(this BinaryConnectionFactory obj) => (ConnectionSettings)Reflector.GetFieldValue(obj, nameof(_settings));
-        internal static IStreamFactory _streamFactory(this BinaryConnectionFactory obj) => (IStreamFactory)Reflector.GetFieldValue(obj, nameof(_streamFactory));
+        var eventSubscriber = new Mock<IEventSubscriber>().Object;
+
+        var exception = Record.Exception(() => new BinaryConnectionFactory(
+            settings: new ConnectionSettings(),
+            streamFactory: null,
+            eventSubscriber,
+            serverApi: null,
+            clientMetadata: new ClientMetadata(null, null),
+            loggerFactory: null,
+            tracingOptions: null,
+            socketReadTimeout: Timeout.InfiniteTimeSpan,
+            socketWriteTimeout: Timeout.InfiniteTimeSpan));
+
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("streamFactory");
     }
+
+    [Fact]
+    public void CreateConnection_should_throw_an_ArgumentNullException_when_serverId_is_null()
+    {
+        var streamFactory = new Mock<IStreamFactory>().Object;
+        var eventSubscriber = new Mock<IEventSubscriber>().Object;
+        var subject = new BinaryConnectionFactory(
+            new ConnectionSettings(),
+            streamFactory,
+            eventSubscriber,
+            serverApi: null,
+            clientMetadata: new ClientMetadata(null, null),
+            loggerFactory: null,
+            tracingOptions: null,
+            socketReadTimeout: Timeout.InfiniteTimeSpan,
+            socketWriteTimeout: Timeout.InfiniteTimeSpan);
+
+        var exception = Record.Exception(() => subject.CreateConnection(null, new DnsEndPoint("localhost", 27017)));
+
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("serverId");
+    }
+
+    [Fact]
+    public void CreateConnection_should_throw_an_ArgumentNullException_when_endPoint_is_null()
+    {
+        var streamFactory = new Mock<IStreamFactory>().Object;
+        var eventSubscriber = new Mock<IEventSubscriber>().Object;
+        var subject = new BinaryConnectionFactory(
+            new ConnectionSettings(),
+            streamFactory,
+            eventSubscriber,
+            serverApi: null,
+            clientMetadata: new ClientMetadata(null, null),
+            loggerFactory: null,
+            tracingOptions: null,
+            socketReadTimeout: Timeout.InfiniteTimeSpan,
+            socketWriteTimeout: Timeout.InfiniteTimeSpan);
+
+        var serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
+        var exception = Record.Exception(() => subject.CreateConnection(serverId, null));
+
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("endPoint");
+    }
+
+    [Fact]
+    public void CreateConnection_should_return_a_BinaryConnection()
+    {
+        var streamFactory = new Mock<IStreamFactory>().Object;
+        var eventSubscriber = new Mock<IEventSubscriber>().Object;
+        var serverApi = new ServerApi(ServerApiVersion.V1, true, true);
+        var subject = new BinaryConnectionFactory(
+            new ConnectionSettings(),
+            streamFactory,
+            eventSubscriber,
+            serverApi,
+            clientMetadata: new ClientMetadata(null, null),
+            loggerFactory: null,
+            tracingOptions: null,
+            socketReadTimeout: Timeout.InfiniteTimeSpan,
+            socketWriteTimeout: Timeout.InfiniteTimeSpan);
+
+        var serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
+
+        var connection = subject.CreateConnection(serverId, serverId.EndPoint);
+        connection.Should().NotBeNull();
+        connection.Should().BeOfType<BinaryConnection>();
+    }
+}
+
+public static class BinaryConnectionFactoryReflector
+{
+    internal static ConnectionSettings _settings(this BinaryConnectionFactory obj) => (ConnectionSettings)Reflector.GetFieldValue(obj, nameof(_settings));
+    internal static IStreamFactory _streamFactory(this BinaryConnectionFactory obj) => (IStreamFactory)Reflector.GetFieldValue(obj, nameof(_streamFactory));
 }

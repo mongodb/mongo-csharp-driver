@@ -21,60 +21,59 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+// Regression test for CSHARP-1906.
+public class ContainsToLowerAndStringInRegexFilterTests : LinqIntegrationTest<ContainsToLowerAndStringInRegexFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-1906.
-    public class ContainsToLowerAndStringInRegexFilterTests : LinqIntegrationTest<ContainsToLowerAndStringInRegexFilterTests.ClassFixture>
+    public ContainsToLowerAndStringInRegexFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ContainsToLowerAndStringInRegexFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Using_ToLower_should_work()
-        {
-            var collection = Fixture.Collection;
-            var lowerCaseValues = new[] { "abc", "def" }; // ensure all are lower case at compile time
-            var queryable = collection.AsQueryable()
-                .Where(c => lowerCaseValues.Contains(c.S.ToLower()));
+    [Fact]
+    public void Using_ToLower_should_work()
+    {
+        var collection = Fixture.Collection;
+        var lowerCaseValues = new[] { "abc", "def" }; // ensure all are lower case at compile time
+        var queryable = collection.AsQueryable()
+            .Where(c => lowerCaseValues.Contains(c.S.ToLower()));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { $expr : { $in : [{ $toLower : '$S' }, ['abc', 'def']] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { $expr : { $in : [{ $toLower : '$S' }, ['abc', 'def']] } } }");
 
-            var results = queryable.ToList().OrderBy(x => x.Id).ToList();
-            results.Select(x => x.Id).Should().Equal(1, 2);
-        }
+        var results = queryable.ToList().OrderBy(x => x.Id).ToList();
+        results.Select(x => x.Id).Should().Equal(1, 2);
+    }
 
-        [Fact]
-        public void Using_regular_expression_should_work()
-        {
-            var collection = Fixture.Collection;
-            var regularExpresssion = new StringOrRegularExpression[] { new Regex("ABC", RegexOptions.IgnoreCase), new Regex("DEF", RegexOptions.IgnoreCase) };
-            var queryable = collection.AsQueryable()
-                .Where(c => c.S.StringIn(regularExpresssion));
+    [Fact]
+    public void Using_regular_expression_should_work()
+    {
+        var collection = Fixture.Collection;
+        var regularExpresssion = new StringOrRegularExpression[] { new Regex("ABC", RegexOptions.IgnoreCase), new Regex("DEF", RegexOptions.IgnoreCase) };
+        var queryable = collection.AsQueryable()
+            .Where(c => c.S.StringIn(regularExpresssion));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { S : { $in : [/ABC/i, /DEF/i] } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { S : { $in : [/ABC/i, /DEF/i] } } }");
 
-            var results = queryable.ToList().OrderBy(x => x.Id).ToList();
-            results.Select(x => x.Id).Should().Equal(1, 2);
-        }
+        var results = queryable.ToList().OrderBy(x => x.Id).ToList();
+        results.Select(x => x.Id).Should().Equal(1, 2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public string S { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public string S { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, S = "aBc" },
-                new C { Id = 2, S = "dEf" },
-                new C { Id = 3, S = "gHi" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, S = "aBc" },
+            new C { Id = 2, S = "dEf" },
+            new C { Id = 3, S = "gHi" }
+        ];
     }
 }

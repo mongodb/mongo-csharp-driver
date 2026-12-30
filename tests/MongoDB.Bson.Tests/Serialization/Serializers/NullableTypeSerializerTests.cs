@@ -24,179 +24,178 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class NullableTypeSerializerTests
 {
-    public class NullableTypeSerializerTests
+    private class C
     {
-        private class C
-        {
-            public bool? Boolean { get; set; }
-            public DateTime? DateTime { get; set; }
-            [BsonDateTimeOptions(DateOnly = true)]
-            public DateTime? DateOnly { get; set; }
-            public double? Double { get; set; }
-            public Guid? Guid { get; set; }
-            public int? Int32 { get; set; }
-            public long? Int64 { get; set; }
-            public ObjectId? ObjectId { get; set; }
-            [BsonRepresentation(BsonType.String)]
-            public ConsoleColor? Enum { get; set; }
-            // public Struct? Struct { get; set; }
-        }
-
-        //private struct Struct {
-        //    public string StructP { get; set; }
-        //}
-
-        private const string Template =
-            "{ " +
-            "'Boolean' : null, " +
-            "'DateTime' : null, " +
-            "'DateOnly' : null, " +
-            "'Double' : null, " +
-            "'Guid' : null, " +
-            "'Int32' : null, " +
-            "'Int64' : null, " +
-            "'ObjectId' : null, " +
-            "'Enum' : null" +
-            // "'Struct' : null" +
-            " }";
-
-        [Fact]
-        public void TestAllNulls()
-        {
-            C c = new C();
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestBoolean()
-        {
-            C c = new C { Boolean = true };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'Boolean' : null", "'Boolean' : true").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestDateTime()
-        {
-            C c = new C { DateTime = BsonConstants.UnixEpoch };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'DateTime' : null", "'DateTime' : ISODate('1970-01-01T00:00:00Z')").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestDateOnly()
-        {
-            C c = new C { DateOnly = BsonConstants.UnixEpoch };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'DateOnly' : null", "'DateOnly' : ISODate('1970-01-01T00:00:00Z')").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestDouble()
-        {
-            C c = new C { Double = 1.5 };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'Double' : null", "'Double' : 1.5").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestEnum()
-        {
-            var c = new C { Enum = ConsoleColor.Red };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'Enum' : null", "'Enum' : 'Red'").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestGuid()
-        {
-            C c = new C { Guid = Guid.Empty };
-            var exception = Record.Exception(() => c.ToJson(new JsonWriterSettings()));
-            exception.Should().BeOfType<BsonSerializationException>();
-        }
-
-        [Fact]
-        public void TestInt32()
-        {
-            C c = new C { Int32 = 1 };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'Int32' : null", "'Int32' : 1").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestInt64()
-        {
-            C c = new C { Int64 = 2 };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'Int64' : null", "'Int64' : NumberLong(2)").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        [Fact]
-        public void TestObjectId()
-        {
-            C c = new C { ObjectId = ObjectId.Empty };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = Template.Replace("'ObjectId' : null", "'ObjectId' : ObjectId('000000000000000000000000')").Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
-
-        //[Fact]
-        //public void TestStruct() {
-        //    C c = new C { Struct = new Struct { StructP = "x" } };
-        //    var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-        //    var expected = template.Replace("'Struct' : null", "'Struct' : { 'StructP' : 'x' }").Replace("'", "\"");
-        //    Assert.Equal(expected, json);
-
-        //    var bson = c.ToBson();
-        //    var rehydrated = BsonSerializer.Deserialize<C>(bson);
-        //    Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        //}
+        public bool? Boolean { get; set; }
+        public DateTime? DateTime { get; set; }
+        [BsonDateTimeOptions(DateOnly = true)]
+        public DateTime? DateOnly { get; set; }
+        public double? Double { get; set; }
+        public Guid? Guid { get; set; }
+        public int? Int32 { get; set; }
+        public long? Int64 { get; set; }
+        public ObjectId? ObjectId { get; set; }
+        [BsonRepresentation(BsonType.String)]
+        public ConsoleColor? Enum { get; set; }
+        // public Struct? Struct { get; set; }
     }
+
+    //private struct Struct {
+    //    public string StructP { get; set; }
+    //}
+
+    private const string Template =
+        "{ " +
+        "'Boolean' : null, " +
+        "'DateTime' : null, " +
+        "'DateOnly' : null, " +
+        "'Double' : null, " +
+        "'Guid' : null, " +
+        "'Int32' : null, " +
+        "'Int64' : null, " +
+        "'ObjectId' : null, " +
+        "'Enum' : null" +
+        // "'Struct' : null" +
+        " }";
+
+    [Fact]
+    public void TestAllNulls()
+    {
+        C c = new C();
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestBoolean()
+    {
+        C c = new C { Boolean = true };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'Boolean' : null", "'Boolean' : true").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestDateTime()
+    {
+        C c = new C { DateTime = BsonConstants.UnixEpoch };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'DateTime' : null", "'DateTime' : ISODate('1970-01-01T00:00:00Z')").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestDateOnly()
+    {
+        C c = new C { DateOnly = BsonConstants.UnixEpoch };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'DateOnly' : null", "'DateOnly' : ISODate('1970-01-01T00:00:00Z')").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestDouble()
+    {
+        C c = new C { Double = 1.5 };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'Double' : null", "'Double' : 1.5").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestEnum()
+    {
+        var c = new C { Enum = ConsoleColor.Red };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'Enum' : null", "'Enum' : 'Red'").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestGuid()
+    {
+        C c = new C { Guid = Guid.Empty };
+        var exception = Record.Exception(() => c.ToJson(new JsonWriterSettings()));
+        exception.Should().BeOfType<BsonSerializationException>();
+    }
+
+    [Fact]
+    public void TestInt32()
+    {
+        C c = new C { Int32 = 1 };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'Int32' : null", "'Int32' : 1").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestInt64()
+    {
+        C c = new C { Int64 = 2 };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'Int64' : null", "'Int64' : NumberLong(2)").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestObjectId()
+    {
+        C c = new C { ObjectId = ObjectId.Empty };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = Template.Replace("'ObjectId' : null", "'ObjectId' : ObjectId('000000000000000000000000')").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    //[Fact]
+    //public void TestStruct() {
+    //    C c = new C { Struct = new Struct { StructP = "x" } };
+    //    var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+    //    var expected = template.Replace("'Struct' : null", "'Struct' : { 'StructP' : 'x' }").Replace("'", "\"");
+    //    Assert.Equal(expected, json);
+
+    //    var bson = c.ToBson();
+    //    var rehydrated = BsonSerializer.Deserialize<C>(bson);
+    //    Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    //}
 }

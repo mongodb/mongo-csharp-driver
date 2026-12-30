@@ -20,77 +20,76 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class CursorBatchDeserializationHelperTests
 {
-    public class CursorBatchDeserializationHelperTests
+    [Fact]
+    public void DeserializeBatch_should_return_expected_result_when_batch_has_one_document()
     {
-        [Fact]
-        public void DeserializeBatch_should_return_expected_result_when_batch_has_one_document()
-        {
-            var document = BsonDocument.Parse("{ batch : [ { a : 1 } ] }");
-            var bson = document.ToBson();
-            var rawDocument = new RawBsonDocument(bson);
-            var batch = (RawBsonArray)rawDocument["batch"];
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var messageEncoderSettings = new MessageEncoderSettings();
+        var document = BsonDocument.Parse("{ batch : [ { a : 1 } ] }");
+        var bson = document.ToBson();
+        var rawDocument = new RawBsonDocument(bson);
+        var batch = (RawBsonArray)rawDocument["batch"];
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var messageEncoderSettings = new MessageEncoderSettings();
 
-            var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
+        var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
 
-            result.Count.Should().Be(1);
-            result[0].Should().BeOfType<BsonDocument>();
-            result[0].Should().Be("{ a :  1 }");
-        }
+        result.Count.Should().Be(1);
+        result[0].Should().BeOfType<BsonDocument>();
+        result[0].Should().Be("{ a :  1 }");
+    }
 
-        [Fact]
-        public void DeserializeBatch_should_return_expected_result_when_batch_has_two_documents()
-        {
-            var document = BsonDocument.Parse("{ batch : [ { a : 1 }, { b : 2 } ] }");
-            var bson = document.ToBson();
-            var rawDocument = new RawBsonDocument(bson);
-            var batch = (RawBsonArray)rawDocument["batch"];
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var messageEncoderSettings = new MessageEncoderSettings();
+    [Fact]
+    public void DeserializeBatch_should_return_expected_result_when_batch_has_two_documents()
+    {
+        var document = BsonDocument.Parse("{ batch : [ { a : 1 }, { b : 2 } ] }");
+        var bson = document.ToBson();
+        var rawDocument = new RawBsonDocument(bson);
+        var batch = (RawBsonArray)rawDocument["batch"];
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var messageEncoderSettings = new MessageEncoderSettings();
 
-            var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
+        var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
 
-            result.Count.Should().Be(2);
-            result[0].Should().BeOfType<BsonDocument>();
-            result[1].Should().BeOfType<BsonDocument>();
-            result[0].Should().Be("{ a :  1 }");
-            result[1].Should().Be("{ b :  2 }");
-        }
+        result.Count.Should().Be(2);
+        result[0].Should().BeOfType<BsonDocument>();
+        result[1].Should().BeOfType<BsonDocument>();
+        result[0].Should().Be("{ a :  1 }");
+        result[1].Should().Be("{ b :  2 }");
+    }
 
-        [Fact]
-        public void DeserializeBatch_should_return_expected_result_when_batch_is_empty()
-        {
-            var document = BsonDocument.Parse("{ batch : [ ] }");
-            var bson = document.ToBson();
-            var rawDocument = new RawBsonDocument(bson);
-            var batch = (RawBsonArray)rawDocument["batch"];
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var messageEncoderSettings = new MessageEncoderSettings();
+    [Fact]
+    public void DeserializeBatch_should_return_expected_result_when_batch_is_empty()
+    {
+        var document = BsonDocument.Parse("{ batch : [ ] }");
+        var bson = document.ToBson();
+        var rawDocument = new RawBsonDocument(bson);
+        var batch = (RawBsonArray)rawDocument["batch"];
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var messageEncoderSettings = new MessageEncoderSettings();
 
-            var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
+        var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
 
-            result.Count.Should().Be(0);
-        }
+        result.Count.Should().Be(0);
+    }
 
-        [Fact]
-        public void DeserializeBatch_should_return_expected_result_when_GuidRepresentation_is_Standard()
-        {
-            var document = BsonDocument.Parse("{ batch : [ { a : HexData(4, \"0102030405060708090a0b0c0d0e0f10\") } ] }");
-            var writerSettings = new BsonBinaryWriterSettings();
-            var bson = document.ToBson(writerSettings: writerSettings);
-            var rawDocument = new RawBsonDocument(bson);
-            var batch = (RawBsonArray)rawDocument["batch"];
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var messageEncoderSettings = new MessageEncoderSettings { { "GuidRepresentation", GuidRepresentation.Standard } };
+    [Fact]
+    public void DeserializeBatch_should_return_expected_result_when_GuidRepresentation_is_Standard()
+    {
+        var document = BsonDocument.Parse("{ batch : [ { a : HexData(4, \"0102030405060708090a0b0c0d0e0f10\") } ] }");
+        var writerSettings = new BsonBinaryWriterSettings();
+        var bson = document.ToBson(writerSettings: writerSettings);
+        var rawDocument = new RawBsonDocument(bson);
+        var batch = (RawBsonArray)rawDocument["batch"];
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var messageEncoderSettings = new MessageEncoderSettings { { "GuidRepresentation", GuidRepresentation.Standard } };
 
-            var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
+        var result = CursorBatchDeserializationHelper.DeserializeBatch<BsonDocument>(batch, documentSerializer, messageEncoderSettings);
 
-            result.Count.Should().Be(1);
-            result[0].Should().BeOfType<BsonDocument>();
-            result[0].Should().Be("{ a : HexData(4, \"0102030405060708090a0b0c0d0e0f10\") }");
-        }
+        result.Count.Should().Be(1);
+        result[0].Should().BeOfType<BsonDocument>();
+        result[0].Should().Be("{ a : HexData(4, \"0102030405060708090a0b0c0d0e0f10\") }");
     }
 }

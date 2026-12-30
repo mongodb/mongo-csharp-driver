@@ -18,82 +18,81 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+internal class UnifiedAbortTransactionOperation : IUnifiedEntityTestOperation
 {
-    internal class UnifiedAbortTransactionOperation : IUnifiedEntityTestOperation
+    private readonly IClientSessionHandle _session;
+    private readonly AbortTransactionOptions _options;
+
+    public UnifiedAbortTransactionOperation(IClientSessionHandle session, AbortTransactionOptions options)
     {
-        private readonly IClientSessionHandle _session;
-        private readonly AbortTransactionOptions _options;
+        _session = session;
+        _options = options;
+    }
 
-        public UnifiedAbortTransactionOperation(IClientSessionHandle session, AbortTransactionOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _session = session;
-            _options = options;
+            _session.AbortTransaction(_options, cancellationToken);
+            return OperationResult.Empty();
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception ex)
         {
-            try
-            {
-                _session.AbortTransaction(_options, cancellationToken);
-                return OperationResult.Empty();
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await _session.AbortTransactionAsync(_options, cancellationToken).ConfigureAwait(false);
-                return OperationResult.Empty();
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
+            return OperationResult.FromException(ex);
         }
     }
 
-    internal class UnifiedAbortTransactionOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedAbortTransactionOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            await _session.AbortTransactionAsync(_options, cancellationToken).ConfigureAwait(false);
+            return OperationResult.Empty();
         }
-
-        public UnifiedAbortTransactionOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception ex)
         {
-            var session = _entityMap.Sessions[targetSessionId];
-            TimeSpan? timeout = null;
+            return OperationResult.FromException(ex);
+        }
+    }
+}
 
-            if (arguments != null)
+internal class UnifiedAbortTransactionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAbortTransactionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAbortTransactionOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var session = _entityMap.Sessions[targetSessionId];
+        TimeSpan? timeout = null;
+
+        if (arguments != null)
+        {
+            foreach (var argument in arguments)
             {
-                foreach (var argument in arguments)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "timeoutMS":
-                            timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                            break;
-                        default:
-                            throw new FormatException($"Invalid AbortTransactionOperation argument name: '{argument.Name}'.");
-                    }
+                    case "timeoutMS":
+                        timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                        break;
+                    default:
+                        throw new FormatException($"Invalid AbortTransactionOperation argument name: '{argument.Name}'.");
                 }
             }
-
-            AbortTransactionOptions options = null;
-            if (timeout.HasValue)
-            {
-                options = new AbortTransactionOptions(timeout);
-            }
-
-            return new UnifiedAbortTransactionOperation(session, options);
         }
+
+        AbortTransactionOptions options = null;
+        if (timeout.HasValue)
+        {
+            options = new AbortTransactionOptions(timeout);
+        }
+
+        return new UnifiedAbortTransactionOperation(session, options);
     }
 }

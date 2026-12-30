@@ -20,70 +20,69 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4140.
+public class BsonDocumentItemIndexerGetFieldProjectionTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4140.
-    public class BsonDocumentItemIndexerGetFieldProjectionTests : Linq3IntegrationTest
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("123")]
+    [InlineData("12$")]
+    [InlineData("!@#")]
+    public void Should_not_use_getField(string fieldName)
     {
-        [Theory]
-        [InlineData("abc")]
-        [InlineData("123")]
-        [InlineData("12$")]
-        [InlineData("!@#")]
-        public void Should_not_use_getField(string fieldName)
-        {
-            var collection = GetCollection<BsonDocument>();
-            CreateCollection(collection, new BsonDocument(fieldName, 123));
-            var queryable = collection.AsQueryable()
-                .Select(x => x[fieldName]);
+        var collection = GetCollection<BsonDocument>();
+        CreateCollection(collection, new BsonDocument(fieldName, 123));
+        var queryable = collection.AsQueryable()
+            .Select(x => x[fieldName]);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, $"{{ $project : {{ _v : '${fieldName}', _id : 0 }} }}");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, $"{{ $project : {{ _v : '${fieldName}', _id : 0 }} }}");
 
-            var results = queryable.ToList();
-            results.Should().Equal(123);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(123);
+    }
 
-        [Theory]
-        [InlineData("")]
-        [InlineData(".")]
-        [InlineData(".a")]
-        [InlineData("a.")]
-        public void Should_use_getField(string fieldName)
-        {
-            RequireServer.Check().Supports(Feature.GetField);
+    [Theory]
+    [InlineData("")]
+    [InlineData(".")]
+    [InlineData(".a")]
+    [InlineData("a.")]
+    public void Should_use_getField(string fieldName)
+    {
+        RequireServer.Check().Supports(Feature.GetField);
 
-            var collection = GetCollection<BsonDocument>();
-            CreateCollection(collection, new BsonDocument(fieldName, 123));
-            var queryable = collection.AsQueryable()
-                .Select(x => x[fieldName]);
+        var collection = GetCollection<BsonDocument>();
+        CreateCollection(collection, new BsonDocument(fieldName, 123));
+        var queryable = collection.AsQueryable()
+            .Select(x => x[fieldName]);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, $"{{ $project : {{ _v : {{ $getField : {{ field : '{fieldName}', input : '$$ROOT' }} }}, _id : 0 }} }}");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, $"{{ $project : {{ _v : {{ $getField : {{ field : '{fieldName}', input : '$$ROOT' }} }}, _id : 0 }} }}");
 
-            var results = queryable.ToList();
-            results.Should().Equal(123);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(123);
+    }
 
-        [Theory]
-        [InlineData("$")]
-        [InlineData("$a")]
-        [InlineData("$$a")]
-        [InlineData("$a$")]
-        public void Should_use_getField_with_literal(string fieldName)
-        {
-            RequireServer.Check().Supports(Feature.GetField);
+    [Theory]
+    [InlineData("$")]
+    [InlineData("$a")]
+    [InlineData("$$a")]
+    [InlineData("$a$")]
+    public void Should_use_getField_with_literal(string fieldName)
+    {
+        RequireServer.Check().Supports(Feature.GetField);
 
-            var collection = GetCollection<BsonDocument>();
-            CreateCollection(collection, new BsonDocument(fieldName, 123));
-            var queryable = collection.AsQueryable()
-                .Select(x => x[fieldName]);
+        var collection = GetCollection<BsonDocument>();
+        CreateCollection(collection, new BsonDocument(fieldName, 123));
+        var queryable = collection.AsQueryable()
+            .Select(x => x[fieldName]);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, $"{{ $project : {{ _v : {{ $getField : {{ field : {{ $literal : '{fieldName}' }}, input : '$$ROOT' }} }}, _id : 0 }} }}");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, $"{{ $project : {{ _v : {{ $getField : {{ field : {{ $literal : '{fieldName}' }}, input : '$$ROOT' }} }}, _id : 0 }} }}");
 
-            var results = queryable.ToList();
-            results.Should().Equal(123);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(123);
     }
 }

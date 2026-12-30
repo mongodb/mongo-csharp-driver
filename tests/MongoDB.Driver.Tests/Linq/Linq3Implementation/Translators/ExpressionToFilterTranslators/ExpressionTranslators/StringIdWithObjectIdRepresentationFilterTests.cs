@@ -20,47 +20,46 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-4066.
+public class StringIdWithObjectIdRepresentationFilterTests : IntegrationTest<StringIdWithObjectIdRepresentationFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4066.
-    public class StringIdWithObjectIdRepresentationFilterTests : IntegrationTest<StringIdWithObjectIdRepresentationFilterTests.ClassFixture>
+    private const string IdValue = "0102030405060708090a0b0c";
+
+    public StringIdWithObjectIdRepresentationFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        private const string IdValue = "0102030405060708090a0b0c";
+    }
 
-        public StringIdWithObjectIdRepresentationFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    [Fact]
+    public void String_comparison_in_filter_should_use_custom_serializer()
+    {
+        var collection = Fixture.Collection;
 
-        [Fact]
-        public void String_comparison_in_filter_should_use_custom_serializer()
-        {
-            var collection = Fixture.Collection;
+        var find = collection.Find(x => x.Id == IdValue);
+        var rendered = find.ToString();
+        rendered.Should().Be("find({ \"_id\" : { \"$oid\" : \"0102030405060708090a0b0c\" } })");
 
-            var find = collection.Find(x => x.Id == IdValue);
-            var rendered = find.ToString();
-            rendered.Should().Be("find({ \"_id\" : { \"$oid\" : \"0102030405060708090a0b0c\" } })");
+        var results = find.ToList();
+        results.Count.Should().Be(1);
+        results[0].Id.Should().Be(IdValue);
+        results[0].X.Should().Be(1);
+    }
 
-            var results = find.ToList();
-            results.Count.Should().Be(1);
-            results[0].Id.Should().Be(IdValue);
-            results[0].X.Should().Be(1);
-        }
+    public class C
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string Id { get; set; }
+        public int X { get; set; }
+    }
 
-        public class C
-        {
-            [BsonRepresentation(BsonType.ObjectId)]
-            public string Id { get; set; }
-            public int X { get; set; }
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData { get; } =
-            [
-                new C { Id = IdValue, X = 1 },
-                new C { Id = "000000000000000000000000", X = 2 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData { get; } =
+        [
+            new C { Id = IdValue, X = 1 },
+            new C { Id = "000000000000000000000000", X = 2 }
+        ];
     }
 }

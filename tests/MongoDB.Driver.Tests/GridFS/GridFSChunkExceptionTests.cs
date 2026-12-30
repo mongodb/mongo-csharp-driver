@@ -20,42 +20,41 @@ using FluentAssertions;
 using MongoDB.Driver.GridFS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Driver.Tests.GridFS;
+
+public class GridFSChunkExceptionTests
 {
-    public class GridFSChunkExceptionTests
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
-        {
-            var result = new GridFSChunkException(123, 2, "missing");
+        var result = new GridFSChunkException(123, 2, "missing");
 
-            result.Message.Should().Contain("file id 123");
-            result.Message.Should().Contain("chunk 2");
-            result.Message.Should().Contain("missing");
-        }
+        result.Message.Should().Contain("file id 123");
+        result.Message.Should().Contain("chunk 2");
+        result.Message.Should().Contain("missing");
+    }
 
-        [Fact]
-        public void constructor_should_throw_when_id_is_null()
-        {
-            Action action = () => new GridFSChunkException(null, 2, "missing");
+    [Fact]
+    public void constructor_should_throw_when_id_is_null()
+    {
+        Action action = () => new GridFSChunkException(null, 2, "missing");
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("id");
-        }
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("id");
+    }
 
-        [Fact]
-        public void constructor_should_throw_when_n_is_negative()
-        {
-            Action action = () => new GridFSChunkException(123, -2, "missing");
+    [Fact]
+    public void constructor_should_throw_when_n_is_negative()
+    {
+        Action action = () => new GridFSChunkException(123, -2, "missing");
 
-            action.ShouldThrow<ArgumentException>().And.ParamName.Should().Be("n");
-        }
+        action.ShouldThrow<ArgumentException>().And.ParamName.Should().Be("n");
+    }
 
-        [Fact]
-        public void constructor_should_throw_when_reason_is_null()
-        {
-            Action action = () => new GridFSChunkException(123, 2, null);
+    [Fact]
+    public void constructor_should_throw_when_reason_is_null()
+    {
+        Action action = () => new GridFSChunkException(123, 2, null);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("reason");
-        }
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("reason");
     }
 }

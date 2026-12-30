@@ -17,94 +17,93 @@ using System;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Clusters.ServerSelectors;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs when selecting a server fails.
+/// </summary>
+public struct ClusterSelectingServerFailedEvent : IEvent
 {
+    private readonly ClusterDescription _clusterDescription;
+    private readonly Exception _exception;
+    private readonly long? _operationId;
+    private readonly string _operationName;
+    private readonly IServerSelector _serverSelector;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs when selecting a server fails.
+    /// Initializes a new instance of the <see cref="ClusterSelectingServerFailedEvent" /> struct.
     /// </summary>
-    public struct ClusterSelectingServerFailedEvent : IEvent
+    /// <param name="clusterDescription">The cluster description.</param>
+    /// <param name="serverSelector">The server selector.</param>
+    /// <param name="exception">The exception.</param>
+    /// <param name="operationId">The operation identifier.</param>
+    /// <param name="operationName">The operation name.</param>
+    public ClusterSelectingServerFailedEvent(ClusterDescription clusterDescription, IServerSelector serverSelector, Exception exception, long? operationId, string operationName)
     {
-        private readonly ClusterDescription _clusterDescription;
-        private readonly Exception _exception;
-        private readonly long? _operationId;
-        private readonly string _operationName;
-        private readonly IServerSelector _serverSelector;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterSelectingServerFailedEvent" /> struct.
-        /// </summary>
-        /// <param name="clusterDescription">The cluster description.</param>
-        /// <param name="serverSelector">The server selector.</param>
-        /// <param name="exception">The exception.</param>
-        /// <param name="operationId">The operation identifier.</param>
-        /// <param name="operationName">The operation name.</param>
-        public ClusterSelectingServerFailedEvent(ClusterDescription clusterDescription, IServerSelector serverSelector, Exception exception, long? operationId, string operationName)
-        {
-            _clusterDescription = clusterDescription;
-            _serverSelector = serverSelector;
-            _exception = exception;
-            _operationId = operationId;
-            _operationName = operationName;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _clusterDescription.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the cluster description.
-        /// </summary>
-        public ClusterDescription ClusterDescription
-        {
-            get { return _clusterDescription; }
-        }
-
-        /// <summary>
-        /// Gets the exception.
-        /// </summary>
-        public Exception Exception
-        {
-            get { return _exception; }
-        }
-
-        /// <summary>
-        /// Gets the operation identifier.
-        /// </summary>
-        public long? OperationId
-        {
-            get { return _operationId; }
-        }
-
-        /// <summary>
-        /// Gets the operation name.
-        /// </summary>
-        public string OperationName
-        {
-            get { return _operationName; }
-        }
-
-        /// <summary>
-        /// Gets the server selector.
-        /// </summary>
-        public IServerSelector ServerSelector
-        {
-            get { return _serverSelector; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ClusterSelectingServerFailed;
+        _clusterDescription = clusterDescription;
+        _serverSelector = serverSelector;
+        _exception = exception;
+        _operationId = operationId;
+        _operationName = operationName;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _clusterDescription.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the cluster description.
+    /// </summary>
+    public ClusterDescription ClusterDescription
+    {
+        get { return _clusterDescription; }
+    }
+
+    /// <summary>
+    /// Gets the exception.
+    /// </summary>
+    public Exception Exception
+    {
+        get { return _exception; }
+    }
+
+    /// <summary>
+    /// Gets the operation identifier.
+    /// </summary>
+    public long? OperationId
+    {
+        get { return _operationId; }
+    }
+
+    /// <summary>
+    /// Gets the operation name.
+    /// </summary>
+    public string OperationName
+    {
+        get { return _operationName; }
+    }
+
+    /// <summary>
+    /// Gets the server selector.
+    /// </summary>
+    public IServerSelector ServerSelector
+    {
+        get { return _serverSelector; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterSelectingServerFailed;
 }

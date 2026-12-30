@@ -20,54 +20,53 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+// Regression test for CSHARP-310.
+public class DefaultValueMemberMapConventionTests
 {
-    // Regression test for CSHARP-310.
-    public class DefaultValueMemberMapConventionTests
+    private class C
     {
-        private class C
+        public int Id;
+        public Guid G = Guid.Empty;
+    }
+
+    private class EmptyGuidDefaultValueConvention : IMemberMapConvention
+    {
+        public string Name
         {
-            public int Id;
-            public Guid G = Guid.Empty;
+            get { return "EmptyGuidDefaultValue"; }
         }
 
-        private class EmptyGuidDefaultValueConvention : IMemberMapConvention
+        public void Apply(BsonMemberMap memberMap)
         {
-            public string Name
+            if (memberMap.MemberType == typeof(Guid))
             {
-                get { return "EmptyGuidDefaultValue"; }
-            }
-
-            public void Apply(BsonMemberMap memberMap)
-            {
-                if (memberMap.MemberType == typeof(Guid))
-                {
-                    memberMap.SetDefaultValue(Guid.Empty);
-                }
+                memberMap.SetDefaultValue(Guid.Empty);
             }
         }
+    }
 
-        private static void InitializeSerialization()
-        {
-            var conventions = new ConventionPack();
-            conventions.Add(new EmptyGuidDefaultValueConvention());
-            conventions.Add(new IgnoreIfDefaultConvention(true));
-            ConventionRegistry.Register("CSharp310", conventions, type => type.FullName.StartsWith("MongoDB.Bson.Tests.Serialization.Conventions.DefaultValueMemberMapConventionTests", StringComparison.Ordinal));
-        }
+    private static void InitializeSerialization()
+    {
+        var conventions = new ConventionPack();
+        conventions.Add(new EmptyGuidDefaultValueConvention());
+        conventions.Add(new IgnoreIfDefaultConvention(true));
+        ConventionRegistry.Register("CSharp310", conventions, type => type.FullName.StartsWith("MongoDB.Bson.Tests.Serialization.Conventions.DefaultValueMemberMapConventionTests", StringComparison.Ordinal));
+    }
 
-        [Fact]
-        public void TestNeverSerializeDefaultValueConvention()
-        {
-            InitializeSerialization();
+    [Fact]
+    public void TestNeverSerializeDefaultValueConvention()
+    {
+        InitializeSerialization();
 
-            var c = new C { Id = 1 };
-            var json = c.ToJson<C>();
-            var expected = "{ '_id' : 1 }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var c = new C { Id = 1 };
+        var json = c.ToJson<C>();
+        var expected = "{ '_id' : 1 }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson<C>();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson<C>()));
-        }
+        var bson = c.ToBson<C>();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson<C>()));
     }
 }

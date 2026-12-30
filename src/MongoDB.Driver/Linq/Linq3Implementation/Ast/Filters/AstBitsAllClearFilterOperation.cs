@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstBitsAllClearFilterOperation : AstFilterOperation
 {
-    internal sealed class AstBitsAllClearFilterOperation : AstFilterOperation
+    private readonly BsonValue _bitmask;
+
+    public AstBitsAllClearFilterOperation(BsonValue bitmask)
     {
-        private readonly BsonValue _bitmask;
+        _bitmask = Ensure.IsNotNull(bitmask, nameof(bitmask));
+    }
 
-        public AstBitsAllClearFilterOperation(BsonValue bitmask)
-        {
-            _bitmask = Ensure.IsNotNull(bitmask, nameof(bitmask));
-        }
+    public BsonValue Bitmask => _bitmask;
+    public override AstNodeType NodeType => AstNodeType.BitsAllClearFilterOperation;
 
-        public BsonValue Bitmask => _bitmask;
-        public override AstNodeType NodeType => AstNodeType.BitsAllClearFilterOperation;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitBitsAllClearFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitBitsAllClearFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$bitsAllClear", _bitmask);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$bitsAllClear", _bitmask);
     }
 }

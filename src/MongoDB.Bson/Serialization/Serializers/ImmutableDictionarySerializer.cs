@@ -17,39 +17,38 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableDictionaries.
+/// </summary>
+/// <typeparam name="TKey">The type of the keys in the dictionary.</typeparam>
+/// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
+public class ImmutableDictionarySerializer<TKey, TValue>: DictionaryInterfaceImplementerSerializer<ImmutableDictionary<TKey, TValue>, TKey, TValue>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableDictionaries.
+    /// Initializes a new instance of the <see cref="ImmutableDictionarySerializer{TKey, TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TKey">The type of the keys in the dictionary.</typeparam>
-    /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
-    public class ImmutableDictionarySerializer<TKey, TValue>: DictionaryInterfaceImplementerSerializer<ImmutableDictionary<TKey, TValue>, TKey, TValue>
+    public ImmutableDictionarySerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableDictionarySerializer{TKey, TValue}"/> class.
-        /// </summary>
-        public ImmutableDictionarySerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableDictionarySerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableDictionarySerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override ICollection<KeyValuePair<TKey, TValue>> CreateAccumulator()
-        {
-            return ImmutableDictionary.CreateBuilder<TKey, TValue>();
-        }
+    /// <inheritdoc/>
+    protected override ICollection<KeyValuePair<TKey, TValue>> CreateAccumulator()
+    {
+        return ImmutableDictionary.CreateBuilder<TKey, TValue>();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableDictionary<TKey, TValue> FinalizeAccumulator(ICollection<KeyValuePair<TKey, TValue>> accumulator)
-        {
-            return ((ImmutableDictionary<TKey, TValue>.Builder)accumulator).ToImmutable();
-        }
+    /// <inheritdoc/>
+    protected override ImmutableDictionary<TKey, TValue> FinalizeAccumulator(ICollection<KeyValuePair<TKey, TValue>> accumulator)
+    {
+        return ((ImmutableDictionary<TKey, TValue>.Builder)accumulator).ToImmutable();
     }
 }
 #endif

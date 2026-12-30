@@ -16,32 +16,121 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization
-{
-    /// <summary>
-    /// Represents all the contextual information needed by a serializer to serialize a value.
-    /// </summary>
-    public class BsonSerializationContext
-    {
-        private readonly Func<Type, bool> _isDynamicType;
-        private readonly IBsonWriter _writer;
+namespace MongoDB.Bson.Serialization;
 
-        private BsonSerializationContext(
-            IBsonWriter writer,
-            Func<Type, bool> isDynamicType)
+/// <summary>
+/// Represents all the contextual information needed by a serializer to serialize a value.
+/// </summary>
+public class BsonSerializationContext
+{
+    private BsonSerializationContext(
+        IBsonWriter writer,
+        Func<Type, bool> isDynamicType)
+    {
+        Writer = writer;
+        IsDynamicType = isDynamicType;
+    }
+
+    /// <summary>
+    /// Gets a function that, when executed, will indicate whether the type
+    /// is a dynamic type.
+    /// </summary>
+    public Func<Type, bool> IsDynamicType { get; }
+
+    /// <summary>
+    /// Gets the writer.
+    /// </summary>
+    /// <value>
+    /// The writer.
+    /// </value>
+    public IBsonWriter Writer { get; }
+
+    /// <summary>
+    /// Creates a root context.
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="configurator">The serialization context configurator.</param>
+    /// <returns>
+    /// A root context.
+    /// </returns>
+    public static BsonSerializationContext CreateRoot(
+        IBsonWriter writer,
+        Action<Builder> configurator = null)
+    {
+        var builder = new Builder(writer, BsonSerializationDomain.Default);
+        if (configurator != null)
         {
-            _writer = writer;
-            _isDynamicType = isDynamicType;
+            configurator(builder);
+        }
+        return builder.Build();
+    }
+
+    internal static BsonSerializationContext CreateRoot(
+        IBsonWriter writer,
+        IBsonSerializationDomain serializationDomain,
+        Action<Builder> configurator = null)
+    {
+        var builder = new Builder(writer, serializationDomain);
+        if (configurator != null)
+        {
+            configurator(builder);
+        }
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Creates a new context with some values changed.
+    /// </summary>
+    /// <param name="configurator">The serialization context configurator.</param>
+    /// <returns>
+    /// A new context.
+    /// </returns>
+    public BsonSerializationContext With(
+        Action<Builder> configurator = null)
+    {
+        var builder = new Builder(this, Writer);
+        if (configurator != null)
+        {
+            configurator(builder);
+        }
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Represents a builder for a BsonSerializationContext.
+    /// </summary>
+    public class Builder
+    {
+        internal Builder(IBsonWriter writer, IBsonSerializationDomain serializationDomain)
+        {
+            if (writer == null)
+            {
+                throw new ArgumentNullException(nameof(writer));
+            }
+            if (serializationDomain == null)
+            {
+                throw new ArgumentNullException(nameof(serializationDomain));
+            }
+
+            Writer = writer;
+            IsDynamicType = BuildDefaultIsDynamicType(serializationDomain);
+        }
+
+        internal Builder(BsonSerializationContext other, IBsonWriter writer)
+        {
+            if (writer == null)
+            {
+                throw new ArgumentNullException(nameof(writer));
+            }
+
+            Writer = writer;
+            IsDynamicType = other?.IsDynamicType;
         }
 
         /// <summary>
-        /// Gets a function that, when executed, will indicate whether the type
-        /// is a dynamic type.
+        /// Gets or sets the function used to determine if a type is a dynamic type.
         /// </summary>
-        public Func<Type, bool> IsDynamicType
-        {
-            get { return _isDynamicType; }
-        }
+        public Func<Type, bool> IsDynamicType { get; set; }
 
         /// <summary>
         /// Gets the writer.
@@ -49,132 +138,23 @@ namespace MongoDB.Bson.Serialization
         /// <value>
         /// The writer.
         /// </value>
-        public IBsonWriter Writer
-        {
-            get { return _writer; }
-        }
+        public IBsonWriter Writer { get; }
 
         /// <summary>
-        /// Creates a root context.
+        /// Builds the BsonSerializationContext instance.
         /// </summary>
-        /// <param name="writer">The writer.</param>
-        /// <param name="configurator">The serialization context configurator.</param>
-        /// <returns>
-        /// A root context.
-        /// </returns>
-        public static BsonSerializationContext CreateRoot(
-            IBsonWriter writer,
-            Action<Builder> configurator = null)
+        /// <returns>A BsonSerializationContext.</returns>
+        internal BsonSerializationContext Build()
         {
-            var builder = new Builder(writer, BsonSerializationDomain.Default);
-            if (configurator != null)
-            {
-                configurator(builder);
-            }
-            return builder.Build();
+            return new BsonSerializationContext(Writer, IsDynamicType);
         }
 
-        internal static BsonSerializationContext CreateRoot(
-            IBsonWriter writer,
-            IBsonSerializationDomain serializationDomain,
-            Action<Builder> configurator = null)
+        private static Func<Type, bool> BuildDefaultIsDynamicType(IBsonSerializationDomain serializationDomain)
         {
-            var builder = new Builder(writer, serializationDomain);
-            if (configurator != null)
-            {
-                configurator(builder);
-            }
-            return builder.Build();
-        }
-
-        /// <summary>
-        /// Creates a new context with some values changed.
-        /// </summary>
-        /// <param name="configurator">The serialization context configurator.</param>
-        /// <returns>
-        /// A new context.
-        /// </returns>
-        public BsonSerializationContext With(
-            Action<Builder> configurator = null)
-        {
-            var builder = new Builder(this, _writer);
-            if (configurator != null)
-            {
-                configurator(builder);
-            }
-            return builder.Build();
-        }
-
-        /// <summary>
-        /// Represents a builder for a BsonSerializationContext.
-        /// </summary>
-        public class Builder
-        {
-            private Func<Type, bool> _isDynamicType;
-            private readonly IBsonWriter _writer;
-
-            internal Builder(IBsonWriter writer, IBsonSerializationDomain serializationDomain)
-            {
-                if (writer == null)
-                {
-                    throw new ArgumentNullException(nameof(writer));
-                }
-                if (serializationDomain == null)
-                {
-                    throw new ArgumentNullException(nameof(serializationDomain));
-                }
-
-                _writer = writer;
-                _isDynamicType = BuildDefaultIsDynamicType(serializationDomain);
-            }
-
-            internal Builder(BsonSerializationContext other, IBsonWriter writer)
-            {
-                if (writer == null)
-                {
-                    throw new ArgumentNullException(nameof(writer));
-                }
-
-                _writer = writer;
-                _isDynamicType = other?._isDynamicType;
-            }
-
-            /// <summary>
-            /// Gets or sets the function used to determine if a type is a dynamic type.
-            /// </summary>
-            public Func<Type, bool> IsDynamicType
-            {
-                get { return _isDynamicType; }
-                set { _isDynamicType = value; }
-            }
-
-            /// <summary>
-            /// Gets the writer.
-            /// </summary>
-            /// <value>
-            /// The writer.
-            /// </value>
-            public IBsonWriter Writer
-            {
-                get { return _writer; }
-            }
-
-            /// <summary>
-            /// Builds the BsonSerializationContext instance.
-            /// </summary>
-            /// <returns>A BsonSerializationContext.</returns>
-            internal BsonSerializationContext Build()
-            {
-                return new BsonSerializationContext(_writer, _isDynamicType);
-            }
-
-            private static Func<Type, bool> BuildDefaultIsDynamicType(IBsonSerializationDomain serializationDomain)
-            {
-                var bsonDefaults = serializationDomain.BsonDefaults;
-                return t =>
-                    (bsonDefaults.DynamicArraySerializer != null && t == bsonDefaults.DynamicArraySerializer.ValueType) ||
-                    (bsonDefaults.DynamicDocumentSerializer != null && t == bsonDefaults.DynamicDocumentSerializer.ValueType);
-            }
+            var bsonDefaults = serializationDomain.BsonDefaults;
+            return t =>
+                (bsonDefaults.DynamicArraySerializer != null && t == bsonDefaults.DynamicArraySerializer.ValueType) ||
+                (bsonDefaults.DynamicDocumentSerializer != null && t == bsonDefaults.DynamicDocumentSerializer.ValueType);
         }
     }
 }

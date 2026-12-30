@@ -21,43 +21,42 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Clusters.ServerSelectors;
 using MongoDB.Driver.Core.TestHelpers;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+internal interface IJsonDrivenTestRunner
 {
-    internal interface IJsonDrivenTestRunner
+    IClusterInternal FailPointCluster { get; }
+    void ConfigureFailPoint(IServerSelector serverSelector, BsonDocument failCommand);
+    Task ConfigureFailPointAsync(IServerSelector serverSelector, BsonDocument failCommand);
+}
+
+internal sealed class JsonDrivenTestRunner : IJsonDrivenTestRunner, IDisposable
+{
+    private readonly List<IDisposable> _disposables = new List<IDisposable>();
+
+    public IClusterInternal FailPointCluster
     {
-        IClusterInternal FailPointCluster { get; }
-        void ConfigureFailPoint(IServerSelector serverSelector, BsonDocument failCommand);
-        Task ConfigureFailPointAsync(IServerSelector serverSelector, BsonDocument failCommand);
+        get
+        {
+            var regularClient = DriverTestConfiguration.Client;
+            var client = regularClient.Cluster.Description.Type == ClusterType.Sharded
+                ? DriverTestConfiguration.ClientWithMultipleShardRouters
+                : regularClient;
+            return client.GetClusterInternal();
+        }
     }
 
-    internal sealed class JsonDrivenTestRunner : IJsonDrivenTestRunner, IDisposable
+    public void ConfigureFailPoint(IServerSelector serverSelector, BsonDocument failCommand)
     {
-        private readonly List<IDisposable> _disposables = new List<IDisposable>();
-
-        public IClusterInternal FailPointCluster
-        {
-            get
-            {
-                var regularClient = DriverTestConfiguration.Client;
-                var client = regularClient.Cluster.Description.Type == ClusterType.Sharded
-                    ? DriverTestConfiguration.ClientWithMultipleShardRouters
-                    : regularClient;
-                return client.GetClusterInternal();
-            }
-        }
-
-        public void ConfigureFailPoint(IServerSelector serverSelector, BsonDocument failCommand)
-        {
-            var failPoint = FailPoint.Configure(serverSelector, failCommand, withAsync: false, cluster: FailPointCluster);
-            _disposables.Add(failPoint);
-        }
-
-        public async Task ConfigureFailPointAsync(IServerSelector serverSelector, BsonDocument failCommand)
-        {
-            var failPoint = await Task.Run(() => FailPoint.Configure(serverSelector, failCommand, withAsync: true, cluster: FailPointCluster)).ConfigureAwait(false);
-            _disposables.Add(failPoint);
-        }
-
-        public void Dispose() => _disposables.ForEach(x => x.Dispose());
+        var failPoint = FailPoint.Configure(serverSelector, failCommand, withAsync: false, cluster: FailPointCluster);
+        _disposables.Add(failPoint);
     }
+
+    public async Task ConfigureFailPointAsync(IServerSelector serverSelector, BsonDocument failCommand)
+    {
+        var failPoint = await Task.Run(() => FailPoint.Configure(serverSelector, failCommand, withAsync: true, cluster: FailPointCluster)).ConfigureAwait(false);
+        _disposables.Add(failPoint);
+    }
+
+    public void Dispose() => _disposables.ForEach(x => x.Dispose());
 }

@@ -19,37 +19,36 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class MaxTimeHelperTests
 {
-    public class MaxTimeHelperTests
+    [Theory]
+    [InlineData(-10000, 0)]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(9999, 1)]
+    [InlineData(10000, 1)]
+    [InlineData(10001, 2)]
+    public void ToMaxTimeMS_should_return_expected_result(int maxTimeTicks, int expectedResult)
     {
-        [Theory]
-        [InlineData(-10000, 0)]
-        [InlineData(0, 0)]
-        [InlineData(1, 1)]
-        [InlineData(9999, 1)]
-        [InlineData(10000, 1)]
-        [InlineData(10001, 2)]
-        public void ToMaxTimeMS_should_return_expected_result(int maxTimeTicks, int expectedResult)
-        {
-            var value = TimeSpan.FromTicks(maxTimeTicks);
+        var value = TimeSpan.FromTicks(maxTimeTicks);
 
-            var result = MaxTimeHelper.ToMaxTimeMS(value);
+        var result = MaxTimeHelper.ToMaxTimeMS(value);
 
-            result.Should().Be(expectedResult);
-        }
+        result.Should().Be(expectedResult);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void ToMaxTimeMS_should_throw_when_value_is_invalid(
-            [Values(-10001, -9999, -1)] int maxTimeTicks)
-        {
-            var value = TimeSpan.FromTicks(maxTimeTicks);
+    [Theory]
+    [ParameterAttributeData]
+    public void ToMaxTimeMS_should_throw_when_value_is_invalid(
+        [Values(-10001, -9999, -1)] int maxTimeTicks)
+    {
+        var value = TimeSpan.FromTicks(maxTimeTicks);
 
-            var exception = Record.Exception(() => MaxTimeHelper.ToMaxTimeMS(value));
+        var exception = Record.Exception(() => MaxTimeHelper.ToMaxTimeMS(value));
 
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("value");
-        }
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("value");
     }
 }

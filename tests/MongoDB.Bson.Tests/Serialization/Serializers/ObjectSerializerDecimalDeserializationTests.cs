@@ -17,18 +17,17 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
-{
-    // Regression test for CSHARP-4496.
-    public class ObjectSerializerDecimalDeserializationTests
-    {
-        [Fact]
-        public void ObjectSerializer_should_deserialize_decimals_successfully()
-        {
-            const string json = "{ 'Object' : NumberDecimal('1.5') }";
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
 
-            dynamic rehydrated = BsonSerializer.Deserialize<object>(json);
-            ((decimal)rehydrated.Object).Should().Be(1.5m);
-        }
+// Regression test for CSHARP-4496.
+public class ObjectSerializerDecimalDeserializationTests
+{
+    [Fact]
+    public void ObjectSerializer_should_deserialize_decimals_successfully()
+    {
+        const string json = "{ 'Object' : NumberDecimal('1.5') }";
+
+        dynamic rehydrated = BsonSerializer.Deserialize<object>(json);
+        ((decimal)rehydrated.Object).Should().Be(1.5m);
     }
 }

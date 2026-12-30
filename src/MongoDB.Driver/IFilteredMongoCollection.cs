@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A filtered mongo collection. The filter will be and'ed with all filters.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public interface IFilteredMongoCollection<TDocument> : IMongoCollection<TDocument>
 {
     /// <summary>
-    /// A filtered mongo collection. The filter will be and'ed with all filters.
+    /// Gets the filter.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public interface IFilteredMongoCollection<TDocument> : IMongoCollection<TDocument>
-    {
-        /// <summary>
-        /// Gets the filter.
-        /// </summary>
-        FilterDefinition<TDocument> Filter { get; }
-    }
+    FilterDefinition<TDocument> Filter { get; }
 }

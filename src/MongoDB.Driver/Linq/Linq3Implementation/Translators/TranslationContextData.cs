@@ -16,37 +16,36 @@
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators;
+
+internal sealed class TranslationContextData
 {
-    internal sealed class TranslationContextData
+    private readonly Dictionary<string, object> _data;
+
+    public TranslationContextData()
+        : this(new Dictionary<string, object>())
     {
-        private readonly Dictionary<string, object> _data;
+    }
 
-        public TranslationContextData()
-            : this(new Dictionary<string, object>())
-        {
-        }
+    private TranslationContextData(Dictionary<string, object> data)
+    {
+        _data = Ensure.IsNotNull(data, nameof(data));
+    }
 
-        private TranslationContextData(Dictionary<string, object> data)
-        {
-            _data = Ensure.IsNotNull(data, nameof(data));
-        }
+    public TValue GetValue<TValue>(string key)
+    {
+        return (TValue)_data[key];
+    }
 
-        public TValue GetValue<TValue>(string key)
-        {
-            return (TValue)_data[key];
-        }
+    public TValue GetValueOrDefault<TValue>(string key, TValue defaultValue)
+    {
+        return _data.TryGetValue(key, out var value) ? (TValue)value : defaultValue;
+    }
 
-        public TValue GetValueOrDefault<TValue>(string key, TValue defaultValue)
-        {
-            return _data.TryGetValue(key, out var value) ? (TValue)value : defaultValue;
-        }
-
-        public TranslationContextData With<TValue>(string key, TValue value)
-        {
-            var clonedData = new Dictionary<string, object>(_data);
-            clonedData.Add(key, value);
-            return new TranslationContextData(clonedData);
-        }
+    public TranslationContextData With<TValue>(string key, TValue value)
+    {
+        var clonedData = new Dictionary<string, object>(_data);
+        clonedData.Add(key, value);
+        return new TranslationContextData(clonedData);
     }
 }

@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+
+internal interface IEncodableMessage
 {
-    internal interface IEncodableMessage
-    {
-        IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory);
-    }
+    IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory);
 }

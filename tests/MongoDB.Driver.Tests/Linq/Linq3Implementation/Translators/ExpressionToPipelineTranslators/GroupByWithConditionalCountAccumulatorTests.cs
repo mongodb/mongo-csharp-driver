@@ -20,58 +20,57 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4744.
+public class GroupByWithConditionalCountAccumulatorTests : LinqIntegrationTest<GroupByWithConditionalCountAccumulatorTests.ClassFixture>
 {
-    // Regression test for CSHARP-4744.
-    public class GroupByWithConditionalCountAccumulatorTests : LinqIntegrationTest<GroupByWithConditionalCountAccumulatorTests.ClassFixture>
+    public GroupByWithConditionalCountAccumulatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public GroupByWithConditionalCountAccumulatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void ReplaceOne()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void ReplaceOne()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .GroupBy(x => x.FooName, (x, y) => new Summary()
-                {
-                    FooName = x,
-                    Count = y.Count(x => x.State == State.Running)
-                });
+        var queryable = collection.AsQueryable()
+            .GroupBy(x => x.FooName, (x, y) => new Summary()
+            {
+                FooName = x,
+                Count = y.Count(x => x.State == State.Running)
+            });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $group: { _id : '$FooName', __agg0 : { $sum : { $cond : { if : { $eq : ['$State', 'Running'] }, then : 1, else : 0 } } } } }",
-                "{ $project : { FooName : '$_id', Count : '$__agg0', _id : 0 } }");
-        }
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $group: { _id : '$FooName', __agg0 : { $sum : { $cond : { if : { $eq : ['$State', 'Running'] }, then : 1, else : 0 } } } } }",
+            "{ $project : { FooName : '$_id', Count : '$__agg0', _id : 0 } }");
+    }
 
-        public enum State
-        {
-            Started,
-            Running,
-            Complete
-        }
+    public enum State
+    {
+        Started,
+        Running,
+        Complete
+    }
 
-        public class Foo
-        {
-            public string FooName;
-            [BsonRepresentation(BsonType.String)]
-            public State State;
-        }
+    public class Foo
+    {
+        public string FooName;
+        [BsonRepresentation(BsonType.String)]
+        public State State;
+    }
 
-        public class Summary
-        {
-            public string FooName;
-            public int Count;
-        }
+    public class Summary
+    {
+        public string FooName;
+        public int Count;
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Foo>
-        {
-            protected override IEnumerable<Foo> InitialData => null;
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Foo>
+    {
+        protected override IEnumerable<Foo> InitialData => null;
     }
 }

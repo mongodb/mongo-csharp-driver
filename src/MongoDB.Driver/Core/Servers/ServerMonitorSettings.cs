@@ -15,11 +15,10 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Servers
-{
-    internal sealed record ServerMonitorSettings(
-        TimeSpan ConnectTimeout,
-        TimeSpan HeartbeatInterval,
-        TimeSpan HeartbeatTimeout,
-        ServerMonitoringMode ServerMonitoringMode = ServerMonitoringMode.Auto);
-}
+namespace MongoDB.Driver.Core.Servers;
+
+internal sealed record ServerMonitorSettings(
+    TimeSpan ConnectTimeout,
+    TimeSpan HeartbeatInterval,
+    TimeSpan HeartbeatTimeout,
+    ServerMonitoringMode ServerMonitoringMode = ServerMonitoringMode.Auto);

@@ -16,33 +16,32 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal sealed class ExpressionReplacer : ExpressionVisitor
 {
-    internal sealed class ExpressionReplacer : ExpressionVisitor
+    public static Expression Replace(Expression node, Expression original, Expression replacement)
     {
-        public static Expression Replace(Expression node, Expression original, Expression replacement)
+        var visitor = new ExpressionReplacer(original, replacement);
+        return visitor.Visit(node);
+    }
+
+    private readonly Expression _original;
+    private readonly Expression _replacement;
+
+    private ExpressionReplacer(Expression original, Expression replacement)
+    {
+        _original = Ensure.IsNotNull(original, nameof(original));
+        _replacement = Ensure.IsNotNull(replacement, nameof(replacement));
+    }
+
+    public override Expression Visit(Expression node)
+    {
+        if (node == _original)
         {
-            var visitor = new ExpressionReplacer(original, replacement);
-            return visitor.Visit(node);
+            return _replacement;
         }
 
-        private readonly Expression _original;
-        private readonly Expression _replacement;
-
-        private ExpressionReplacer(Expression original, Expression replacement)
-        {
-            _original = Ensure.IsNotNull(original, nameof(original));
-            _replacement = Ensure.IsNotNull(replacement, nameof(replacement));
-        }
-
-        public override Expression Visit(Expression node)
-        {
-            if (node == _original)
-            {
-                return _replacement;
-            }
-
-            return base.Visit(node);
-        }
+        return base.Visit(node);
     }
 }

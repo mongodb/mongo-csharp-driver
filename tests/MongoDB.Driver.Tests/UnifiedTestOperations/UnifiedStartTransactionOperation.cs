@@ -18,85 +18,84 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedStartTransactionOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedStartTransactionOperation : IUnifiedEntityTestOperation
+    private readonly IClientSessionHandle _session;
+    private readonly TransactionOptions _transactionOptions;
+
+    public UnifiedStartTransactionOperation(IClientSessionHandle session, TransactionOptions transactionOptions)
     {
-        private readonly IClientSessionHandle _session;
-        private readonly TransactionOptions _transactionOptions;
+        _session = session;
+        _transactionOptions = transactionOptions;
+    }
 
-        public UnifiedStartTransactionOperation(IClientSessionHandle session, TransactionOptions transactionOptions)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _session = session;
-            _transactionOptions = transactionOptions;
+            _session.StartTransaction(_transactionOptions);
+
+            return OperationResult.Empty();
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                _session.StartTransaction(_transactionOptions);
-
-                return OperationResult.Empty();
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            return Task.FromResult(Execute(cancellationToken));
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedStartTransactionOperationBuilder
+    public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
+        return Task.FromResult(Execute(cancellationToken));
+    }
+}
 
-        public UnifiedStartTransactionOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedStartTransactionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedStartTransactionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedStartTransactionOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var session = _entityMap.Sessions[targetSessionId];
+        TransactionOptions options = null;
+
+        if (arguments != null)
         {
-            _entityMap = entityMap;
-        }
+            WriteConcern writeConcern = null;
+            ReadConcern readConcern = null;
+            ReadPreference readPreference = null;
+            TimeSpan? maxCommitTime = null;
 
-        public UnifiedStartTransactionOperation Build(string targetSessionId, BsonDocument arguments)
-        {
-            var session = _entityMap.Sessions[targetSessionId];
-            TransactionOptions options = null;
-
-            if (arguments != null)
+            foreach (var argument in arguments)
             {
-                WriteConcern writeConcern = null;
-                ReadConcern readConcern = null;
-                ReadPreference readPreference = null;
-                TimeSpan? maxCommitTime = null;
-
-                foreach (var argument in arguments)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "maxCommitTimeMS":
-                            maxCommitTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
-                            break;
-                        case "readConcern":
-                            readConcern = ReadConcern.FromBsonDocument(argument.Value.AsBsonDocument);
-                            break;
-                        case "readPreference":
-                            readPreference = ReadPreference.FromBsonDocument(argument.Value.AsBsonDocument);
-                            break;
-                        case "writeConcern":
-                            writeConcern = UnifiedEntityMap.ParseWriteConcern(argument.Value.AsBsonDocument);
-                            break;
-                        default:
-                            throw new FormatException($"Invalid StartTransactionOperation argument name: '{argument.Name}'.");
-                    }
+                    case "maxCommitTimeMS":
+                        maxCommitTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
+                        break;
+                    case "readConcern":
+                        readConcern = ReadConcern.FromBsonDocument(argument.Value.AsBsonDocument);
+                        break;
+                    case "readPreference":
+                        readPreference = ReadPreference.FromBsonDocument(argument.Value.AsBsonDocument);
+                        break;
+                    case "writeConcern":
+                        writeConcern = UnifiedEntityMap.ParseWriteConcern(argument.Value.AsBsonDocument);
+                        break;
+                    default:
+                        throw new FormatException($"Invalid StartTransactionOperation argument name: '{argument.Name}'.");
                 }
-
-                options = new TransactionOptions(readConcern, readPreference, writeConcern, maxCommitTime);
             }
 
-            return new UnifiedStartTransactionOperation(session, options);
+            options = new TransactionOptions(readConcern, readPreference, writeConcern, maxCommitTime);
         }
+
+        return new UnifiedStartTransactionOperation(session, options);
     }
 }

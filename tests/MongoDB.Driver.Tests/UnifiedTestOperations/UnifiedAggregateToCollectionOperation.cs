@@ -20,143 +20,142 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public abstract class UnifiedAggregateToCollectionOperation : IUnifiedEntityTestOperation
 {
-    public abstract class UnifiedAggregateToCollectionOperation : IUnifiedEntityTestOperation
+    protected readonly IMongoDatabase _database;
+    protected readonly AggregateOptions _options;
+    protected readonly List<BsonDocument> _pipeline;
+    protected readonly IClientSessionHandle _session;
+
+    public UnifiedAggregateToCollectionOperation(
+        IClientSessionHandle session,
+        IMongoDatabase database,
+        List<BsonDocument> pipeline,
+        AggregateOptions options)
     {
-        protected readonly IMongoDatabase _database;
-        protected readonly AggregateOptions _options;
-        protected readonly List<BsonDocument> _pipeline;
-        protected readonly IClientSessionHandle _session;
-
-        public UnifiedAggregateToCollectionOperation(
-            IClientSessionHandle session,
-            IMongoDatabase database,
-            List<BsonDocument> pipeline,
-            AggregateOptions options)
-        {
-            _session = session;
-            _database = database;
-            _pipeline = pipeline;
-            _options = options;
-        }
-
-        public abstract OperationResult Execute(CancellationToken cancellationToken);
-        public abstract Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken);
+        _session = session;
+        _database = database;
+        _pipeline = pipeline;
+        _options = options;
     }
 
-    public class UnifiedDatabaseAggregateToCollectionOperation : UnifiedAggregateToCollectionOperation
+    public abstract OperationResult Execute(CancellationToken cancellationToken);
+    public abstract Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken);
+}
+
+public class UnifiedDatabaseAggregateToCollectionOperation : UnifiedAggregateToCollectionOperation
+{
+    public UnifiedDatabaseAggregateToCollectionOperation(
+        IClientSessionHandle session,
+        IMongoDatabase database,
+        List<BsonDocument> pipeline,
+        AggregateOptions options)
+        : base(session, database, pipeline, options)
     {
-        public UnifiedDatabaseAggregateToCollectionOperation(
-            IClientSessionHandle session,
-            IMongoDatabase database,
-            List<BsonDocument> pipeline,
-            AggregateOptions options)
-            : base(session, database, pipeline, options)
+    }
+
+    public override OperationResult Execute(CancellationToken cancellationToken)
+    {
+        var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
+        try
         {
+            if (_session == null)
+            {
+                _database.AggregateToCollection(pipelineDefinition, _options, cancellationToken);
+            }
+            else
+            {
+                _database.AggregateToCollection(_session, pipelineDefinition, _options, cancellationToken);
+            }
+
+            return OperationResult.FromResult(null);
         }
-
-        public override OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
-            try
-            {
-                if (_session == null)
-                {
-                    _database.AggregateToCollection(pipelineDefinition, _options, cancellationToken);
-                }
-                else
-                {
-                    _database.AggregateToCollection(_session, pipelineDefinition, _options, cancellationToken);
-                }
-
-                return OperationResult.FromResult(null);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
-            try
-            {
-                if (_session == null)
-                {
-                    await _database.AggregateToCollectionAsync(pipelineDefinition, _options, cancellationToken);
-                }
-                else
-                {
-                    await _database.AggregateToCollectionAsync(_session, pipelineDefinition, _options, cancellationToken);
-                }
-
-                return OperationResult.FromResult(null);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedCollectionAggregateToCollectionOperation : UnifiedAggregateToCollectionOperation
+    public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-
-        public UnifiedCollectionAggregateToCollectionOperation(
-            IClientSessionHandle session,
-            IMongoCollection<BsonDocument> collection,
-            List<BsonDocument> pipeline,
-            AggregateOptions options)
-            : base(session, collection.Database, pipeline, options)
+        var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
+        try
         {
-            _collection = collection;
+            if (_session == null)
+            {
+                await _database.AggregateToCollectionAsync(pipelineDefinition, _options, cancellationToken);
+            }
+            else
+            {
+                await _database.AggregateToCollectionAsync(_session, pipelineDefinition, _options, cancellationToken);
+            }
+
+            return OperationResult.FromResult(null);
         }
-
-        public override OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
-            try
-            {
-                if (_session == null)
-                {
-                    _collection.AggregateToCollection(pipelineDefinition, _options, cancellationToken);
-                }
-                else
-                {
-                    _collection.AggregateToCollection(_session, pipelineDefinition, _options, cancellationToken);
-                }
-
-                return OperationResult.FromResult(null);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
+    }
+}
 
-        public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
+public class UnifiedCollectionAggregateToCollectionOperation : UnifiedAggregateToCollectionOperation
+{
+    private readonly IMongoCollection<BsonDocument> _collection;
+
+    public UnifiedCollectionAggregateToCollectionOperation(
+        IClientSessionHandle session,
+        IMongoCollection<BsonDocument> collection,
+        List<BsonDocument> pipeline,
+        AggregateOptions options)
+        : base(session, collection.Database, pipeline, options)
+    {
+        _collection = collection;
+    }
+
+    public override OperationResult Execute(CancellationToken cancellationToken)
+    {
+        var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
+        try
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
-            try
+            if (_session == null)
             {
-                if (_session == null)
-                {
-                    await _collection.AggregateToCollectionAsync(pipelineDefinition, _options, cancellationToken);
-                }
-                else
-                {
-                    await _collection.AggregateToCollectionAsync(_session, pipelineDefinition, _options, cancellationToken);
-                }
+                _collection.AggregateToCollection(pipelineDefinition, _options, cancellationToken);
+            }
+            else
+            {
+                _collection.AggregateToCollection(_session, pipelineDefinition, _options, cancellationToken);
+            }
 
-                return OperationResult.FromResult(null);
-            }
-            catch (Exception exception)
+            return OperationResult.FromResult(null);
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+
+    public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
+    {
+        var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
+        try
+        {
+            if (_session == null)
             {
-                return OperationResult.FromException(exception);
+                await _collection.AggregateToCollectionAsync(pipelineDefinition, _options, cancellationToken);
             }
+            else
+            {
+                await _collection.AggregateToCollectionAsync(_session, pipelineDefinition, _options, cancellationToken);
+            }
+
+            return OperationResult.FromResult(null);
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
         }
     }
 }

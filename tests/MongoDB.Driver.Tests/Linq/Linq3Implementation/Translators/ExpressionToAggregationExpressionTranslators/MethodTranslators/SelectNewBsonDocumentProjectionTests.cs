@@ -21,269 +21,268 @@ using MongoDB.Driver.TestHelpers;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-5190.
+public class SelectNewBsonDocumentProjectionTests : LinqIntegrationTest<SelectNewBsonDocumentProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-5190.
-    public class SelectNewBsonDocumentProjectionTests : LinqIntegrationTest<SelectNewBsonDocumentProjectionTests.ClassFixture>
+    public SelectNewBsonDocumentProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectNewBsonDocumentProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_computed_value_and_empty_initializers_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_computed_value_and_empty_initializers_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", x.A) { });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", x.A) { });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_computed_value_and_no_initializers_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_computed_value_and_no_initializers_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", x.A));
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", x.A));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_computed_value_and_one_initializer_with_computed_value_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_computed_value_and_one_initializer_with_computed_value_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", x.A) { { "b", x.B } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", x.A) { { "b", x.B } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', b : '$B', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', b : '$B', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2, b : 3 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2, b : 3 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_computed_value_and_one_initializer_with_constant_value_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_computed_value_and_one_initializer_with_constant_value_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", x.A) { { "b", 5 } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", x.A) { { "b", 5 } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', b : { $literal : 5 }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', b : { $literal : 5 }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2, b : 5 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2, b : 5 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_constant_value_and_empty_initializers_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_constant_value_and_empty_initializers_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", 4) { }); // new BsonDocument is evaluated by the PartialEvaluator
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", 4) { }); // new BsonDocument is evaluated by the PartialEvaluator
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $literal : { a : 4 } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $literal : { a : 4 } }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 4 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 4 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_constant_value_and_no_initializers_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_constant_value_and_no_initializers_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", 4)); // new BsonDocument is evaluated by the PartialEvaluator
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", 4)); // new BsonDocument is evaluated by the PartialEvaluator
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $literal : { a : 4 } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $literal : { a : 4 } }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 4 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 4 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_constant_value_and_one_initializer_with_computed_value_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_constant_value_and_one_initializer_with_computed_value_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", 4) { { "b", x.B } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", 4) { { "b", x.B } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : { $literal : 4 }, b : '$B', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : { $literal : 4 }, b : '$B', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 4, b : 3 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 4, b : 3 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_constant_value_and_one_initializer_with_constant_value_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_constant_value_and_one_initializer_with_constant_value_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument("a", 4) { { "b", 5 } }); // new BsonDocument is evaluated by the PartialEvaluator
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument("a", 4) { { "b", 5 } }); // new BsonDocument is evaluated by the PartialEvaluator
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $literal : { a : 4, b : 5 } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $literal : { a : 4, b : 5 } }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 4, b : 5 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 4, b : 5 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_empty_initializers_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_empty_initializers_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument() { }); // new BsonDocument is evaluated by the PartialEvaluator
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument() { }); // new BsonDocument is evaluated by the PartialEvaluator
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $literal : { } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $literal : { } }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_no_initializers_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_no_initializers_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument()); // new BsonDocument is evaluated by the PartialEvaluator
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument()); // new BsonDocument is evaluated by the PartialEvaluator
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $literal : { } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $literal : { } }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_one_initializer_with_computed_value_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_one_initializer_with_computed_value_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument { { "a", x.A } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument { { "a", x.A } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_one_initializer_with_constant_value_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_one_initializer_with_constant_value_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument { { "a", 4 } }); // new BsonDocument is evaluated by the PartialEvaluator
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument { { "a", 4 } }); // new BsonDocument is evaluated by the PartialEvaluator
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $literal : { a : 4 } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $literal : { a : 4 } }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 4 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 4 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_computed_and_computed_values_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_computed_and_computed_values_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument { { "a", x.A }, { "b", x.B } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument { { "a", x.A }, { "b", x.B } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', b : '$B', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', b : '$B', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2, b : 3 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2, b : 3 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_conmputed_and_constant_values_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_conmputed_and_constant_values_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument { { "a", x.A }, { "b", 5 } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument { { "a", x.A }, { "b", 5 } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : '$A', b : { $literal : 5 }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : '$A', b : { $literal : 5 }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 2, b : 5 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 2, b : 5 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_constant_and_computed_values_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_constant_and_computed_values_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument { { "a", 4 }, { "b", x.B } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument { { "a", 4 }, { "b", x.B } });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { a : { $literal : 4 }, b : '$B', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { a : { $literal : 4 }, b : '$B', _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be("{ a : 4, b : 3 }");
-        }
+        var result = queryable.First();
+        result.Should().Be("{ a : 4, b : 3 }");
+    }
 
-        [Fact]
-        public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_constant_and_constant_values_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_new_BsonDocument_with_no_arguments_and_two_initializers_with_constant_and_constant_values_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BsonDocument { { "a", 4 }, { "b", 5 } });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BsonDocument { { "a", 4 }, { "b", 5 } });
 
-            var stages = Translate(collection, queryable);
-            var result = queryable.First();
+        var stages = Translate(collection, queryable);
+        var result = queryable.First();
 
-            AssertStages(stages, "{ $project : { _v : { $literal : { a : 4, b : 5 } }, _id : 0 } }");
-            result.Should().Be("{ a : 4, b : 5 }");
-        }
+        AssertStages(stages, "{ $project : { _v : { $literal : { a : 4, b : 5 } }, _id : 0 } }");
+        result.Should().Be("{ a : 4, b : 5 }");
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int A { get; set; }
-            public int B { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int A { get; set; }
+        public int B { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, A = 2, B = 3 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, A = 2, B = 3 }
+        ];
     }
 }

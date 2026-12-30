@@ -71,11 +71,11 @@ internal partial class SerializerFinderVisitor
             public Module Module { get; }
         }
 
-        private static readonly ConcurrentDictionary<MethodKey, Action<SerializerFinderVisitor, MethodCallExpression>> __serializerDeducers = new();
-        private static readonly IBsonSerializer __binarySubTypeSerializer = NullableSerializer.Create(new EnumSerializer<BsonBinarySubType>());
-        private static readonly IBsonSerializer __bsonBinaryDataSerializer = new BsonValueCSharpNullSerializer<BsonBinaryData>(BsonBinaryDataSerializer.Instance);
+        private static readonly ConcurrentDictionary<MethodKey, Action<SerializerFinderVisitor, MethodCallExpression>> s_serializerDeducers = new();
+        private static readonly IBsonSerializer s_binarySubTypeSerializer = NullableSerializer.Create(new EnumSerializer<BsonBinarySubType>());
+        private static readonly IBsonSerializer s_bsonBinaryDataSerializer = new BsonValueCSharpNullSerializer<BsonBinaryData>(BsonBinaryDataSerializer.Instance);
 
-        private static readonly IReadOnlyMethodInfoSet __pickWindowMethodWithSortByOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_pickWindowMethodWithSortByOverloads = MethodInfoSet.Create(
         [
             WindowMethod.Bottom,
             WindowMethod.BottomN,
@@ -83,28 +83,28 @@ internal partial class SerializerFinderVisitor
             WindowMethod.TopN
         ]);
 
-        private static readonly IReadOnlyMethodInfoSet __averageOrMedianOrPercentileOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_averageOrMedianOrPercentileOverloads = MethodInfoSet.Create(
         [
             EnumerableOrQueryableMethod.AverageOverloads,
             MongoEnumerableMethod.MedianOverloads,
             MongoEnumerableMethod.PercentileOverloads
         ]);
 
-        private static readonly IReadOnlyMethodInfoSet __averageOrMedianOrPercentileWindowMethodOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_averageOrMedianOrPercentileWindowMethodOverloads = MethodInfoSet.Create(
         [
             WindowMethod.AverageOverloads,
             WindowMethod.MedianOverloads,
             WindowMethod.PercentileOverloads
         ]);
 
-        private static readonly IReadOnlyMethodInfoSet __averageOrMedianOrPercentileWithSelectorOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_averageOrMedianOrPercentileWithSelectorOverloads = MethodInfoSet.Create(
         [
             EnumerableOrQueryableMethod.AverageWithSelectorOverloads,
             MongoEnumerableMethod.MedianWithSelectorOverloads,
             MongoEnumerableMethod.PercentileWithSelectorOverloads
         ]);
 
-        private static readonly IReadOnlyMethodInfoSet __whereOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_whereOverloads = MethodInfoSet.Create(
         [
             EnumerableOrQueryableMethod.Where,
             [MongoEnumerableMethod.WhereWithLimit]
@@ -144,7 +144,7 @@ internal partial class SerializerFinderVisitor
             RegisterSerializerDeducer(MongoQueryableMethod.AppendStage, DeduceAppendStageMethodSerializers);
             RegisterSerializerDeducer(MongoQueryableMethod.As, DeduceAsMethodSerializers);
             RegisterSerializerDeducer(QueryableMethod.AsQueryable, DeduceAsQueryableMethodSerializers);
-            RegisterSerializerDeducers(__averageOrMedianOrPercentileOverloads, DeduceAverageOrMedianOrPercentileMethodSerializers);
+            RegisterSerializerDeducers(s_averageOrMedianOrPercentileOverloads, DeduceAverageOrMedianOrPercentileMethodSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.Concat, DeduceEnumerableConcatMethodSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.CountOverloads, DeduceEnumerableCountMethodSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.DefaultIfEmptyOverloads, DeduceDefaultIfEmptyMethodSerializers);
@@ -183,7 +183,7 @@ internal partial class SerializerFinderVisitor
             RegisterSerializerDeducers(MongoQueryableMethod.StandardDeviationOverloads, DeduceStandardDeviationMethodSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.SumOverloads, DeduceEnumerableSumMethodSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.Union, (visitor, expression) => visitor.DeduceCollectionAndCollectionSerializers(expression, expression.Arguments[0]));
-            RegisterSerializerDeducers(__whereOverloads, DeduceWhereSerializers);
+            RegisterSerializerDeducers(s_whereOverloads, DeduceWhereSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.WhereWithPredicateTakingIndex, DeduceWhereWithPredicateTakingIndexSerializers);
             RegisterSerializerDeducers(EnumerableOrQueryableMethod.Zip, DeduceZipSerializers);
 
@@ -219,12 +219,12 @@ internal partial class SerializerFinderVisitor
             RegisterSerializerDeducers(MqlMethod.EncStrMethodOverloads, DeduceEncStrMethodSerializers);
             RegisterSerializerDeducers([MqlMethod.Exists, MqlMethod.IsMissing, MqlMethod.IsNullOrMissing], (visitor, expression) => visitor.DeduceSerializer(expression, BooleanSerializer.Instance));
             RegisterSerializerDeducer(MqlMethod.Field, DeduceFieldMethodSerializers);
-            RegisterSerializerDeducer(MqlMethod.Hash, (visitor, expression) => visitor.DeduceSerializer(expression, __bsonBinaryDataSerializer));
+            RegisterSerializerDeducer(MqlMethod.Hash, (visitor, expression) => visitor.DeduceSerializer(expression, s_bsonBinaryDataSerializer));
             RegisterSerializerDeducer(MqlMethod.HexHash, (visitor, expression) => visitor.DeduceSerializer(expression, StringSerializer.Instance));
             RegisterSerializerDeducer(MqlMethod.SerializeEJson, DeduceSerializeEJsonMethodSerializers);
             RegisterSerializerDeducer(MqlMethod.Sigmoid, (visitor, expression) => visitor.DeduceSerializer(expression, DoubleSerializer.Instance));
             RegisterSerializerDeducers(MqlMethod.SimilarityFunctionOverloads, DeduceReturnsNumericSerializer);
-            RegisterSerializerDeducer(MqlMethod.Subtype, (visitor, expression) => visitor.DeduceSerializer(expression, __binarySubTypeSerializer));
+            RegisterSerializerDeducer(MqlMethod.Subtype, (visitor, expression) => visitor.DeduceSerializer(expression, s_binarySubTypeSerializer));
             RegisterSerializerDeducer(MqlMethod.ToHashedIndexKey, (visitor, expression) => visitor.DeduceSerializer(expression, Int64Serializer.Instance));
 
             // RegexMethod
@@ -255,7 +255,7 @@ internal partial class SerializerFinderVisitor
             // WindowMethod
             RegisterSerializerDeducer(WindowMethod.AddToSet, DeduceAddToSetMethodSerializers);
             RegisterSerializerDeducer(WindowMethod.ConcatArrays, DeduceConcatArraysMethodSerializers);
-            RegisterSerializerDeducers(__averageOrMedianOrPercentileWindowMethodOverloads, DeduceAverageOrMedianOrPercentileWindowMethodSerializers);
+            RegisterSerializerDeducers(s_averageOrMedianOrPercentileWindowMethodOverloads, DeduceAverageOrMedianOrPercentileWindowMethodSerializers);
             RegisterSerializerDeducer(WindowMethod.Count, (visitor, expression) => visitor.DeduceSerializer(expression, Int64Serializer.Instance));
             RegisterSerializerDeducers(WindowMethod.CovarianceOverloads, DeduceCovarianceMethodSerializers);
             RegisterSerializerDeducers([WindowMethod.DenseRank, WindowMethod.Rank], (visitor, expression) => visitor.DeduceStandardSerializer(expression)); // currently decimal, but might be long in the future
@@ -282,7 +282,7 @@ internal partial class SerializerFinderVisitor
                     return;
                 }
 
-                if (!__serializerDeducers.TryAdd(new MethodKey(method), deducer))
+                if (!s_serializerDeducers.TryAdd(new MethodKey(method), deducer))
                 {
                     throw new InvalidOperationException($"Serializer deducer for method {method} is already registered");
                 }
@@ -368,7 +368,7 @@ internal partial class SerializerFinderVisitor
         {
             var method = expression.Method;
             var partitionExpression = expression.Arguments[0];
-            var withSortBy = method.IsOneOf(__pickWindowMethodWithSortByOverloads);
+            var withSortBy = method.IsOneOf(s_pickWindowMethodWithSortByOverloads);
 
             if (withSortBy)
             {
@@ -1259,7 +1259,7 @@ internal partial class SerializerFinderVisitor
 
         private static void DeduceAverageOrMedianOrPercentileMethodSerializers(SerializerFinderVisitor visitor, MethodCallExpression expression)
         {
-            if (expression.Method.IsOneOf(__averageOrMedianOrPercentileWithSelectorOverloads))
+            if (expression.Method.IsOneOf(s_averageOrMedianOrPercentileWithSelectorOverloads))
             {
                 var sourceExpression = expression.Arguments[0];
                 var selectorLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(expression.Method, expression.Arguments[1]);
@@ -1562,7 +1562,7 @@ internal partial class SerializerFinderVisitor
         public static Action<SerializerFinderVisitor, MethodCallExpression> GetSerializerDeducer(MethodInfo methodInfo)
         {
             var methodKey = new MethodKey(methodInfo);
-            if (__serializerDeducers.TryGetValue(methodKey, out var deducer))
+            if (s_serializerDeducers.TryGetValue(methodKey, out var deducer))
             {
                 return deducer;
             }
@@ -1573,7 +1573,7 @@ internal partial class SerializerFinderVisitor
                 return null;
             }
 
-            return __serializerDeducers.GetOrAdd(methodKey, deducer);
+            return s_serializerDeducers.GetOrAdd(methodKey, deducer);
         }
 
         // Processes special cases where we do not have fixed list of methodInfos that we support,

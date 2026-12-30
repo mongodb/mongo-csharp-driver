@@ -20,35 +20,34 @@ using System.Threading.Tasks;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
+namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
+
+[DebuggerStepThrough]
+internal sealed class TimeoutEnforcingXunitTestMethodRunner : XunitTestMethodRunner
 {
-    [DebuggerStepThrough]
-    internal sealed class TimeoutEnforcingXunitTestMethodRunner : XunitTestMethodRunner
+    private readonly object[] _constructorArguments;
+    private readonly IMessageSink _diagnosticMessageSink;
+
+    public TimeoutEnforcingXunitTestMethodRunner(ITestMethod testMethod, IReflectionTypeInfo @class, IReflectionMethodInfo method, IEnumerable<IXunitTestCase> testCases, IMessageSink diagnosticMessageSink, IMessageBus messageBus, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource, object[] constructorArguments) : base(testMethod, @class, method, testCases, diagnosticMessageSink, messageBus, aggregator, cancellationTokenSource, constructorArguments)
     {
-        private readonly object[] _constructorArguments;
-        private readonly IMessageSink _diagnosticMessageSink;
+        _constructorArguments = constructorArguments;
+        _diagnosticMessageSink = diagnosticMessageSink;
+    }
 
-        public TimeoutEnforcingXunitTestMethodRunner(ITestMethod testMethod, IReflectionTypeInfo @class, IReflectionMethodInfo method, IEnumerable<IXunitTestCase> testCases, IMessageSink diagnosticMessageSink, IMessageBus messageBus, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource, object[] constructorArguments) : base(testMethod, @class, method, testCases, diagnosticMessageSink, messageBus, aggregator, cancellationTokenSource, constructorArguments)
-        {
-            _constructorArguments = constructorArguments;
-            _diagnosticMessageSink = diagnosticMessageSink;
-        }
+    protected override async Task<RunSummary> RunTestCaseAsync(IXunitTestCase originalTestCase)
+    {
+        var messageBusInterceptor = new SkippableTestMessageBus(MessageBus);
 
-        protected override async Task<RunSummary> RunTestCaseAsync(IXunitTestCase originalTestCase)
-        {
-            var messageBusInterceptor = new SkippableTestMessageBus(MessageBus);
+        var isTheory = originalTestCase is XunitTheoryTestCase;
+        XunitTestCaseRunner testRunner = isTheory ?
+            new TimeoutEnforcingXunitTheoryTestCaseRunner(originalTestCase, originalTestCase.DisplayName, originalTestCase.SkipReason, _constructorArguments, _diagnosticMessageSink, messageBusInterceptor, new ExceptionAggregator(Aggregator), CancellationTokenSource) :
+            new TimeoutEnforcingXunitTestCaseRunner(originalTestCase, originalTestCase.DisplayName, originalTestCase.SkipReason, _constructorArguments, originalTestCase.TestMethodArguments, messageBusInterceptor, new ExceptionAggregator(Aggregator), CancellationTokenSource);
 
-            var isTheory = originalTestCase is XunitTheoryTestCase;
-            XunitTestCaseRunner testRunner = isTheory ?
-                new TimeoutEnforcingXunitTheoryTestCaseRunner(originalTestCase, originalTestCase.DisplayName, originalTestCase.SkipReason, _constructorArguments, _diagnosticMessageSink, messageBusInterceptor, new ExceptionAggregator(Aggregator), CancellationTokenSource) :
-                new TimeoutEnforcingXunitTestCaseRunner(originalTestCase, originalTestCase.DisplayName, originalTestCase.SkipReason, _constructorArguments, originalTestCase.TestMethodArguments, messageBusInterceptor, new ExceptionAggregator(Aggregator), CancellationTokenSource);
+        var result = await testRunner.RunAsync();
 
-            var result = await testRunner.RunAsync();
+        result.Failed -= messageBusInterceptor.SkippedCount;
+        result.Skipped += messageBusInterceptor.SkippedCount;
 
-            result.Failed -= messageBusInterceptor.SkippedCount;
-            result.Skipped += messageBusInterceptor.SkippedCount;
-
-            return result;
-        }
+        return result;
     }
 }

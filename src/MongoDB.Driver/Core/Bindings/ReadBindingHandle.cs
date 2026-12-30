@@ -19,75 +19,74 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class ReadBindingHandle : IReadBindingHandle
 {
-    internal sealed class ReadBindingHandle : IReadBindingHandle
+    private bool _disposed;
+    private readonly ReferenceCounted<IReadBinding> _reference;
+
+    public ReadBindingHandle(IReadBinding readBinding)
+        : this(new ReferenceCounted<IReadBinding>(readBinding))
     {
-        private bool _disposed;
-        private readonly ReferenceCounted<IReadBinding> _reference;
+    }
 
-        public ReadBindingHandle(IReadBinding readBinding)
-            : this(new ReferenceCounted<IReadBinding>(readBinding))
+    private ReadBindingHandle(ReferenceCounted<IReadBinding> reference)
+    {
+        _reference = reference;
+    }
+
+    public ReadPreference ReadPreference
+    {
+        get { return _reference.Instance.ReadPreference; }
+    }
+
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return _reference.Instance.GetReadChannelSource(operationContext);
+    }
+
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return _reference.Instance.GetReadChannelSourceAsync(operationContext);
+    }
+
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        ThrowIfDisposed();
+        return _reference.Instance.GetReadChannelSource(operationContext, deprioritizedServers);
+    }
+
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        ThrowIfDisposed();
+        return _reference.Instance.GetReadChannelSourceAsync(operationContext, deprioritizedServers);
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
+            _reference.DecrementReferenceCount();
+            _disposed = true;
+            GC.SuppressFinalize(this);
         }
+    }
 
-        private ReadBindingHandle(ReferenceCounted<IReadBinding> reference)
-        {
-            _reference = reference;
-        }
+    public IReadBindingHandle Fork()
+    {
+        ThrowIfDisposed();
+        _reference.IncrementReferenceCount();
+        return new ReadBindingHandle(_reference);
+    }
 
-        public ReadPreference ReadPreference
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            get { return _reference.Instance.ReadPreference; }
-        }
-
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return _reference.Instance.GetReadChannelSource(operationContext);
-        }
-
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return _reference.Instance.GetReadChannelSourceAsync(operationContext);
-        }
-
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            ThrowIfDisposed();
-            return _reference.Instance.GetReadChannelSource(operationContext, deprioritizedServers);
-        }
-
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            ThrowIfDisposed();
-            return _reference.Instance.GetReadChannelSourceAsync(operationContext, deprioritizedServers);
-        }
-
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _reference.DecrementReferenceCount();
-                _disposed = true;
-                GC.SuppressFinalize(this);
-            }
-        }
-
-        public IReadBindingHandle Fork()
-        {
-            ThrowIfDisposed();
-            _reference.IncrementReferenceCount();
-            return new ReadBindingHandle(_reference);
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

@@ -20,55 +20,54 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertCollectionNotExistsTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertCollectionNotExistsTest : JsonDrivenTestRunnerTest
+    private string _collectionName;
+    private string _databaseName;
+
+    public JsonDrivenAssertCollectionNotExistsTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        private string _collectionName;
-        private string _databaseName;
+    }
 
-        public JsonDrivenAssertCollectionNotExistsTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
+    public override void Act(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
+
+    public override Task ActAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
+
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");
+        base.Arrange(document);
+    }
+
+    public override void Assert()
+    {
+        var client = DriverTestConfiguration.Client;
+        var collectionNames = client.GetDatabase(_databaseName).ListCollectionNames().ToList();
+        collectionNames.Should().NotContain(_collectionName);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
+            case "collection":
+                _collectionName = value.AsString;
+                return;
+            case "database":
+                _databaseName = value.AsString;
+                return;
         }
 
-        public override void Act(CancellationToken cancellationToken)
-        {
-            // do nothing
-        }
-
-        public override Task ActAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
-
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");
-            base.Arrange(document);
-        }
-
-        public override void Assert()
-        {
-            var client = DriverTestConfiguration.Client;
-            var collectionNames = client.GetDatabase(_databaseName).ListCollectionNames().ToList();
-            collectionNames.Should().NotContain(_collectionName);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "collection":
-                    _collectionName = value.AsString;
-                    return;
-                case "database":
-                    _databaseName = value.AsString;
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

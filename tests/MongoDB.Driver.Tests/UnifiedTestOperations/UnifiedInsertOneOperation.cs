@@ -18,113 +18,112 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedInsertOneOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedInsertOneOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly BsonDocument _document;
+    private readonly InsertOneOptions _options;
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedInsertOneOperation(
+        IClientSessionHandle session,
+        IMongoCollection<BsonDocument> collection,
+        BsonDocument document,
+        InsertOneOptions options)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly BsonDocument _document;
-        private readonly InsertOneOptions _options;
-        private readonly IClientSessionHandle _session;
+        _session = session;
+        _collection = collection;
+        _document = document;
+        _options = options;
+    }
 
-        public UnifiedInsertOneOperation(
-            IClientSessionHandle session,
-            IMongoCollection<BsonDocument> collection,
-            BsonDocument document,
-            InsertOneOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _session = session;
-            _collection = collection;
-            _document = document;
-            _options = options;
+            var result = _session == null
+                ? _collection.InsertOne(_document, _options, cancellationToken)
+                : _collection.InsertOne(_session, _document, _options, cancellationToken);
+
+            return OperationResult.FromResult(CreateResult(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _session == null
-                    ? _collection.InsertOne(_document, _options, cancellationToken)
-                    : _collection.InsertOne(_session, _document, _options, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _session == null
-                    ? await _collection.InsertOneAsync(_document, _options, cancellationToken)
-                    : await _collection.InsertOneAsync(_session, _document, _options, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        private static BsonDocument CreateResult(InsertOneResult result)
-        {
-            return result.IsAcknowledged
-                ? new BsonDocument("insertedId", BsonValue.Create(result.InsertedId))
-                : null;
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedInsertOneOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedInsertOneOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _session == null
+                ? await _collection.InsertOneAsync(_document, _options, cancellationToken)
+                : await _collection.InsertOneAsync(_session, _document, _options, cancellationToken);
+
+            return OperationResult.FromResult(CreateResult(result));
         }
-
-        public UnifiedInsertOneOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
+            return OperationResult.FromException(exception);
+        }
+    }
 
-            BsonDocument document = null;
-            InsertOneOptions options = null;
-            IClientSessionHandle session = null;
+    private static BsonDocument CreateResult(InsertOneResult result)
+    {
+        return result.IsAcknowledged
+            ? new BsonDocument("insertedId", BsonValue.Create(result.InsertedId))
+            : null;
+    }
+}
 
-            foreach (var argument in arguments)
+public class UnifiedInsertOneOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedInsertOneOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedInsertOneOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        BsonDocument document = null;
+        InsertOneOptions options = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "bypassDocumentValidation":
-                        options ??= new InsertOneOptions();
-                        options.BypassDocumentValidation = argument.Value.AsBoolean;
-                        break;
-                    case "comment":
-                        options ??= new InsertOneOptions();
-                        options.Comment = argument.Value;
-                        break;
-                    case "document":
-                        document = argument.Value.AsBsonDocument;
-                        break;
-                    case "session":
-                        var sessionId = argument.Value.AsString;
-                        session = _entityMap.Sessions[sessionId];
-                        break;
-                    case "timeoutMS":
-                        options ??= new InsertOneOptions();
-                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid InsertOneOperation argument name: '{argument.Name}'.");
-                }
+                case "bypassDocumentValidation":
+                    options ??= new InsertOneOptions();
+                    options.BypassDocumentValidation = argument.Value.AsBoolean;
+                    break;
+                case "comment":
+                    options ??= new InsertOneOptions();
+                    options.Comment = argument.Value;
+                    break;
+                case "document":
+                    document = argument.Value.AsBsonDocument;
+                    break;
+                case "session":
+                    var sessionId = argument.Value.AsString;
+                    session = _entityMap.Sessions[sessionId];
+                    break;
+                case "timeoutMS":
+                    options ??= new InsertOneOptions();
+                    options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                    break;
+                default:
+                    throw new FormatException($"Invalid InsertOneOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedInsertOneOperation(session, collection, document, options);
         }
+
+        return new UnifiedInsertOneOperation(session, collection, document, options);
     }
 }

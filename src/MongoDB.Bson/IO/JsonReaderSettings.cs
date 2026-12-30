@@ -15,55 +15,52 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents settings for a JsonReader.
+/// </summary>
+public class JsonReaderSettings : BsonReaderSettings
 {
     /// <summary>
-    /// Represents settings for a JsonReader.
+    /// Initializes a new instance of the JsonReaderSettings class.
     /// </summary>
-    public class JsonReaderSettings : BsonReaderSettings
+    public JsonReaderSettings()
     {
-        private static JsonReaderSettings __defaults = null; // delay creation to pick up the latest default values
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the JsonReaderSettings class.
-        /// </summary>
-        public JsonReaderSettings()
+    /// <summary>
+    /// Gets or sets the default settings for a JsonReader.
+    /// </summary>
+    public static JsonReaderSettings Defaults
+    {
+        get
         {
-        }
-
-        /// <summary>
-        /// Gets or sets the default settings for a JsonReader.
-        /// </summary>
-        public static JsonReaderSettings Defaults
-        {
-            get
+            if (field == null)
             {
-                if (__defaults == null)
-                {
-                    __defaults = new JsonReaderSettings();
-                }
-                return __defaults;
+                field = new JsonReaderSettings();
             }
-            set { __defaults = value; }
+            return field;
         }
+        set;
+    } = null;
 
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        public new JsonReaderSettings Clone()
-        {
-            return (JsonReaderSettings)CloneImplementation();
-        }
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    public new JsonReaderSettings Clone()
+    {
+        return (JsonReaderSettings)CloneImplementation();
+    }
 
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        protected override BsonReaderSettings CloneImplementation()
-        {
-            var clone = new JsonReaderSettings();
-            return clone;
-        }
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    protected override BsonReaderSettings CloneImplementation()
+    {
+        var clone = new JsonReaderSettings();
+        return clone;
     }
 }

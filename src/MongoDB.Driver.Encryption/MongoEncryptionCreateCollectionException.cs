@@ -16,31 +16,28 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Represents an encryption exception.
+/// </summary>
+#pragma warning disable CA1032
+public class MongoEncryptionCreateCollectionException : MongoEncryptionException
+#pragma warning restore CA1032
 {
     /// <summary>
-    /// Represents an encryption exception.
+    /// Initializes a new instance of the <see cref="MongoEncryptionException"/> class.
     /// </summary>
-#pragma warning disable CA1032
-    public class MongoEncryptionCreateCollectionException : MongoEncryptionException
-#pragma warning restore CA1032
+    /// <param name="innerException">The inner exception.</param>
+    /// <param name="encryptedFields">The encrypted fields.</param>
+    public MongoEncryptionCreateCollectionException(Exception innerException, BsonDocument encryptedFields)
+        : base(innerException)
     {
-        private readonly BsonDocument _encryptedFields;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoEncryptionException"/> class.
-        /// </summary>
-        /// <param name="innerException">The inner exception.</param>
-        /// <param name="encryptedFields">The encrypted fields.</param>
-        public MongoEncryptionCreateCollectionException(Exception innerException, BsonDocument encryptedFields)
-            : base(innerException)
-        {
-            _encryptedFields = encryptedFields;
-        }
-
-        /// <summary>
-        /// The encrypted fields.
-        /// </summary>
-        public BsonDocument EncryptedFields => _encryptedFields;
+        EncryptedFields = encryptedFields;
     }
+
+    /// <summary>
+    /// The encrypted fields.
+    /// </summary>
+    public BsonDocument EncryptedFields { get; }
 }

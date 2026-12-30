@@ -19,19 +19,18 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.ConnectionPools
-{
-    internal interface IConnectionPool : IDisposable
-    {
-        int Generation { get; }
-        ServerId ServerId { get; }
+namespace MongoDB.Driver.Core.ConnectionPools;
 
-        IConnectionHandle AcquireConnection(OperationContext operationContext);
-        Task<IConnectionHandle> AcquireConnectionAsync(OperationContext operationContext);
-        void Clear(bool closeInUseConnections = false);
-        void Clear(ObjectId serviceId);
-        int GetGeneration(ObjectId? serviceId);
-        void SetReady();
-        void Initialize();
-    }
+internal interface IConnectionPool : IDisposable
+{
+    int Generation { get; }
+    ServerId ServerId { get; }
+
+    IConnectionHandle AcquireConnection(OperationContext operationContext);
+    Task<IConnectionHandle> AcquireConnectionAsync(OperationContext operationContext);
+    void Clear(bool closeInUseConnections = false);
+    void Clear(ObjectId serviceId);
+    int GetGeneration(ObjectId? serviceId);
+    void SetReady();
+    void Initialize();
 }

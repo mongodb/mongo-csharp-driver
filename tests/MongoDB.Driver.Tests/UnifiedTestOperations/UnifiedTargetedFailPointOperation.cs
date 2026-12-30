@@ -18,74 +18,73 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Clusters.ServerSelectors;
 using MongoDB.Driver.Core.TestHelpers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+internal sealed class UnifiedTargetedFailPointOperation : IUnifiedSpecialTestOperation
 {
-    internal sealed class UnifiedTargetedFailPointOperation : IUnifiedSpecialTestOperation
+    private readonly UnifiedEntityMap _entityMap;
+    private readonly bool _async;
+    private readonly BsonDocument _failPointCommand;
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedTargetedFailPointOperation(
+        UnifiedEntityMap entityMap,
+        IClientSessionHandle session,
+        BsonDocument failPointCommand,
+        bool async)
     {
-        private readonly UnifiedEntityMap _entityMap;
-        private readonly bool _async;
-        private readonly BsonDocument _failPointCommand;
-        private readonly IClientSessionHandle _session;
-
-        public UnifiedTargetedFailPointOperation(
-            UnifiedEntityMap entityMap,
-            IClientSessionHandle session,
-            BsonDocument failPointCommand,
-            bool async)
-        {
-            _async = async;
-            _entityMap = entityMap;
-            _session = session;
-            _failPointCommand = failPointCommand;
-        }
-
-        public void Execute()
-        {
-            var pinnedServer = _session?.WrappedCoreSession?.CurrentTransaction?.PinnedServer.EndPoint;
-            if (pinnedServer == null)
-            {
-                throw new InvalidOperationException("UnifiedTargetedFailPointOperation requires a pinned server.");
-            }
-
-            var client = DriverTestConfiguration.CreateMongoClient(useMultipleShardRouters: true);
-            _entityMap.RegisterForDispose(client);
-
-            var failPoint = FailPoint.Configure(new EndPointServerSelector(pinnedServer), _failPointCommand, _async, client.GetClusterInternal());
-            _entityMap.RegisterForDispose(failPoint);
-        }
+        _async = async;
+        _entityMap = entityMap;
+        _session = session;
+        _failPointCommand = failPointCommand;
     }
 
-    internal sealed class UnifiedTargetedFailPointOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedTargetedFailPointOperationBuilder(UnifiedEntityMap entityMap)
+        var pinnedServer = _session?.WrappedCoreSession?.CurrentTransaction?.PinnedServer.EndPoint;
+        if (pinnedServer == null)
         {
-            _entityMap = entityMap;
+            throw new InvalidOperationException("UnifiedTargetedFailPointOperation requires a pinned server.");
         }
 
-        public UnifiedTargetedFailPointOperation Build(BsonDocument arguments)
-        {
-            BsonDocument failPointCommand = null;
-            IClientSessionHandle session = null;
+        var client = DriverTestConfiguration.CreateMongoClient(useMultipleShardRouters: true);
+        _entityMap.RegisterForDispose(client);
 
-            foreach (var argument in arguments)
+        var failPoint = FailPoint.Configure(new EndPointServerSelector(pinnedServer), _failPointCommand, _async, client.GetClusterInternal());
+        _entityMap.RegisterForDispose(failPoint);
+    }
+}
+
+internal sealed class UnifiedTargetedFailPointOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedTargetedFailPointOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedTargetedFailPointOperation Build(BsonDocument arguments)
+    {
+        BsonDocument failPointCommand = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "failPoint":
-                        failPointCommand = argument.Value.AsBsonDocument;
-                        break;
-                    case "session":
-                        var sessionId = argument.Value.AsString;
-                        session = _entityMap.Sessions[sessionId];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid TargetedFailPointOperation argument name: '{argument.Name}'.");
-                }
+                case "failPoint":
+                    failPointCommand = argument.Value.AsBsonDocument;
+                    break;
+                case "session":
+                    var sessionId = argument.Value.AsString;
+                    session = _entityMap.Sessions[sessionId];
+                    break;
+                default:
+                    throw new FormatException($"Invalid TargetedFailPointOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedTargetedFailPointOperation(_entityMap, session, failPointCommand, _entityMap.Async);
         }
+
+        return new UnifiedTargetedFailPointOperation(_entityMap, session, failPointCommand, _entityMap.Async);
     }
 }

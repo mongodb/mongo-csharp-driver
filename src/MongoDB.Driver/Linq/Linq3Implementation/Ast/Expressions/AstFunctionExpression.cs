@@ -20,57 +20,56 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstFunctionExpression : AstExpression
 {
-    internal sealed class AstFunctionExpression : AstExpression
+    private readonly string _body;
+    private readonly IReadOnlyList<AstExpression> _args;
+    private readonly string _lang;
+
+    public AstFunctionExpression(
+        string lang,
+        string body,
+        IEnumerable<AstExpression> args)
     {
-        private readonly string _body;
-        private readonly IReadOnlyList<AstExpression> _args;
-        private readonly string _lang;
+        _lang = Ensure.IsNotNullOrEmpty(lang, nameof(lang));
+        _body = Ensure.IsNotNullOrEmpty(body, nameof(body));
+        _args = Ensure.IsNotNull(args, nameof(args)).AsReadOnlyList();
+    }
 
-        public AstFunctionExpression(
-            string lang,
-            string body,
-            IEnumerable<AstExpression> args)
+    public string Body => _body;
+    public IReadOnlyList<AstExpression> Args => _args;
+    public string Lang => _lang;
+    public override AstNodeType NodeType => AstNodeType.FunctionExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitFunctionExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _lang = Ensure.IsNotNullOrEmpty(lang, nameof(lang));
-            _body = Ensure.IsNotNullOrEmpty(body, nameof(body));
-            _args = Ensure.IsNotNull(args, nameof(args)).AsReadOnlyList();
-        }
-
-        public string Body => _body;
-        public IReadOnlyList<AstExpression> Args => _args;
-        public string Lang => _lang;
-        public override AstNodeType NodeType => AstNodeType.FunctionExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitFunctionExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$function", new BsonDocument
-                    {
-                        { "body", _body },
-                        { "args", new BsonArray(_args.Select(a => a.Render())) },
-                        { "lang", _lang }
-                    }
+            { "$function", new BsonDocument
+                {
+                    { "body", _body },
+                    { "args", new BsonArray(_args.Select(a => a.Render())) },
+                    { "lang", _lang }
                 }
-            };
-        }
-
-        public AstFunctionExpression Update(
-            IEnumerable<AstExpression> args)
-        {
-            if (args == _args)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstFunctionExpression(_lang, _body, args);
+    public AstFunctionExpression Update(
+        IEnumerable<AstExpression> args)
+    {
+        if (args == _args)
+        {
+            return this;
         }
+
+        return new AstFunctionExpression(_lang, _body, args);
     }
 }

@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.TestHelpers.XunitExtensions
+namespace MongoDB.TestHelpers.XunitExtensions;
+
+internal interface IValueGeneratorAttribute
 {
-    internal interface IValueGeneratorAttribute
-    {
-        object[] GenerateValues();
-    }
+    object[] GenerateValues();
 }

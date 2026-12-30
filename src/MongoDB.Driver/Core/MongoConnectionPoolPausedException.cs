@@ -16,32 +16,31 @@
 using System.Net;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB connection pool paused exception.
+/// </summary>
+public class MongoConnectionPoolPausedException : MongoClientException
 {
-    /// <summary>
-    /// Represents a MongoDB connection pool paused exception.
-    /// </summary>
-    public class MongoConnectionPoolPausedException : MongoClientException
+    #region static
+    internal static MongoConnectionPoolPausedException ForConnectionPool(string poolIdentifier)
     {
-        #region static
-        internal static MongoConnectionPoolPausedException ForConnectionPool(string poolIdentifier)
-        {
-            var message = $"The connection pool is in paused state for server {poolIdentifier}.";
-            return new MongoConnectionPoolPausedException(message);
-        }
+        var message = $"The connection pool is in paused state for server {poolIdentifier}.";
+        return new MongoConnectionPoolPausedException(message);
+    }
 
-        internal static MongoConnectionPoolPausedException ForConnectionPool(EndPoint endPoint) =>
-            ForConnectionPool(EndPointHelper.ToString(endPoint));
+    internal static MongoConnectionPoolPausedException ForConnectionPool(EndPoint endPoint) =>
+        ForConnectionPool(EndPointHelper.ToString(endPoint));
 
-        #endregion
+    #endregion
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoConnectionPoolPausedException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public MongoConnectionPoolPausedException(string message)
-            : base(message, null)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoConnectionPoolPausedException"/> class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    public MongoConnectionPoolPausedException(string message)
+        : base(message, null)
+    {
     }
 }

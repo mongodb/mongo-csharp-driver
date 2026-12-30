@@ -17,73 +17,72 @@ using System;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the details of a write error.
+/// </summary>
+public class WriteError
 {
-    /// <summary>
-    /// Represents the details of a write error.
-    /// </summary>
-    public class WriteError
+    private readonly ServerErrorCategory _category;
+    private readonly int _code;
+    private readonly BsonDocument _details;
+    private readonly string _message;
+
+    internal WriteError(ServerErrorCategory category, int code, string message, BsonDocument details)
     {
-        private readonly ServerErrorCategory _category;
-        private readonly int _code;
-        private readonly BsonDocument _details;
-        private readonly string _message;
+        _category = category;
+        _code = code;
+        _details = details;
+        _message = message;
+    }
 
-        internal WriteError(ServerErrorCategory category, int code, string message, BsonDocument details)
+    /// <summary>
+    /// Gets the category.
+    /// </summary>
+    public ServerErrorCategory Category
+    {
+        get { return _category; }
+    }
+
+    /// <summary>
+    /// Gets the error code.
+    /// </summary>
+    public int Code
+    {
+        get { return _code; }
+    }
+
+    /// <summary>
+    /// Gets the error details.
+    /// </summary>
+    public BsonDocument Details
+    {
+        get { return _details; }
+    }
+
+    /// <summary>
+    /// Gets the error message.
+    /// </summary>
+    public string Message
+    {
+        get { return _message; }
+    }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        var stringBuilder = new StringBuilder($"{{ Category : \"{_category}\", Code : {_code}");
+        if (_message != null)
         {
-            _category = category;
-            _code = code;
-            _details = details;
-            _message = message;
+            stringBuilder.Append($", Message : \"{_message}\"");
         }
-
-        /// <summary>
-        /// Gets the category.
-        /// </summary>
-        public ServerErrorCategory Category
+        if (_details != null)
         {
-            get { return _category; }
+            stringBuilder.Append($", Details : \"{_details}\"");
         }
+        stringBuilder.Append(" }");
 
-        /// <summary>
-        /// Gets the error code.
-        /// </summary>
-        public int Code
-        {
-            get { return _code; }
-        }
-
-        /// <summary>
-        /// Gets the error details.
-        /// </summary>
-        public BsonDocument Details
-        {
-            get { return _details; }
-        }
-
-        /// <summary>
-        /// Gets the error message.
-        /// </summary>
-        public string Message
-        {
-            get { return _message; }
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            var stringBuilder = new StringBuilder($"{{ Category : \"{_category}\", Code : {_code}");
-            if (_message != null)
-            {
-                stringBuilder.Append($", Message : \"{_message}\"");
-            }
-            if (_details != null)
-            {
-                stringBuilder.Append($", Details : \"{_details}\"");
-            }
-            stringBuilder.Append(" }");
-
-            return stringBuilder.ToString();
-        }
+        return stringBuilder.ToString();
     }
 }

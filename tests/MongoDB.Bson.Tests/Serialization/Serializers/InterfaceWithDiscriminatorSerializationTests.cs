@@ -18,42 +18,41 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-564.
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class InterfaceWithDiscriminatorSerializationTests
 {
-    // Regression test for CSHARP-564.
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class InterfaceWithDiscriminatorSerializationTests
+    private interface IWhatever { }
+    private class Whatever : IWhatever { }
+
+    private class Person
     {
-        private interface IWhatever { }
-        private class Whatever : IWhatever { }
+        public IWhatever Whatever { get; set; }
+    }
 
-        private class Person
-        {
-            public IWhatever Whatever { get; set; }
-        }
+    [Fact]
+    public void TestPersonWhateverNull()
+    {
+        var p = new Person();
+        var json = p.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Whatever' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-        [Fact]
-        public void TestPersonWhateverNull()
-        {
-            var p = new Person();
-            var json = p.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Whatever' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var r = BsonSerializer.Deserialize<Person>(json);
+        Assert.Equal(null, r.Whatever);
+    }
 
-            var r = BsonSerializer.Deserialize<Person>(json);
-            Assert.Equal(null, r.Whatever);
-        }
+    [Fact]
+    public void TestPersonWhateverNotNull()
+    {
+        var p = new Person() { Whatever = new Whatever() };
+        var json = p.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Whatever' : { '_t' : 'Whatever' } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-        [Fact]
-        public void TestPersonWhateverNotNull()
-        {
-            var p = new Person() { Whatever = new Whatever() };
-            var json = p.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Whatever' : { '_t' : 'Whatever' } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<Person>(json);
-            Assert.IsType<Whatever>(r.Whatever);
-        }
+        var r = BsonSerializer.Deserialize<Person>(json);
+        Assert.IsType<Whatever>(r.Whatever);
     }
 }

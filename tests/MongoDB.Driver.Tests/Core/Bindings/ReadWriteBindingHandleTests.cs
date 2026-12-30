@@ -20,157 +20,156 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class ReadWriteBindingHandleTests
 {
-    public class ReadWriteBindingHandleTests
+    [Fact]
+    public void Constructor_should_throw_if_readWriteBinding_is_null()
     {
-        [Fact]
-        public void Constructor_should_throw_if_readWriteBinding_is_null()
+        var exception = Record.Exception(() => new ReadWriteBindingHandle(null));
+
+        exception.Should().BeOfType<ArgumentNullException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_throw_if_disposed(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ReadWriteBindingHandle(Mock.Of<IReadWriteBinding>());
+        subject.Dispose();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetReadChannelSourceAsync(operationContext)) :
+            Record.Exception(() => subject.GetReadChannelSource(operationContext));
+
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetReadChannelSource_should_delegate_to_reference(
+        [Values(false, true)]
+        bool async)
+    {
+        var mockReadWriteBinding = new Mock<IReadWriteBinding>();
+        var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var exception = Record.Exception(() => new ReadWriteBindingHandle(null));
+            await subject.GetReadChannelSourceAsync(operationContext);
 
-            exception.Should().BeOfType<ArgumentNullException>();
+            mockReadWriteBinding.Verify(b => b.GetReadChannelSourceAsync(It.IsAny<OperationContext>()), Times.Once);
         }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_throw_if_disposed(
-            [Values(false, true)]
-            bool async)
+        else
         {
-            var subject = new ReadWriteBindingHandle(Mock.Of<IReadWriteBinding>());
-            subject.Dispose();
+            subject.GetReadChannelSource(operationContext);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetReadChannelSourceAsync(operationContext)) :
-                Record.Exception(() => subject.GetReadChannelSource(operationContext));
-
-            exception.Should().BeOfType<ObjectDisposedException>();
+            mockReadWriteBinding.Verify(b => b.GetReadChannelSource(It.IsAny<OperationContext>()), Times.Once);
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetReadChannelSource_should_delegate_to_reference(
-            [Values(false, true)]
-            bool async)
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetWriteChannelSource_should_throw_if_disposed(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ReadWriteBindingHandle(Mock.Of<IReadWriteBinding>());
+        subject.Dispose();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetWriteChannelSourceAsync(operationContext)) :
+            Record.Exception(() => subject.GetWriteChannelSource(operationContext));
+
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetWriteChannelSource_should_delegate_to_reference(
+        [Values(false, true)]
+        bool async)
+    {
+        var mockReadWriteBinding = new Mock<IReadWriteBinding>();
+        var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var mockReadWriteBinding = new Mock<IReadWriteBinding>();
-            var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
+            await subject.GetWriteChannelSourceAsync(operationContext);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.GetReadChannelSourceAsync(operationContext);
-
-                mockReadWriteBinding.Verify(b => b.GetReadChannelSourceAsync(It.IsAny<OperationContext>()), Times.Once);
-            }
-            else
-            {
-                subject.GetReadChannelSource(operationContext);
-
-                mockReadWriteBinding.Verify(b => b.GetReadChannelSource(It.IsAny<OperationContext>()), Times.Once);
-            }
+            mockReadWriteBinding.Verify(b => b.GetWriteChannelSourceAsync(It.IsAny<OperationContext>()), Times.Once);
         }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetWriteChannelSource_should_throw_if_disposed(
-            [Values(false, true)]
-            bool async)
+        else
         {
-            var subject = new ReadWriteBindingHandle(Mock.Of<IReadWriteBinding>());
-            subject.Dispose();
+            subject.GetWriteChannelSource(operationContext);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetWriteChannelSourceAsync(operationContext)) :
-                Record.Exception(() => subject.GetWriteChannelSource(operationContext));
-
-            exception.Should().BeOfType<ObjectDisposedException>();
+            mockReadWriteBinding.Verify(b => b.GetWriteChannelSource(It.IsAny<OperationContext>()), Times.Once);
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetWriteChannelSource_should_delegate_to_reference(
-            [Values(false, true)]
-            bool async)
-        {
-            var mockReadWriteBinding = new Mock<IReadWriteBinding>();
-            var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
+    [Fact]
+    public void Fork_should_throw_if_disposed()
+    {
+        var subject = new ReadWriteBindingHandle(Mock.Of<IReadWriteBinding>());
+        subject.Dispose();
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.GetWriteChannelSourceAsync(operationContext);
+        Action act = () => subject.Fork();
 
-                mockReadWriteBinding.Verify(b => b.GetWriteChannelSourceAsync(It.IsAny<OperationContext>()), Times.Once);
-            }
-            else
-            {
-                subject.GetWriteChannelSource(operationContext);
+        act.ShouldThrow<ObjectDisposedException>();
+    }
 
-                mockReadWriteBinding.Verify(b => b.GetWriteChannelSource(It.IsAny<OperationContext>()), Times.Once);
-            }
-        }
+    [Fact]
+    public void Disposing_of_handle_after_fork_should_not_dispose_of_channelSource()
+    {
+        var mockReadWriteBinding = new Mock<IReadWriteBinding>();
+        var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
 
-        [Fact]
-        public void Fork_should_throw_if_disposed()
-        {
-            var subject = new ReadWriteBindingHandle(Mock.Of<IReadWriteBinding>());
-            subject.Dispose();
+        var forked = subject.Fork();
 
-            Action act = () => subject.Fork();
+        subject.Dispose();
 
-            act.ShouldThrow<ObjectDisposedException>();
-        }
+        mockReadWriteBinding.Verify(b => b.Dispose(), Times.Never);
 
-        [Fact]
-        public void Disposing_of_handle_after_fork_should_not_dispose_of_channelSource()
-        {
-            var mockReadWriteBinding = new Mock<IReadWriteBinding>();
-            var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
+        forked.Dispose();
 
-            var forked = subject.Fork();
+        mockReadWriteBinding.Verify(b => b.Dispose(), Times.Once);
+    }
 
-            subject.Dispose();
+    [Fact]
+    public void Disposing_of_fork_before_disposing_of_subject_hould_not_dispose_of_channelSource()
+    {
+        var mockReadWriteBinding = new Mock<IReadWriteBinding>();
+        var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
 
-            mockReadWriteBinding.Verify(b => b.Dispose(), Times.Never);
+        var forked = subject.Fork();
 
-            forked.Dispose();
+        forked.Dispose();
 
-            mockReadWriteBinding.Verify(b => b.Dispose(), Times.Once);
-        }
+        mockReadWriteBinding.Verify(b => b.Dispose(), Times.Never);
 
-        [Fact]
-        public void Disposing_of_fork_before_disposing_of_subject_hould_not_dispose_of_channelSource()
-        {
-            var mockReadWriteBinding = new Mock<IReadWriteBinding>();
-            var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
+        subject.Dispose();
 
-            var forked = subject.Fork();
+        mockReadWriteBinding.Verify(b => b.Dispose(), Times.Once);
+    }
 
-            forked.Dispose();
+    [Fact]
+    public void Disposing_of_last_handle_should_dispose_of_connectioSource()
+    {
+        var mockReadWriteBinding = new Mock<IReadWriteBinding>();
+        var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
 
-            mockReadWriteBinding.Verify(b => b.Dispose(), Times.Never);
+        var forked = subject.Fork();
 
-            subject.Dispose();
+        subject.Dispose();
+        forked.Dispose();
 
-            mockReadWriteBinding.Verify(b => b.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void Disposing_of_last_handle_should_dispose_of_connectioSource()
-        {
-            var mockReadWriteBinding = new Mock<IReadWriteBinding>();
-            var subject = new ReadWriteBindingHandle(mockReadWriteBinding.Object);
-
-            var forked = subject.Fork();
-
-            subject.Dispose();
-            forked.Dispose();
-
-            mockReadWriteBinding.Verify(b => b.Dispose(), Times.Once);
-        }
+        mockReadWriteBinding.Verify(b => b.Dispose(), Times.Once);
     }
 }

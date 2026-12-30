@@ -13,15 +13,14 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers;
+
+internal static class AstPipelineOptimizer
 {
-    internal static class AstPipelineOptimizer
+    public static AstPipeline Optimize(AstPipeline pipeline, ExpressionTranslationOptions translationOptions)
     {
-        public static AstPipeline Optimize(AstPipeline pipeline, ExpressionTranslationOptions translationOptions)
-        {
-            pipeline = AstGroupingPipelineOptimizer.Optimize(pipeline, translationOptions);
-            pipeline = AstSimplifier.SimplifyAndConvert(pipeline);
-            return pipeline;
-        }
+        pipeline = AstGroupingPipelineOptimizer.Optimize(pipeline, translationOptions);
+        pipeline = AstSimplifier.SimplifyAndConvert(pipeline);
+        return pipeline;
     }
 }

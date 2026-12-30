@@ -21,47 +21,46 @@ using MongoDB.Driver.Authentication.Plain;
 using MongoDB.Driver.Authentication.ScramSha;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+internal sealed class SaslMechanismRegistry : ISaslMechanismRegistry
 {
-    internal sealed class SaslMechanismRegistry : ISaslMechanismRegistry
+    internal static SaslMechanismRegistry CreateDefaultInstance()
     {
-        internal static SaslMechanismRegistry CreateDefaultInstance()
-        {
-            var registry = new SaslMechanismRegistry();
-            registry.Register(PlainSaslMechanism.MechanismName, PlainSaslMechanism.Create);
-            registry.Register(OidcSaslMechanism.MechanismName, OidcSaslMechanism.Create);
-            registry.Register(ScramShaSaslMechanism.ScramSha1MechanismName, ScramShaSaslMechanism.CreateScramSha1Mechanism);
-            registry.Register(ScramShaSaslMechanism.ScramSha256MechanismName, ScramShaSaslMechanism.CreateScramSha256Mechanism);
-            registry.Register(GssapiSaslMechanism.MechanismName, GssapiSaslMechanism.Create);
+        var registry = new SaslMechanismRegistry();
+        registry.Register(PlainSaslMechanism.MechanismName, PlainSaslMechanism.Create);
+        registry.Register(OidcSaslMechanism.MechanismName, OidcSaslMechanism.Create);
+        registry.Register(ScramShaSaslMechanism.ScramSha1MechanismName, ScramShaSaslMechanism.CreateScramSha1Mechanism);
+        registry.Register(ScramShaSaslMechanism.ScramSha256MechanismName, ScramShaSaslMechanism.CreateScramSha256Mechanism);
+        registry.Register(GssapiSaslMechanism.MechanismName, GssapiSaslMechanism.Create);
 
-            return registry;
+        return registry;
+    }
+
+    private readonly ConcurrentDictionary<string, Func<SaslContext, ISaslMechanism>> _registry = new();
+
+    public void Register(string mechanismName, Func<SaslContext, ISaslMechanism> factory)
+    {
+        Ensure.IsNotNullOrEmpty(mechanismName, nameof(mechanismName));
+        Ensure.IsNotNull(factory, nameof(factory));
+
+        if (!_registry.TryAdd(mechanismName, factory))
+        {
+            throw new ArgumentException($"Mechanism named '{mechanismName}' already registered.", nameof(mechanismName));
+        }
+    }
+
+    public bool TryCreate(SaslContext context, out ISaslMechanism mechanism)
+    {
+        Ensure.IsNotNull(context, nameof(context));
+
+        if (_registry.TryGetValue(context.Mechanism, out var factory))
+        {
+            mechanism = factory(context);
+            return true;
         }
 
-        private readonly ConcurrentDictionary<string, Func<SaslContext, ISaslMechanism>> _registry = new();
-
-        public void Register(string mechanismName, Func<SaslContext, ISaslMechanism> factory)
-        {
-            Ensure.IsNotNullOrEmpty(mechanismName, nameof(mechanismName));
-            Ensure.IsNotNull(factory, nameof(factory));
-
-            if (!_registry.TryAdd(mechanismName, factory))
-            {
-                throw new ArgumentException($"Mechanism named '{mechanismName}' already registered.", nameof(mechanismName));
-            }
-        }
-
-        public bool TryCreate(SaslContext context, out ISaslMechanism mechanism)
-        {
-            Ensure.IsNotNull(context, nameof(context));
-
-            if (_registry.TryGetValue(context.Mechanism, out var factory))
-            {
-                mechanism = factory(context);
-                return true;
-            }
-
-            mechanism = null;
-            return false;
-        }
+        mechanism = null;
+        return false;
     }
 }

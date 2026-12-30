@@ -18,40 +18,39 @@ using FluentAssertions;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class UpdateRequestTests : OperationTestBase
 {
-    public class UpdateRequestTests : OperationTestBase
+    [Fact]
+    public void Constructor_should_throw_when_filter_is_null()
     {
-        [Fact]
-        public void Constructor_should_throw_when_filter_is_null()
-        {
-            Action act = () => new UpdateRequest(UpdateType.Update, null, new BsonDocument());
+        Action act = () => new UpdateRequest(UpdateType.Update, null, new BsonDocument());
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-        [Fact]
-        public void Constructor_should_throw_when_update_is_null()
-        {
-            Action act = () => new UpdateRequest(UpdateType.Update, new BsonDocument(), null);
+    [Fact]
+    public void Constructor_should_throw_when_update_is_null()
+    {
+        Action act = () => new UpdateRequest(UpdateType.Update, new BsonDocument(), null);
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-        [Fact]
-        public void Constructor_should_throw_when_update_is_empty_and_update_type_is_Update()
-        {
-            Action act = () => new UpdateRequest(UpdateType.Update, new BsonDocument(), new BsonDocument());
+    [Fact]
+    public void Constructor_should_throw_when_update_is_empty_and_update_type_is_Update()
+    {
+        Action act = () => new UpdateRequest(UpdateType.Update, new BsonDocument(), new BsonDocument());
 
-            act.ShouldThrow<ArgumentException>();
-        }
+        act.ShouldThrow<ArgumentException>();
+    }
 
-        [Fact]
-        public void Constructor_should_not_throw_when_update_is_empty_and_update_type_is_not_Update()
-        {
-            Action act = () => new UpdateRequest(UpdateType.Replacement, new BsonDocument(), new BsonDocument());
+    [Fact]
+    public void Constructor_should_not_throw_when_update_is_empty_and_update_type_is_not_Update()
+    {
+        Action act = () => new UpdateRequest(UpdateType.Replacement, new BsonDocument(), new BsonDocument());
 
-            act.ShouldNotThrow<ArgumentException>();
-        }
+        act.ShouldNotThrow<ArgumentException>();
     }
 }

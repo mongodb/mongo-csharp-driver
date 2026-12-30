@@ -21,57 +21,56 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-2195.
+public class RawBsonDocumentIndexerFilterTests : LinqIntegrationTest<RawBsonDocumentIndexerFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-2195.
-    public class RawBsonDocumentIndexerFilterTests : LinqIntegrationTest<RawBsonDocumentIndexerFilterTests.ClassFixture>
+    public RawBsonDocumentIndexerFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public RawBsonDocumentIndexerFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Filter_should_work()
-        {
-            var collection = Fixture.Collection;
-            var builder = Builders<RawBsonDocument>.Filter;
-            var filter = builder.Eq(x => x["life"], 42);
+    [Fact]
+    public void Filter_should_work()
+    {
+        var collection = Fixture.Collection;
+        var builder = Builders<RawBsonDocument>.Filter;
+        var filter = builder.Eq(x => x["life"], 42);
 
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var documentSerializer = serializerRegistry.GetSerializer<RawBsonDocument>();
-            var renderedFilter = filter.Render(new(documentSerializer, serializerRegistry));
-            renderedFilter.Should().Be("{ life : 42 }");
+        var serializerRegistry = BsonSerializer.SerializerRegistry;
+        var documentSerializer = serializerRegistry.GetSerializer<RawBsonDocument>();
+        var renderedFilter = filter.Render(new(documentSerializer, serializerRegistry));
+        renderedFilter.Should().Be("{ life : 42 }");
 
-            var results = collection.FindSync(filter).ToList();
-            results.Select(x => x["_id"].AsInt32).Should().Equal(2);
-        }
+        var results = collection.FindSync(filter).ToList();
+        results.Select(x => x["_id"].AsInt32).Should().Equal(2);
+    }
 
-        [Fact]
-        public void Where_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Where_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection
-                .AsQueryable()
-                .Where(x => x["life"] == 42);
+        var queryable = collection
+            .AsQueryable()
+            .Where(x => x["life"] == 42);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $match : { life : 42 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $match : { life : 42 } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x["_id"].AsInt32).Should().Equal(2);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x["_id"].AsInt32).Should().Equal(2);
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<RawBsonDocument, BsonDocument>
-        {
-            protected override IEnumerable<BsonDocument> InitialData =>
-            [
-                new BsonDocument { { "_id", 1 }, { "life", 41 } },
-                new BsonDocument { { "_id", 2 }, { "life", 42 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<RawBsonDocument, BsonDocument>
+    {
+        protected override IEnumerable<BsonDocument> InitialData =>
+        [
+            new BsonDocument { { "_id", 1 }, { "life", 41 } },
+            new BsonDocument { { "_id", 2 }, { "life", 42 } }
+        ];
     }
 }

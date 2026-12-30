@@ -21,96 +21,95 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class CountComparisonExpressionToFilterTranslator
 {
-    internal static class CountComparisonExpressionToFilterTranslator
+    // caller is responsible for ensuring constant is on the right
+    public static bool CanTranslate(Expression leftExpression, Expression rightExpression, out Expression enumerableExpression, out Expression sizeExpression)
     {
-        // caller is responsible for ensuring constant is on the right
-        public static bool CanTranslate(Expression leftExpression, Expression rightExpression, out Expression enumerableExpression, out Expression sizeExpression)
+        if (leftExpression is MemberExpression leftMemberExpression &&
+            EnumerableProperty.IsCountProperty(leftMemberExpression))
         {
-            if (leftExpression is MemberExpression leftMemberExpression &&
-                EnumerableProperty.IsCountProperty(leftMemberExpression))
+            enumerableExpression = leftMemberExpression.Expression;
+            sizeExpression = rightExpression;
+            return true;
+        }
+
+        if (leftExpression.NodeType == ExpressionType.Call)
+        {
+            var leftMethodCallExpression = (MethodCallExpression)leftExpression;
+            var method = leftMethodCallExpression.Method;
+            var arguments = leftMethodCallExpression.Arguments;
+
+            if (method.IsOneOf(EnumerableMethod.Count, EnumerableMethod.LongCount))
             {
-                enumerableExpression = leftMemberExpression.Expression;
-                sizeExpression = rightExpression;
+                var sourceExpression = arguments[0];
+                if (sourceExpression.Type != typeof(string))
+                {
+                    enumerableExpression = arguments[0];
+                    sizeExpression = rightExpression;
+                    return true;
+                }
+            }
+        }
+
+        enumerableExpression = null;
+        sizeExpression = null;
+        return false;
+    }
+
+    public static AstFilter Translate(TranslationContext context, BinaryExpression expression, AstComparisonFilterOperator comparisonOperator, Expression enumerableExpression, Expression sizeExpression)
+    {
+        var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, enumerableExpression);
+        SerializationHelper.EnsureRepresentationIsArray(enumerableExpression, fieldTranslation.Serializer);
+
+        if (TryConvertSizeExpressionToBsonValue(sizeExpression, out var size))
+        {
+            switch (comparisonOperator)
+            {
+                case AstComparisonFilterOperator.Eq:
+                    return AstFilter.Size(fieldTranslation.Ast, size);
+
+                case AstComparisonFilterOperator.Gt:
+                    return AstFilter.Exists(ItemField(fieldTranslation.Ast, size.ToInt64()));
+
+                case AstComparisonFilterOperator.Gte:
+                    return AstFilter.Exists(ItemField(fieldTranslation.Ast, size.ToInt64() - 1));
+
+                case AstComparisonFilterOperator.Lt:
+                    return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size.ToInt64() - 1));
+
+                case AstComparisonFilterOperator.Lte:
+                    return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size.ToInt64()));
+
+                case AstComparisonFilterOperator.Ne:
+                    return AstFilter.Not(AstFilter.Size(fieldTranslation.Ast, size));
+            }
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+
+        static AstFilterField ItemField(AstFilterField field, long index) => field.SubField(index.ToString());
+    }
+
+    private static bool TryConvertSizeExpressionToBsonValue(Expression sizeExpression, out BsonValue size)
+    {
+        if (sizeExpression is ConstantExpression sizeConstantExpression)
+        {
+            if (sizeConstantExpression.Type == typeof(int))
+            {
+                size = (int)sizeConstantExpression.Value;
                 return true;
             }
-
-            if (leftExpression.NodeType == ExpressionType.Call)
+            else if (sizeConstantExpression.Type == typeof(long))
             {
-                var leftMethodCallExpression = (MethodCallExpression)leftExpression;
-                var method = leftMethodCallExpression.Method;
-                var arguments = leftMethodCallExpression.Arguments;
-
-                if (method.IsOneOf(EnumerableMethod.Count, EnumerableMethod.LongCount))
-                {
-                    var sourceExpression = arguments[0];
-                    if (sourceExpression.Type != typeof(string))
-                    {
-                        enumerableExpression = arguments[0];
-                        sizeExpression = rightExpression;
-                        return true;
-                    }
-                }
+                size = (long)sizeConstantExpression.Value;
+                return true;
             }
-
-            enumerableExpression = null;
-            sizeExpression = null;
-            return false;
         }
 
-        public static AstFilter Translate(TranslationContext context, BinaryExpression expression, AstComparisonFilterOperator comparisonOperator, Expression enumerableExpression, Expression sizeExpression)
-        {
-            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, enumerableExpression);
-            SerializationHelper.EnsureRepresentationIsArray(enumerableExpression, fieldTranslation.Serializer);
-
-            if (TryConvertSizeExpressionToBsonValue(sizeExpression, out var size))
-            {
-                switch (comparisonOperator)
-                {
-                    case AstComparisonFilterOperator.Eq:
-                        return AstFilter.Size(fieldTranslation.Ast, size);
-
-                    case AstComparisonFilterOperator.Gt:
-                        return AstFilter.Exists(ItemField(fieldTranslation.Ast, size.ToInt64()));
-
-                    case AstComparisonFilterOperator.Gte:
-                        return AstFilter.Exists(ItemField(fieldTranslation.Ast, size.ToInt64() - 1));
-
-                    case AstComparisonFilterOperator.Lt:
-                        return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size.ToInt64() - 1));
-
-                    case AstComparisonFilterOperator.Lte:
-                        return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size.ToInt64()));
-
-                    case AstComparisonFilterOperator.Ne:
-                        return AstFilter.Not(AstFilter.Size(fieldTranslation.Ast, size));
-                }
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-
-            static AstFilterField ItemField(AstFilterField field, long index) => field.SubField(index.ToString());
-        }
-
-        private static bool TryConvertSizeExpressionToBsonValue(Expression sizeExpression, out BsonValue size)
-        {
-            if (sizeExpression is ConstantExpression sizeConstantExpression)
-            {
-                if (sizeConstantExpression.Type == typeof(int))
-                {
-                    size = (int)sizeConstantExpression.Value;
-                    return true;
-                }
-                else if (sizeConstantExpression.Type == typeof(long))
-                {
-                    size = (long)sizeConstantExpression.Value;
-                    return true;
-                }
-            }
-
-            size = null;
-            return false;
-        }
+        size = null;
+        return false;
     }
 }

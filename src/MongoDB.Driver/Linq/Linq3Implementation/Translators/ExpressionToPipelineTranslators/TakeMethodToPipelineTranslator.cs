@@ -20,37 +20,36 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class TakeMethodToPipelineTranslator
 {
-    internal static class TakeMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(QueryableMethod.Take, MongoQueryableMethod.TakeWithLong))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(QueryableMethod.Take, MongoQueryableMethod.TakeWithLong))
+            var sourceExpression = arguments[0];
+            if (method.Is(MongoQueryableMethod.TakeWithLong))
             {
-                var sourceExpression = arguments[0];
-                if (method.Is(MongoQueryableMethod.TakeWithLong))
-                {
-                    sourceExpression = arguments[0];
-                }
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-
-                var countExpression = arguments[1];
-                var count = method.Is(MongoQueryableMethod.TakeWithLong) ?
-                    countExpression.GetConstantValue<long>(containingExpression: expression) :
-                    countExpression.GetConstantValue<int>(containingExpression: expression);
-
-                pipeline = pipeline.AddStage(
-                    AstStage.Limit(count),
-                    pipeline.OutputSerializer);
-
-                return pipeline;
+                sourceExpression = arguments[0];
             }
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            throw new ExpressionNotSupportedException(expression);
+            var countExpression = arguments[1];
+            var count = method.Is(MongoQueryableMethod.TakeWithLong) ?
+                countExpression.GetConstantValue<long>(containingExpression: expression) :
+                countExpression.GetConstantValue<int>(containingExpression: expression);
+
+            pipeline = pipeline.AddStage(
+                AstStage.Limit(count),
+                pipeline.OutputSerializer);
+
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

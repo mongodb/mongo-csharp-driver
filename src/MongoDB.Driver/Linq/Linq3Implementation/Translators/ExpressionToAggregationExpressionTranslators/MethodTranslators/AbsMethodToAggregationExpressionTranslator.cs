@@ -19,28 +19,27 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class AbsMethodToAggregationExpressionTranslator
 {
-    internal static class AbsMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MathMethod.AbsOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var valueExpression = arguments[0];
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, valueExpression, valueTranslation);
 
-            if (method.IsOneOf(MathMethod.AbsOverloads))
-            {
-                var valueExpression = arguments[0];
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, valueExpression, valueTranslation);
+            var valueAst = ConvertHelper.RemoveWideningConvert(valueTranslation);
+            var ast = AstExpression.Abs(valueAst);
 
-                var valueAst = ConvertHelper.RemoveWideningConvert(valueTranslation);
-                var ast = AstExpression.Abs(valueAst);
-
-                return new TranslatedExpression(expression, ast, valueTranslation.Serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, valueTranslation.Serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

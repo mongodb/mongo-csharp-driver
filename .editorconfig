@@ -68,13 +68,13 @@ dotnet_naming_symbols.constant_fields.required_modifiers = const
 dotnet_naming_style.pascal_case_style.capitalization = pascal_case
 
 # static fields should have s_ prefix
-dotnet_naming_rule.static_fields_should_have_prefix.severity = suggestion
+dotnet_naming_rule.static_fields_should_have_prefix.severity = warning
 dotnet_naming_rule.static_fields_should_have_prefix.symbols  = static_fields
 dotnet_naming_rule.static_fields_should_have_prefix.style    = static_prefix_style
 dotnet_naming_symbols.static_fields.applicable_kinds   = field
 dotnet_naming_symbols.static_fields.required_modifiers = static
 dotnet_naming_symbols.static_fields.applicable_accessibilities = private, internal, private_protected
-dotnet_naming_style.static_prefix_style.required_prefix = __
+dotnet_naming_style.static_prefix_style.required_prefix = s_
 dotnet_naming_style.static_prefix_style.capitalization = camel_case 
 
 # interfaces should be prefixed with I
@@ -94,9 +94,13 @@ dotnet_naming_symbols.private_internal_fields.applicable_accessibilities = priva
 dotnet_naming_style.camel_case_underscore_style.required_prefix = _
 dotnet_naming_style.camel_case_underscore_style.capitalization = camel_case 
 
+# naming rules break the build
+dotnet_diagnostic.IDE1006.severity = warning
+
 # Code style defaults
 # usings outside the namespace; System first, then the rest alphabetically
 csharp_using_directive_placement = outside_namespace:warning
+csharp_style_namespace_declarations = file_scoped:warning
 dotnet_sort_system_directives_first = true
 csharp_prefer_braces = when_multiline:warning
 csharp_preserve_single_line_blocks = true:none
@@ -190,6 +194,10 @@ dotnet_diagnostic.CA2216.severity = warning
 dotnet_diagnostic.CA2231.severity = warning
 dotnet_diagnostic.CA2241.severity = warning
 dotnet_diagnostic.CA2242.severity = warning
+
+# smoke tests compile with each target framework's default language version, which may not support file-scoped namespaces
+[tests/SmokeTests/**.cs]
+csharp_style_namespace_declarations = block_scoped:none
 
 # C++ Files
 [*.{cpp,h,in}]

@@ -15,19 +15,18 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// A subscriber to events.
+/// </summary>
+public interface IEventSubscriber
 {
     /// <summary>
-    /// A subscriber to events.
+    /// Tries to get an event handler for an event of type <typeparamref name="TEvent"/>.
     /// </summary>
-    public interface IEventSubscriber
-    {
-        /// <summary>
-        /// Tries to get an event handler for an event of type <typeparamref name="TEvent"/>.
-        /// </summary>
-        /// <typeparam name="TEvent">The type of the event.</typeparam>
-        /// <param name="handler">The handler.</param>
-        /// <returns><c>true</c> if this subscriber has provided an event handler; otherwise <c>false</c>.</returns>
-        bool TryGetEventHandler<TEvent>(out Action<TEvent> handler);
-    }
+    /// <typeparam name="TEvent">The type of the event.</typeparam>
+    /// <param name="handler">The handler.</param>
+    /// <returns><c>true</c> if this subscriber has provided an event handler; otherwise <c>false</c>.</returns>
+    bool TryGetEventHandler<TEvent>(out Action<TEvent> handler);
 }

@@ -18,51 +18,50 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal sealed class AstWindowField : AstNode
 {
-    internal sealed class AstWindowField : AstNode
+    private readonly string _path;
+    private readonly AstWindowExpression _value;
+
+    public AstWindowField(string path, AstWindowExpression value)
     {
-        private readonly string _path;
-        private readonly AstWindowExpression _value;
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
 
-        public AstWindowField(string path, AstWindowExpression value)
+    public override AstNodeType NodeType => AstNodeType.WindowField;
+    public string Path => _path;
+    public AstWindowExpression Value => _value;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitWindowField(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(RenderAsElement());
+    }
+
+    public BsonElement RenderAsElement()
+    {
+        return new BsonElement(_path, _value.Render());
+    }
+
+    public override string ToString()
+    {
+        return $"\"{_path}\" : {_value.Render().ToJson()}";
+    }
+
+    public AstWindowField Update(string path, AstWindowExpression value)
+    {
+        if (path == _path && value == _value)
         {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _value = Ensure.IsNotNull(value, nameof(value));
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.WindowField;
-        public string Path => _path;
-        public AstWindowExpression Value => _value;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitWindowField(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(RenderAsElement());
-        }
-
-        public BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, _value.Render());
-        }
-
-        public override string ToString()
-        {
-            return $"\"{_path}\" : {_value.Render().ToJson()}";
-        }
-
-        public AstWindowField Update(string path, AstWindowExpression value)
-        {
-            if (path == _path && value == _value)
-            {
-                return this;
-            }
-
-            return new AstWindowField(path, value);
-        }
+        return new AstWindowField(path, value);
     }
 }

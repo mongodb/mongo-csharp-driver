@@ -16,38 +16,37 @@
 #if NET6_0_OR_GREATER
 using System.Collections.Immutable;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableHashSets.
+/// </summary>
+/// <typeparam name="T">The type of element stored by the collection.</typeparam>
+public class ImmutableHashSetSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableHashSet<T>, T>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableHashSets.
+    /// Initializes a new instance of the <see cref="ImmutableHashSetSerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The type of element stored by the collection.</typeparam>
-    public class ImmutableHashSetSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableHashSet<T>, T>
+    public ImmutableHashSetSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableHashSetSerializer{T}"/> class.
-        /// </summary>
-        public ImmutableHashSetSerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableHashSetSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableHashSetSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override object CreateAccumulator()
-        {
-            return ImmutableHashSet.CreateBuilder<T>();
-        }
+    /// <inheritdoc/>
+    protected override object CreateAccumulator()
+    {
+        return ImmutableHashSet.CreateBuilder<T>();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableHashSet<T> FinalizeResult(object accumulator)
-        {
-            return ((ImmutableHashSet<T>.Builder)accumulator).ToImmutable();
-        }
+    /// <inheritdoc/>
+    protected override ImmutableHashSet<T> FinalizeResult(object accumulator)
+    {
+        return ((ImmutableHashSet<T>.Builder)accumulator).ToImmutable();
     }
 }
 #endif
