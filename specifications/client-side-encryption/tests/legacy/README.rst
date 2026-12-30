@@ -492,8 +492,8 @@ For each KMS provider (``aws``, ``azure``, ``gcp``, ``local``, and ``kmip``), re
      .. code:: javascript
 
         {
-          "keyVaultEndpoint": "key-vault-csfle.vault.azure.net",
-          "keyName": "key-name-csfle"
+          "keyVaultEndpoint": "drivers-3392-key-vault.vault.azure.net",
+          "keyName": "drivers-3392-keyname"
         }
 
      For "gcp":
@@ -896,8 +896,8 @@ Test cases
    .. code:: javascript
 
       {
-         "keyVaultEndpoint": "key-vault-csfle.vault.azure.net",
-         "keyName": "key-name-csfle"
+         "keyVaultEndpoint": "drivers-3392-key-vault.vault.azure.net",
+         "keyName": "drivers-3392-keyname"
       }
 
    Expect this to succeed. Use the returned UUID of the key to explicitly encrypt and decrypt the string "test" to validate it works.
@@ -2035,8 +2035,8 @@ For "azure":
 .. code:: javascript
 
    {
-      "keyVaultEndpoint": "key-vault-csfle.vault.azure.net",
-      "keyName": "key-name-csfle"
+      "keyVaultEndpoint": "drivers-3392-key-vault.vault.azure.net",
+      "keyName": "drivers-3392-keyname"
    }
 
 For "gcp":

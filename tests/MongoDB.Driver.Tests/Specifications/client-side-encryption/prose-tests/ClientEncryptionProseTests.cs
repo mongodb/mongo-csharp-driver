@@ -761,7 +761,7 @@ public class ClientEncryptionProseTests : LoggableTestClass
     // additional not spec tests
     [InlineData("aws", "$test$", "Invalid endpoint, expected dot separator in host, but got: $test$", null)]
     // azure
-    [InlineData("azure", "key-vault-csfle.vault.azure.net", null, "$HostNotFound,TryAgain$")]
+    [InlineData("azure", "drivers-3392-key-vault.vault.azure.net", null, "$HostNotFound,TryAgain$")]
     // gcp
     [InlineData("gcp", "cloudkms.googleapis.com:443", null, "$HostNotFound,TryAgain$")]
     [InlineData("gcp", "doesnotexist.invalid:443", "Invalid KMS response", null)]
@@ -792,7 +792,7 @@ public class ClientEncryptionProseTests : LoggableTestClass
                 "azure" => new BsonDocument
                 {
                     { "keyVaultEndpoint", customEndpoint },
-                    { "keyName", "key-name-csfle" }
+                    { "keyName", "drivers-3392-keyname" }
                 },
                 "gcp" => new BsonDocument
                 {
