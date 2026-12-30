@@ -297,6 +297,6 @@ public class BsonCreatorMap
 
     private void ThrowNotFrozenException()
     {
-        throw new InvalidOperationException("BsonCreatorMap is not frozen.");
+        throw new InvalidOperationException($"{nameof(BsonCreatorMap)} is not frozen.");
     }
 }

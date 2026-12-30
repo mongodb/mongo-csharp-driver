@@ -457,7 +457,7 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
             ChangeStreamFullDocumentOption.UpdateLookup => "updateLookup",
             ChangeStreamFullDocumentOption.WhenAvailable => "whenAvailable",
             ChangeStreamFullDocumentOption.Required => "required",
-            _ => throw new ArgumentException($"Invalid FullDocument option: {fullDocument}.", nameof(fullDocument))
+            _ => throw new ArgumentException($"Invalid {nameof(FullDocument)} option: {fullDocument}.", nameof(fullDocument))
         };
 
     private string ToString(ChangeStreamFullDocumentBeforeChangeOption fullDocumentBeforeChange) =>
@@ -466,6 +466,6 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
             ChangeStreamFullDocumentBeforeChangeOption.Off => "off",
             ChangeStreamFullDocumentBeforeChangeOption.WhenAvailable => "whenAvailable",
             ChangeStreamFullDocumentBeforeChangeOption.Required => "required",
-            _ => throw new ArgumentException($"Invalid FullDocumentBeforeChange option: {fullDocumentBeforeChange}.", nameof(fullDocumentBeforeChange))
+            _ => throw new ArgumentException($"Invalid {nameof(FullDocumentBeforeChange)} option: {fullDocumentBeforeChange}.", nameof(fullDocumentBeforeChange))
         };
 }

@@ -1222,7 +1222,7 @@ public sealed class ConnectionString
                 _srvServiceName = value;
                 if (_srvServiceName.Length == 0)
                 {
-                    throw new MongoConfigurationException("SrvServiceName cannot be empty.");
+                    throw new MongoConfigurationException($"{nameof(SrvServiceName)} cannot be empty.");
                 }
                 break;
             case "ssl": // Obsolete

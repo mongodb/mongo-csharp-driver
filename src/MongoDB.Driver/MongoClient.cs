@@ -490,7 +490,7 @@ public sealed class MongoClient : IMongoClient
     {
         if (_settings.AutoEncryptionOptions != null)
         {
-            throw new NotSupportedException("BulkWrite does not currently support automatic encryption.");
+            throw new NotSupportedException($"{nameof(BulkWrite)} does not currently support automatic encryption.");
         }
 
         if (options?.WriteConcern?.IsAcknowledged == false && options?.IsOrdered == true)

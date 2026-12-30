@@ -379,7 +379,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (!_isReadOnly)
         {
-            throw new InvalidOperationException("MultiChunkBuffer is not read only.");
+            throw new InvalidOperationException($"{nameof(MultiChunkBuffer)} is not read only.");
         }
     }
 
@@ -387,7 +387,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (_isReadOnly)
         {
-            throw new InvalidOperationException("MultiChunkBuffer is not writable.");
+            throw new InvalidOperationException($"{nameof(MultiChunkBuffer)} is not writable.");
         }
     }
 
@@ -395,7 +395,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (ChunkSource == null)
         {
-            throw new InvalidOperationException("Capacity cannot be expanded because this buffer was created without specifying a chunk source.");
+            throw new InvalidOperationException($"{nameof(Capacity)} cannot be expanded because this buffer was created without specifying a chunk source.");
         }
 
         while (_capacity < minimumCapacity)
@@ -405,7 +405,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
             var newCapacity = (long)_capacity + (long)chunk.Bytes.Count;
             if (newCapacity > int.MaxValue)
             {
-                throw new InvalidOperationException("Capacity is limited to 2GB.");
+                throw new InvalidOperationException($"{nameof(Capacity)} is limited to 2GB.");
             }
             _capacity = (int)newCapacity;
             _positions.Add(_capacity);

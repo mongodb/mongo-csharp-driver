@@ -144,11 +144,11 @@ internal class GridFSSeekableDownloadStream<TFileId> : GridFSDownloadStreamBase<
         }
         if (newPosition < 0)
         {
-            throw new IOException("Position must be greater than or equal to zero.");
+            throw new IOException($"{nameof(Position)} must be greater than or equal to zero.");
         }
         if (newPosition > Length)
         {
-            throw new IOException("Position must be less than or equal to the length of the stream.");
+            throw new IOException($"{nameof(Position)} must be less than or equal to the length of the stream.");
         }
         Position = newPosition;
         return newPosition;

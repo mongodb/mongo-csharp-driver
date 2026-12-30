@@ -77,7 +77,7 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
                 break;
 
             default:
-                throw new ArgumentException($"{representation} is not a valid representation for a TimeOnlySerializer.");
+                throw new ArgumentException($"{representation} is not a valid representation for a {nameof(TimeOnlySerializer)}.");
         }
 
         Representation = representation;

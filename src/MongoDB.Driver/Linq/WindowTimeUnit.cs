@@ -66,7 +66,7 @@ internal static class WindowTimeUnitExtensions
             WindowTimeUnit.Minute => "minute",
             WindowTimeUnit.Second => "second",
             WindowTimeUnit.Millisecond => "millisecond",
-            _ => throw new ArgumentException($"Invalid WindowTimeUnit : {unit}.", nameof(unit))
+            _ => throw new ArgumentException($"Invalid {nameof(WindowTimeUnit)} : {unit}.", nameof(unit))
         };
     }
 }

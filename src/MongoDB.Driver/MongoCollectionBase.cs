@@ -638,7 +638,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
         Ensure.IsNotNull(update, nameof(update));
         if (options?.Sort != null)
         {
-            throw new ArgumentException("UpdateMany does not support Sort option", nameof(options));
+            throw new ArgumentException($"{nameof(UpdateMany)} does not support Sort option", nameof(options));
         }
 
         options ??= new UpdateOptions<TDocument>();
@@ -684,7 +684,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
         Ensure.IsNotNull(update, nameof(update));
         if (options?.Sort != null)
         {
-            throw new ArgumentException("UpdateMany does not support Sort option", nameof(options));
+            throw new ArgumentException($"{nameof(UpdateMany)} does not support Sort option", nameof(options));
         }
 
         options ??= new UpdateOptions<TDocument>();

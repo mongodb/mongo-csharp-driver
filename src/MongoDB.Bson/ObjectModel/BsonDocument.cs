@@ -473,7 +473,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
         {
             if (entry.Key == null)
             {
-                throw new ArgumentException("A key passed to BsonDocument.AddRange is null.", "keys");
+                throw new ArgumentException("A key passed to BsonDocument.AddRange is null.", nameof(dictionary));
             }
             if (entry.Key.GetType() != typeof(string))
             {

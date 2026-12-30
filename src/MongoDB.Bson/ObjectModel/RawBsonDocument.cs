@@ -205,7 +205,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument Add(BsonElement element)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -218,7 +218,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument Add(string name, BsonValue value)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -230,7 +230,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// <returns>The document (so method calls can be chained).</returns>
     public override BsonDocument Add(string name, BsonValue value, bool condition)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -242,7 +242,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument AddRange(Dictionary<string, object> dictionary)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -254,7 +254,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument AddRange(IDictionary dictionary)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -266,7 +266,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument AddRange(IEnumerable<BsonElement> elements)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -278,7 +278,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument AddRange(IEnumerable<KeyValuePair<string, object>> dictionary)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -286,7 +286,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </summary>
     public override void Clear()
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -557,7 +557,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// <param name="element">The element.</param>
     public override void InsertAt(int index, BsonElement element)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -585,7 +585,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument Merge(BsonDocument document)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -598,7 +598,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument Merge(BsonDocument document, bool overwriteExistingElements)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -608,7 +608,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// <param name="name">The name of the element to remove.</param>
     public override void Remove(string name)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -617,7 +617,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// <param name="index">The zero based index of the element to remove.</param>
     public override void RemoveAt(int index)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -626,7 +626,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// <param name="element">The element to remove.</param>
     public override void RemoveElement(BsonElement element)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -639,7 +639,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument Set(int index, BsonValue value)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -652,7 +652,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument Set(string name, BsonValue value)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -664,7 +664,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument SetElement(BsonElement element)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -677,7 +677,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     /// </returns>
     public override BsonDocument SetElement(int index, BsonElement element)
     {
-        throw new NotSupportedException("RawBsonDocument instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonDocument)} instances are immutable.");
     }
 
     /// <summary>
@@ -782,7 +782,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     {
         if (_disposed)
         {
-            throw new ObjectDisposedException("RawBsonDocument");
+            throw new ObjectDisposedException(nameof(RawBsonDocument));
         }
     }
 

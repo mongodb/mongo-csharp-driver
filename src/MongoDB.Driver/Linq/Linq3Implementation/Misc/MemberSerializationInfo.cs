@@ -44,7 +44,7 @@ internal class MemberSerializationInfo
         {
             if (_elementPath != null)
             {
-                throw new InvalidOperationException("When ElementPath is not null you must use it instead.");
+                throw new InvalidOperationException($"When {nameof(ElementPath)} is not null you must use it instead.");
             }
             return _elementName;
         }

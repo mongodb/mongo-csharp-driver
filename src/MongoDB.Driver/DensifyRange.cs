@@ -125,7 +125,7 @@ public sealed class DensifyBounds
         {
             "full" => DensifyKeywordDateTimeBounds.Full,
             "partition" => DensifyKeywordDateTimeBounds.Partition,
-            _ => throw new ArgumentException($"Invalid DensifyBounds keyword: {_keyword}.", nameof(_keyword))
+            _ => throw new ArgumentException($"Invalid {nameof(DensifyBounds)} keyword: {_keyword}.", nameof(_keyword))
         };
     }
 
@@ -135,7 +135,7 @@ public sealed class DensifyBounds
         {
             "full" => DensifyKeywordNumericBounds<TNumber>.Full,
             "partition" => DensifyKeywordNumericBounds<TNumber>.Partition,
-            _ => throw new ArgumentException($"Invalid DensifyBounds keyword: {_keyword}.", nameof(_keyword))
+            _ => throw new ArgumentException($"Invalid {nameof(DensifyBounds)} keyword: {_keyword}.", nameof(_keyword))
         };
     }
 }
@@ -355,7 +355,7 @@ public sealed class DensifyDateTimeRange : DensifyRange
             DensifyDateTimeUnit.Months => "month",
             DensifyDateTimeUnit.Quarters => "quarter",
             DensifyDateTimeUnit.Years => "year",
-            _ => throw new ArgumentException($"Unexpected DensifyDateTimeUnit: {unit}.", nameof(unit))
+            _ => throw new ArgumentException($"Unexpected {nameof(DensifyDateTimeUnit)}: {unit}.", nameof(unit))
         };
     }
 }

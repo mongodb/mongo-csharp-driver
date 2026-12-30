@@ -144,7 +144,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
 
         if (_chunk.Bytes.Count < minimumCapacity)
         {
-            throw new NotSupportedException("Capacity cannot be expanded for a SingleChunkBuffer.");
+            throw new NotSupportedException($"{nameof(Capacity)} cannot be expanded for a {nameof(SingleChunkBuffer)}.");
         }
     }
 
@@ -255,7 +255,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
     {
         if (!_isReadOnly)
         {
-            throw new InvalidOperationException("MultiChunkBuffer is not read only.");
+            throw new InvalidOperationException($"{nameof(SingleChunkBuffer)} is not read only.");
         }
     }
 
@@ -263,7 +263,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
     {
         if (_isReadOnly)
         {
-            throw new InvalidOperationException("MultiChunkBuffer is not writable.");
+            throw new InvalidOperationException($"{nameof(SingleChunkBuffer)} is not writable.");
         }
     }
 

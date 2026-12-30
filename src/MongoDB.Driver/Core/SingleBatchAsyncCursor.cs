@@ -39,7 +39,7 @@ internal sealed class SingleBatchAsyncCursor<T> : IAsyncCursor<T>
             ThrowIfDisposed();
             if (!_moved)
             {
-                throw new InvalidOperationException("Must call MoveNextAsync first");
+                throw new InvalidOperationException($"Must call {nameof(MoveNextAsync)} first");
             }
             return _current;
         }

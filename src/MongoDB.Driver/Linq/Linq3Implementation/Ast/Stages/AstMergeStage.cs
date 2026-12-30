@@ -132,7 +132,7 @@ internal sealed class AstMergeStage : AstStage
             case AstMergeStageWhenMatched.Merge: return "merge";
             case AstMergeStageWhenMatched.Pipeline: return "pipeline";
             case AstMergeStageWhenMatched.Replace: return "replace";
-            default: throw new InvalidOperationException($"Invalid WhenMatched value: {_whenMatched}.");
+            default: throw new InvalidOperationException($"Invalid {nameof(WhenMatched)} value: {_whenMatched}.");
         }
     }
 
@@ -143,7 +143,7 @@ internal sealed class AstMergeStage : AstStage
             case AstMergeStageWhenNotMatched.Discard: return "discard";
             case AstMergeStageWhenNotMatched.Fail: return "fail";
             case AstMergeStageWhenNotMatched.Insert: return "insert";
-            default: throw new InvalidOperationException($"Invalid WhenNotMatched value: {_whenNotMatched}.");
+            default: throw new InvalidOperationException($"Invalid {nameof(WhenNotMatched)} value: {_whenNotMatched}.");
         }
     }
 }

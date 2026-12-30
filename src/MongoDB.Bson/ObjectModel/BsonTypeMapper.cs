@@ -611,7 +611,7 @@ public static class BsonTypeMapper
             case Conversion.UInt64ToBsonTimestamp: return new BsonTimestamp((long)(ulong)value);
         }
 
-        throw new BsonInternalException("Unexpected Conversion.");
+        throw new BsonInternalException($"Unexpected {nameof(Conversion)}.");
     }
 
     private enum Conversion

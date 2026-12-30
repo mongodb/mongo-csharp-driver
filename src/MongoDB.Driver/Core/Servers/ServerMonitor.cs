@@ -346,7 +346,7 @@ internal sealed class ServerMonitor : IServerMonitor
                         if (_state.Value == State.Disposed)
                         {
                             try { initializedConnection.Dispose(); } catch { }
-                            throw new OperationCanceledException("The ServerMonitor has been disposed.");
+                            throw new OperationCanceledException($"The {nameof(ServerMonitor)} has been disposed.");
                         }
                         _connection = initializedConnection;
                         heartbeatHelloResult = _connection.Description.HelloResult;

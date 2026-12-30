@@ -339,7 +339,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (_disposed)
         {
-            throw new ObjectDisposedException("ByteBufferStream");
+            throw new ObjectDisposedException(nameof(ByteBufferStream));
         }
     }
 

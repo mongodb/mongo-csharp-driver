@@ -98,7 +98,7 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
             case BsonType.Binary:
                 if (GuidRepresentation == GuidRepresentation.Unspecified)
                 {
-                    throw new BsonSerializationException("GuidSerializer cannot deserialize a Guid when GuidRepresentation is Unspecified.");
+                    throw new BsonSerializationException($"{nameof(GuidSerializer)} cannot deserialize a Guid when {nameof(GuidRepresentation)} is Unspecified.");
                 }
                 return bsonReader.ReadGuid(GuidRepresentation);
 
@@ -140,7 +140,7 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
             case BsonType.Binary:
                 if (GuidRepresentation == GuidRepresentation.Unspecified)
                 {
-                    throw new BsonSerializationException("GuidSerializer cannot serialize a Guid when GuidRepresentation is Unspecified.");
+                    throw new BsonSerializationException($"{nameof(GuidSerializer)} cannot serialize a Guid when {nameof(GuidRepresentation)} is Unspecified.");
                 }
                 bsonWriter.WriteGuid(value, GuidRepresentation);
                 break;

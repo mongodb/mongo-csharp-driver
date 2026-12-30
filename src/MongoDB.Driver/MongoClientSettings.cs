@@ -1390,7 +1390,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
 
             if (_replicaSetName != null)
             {
-                throw new InvalidOperationException("ReplicaSetName cannot be used with load balanced mode.");
+                throw new InvalidOperationException($"{nameof(ReplicaSetName)} cannot be used with load balanced mode.");
             }
 
             if (_srvMaxHosts > 0)
@@ -1406,7 +1406,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
 
         if (_maxConnectionPoolSize < _minConnectionPoolSize)
         {
-            throw new InvalidOperationException("MaxConnectionPoolSize must be greater than or equal to MinConnectionPoolSize.");
+            throw new InvalidOperationException($"{nameof(MaxConnectionPoolSize)} must be greater than or equal to {nameof(MinConnectionPoolSize)}.");
         }
     }
 }

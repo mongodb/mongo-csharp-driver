@@ -440,7 +440,7 @@ public class BsonMemberMap : IHasSerializationDomain
         if (_frozen) { ThrowFrozenException(); }
         if (ignoreIfDefault && _ignoreIfNull)
         {
-            throw new InvalidOperationException("IgnoreIfDefault and IgnoreIfNull are mutually exclusive. Choose one or the other.");
+            throw new InvalidOperationException($"{nameof(IgnoreIfDefault)} and {nameof(IgnoreIfNull)} are mutually exclusive. Choose one or the other.");
         }
 
         _ignoreIfDefault = ignoreIfDefault;
@@ -458,7 +458,7 @@ public class BsonMemberMap : IHasSerializationDomain
 
         if (ignoreIfNull && _ignoreIfDefault)
         {
-            throw new InvalidOperationException("IgnoreIfDefault and IgnoreIfNull are mutually exclusive. Choose one or the other.");
+            throw new InvalidOperationException($"{nameof(IgnoreIfDefault)} and {nameof(IgnoreIfNull)} are mutually exclusive. Choose one or the other.");
         }
         _ignoreIfNull = ignoreIfNull;
         return this;

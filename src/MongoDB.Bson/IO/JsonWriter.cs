@@ -93,7 +93,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void Flush()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         BaseTextWriter.Flush();
     }
 
@@ -103,7 +103,7 @@ public class JsonWriter : BsonWriter
     /// <param name="binaryData">The binary data.</param>
     public override void WriteBinaryData(BsonBinaryData binaryData)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteBinaryData", BsonWriterState.Value, BsonWriterState.Initial);
@@ -146,7 +146,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The Boolean value.</param>
     public override void WriteBoolean(bool value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteBoolean", BsonWriterState.Value, BsonWriterState.Initial);
@@ -173,7 +173,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The number of milliseconds since the Unix epoch.</param>
     public override void WriteDateTime(long value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteDateTime", BsonWriterState.Value, BsonWriterState.Initial);
@@ -220,7 +220,7 @@ public class JsonWriter : BsonWriter
     /// <inheritdoc />
     public override void WriteDecimal128(Decimal128 value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState(nameof(WriteDecimal128), BsonWriterState.Value, BsonWriterState.Initial);
@@ -249,7 +249,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The Double value.</param>
     public override void WriteDouble(double value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteDouble", BsonWriterState.Value, BsonWriterState.Initial);
@@ -293,7 +293,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteEndArray()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteEndArray", BsonWriterState.Value);
@@ -311,7 +311,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteEndDocument()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Name)
         {
             ThrowInvalidState("WriteEndDocument", BsonWriterState.Name);
@@ -355,7 +355,7 @@ public class JsonWriter : BsonWriter
     /// <inheritdoc/>
     public override void WriteGuid(Guid value, GuidRepresentation guidRepresentation)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteGuid", BsonWriterState.Value, BsonWriterState.Initial);
@@ -381,7 +381,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The Int32 value.</param>
     public override void WriteInt32(int value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteInt32", BsonWriterState.Value, BsonWriterState.Initial);
@@ -410,7 +410,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The Int64 value.</param>
     public override void WriteInt64(long value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteInt64", BsonWriterState.Value, BsonWriterState.Initial);
@@ -449,7 +449,7 @@ public class JsonWriter : BsonWriter
     /// <param name="code">The JavaScript code.</param>
     public override void WriteJavaScript(string code)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteJavaScript", BsonWriterState.Value, BsonWriterState.Initial);
@@ -467,7 +467,7 @@ public class JsonWriter : BsonWriter
     /// <param name="code">The JavaScript code.</param>
     public override void WriteJavaScriptWithScope(string code)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteJavaScriptWithScope", BsonWriterState.Value, BsonWriterState.Initial);
@@ -486,7 +486,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteMaxKey()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteMaxKey", BsonWriterState.Value, BsonWriterState.Initial);
@@ -514,7 +514,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteMinKey()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteMinKey", BsonWriterState.Value, BsonWriterState.Initial);
@@ -542,7 +542,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteNull()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteNull", BsonWriterState.Value, BsonWriterState.Initial);
@@ -560,7 +560,7 @@ public class JsonWriter : BsonWriter
     /// <param name="objectId">The ObjectId.</param>
     public override void WriteObjectId(ObjectId objectId)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteObjectId", BsonWriterState.Value, BsonWriterState.Initial);
@@ -589,7 +589,7 @@ public class JsonWriter : BsonWriter
     /// <param name="regex">A BsonRegularExpression.</param>
     public override void WriteRegularExpression(BsonRegularExpression regex)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteRegularExpression", BsonWriterState.Value, BsonWriterState.Initial);
@@ -621,7 +621,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteStartArray()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteStartArray", BsonWriterState.Value, BsonWriterState.Initial);
@@ -640,7 +640,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteStartDocument()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial && State != BsonWriterState.ScopeDocument)
         {
             ThrowInvalidState("WriteStartDocument", BsonWriterState.Value, BsonWriterState.Initial, BsonWriterState.ScopeDocument);
@@ -664,7 +664,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The String value.</param>
     public override void WriteString(string value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteString", BsonWriterState.Value, BsonWriterState.Initial);
@@ -682,7 +682,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The symbol.</param>
     public override void WriteSymbol(string value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteSymbol", BsonWriterState.Value, BsonWriterState.Initial);
@@ -700,7 +700,7 @@ public class JsonWriter : BsonWriter
     /// <param name="value">The combined timestamp/increment value.</param>
     public override void WriteTimestamp(long value)
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteTimestamp", BsonWriterState.Value, BsonWriterState.Initial);
@@ -731,7 +731,7 @@ public class JsonWriter : BsonWriter
     /// </summary>
     public override void WriteUndefined()
     {
-        if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(JsonWriter)); }
         if (State != BsonWriterState.Value && State != BsonWriterState.Initial)
         {
             ThrowInvalidState("WriteUndefined", BsonWriterState.Value, BsonWriterState.Initial);

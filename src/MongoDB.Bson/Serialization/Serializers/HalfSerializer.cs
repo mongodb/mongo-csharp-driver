@@ -66,7 +66,7 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
                 break;
 
             default:
-                throw new ArgumentException($"{representation} is not a valid representation for a HalfSerializer.");
+                throw new ArgumentException($"{representation} is not a valid representation for a {nameof(HalfSerializer)}.");
         }
 
         Representation = representation;

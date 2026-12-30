@@ -43,11 +43,11 @@ internal class NumericConversionSerializer<TSource, TTarget> : SerializerBase<TT
     {
         if (!typeof(TSource).IsNumericOrChar())
         {
-            throw new ArgumentException($"{typeof(TSource).FullName} is not a numeric type supported by NumericConversionSerializer.", "TSource");
+            throw new ArgumentException($"{typeof(TSource).FullName} is not a numeric type supported by NumericConversionSerializer.", nameof(TSource));
         }
         if (!typeof(TTarget).IsNumericOrChar())
         {
-            throw new ArgumentException($"{typeof(TTarget).FullName} is not a numeric type supported by NumericConversionSerializer.", "TTarget");
+            throw new ArgumentException($"{typeof(TTarget).FullName} is not a numeric type supported by NumericConversionSerializer.", nameof(TTarget));
         }
         if (sourceSerializer is not IHasRepresentationSerializer hasRepresentationSerializer)
         {
