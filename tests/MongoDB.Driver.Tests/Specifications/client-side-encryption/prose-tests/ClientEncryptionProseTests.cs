@@ -52,7 +52,6 @@ using Xunit.Abstractions;
 using Xunit.Sdk;
 using OperatingSystemHelper = MongoDB.Driver.Core.Misc.OperatingSystemHelper;
 using OperatingSystemPlatform = MongoDB.Driver.Core.Misc.OperatingSystemPlatform;
-using Reflector = MongoDB.Bson.TestHelpers.Reflector;
 
 namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests;
 
@@ -1983,13 +1982,15 @@ public class ClientEncryptionProseTests : LoggableTestClass
 
         void TestRelatedClientEncryptionOptionsConfigurator(ClientEncryptionOptions clientEncryptionOptions) // needs only for asserting reasons
         {
-            var tlsOptions = new Dictionary<string, SslSettings>((IDictionary<string, SslSettings>)clientEncryptionOptions.TlsOptions);
-            if (!tlsOptions.ContainsKey(kmsProvider))
+            // the callback is set after construction because ClientEncryptionOptions prohibits it as insecure TLS
+            var tlsOptions = (IDictionary<string, SslSettings>)clientEncryptionOptions.TlsOptions;
+            if (!tlsOptions.TryGetValue(kmsProvider, out var sslSettings))
             {
-                tlsOptions.Add(kmsProvider, new SslSettings()); // configure it regardless global tls configuration to be able to validate certificate
+                sslSettings = new SslSettings(); // configure it regardless global tls configuration to be able to validate certificate
+                tlsOptions.Add(kmsProvider, sslSettings);
             }
 
-            tlsOptions[kmsProvider].ServerCertificateValidationCallback = new RemoteCertificateValidationCallback((subject, certificate, chain, originalPolicyErrors) =>
+            sslSettings.ServerCertificateValidationCallback = (_, certificate, chain, originalPolicyErrors) =>
             {
                 // the test CA is not installed into the OS trust store, so ignore the chain errors caused only by that
                 var policyErrors = TestServerCertificateValidator.GetEffectivePolicyErrors(certificate, chain, originalPolicyErrors);
@@ -2006,8 +2007,7 @@ public class ClientEncryptionProseTests : LoggableTestClass
                 Ensure.That(isCertificateExpired.GetValueOrDefault() || isInvalidHost.GetValueOrDefault(), $"Unexpected certificate issue detected for cert: {x509certificate2} and policyErrors: {policyErrors}.");
 
                 return false;
-            });
-            clientEncryptionOptions._tlsOptions(tlsOptions); // avoid validation on serverCertificateValidationCallback
+            };
         }
     }
 
@@ -4420,9 +4420,4 @@ public class ClientEncryptionProseTests : LoggableTestClass
             return await _inner.ConnectAsync(context, cancellationToken);
         }
     }
-}
-
-public static class ClientEncryptionOptionsReflector
-{
-    public static void _tlsOptions(this ClientEncryptionOptions obj, IReadOnlyDictionary<string, SslSettings> tlsOptions) => Reflector.SetFieldValue(obj, nameof(_tlsOptions), tlsOptions);
 }
