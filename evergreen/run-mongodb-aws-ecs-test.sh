@@ -39,9 +39,15 @@ export AWS_ECS_ENABLED=true
 # The copied source includes reports from the host-side scenarios, which must not count as ECS results
 rm -f build/test-results/*.xml
 
-# dotnet test console output does not reach the Evergreen log from the ECS container, so report the junit results here
+# "dotnet test" evaluates the projects, and the copied obj/*.nuget.g.props import packages from the Evergreen host's NuGet cache,
+# which does not exist in the container, so it skips every project. "dotnet vstest" runs the already built test assembly directly.
+# dotnet console output does not reach the Evergreen log from the ECS container, so report the junit results here
 test_status=0
-TEST_CATEGORY=AwsMechanism ./evergreen/execute-tests.sh || test_status=$?
+dotnet vstest "tests/MongoDB.Driver.Tests/bin/Release/${FRAMEWORK}/MongoDB.Driver.Tests.dll" \
+  --TestCaseFilter:"Category=AwsMechanism" \
+  --ResultsDirectory:./build/test-results \
+  --logger:"junit;LogFileName=TEST-{assembly}.xml;FailureBodyFormat=Verbose" \
+  --logger:"console;verbosity=detailed" || test_status=$?
 
 results=$(grep -ho '<testcase [^>]*>\|<failure [^>]*>\|<skipped[^>]*>' build/test-results/*.xml | awk '
   function report() { if (name != "") print status ": " name detail }
