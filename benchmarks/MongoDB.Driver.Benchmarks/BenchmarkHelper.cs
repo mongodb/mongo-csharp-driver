@@ -18,8 +18,10 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.Core.Configuration;
 
 namespace MongoDB.Benchmarks;
 
@@ -83,11 +85,16 @@ public static class BenchmarkHelper
         public const string PerfTestDatabaseName = "perftest";
         public const string PerfTestCollectionName = "corpus";
 
-        public static IMongoClient CreateClient(string databaseToDrop = PerfTestDatabaseName)
+        public static IMongoClient CreateClient(string databaseToDrop = PerfTestDatabaseName, ILoggerFactory loggerFactory = null)
         {
             var mongoUri = Environment.GetEnvironmentVariable("MONGODB_URI");
             var settings = mongoUri != null ? MongoClientSettings.FromConnectionString(mongoUri) : new();
             settings.ClusterSource = DisposingClusterSource.Instance;
+
+            if (loggerFactory != null)
+            {
+                settings.LoggingSettings = new LoggingSettings(loggerFactory);
+            }
 
             var client = new MongoClient(settings);
             client.DropDatabase(databaseToDrop);
