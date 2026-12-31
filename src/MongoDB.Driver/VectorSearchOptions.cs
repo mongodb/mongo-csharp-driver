@@ -39,6 +39,7 @@ public sealed class VectorSearchOptions<TDocument>
 
     /// <summary>
     /// Gets or sets the number of candidates.
+    /// When not set, the server determines the number of candidates.
     /// </summary>
     public int? NumberOfCandidates { get; set; }
 
