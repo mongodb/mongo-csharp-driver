@@ -204,6 +204,20 @@ public class FieldDefinitionTests
         ((EnumSerializer<PetKind>)renderedField.ValueSerializer).Representation.Should().Be(BsonType.String);
     }
 
+    [Theory]
+    [InlineData("Pets.$.kind")]
+    [InlineData("Pets.$[].kind")]
+    [InlineData("Pets.$[p].kind")]
+    public void Should_leave_bson_element_name_unresolved_after_positional_operator(string fieldName)
+    {
+        var subject = new StringFieldDefinition<Person, PetKind>(fieldName);
+
+        var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
+
+        renderedField.FieldName.Should().Be(fieldName.Replace("Pets", "pets"));
+        renderedField.UnderlyingSerializer.Should().BeNull();
+    }
+
     [Fact]
     public void Should_resolve_an_enum_with_field_type()
     {
